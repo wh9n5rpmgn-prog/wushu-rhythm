@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="data:,">
+<meta name="theme-color" content="#8f1020">
+<title>Wushu Rhythm</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--red:#8f1020;--red2:#c41e2a;--gold:#f6c343;--ink:#fff8e7;--dark:#2a0508}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--red);color:var(--ink);font:18px/1.4 "Baloo 2",system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+#cv{position:fixed;inset:0;width:100vw;height:100vh;display:block}
+video{position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:0;top:0}
+.scr{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
+.scr.on{display:flex}
+h1{font-size:clamp(44px,9vw,96px);line-height:1;margin:0;color:var(--gold);font-weight:800;text-shadow:0 5px 0 var(--dark)}
+h2{font-size:clamp(30px,5vw,52px);line-height:1.05;margin:0;color:var(--gold);font-weight:800;text-shadow:0 3px 0 var(--dark)}
+p{margin:0;max-width:640px}
+.sub{font-size:clamp(18px,2.6vw,26px)}
+button{font:800 22px "Baloo 2",system-ui,sans-serif;color:var(--dark);background:var(--gold);border:0;border-radius:18px;padding:12px 26px;min-height:56px;box-shadow:0 5px 0 #9c6b00;cursor:pointer}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 #9c6b00}
+button.big{font-size:32px;padding:14px 48px;min-height:76px}
+button.alt{background:var(--ink);box-shadow:0 5px 0 #b9a98a}
+button:focus-visible{outline:4px solid #fff;outline-offset:3px}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.seg{display:flex;background:rgba(0,0,0,.25);border-radius:20px;padding:5px;gap:5px}
+.seg button{background:transparent;color:var(--ink);box-shadow:none;min-height:48px;font-size:20px}
+.seg button.on{background:var(--gold);color:var(--dark)}
+.songs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;width:min(900px,100%)}
+.song{background:rgba(42,5,8,.55);border:3px solid var(--gold);border-radius:22px;padding:18px;color:var(--ink);box-shadow:none;text-align:center;display:flex;flex-direction:column;gap:4px;min-height:150px}
+.song b{font-size:30px;color:var(--gold);line-height:1.1}
+.song i{font-style:normal;font-size:18px;opacity:.9}
+.song .st{font-size:30px;letter-spacing:4px}
+#stopBtn{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);display:none;font-size:18px;min-height:48px;padding:8px 18px;background:rgba(255,248,231,.85);box-shadow:none}
+#grown .box{background:rgba(42,5,8,.92);border-radius:24px;padding:24px;max-width:720px;width:100%;max-height:90vh;overflow:auto;text-align:left;display:flex;flex-direction:column;gap:14px}
+#grown label{display:flex;gap:10px;align-items:center;font-size:20px}
+#grown input[type=text]{font:inherit;font-size:18px;padding:8px 12px;border-radius:10px;border:0;width:12em}
+#grown input[type=checkbox]{width:28px;height:28px}
+#grown ul{margin:0;padding-left:22px}
+#results{background:rgba(42,5,8,.6)}
+.res{display:flex;gap:24px;flex-wrap:wrap;justify-content:center}
+.res div{background:rgba(42,5,8,.6);border-radius:22px;padding:18px 28px;min-width:240px}
+.res b{display:block;font-size:30px}
+.res .st{font-size:54px;letter-spacing:6px;color:var(--gold);line-height:1.1}
+.hint{opacity:.85;font-size:18px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<video id="vid" playsinline muted autoplay></video>
+
+<section class="scr on" id="title">
+  <h1>Wushu Rhythm</h1>
+  <p class="sub">Strike the stance on the beat!</p>
+  <div class="seg" role="group" aria-label="Players"><button id="p1b">1 player</button><button id="p2b">2 players</button></div>
+  <div class="row"><button class="big" id="playBtn">Play</button><button class="big alt" id="pracBtn">Learn the moves</button></div>
+  <div class="row"><button class="alt" id="grownBtn">Grown-ups</button></div>
+</section>
+
+<section class="scr" id="songs">
+  <h2>Pick a song</h2>
+  <div class="songs" id="songList"></div>
+  <button class="alt" id="songBack">Back</button>
+</section>
+
+<section class="scr" id="loading">
+  <h2 id="loadT">Waking up the wushu master…</h2>
+  <p class="sub" id="loadP">Getting ready</p>
+</section>
+
+<section class="scr" id="err">
+  <h2>Camera trouble</h2>
+  <p class="sub" id="errT"></p>
+  <button id="errBack">Back</button>
+</section>
+
+<section class="scr" id="results">
+  <h2 id="resT">Great job!</h2>
+  <div class="res" id="resBox"></div>
+  <p class="sub">Reach to the sky to play again. Salute to pick a new song.</p>
+  <div class="row"><button id="againBtn">Play again</button><button class="alt" id="menuBtn">Songs</button></div>
+</section>
+
+<section class="scr" id="grown">
+  <div class="box">
+    <h2>Grown-ups</h2>
+    <p><b>Setup:</b> stand the iPad up sideways (landscape) at about waist height, 6 to 8 feet away, so the camera sees each player from head to feet. Turn the lights on, and avoid a bright window behind the players. With two players, stand side by side with a little space between.</p>
+    <p><b>Privacy:</b> the camera picture is only used on this iPad to find arms and legs. Nothing is recorded or uploaded.</p>
+    <label>Difficulty <span class="seg"><button id="dEasy">Easy</button><button id="dNorm">Normal</button></span></label>
+    <label>Left player name <input type="text" id="n1" maxlength="12" placeholder="Blue"></label>
+    <label>Right player name <input type="text" id="n2" maxlength="12" placeholder="Gold"></label>
+    <label><input type="checkbox" id="showNums"> Show pose numbers (to check the camera)</label>
+    <p class="hint">Hands-free: on the get-ready and results screens, players reach both hands to the sky to start, and salute to go back.</p>
+    <div class="row"><button class="alt" id="resetBtn">Reset stars</button><button id="grownDone">Done</button></div>
+  </div>
+</section>
+
+<button id="stopBtn">Stop</button>
+
+<script src="poses.js"></script>
+<script type="module">
+const { POSES, TH, classify, figToLandmarks } = window.WP;
+const $ = (id) => document.getElementById(id);
+const cv = $('cv'), ctx = cv.getContext('2d'), vid = $('vid');
+
+// ---------- save ----------
+const KEY = 'wushuRhythm';
+let save = { stars: {}, players: 1, level: 'easy', names: ['', ''], debug: false };
+try { Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} };
+
+// ---------- songs ----------
+// seq: [pose, beats until the next move]. First move lands on beat 8.
+const SONGS = [
+  { id: 'panda', name: 'Little Panda', desc: 'Slow and steady', bpm: 76,
+    mel: [0, -1, 2, -1, 3, -1, 2, -1, 4, -1, 3, -1, 2, 1, 0, -1],
+    seq: 'salute4 horse4 punchL4 punchR4 horse4 up4 crane4 bow4 punchL4 punchR4 crane4 horse4 bow4 up4 salute4' },
+  { id: 'tiger', name: 'Tiger Paws', desc: 'Punch party', bpm: 86,
+    mel: [3, 3, 5, 3, 2, -1, 3, -1, 5, 5, 6, 5, 3, -1, 2, -1],
+    seq: 'salute4 horse4 punchL2 punchR2 punchL2 punchR4 bow4 crane4 horse4 punchR2 punchL2 punchR2 punchL4 up4 bow4 crane4 horse4 salute4' },
+  { id: 'dragon', name: 'Dragon Master', desc: 'Fast moves!', bpm: 98,
+    mel: [5, 4, 3, 5, 6, 5, 3, 2, 3, 5, 7, 6, 5, 3, 2, 0],
+    seq: 'salute4 horse4 punchL2 punchR2 bow4 crane4 up4 horse4 punchR2 punchL2 punchR4 crane4 bow4 punchL2 punchR2 horse4 up4 crane4 bow4 salute6' }
+];
+const PRACTICE = ['up', 'salute', 'horse', 'bow', 'punchL', 'punchR', 'crane'];
+const SCALE = [293.66, 329.63, 369.99, 440, 493.88, 587.33, 659.25, 739.99, 880, 987.77];
+
+// ---------- audio ----------
+let AC = null;
+function ac() {
+  if (!AC) { const C = window.AudioContext || window.webkitAudioContext; if (C) AC = new C(); }
+  if (AC && AC.state === 'suspended') AC.resume();
+  return AC;
+}
+function env(t, peak, dur, attack = 0.004) {
+  const g = AC.createGain(); g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(peak, t + attack); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  g.connect(AC.destination); return g;
+}
+function tone(t, type, f, peak, dur, f2) {
+  const o = AC.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t);
+  if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur * 0.7);
+  o.connect(env(t, peak, dur)); o.start(t); o.stop(t + dur + 0.05);
+}
+const drum = (t, big) => tone(t, 'sine', big ? 130 : 180, big ? 0.9 : 0.5, big ? 0.45 : 0.25, big ? 45 : 70);
+const block = (t, hi) => tone(t, 'triangle', hi ? 1500 : 1100, 0.18, 0.07);
+function pluck(t, f, v = 0.2) { tone(t, 'triangle', f, v, 0.7); tone(t, 'sine', f * 2, v * 0.35, 0.35); }
+function gong(t) { [1, 1.47, 2.09, 2.76, 3.4].forEach((m, i) => tone(t, 'sine', 98 * m, 0.25 / (i + 1), 3.2 - i * 0.4, 98 * m * 0.985)); }
+function chime(perfect) { if (!AC) return; const t = AC.currentTime; pluck(t, perfect ? 1174.7 : 880, 0.22); pluck(t + 0.08, perfect ? 1760 : 1174.7, 0.18); }
+function blip() { if (!AC) return; tone(AC.currentTime, 'sine', 660, 0.15, 0.15); }
+
+// ---------- pose engine ----------
+let PL = null, camOn = false, lastVT = -1, players = [], aspect = 4 / 3;
+async function fetchModel(url) {
+  const r = await fetch(url); if (!r.ok) throw new Error('model ' + r.status);
+  const total = +r.headers.get('content-length') || 5777746, rd = r.body.getReader(), parts = []; let got = 0;
+  for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length;
+    $('loadP').textContent = 'Loading moves ' + Math.min(99, Math.round(got / total * 100)) + '%'; }
+  const buf = new Uint8Array(got); let o = 0; for (const p of parts) { buf.set(p, o); o += p.length; } return buf;
+}
+async function startCamera() {
+  if (camOn) return;
+  if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia)
+    throw Object.assign(new Error('insecure'), { name: 'Insecure' });
+  show('loading'); $('loadT').textContent = 'Turning on the camera…'; $('loadP').textContent = 'Tap Allow if the iPad asks';
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } } });
+  vid.srcObject = stream; await vid.play().catch(() => {});
+  if (!PL) {
+    $('loadT').textContent = 'Waking up the wushu master…'; $('loadP').textContent = 'Loading';
+    const v = await import('./mp/vision_bundle.mjs');
+    const fs = await v.FilesetResolver.forVisionTasks(new URL('./mp/wasm', location.href).href.replace(/\/$/, ''));
+    const buf = await fetchModel('./mp/pose_landmarker_lite.task');
+    $('loadP').textContent = 'Almost there';
+    const opt = (d) => ({ baseOptions: { modelAssetBuffer: buf, delegate: d }, runningMode: 'VIDEO', numPoses: 2,
+      minPoseDetectionConfidence: 0.5, minPosePresenceConfidence: 0.5, minTrackingConfidence: 0.5 });
+    try { PL = await v.PoseLandmarker.createFromOptions(fs, opt('GPU')); }
+    catch (e) { console.warn('GPU failed, using CPU', e); PL = await v.PoseLandmarker.createFromOptions(fs, opt('CPU')); }
+  }
+  camOn = true;
+}
+function camError(e) {
+  console.error(e);
+  const n = e && e.name;
+  $('errT').textContent =
+    n === 'Insecure' ? 'The camera only works when this game is opened from its https web link.' :
+    n === 'NotAllowedError' ? 'Camera permission is off. In Safari tap the aA button, then Website Settings, set Camera to Allow, and reload the page.' :
+    n === 'NotFoundError' ? 'No camera was found on this device.' :
+    'Something went wrong starting the camera or the move tracker (' + (e && e.message || e) + '). Try reloading the page.';
+  show('err');
+}
+
+// Video cover-fit on screen, mirrored. Landmark -> screen point.
+let W = 0, H = 0, DPR = 1, fit = { s: 1, ox: 0, oy: 0, vw: 4, vh: 3 };
+function resize() {
+  DPR = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+  cv.width = W * DPR; cv.height = H * DPR; ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+addEventListener('resize', resize); resize();
+function updFit() {
+  const vw = vid.videoWidth || 4, vh = vid.videoHeight || 3, s = Math.max(W / vw, H / vh);
+  fit = { s, vw, vh, ox: (W - vw * s) / 2, oy: (H - vh * s) / 2 }; aspect = vw / vh;
+}
+const toS = (l) => ({ x: fit.ox + (1 - l.x) * fit.vw * fit.s, y: fit.oy + l.y * fit.vh * fit.s });
+
+function track(dt) {
+  if (!camOn || !PL || vid.readyState < 2) return;
+  if (vid.currentTime === lastVT) return; lastVT = vid.currentTime;
+  updFit();
+  let res;
+  if (window.__wrFake) res = { landmarks: window.__wrFake.map((id, i, a) => figToLandmarks(POSES[id].fig).map((l) => ({ x: 0.5 + (l.x - 0.5) * 0.55 + (a.length > 1 ? (i ? -0.22 : 0.22) : 0), y: 0.2 + l.y * 0.75, visibility: l.visibility }))) };
+  else { try { res = PL.detectForVideo(vid, performance.now()); } catch (e) { console.warn(e); return; } }
+  let found = (res.landmarks || []).map((lms) => {
+    const c = classify(lms, aspect, save.level);
+    return { lms, c, x: toS({ x: (lms[23].x + lms[24].x) / 2, y: 0 }).x, size: c.m.T };
+  });
+  const want = save.players;
+  if (want === 1) found = found.sort((a, b) => b.size - a.size).slice(0, 1);
+  else found.sort((a, b) => a.x - b.x);
+  const next = [null, null];
+  if (want === 1) next[0] = found[0] || null;
+  else if (found.length >= 2) { next[0] = found[0]; next[1] = found[1]; }
+  else if (found.length === 1) next[found[0].x < W / 2 ? 0 : 1] = found[0];
+  for (let i = 0; i < 2; i++) {
+    const old = players[i] || { held: {}, seen: 0 }, n = next[i];
+    if (!n) { players[i] = { ...old, lms: null, c: null, seen: Math.max(0, old.seen - 1) }; continue; }
+    const held = {};
+    for (const id in POSES) held[id] = n.c.ok[id] ? (old.held[id] || 0) + dt : Math.max(0, (old.held[id] || 0) - dt * 3);
+    players[i] = { lms: n.lms, c: n.c, held, seen: Math.min(10, old.seen + 1) };
+  }
+}
+const pl = (i) => players[i] || { held: {}, seen: 0 };
+const fullBody = (i) => { const c = pl(i).c; return c && c.m.arms && c.m.legs; };
+const pname = (i) => save.names[i] || (save.players === 1 ? 'You' : ['Blue', 'Gold'][i]);
+const PCOL = ['#4cc9f0', '#ffd23f'];
+
+// ---------- drawing helpers ----------
+const BONES = [['ls', 'rs'], ['ls', 'le'], ['le', 'lw'], ['rs', 're'], ['re', 'rw'], ['ls', 'lh'], ['rs', 'rh'], ['lh', 'rh'], ['lh', 'lk'], ['lk', 'la'], ['rh', 'rk'], ['rk', 'ra']];
+const FK = window.WP.FIG_KEYS;
+function figPts(fig, cx, cy, size) { const o = {}; FK.forEach((k, i) => { o[k] = { x: cx + (fig[i * 2] - 50) * size / 100, y: cy + (fig[i * 2 + 1] - 50) * size / 100 }; }); return o; }
+function drawStick(p, col, lw, headR) {
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = col; ctx.lineWidth = lw;
+  ctx.beginPath(); for (const [a, b] of BONES) { ctx.moveTo(p[a].x, p[a].y); ctx.lineTo(p[b].x, p[b].y); } ctx.stroke();
+  const n = p.nose, sm = { x: (p.ls.x + p.rs.x) / 2, y: (p.ls.y + p.rs.y) / 2 };
+  ctx.beginPath(); ctx.moveTo(sm.x, sm.y); ctx.lineTo(n.x, n.y + headR * 0.7); ctx.stroke();
+  ctx.fillStyle = col; ctx.beginPath(); ctx.arc(n.x, n.y, headR, 0, 7); ctx.fill();
+  for (const k of ['lw', 'rw']) { ctx.beginPath(); ctx.arc(p[k].x, p[k].y, lw * 0.9, 0, 7); ctx.fill(); }
+}
+function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); }
+function drawCard(id, x, y, s, alpha = 1, glow = 0) {
+  const P = POSES[id]; ctx.save(); ctx.globalAlpha = alpha;
+  if (glow) { ctx.shadowColor = '#fff'; ctx.shadowBlur = 30 * glow; }
+  rr(x - s / 2, y - s / 2, s, s, s * 0.16); ctx.fillStyle = P.color; ctx.fill();
+  ctx.shadowBlur = 0; ctx.lineWidth = s * 0.035; ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.stroke();
+  drawStick(figPts(P.fig, x, y - s * 0.09, s * 0.72), '#fff', s * 0.05, s * 0.055);
+  if (P.arrow) { const ax = x + P.arrow * s * 0.36, ay = y - s * 0.3; ctx.fillStyle = '#fff'; ctx.beginPath();
+    ctx.moveTo(ax, ay); ctx.lineTo(ax - P.arrow * s * 0.12, ay - s * 0.08); ctx.lineTo(ax - P.arrow * s * 0.12, ay + s * 0.08); ctx.fill(); }
+  ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = `800 ${Math.round(s * 0.15)}px "Baloo 2",sans-serif`; ctx.fillText(P.name, x, y + s * 0.36);
+  ctx.restore();
+}
+function bigText(t, x, y, size, col = '#fff') {
+  ctx.save(); ctx.font = `800 ${Math.round(size)}px "Baloo 2",sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.lineWidth = size * 0.16; ctx.strokeStyle = 'rgba(42,5,8,.9)'; ctx.lineJoin = 'round'; ctx.strokeText(t, x, y);
+  ctx.fillStyle = col; ctx.fillText(t, x, y); ctx.restore();
+}
+function drawBackdrop(t) {
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#c41e2a'); g.addColorStop(1, '#6d0b18');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = 'rgba(246,195,67,.9)'; ctx.beginPath(); ctx.arc(W * 0.86, H * 0.16, Math.min(W, H) * 0.1, 0, 7); ctx.fill();
+  const hills = [['#4a0710', 0.72, 0.09], ['#2a0508', 0.84, 0.06]];
+  for (const [c, base, amp] of hills) { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(0, H);
+    for (let x = 0; x <= W; x += 20) ctx.lineTo(x, H * base - Math.abs(Math.sin(x / W * 5 + base * 9)) * H * amp); ctx.lineTo(W, H); ctx.fill(); }
+  const ids = PRACTICE, id = ids[Math.floor(t / 1.6) % ids.length], s = Math.min(W, H) * 0.3;
+  drawStick(figPts(POSES[id].fig, W * 0.86, H * 0.74, s), '#2a0508', s * 0.05, s * 0.055);
+}
+function drawVideo() {
+  ctx.save(); ctx.translate(W, 0); ctx.scale(-1, 1);
+  ctx.drawImage(vid, W - fit.ox - fit.vw * fit.s, fit.oy, fit.vw * fit.s, fit.vh * fit.s); ctx.restore();
+  ctx.fillStyle = 'rgba(40,0,8,.28)'; ctx.fillRect(0, 0, W, H);
+}
+function drawPlayers() {
+  for (let i = 0; i < save.players; i++) {
+    const P = pl(i); if (!P.lms) continue;
+    const pts = {}; for (const k in window.WP.I) pts[k] = toS(P.lms[window.WP.I[k]]);
+    const T = Math.hypot((pts.ls.x + pts.rs.x - pts.lh.x - pts.rh.x) / 2, (pts.ls.y + pts.rs.y - pts.lh.y - pts.rh.y) / 2);
+    ctx.save(); ctx.shadowColor = PCOL[i]; ctx.shadowBlur = 16; drawStick(pts, PCOL[i], Math.max(6, T * 0.09), T * 0.16); ctx.restore();
+    P.head = pts.nose; P.T = T;
+    if (save.players === 2 || save.names[0]) bigText(pname(i), pts.nose.x, pts.nose.y - T * 0.45, Math.max(20, T * 0.22), PCOL[i]);
+  }
+}
+function drawDebug() {
+  if (!save.debug) return;
+  ctx.save(); ctx.font = '15px ui-monospace,monospace'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+  for (let i = 0; i < save.players; i++) {
+    const c = pl(i).c; const y = H - 120 + i * 0; const x = 12 + i * W / 2;
+    ctx.fillStyle = 'rgba(0,0,0,.65)'; ctx.fillRect(x - 6, H - 132, Math.min(W / 2 - 12, 420), 120);
+    ctx.fillStyle = PCOL[i];
+    if (!c) { ctx.fillText(pname(i) + ': not seen', x, y); continue; }
+    const m = c.m, f = (v) => v.toFixed(0);
+    const lines = [pname(i) + (m.arms ? ' arms✓' : ' arms✗') + (m.legs ? ' legs✓' : ' legs✗'),
+      'feet ' + m.spread.toFixed(2) + ' (horse>' + TH[save.level].horseSpread + ')  knees L' + f(m.lKnee) + ' R' + f(m.rKnee),
+      'elbows L' + f(m.lElb) + ' R' + f(m.rElb),
+      'now: ' + (Object.keys(c.ok).filter((k) => c.ok[k]).join(' ') || '-')];
+    lines.forEach((l, j) => ctx.fillText(l, x, y + j * 19));
+  }
+  ctx.restore();
+}
+
+// ---------- effects ----------
+let fx = [];
+function burst(i, text, col) {
+  const P = pl(i), h = P.head || { x: W / 2, y: H / 2 }, T = P.T || 100;
+  fx.push({ kind: 'text', x: h.x, y: h.y - T * 0.9, text, col, t: 0, size: Math.max(34, T * 0.38) });
+  for (let k = 0; k < 14; k++) { const a = Math.random() * 6.28, v = 150 + Math.random() * 250;
+    fx.push({ kind: 'star', x: h.x, y: h.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 120, t: 0, col: k % 2 ? '#ffd23f' : '#fff', r: 8 + Math.random() * 10 }); }
+}
+function star(x, y, r, col) { ctx.fillStyle = col; ctx.beginPath(); for (let k = 0; k < 10; k++) { const a = k * Math.PI / 5 - Math.PI / 2, rr2 = k % 2 ? r * 0.45 : r; ctx.lineTo(x + Math.cos(a) * rr2, y + Math.sin(a) * rr2); } ctx.fill(); }
+function drawFx(dt) {
+  fx = fx.filter((f) => (f.t += dt) < (f.kind === 'text' ? 1.1 : 0.9));
+  for (const f of fx) {
+    ctx.globalAlpha = Math.max(0, 1 - f.t / (f.kind === 'text' ? 1.1 : 0.9));
+    if (f.kind === 'text') bigText(f.text, f.x, f.y - f.t * 60, f.size * (1 + Math.min(f.t, 0.15)), f.col);
+    else { f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 500 * dt; star(f.x, f.y, f.r, f.col); }
+  }
+  ctx.globalAlpha = 1;
+}
+
+// ---------- screens / state ----------
+let mode = 'title', song = null, notes = [], t0 = 0, beatN = 0, readyT = 0, resT = 0, gestureT = 0, prac = null;
+function show(id) { for (const s of document.querySelectorAll('.scr')) s.classList.toggle('on', s.id === id); }
+function setMode(m) { mode = m; $('stopBtn').style.display = ['ready', 'play', 'practice'].includes(m) ? 'block' : 'none'; }
+const songT = () => AC.currentTime - t0;
+const beatDur = () => 60 / song.bpm;
+
+function buildNotes(s) {
+  const out = []; let b = 8;
+  for (const tok of s.seq.split(' ')) { const m = tok.match(/^([a-zA-Z]+)(\d+)$/); out.push({ pose: m[1], beat: b, t: b * 60 / s.bpm, hit: [null, null] }); b += +m[2]; }
+  s.endBeat = b + 4; return out;
+}
+function renderSongs() {
+  $('songList').innerHTML = SONGS.map((s, i) => {
+    const st = save.stars[s.id] || 0;
+    return `<button class="song" data-i="${i}"><b>${s.name}</b><i>${s.desc}</i><span class="st">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</span></button>`;
+  }).join('');
+}
+$('songList').addEventListener('click', (e) => { const b = e.target.closest('.song'); if (b) go(() => getReady(SONGS[+b.dataset.i])); });
+
+async function go(next) {
+  ac(); wake();
+  try { await startCamera(); } catch (e) { camError(e); return; }
+  next();
+}
+let wl = null; async function wake() { try { if (!wl && navigator.wakeLock) { wl = await navigator.wakeLock.request('screen'); wl.addEventListener('release', () => { wl = null; }); } } catch (e) {} }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && camOn) wake(); });
+
+function getReady(s) { song = s; notes = buildNotes(s); show('none'); setMode('ready'); readyT = 0; }
+function startSong() { setMode('play'); t0 = AC.currentTime + 0.15; beatN = 0; fx = []; gong(t0); }
+function startPractice() { song = null; show('none'); setMode('practice'); prac = { i: 0, prog: [0, 0], done: [false, false], cele: 0 }; }
+function finishSong() {
+  setMode('results'); resT = 0;
+  const n = notes.length; let best = 0;
+  const cards = [];
+  for (let i = 0; i < save.players; i++) {
+    const hits = notes.filter((x) => x.hit[i] === 'perfect' || x.hit[i] === 'good').length;
+    const perf = notes.filter((x) => x.hit[i] === 'perfect').length;
+    const st = hits / n >= 0.85 ? 3 : hits / n >= 0.5 ? 2 : 1; best = Math.max(best, st);
+    cards.push(`<div style="border:4px solid ${PCOL[i]}"><b style="color:${PCOL[i]}"></b><span class="st">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</span><br>${hits} of ${n} moves, ${perf} perfect</div>`);
+  }
+  $('resBox').innerHTML = cards.join('');
+  [...$('resBox').querySelectorAll('b')].forEach((b, i) => { b.textContent = pname(i); });
+  $('resT').textContent = best === 3 ? 'Wushu master!' : best === 2 ? 'Great kung fu!' : 'Nice try, keep practising!';
+  save.stars[song.id] = Math.max(save.stars[song.id] || 0, best); store();
+  if (AC) gong(AC.currentTime + 0.05);
+  show('results');
+}
+function stopAll() { setMode('title'); show('title'); syncTitle(); }
+
+// ---------- per-mode update + draw ----------
+function anyHeld(id, secs) { for (let i = 0; i < save.players; i++) if ((pl(i).held[id] || 0) >= secs) return true; return false; }
+function allHeld(id, secs) { for (let i = 0; i < save.players; i++) if ((pl(i).held[id] || 0) < secs) return false; return true; }
+
+function frameReady(dt) {
+  const n = save.players; let allIn = true;
+  for (let i = 0; i < n; i++) if (!fullBody(i)) allIn = false;
+  // stand-here zones
+  for (let i = 0; i < n; i++) {
+    const zx = n === 1 ? W * 0.3 : W * (0.06 + i * 0.5), zw = n === 1 ? W * 0.4 : W * 0.38;
+    ctx.setLineDash([18, 14]); ctx.lineWidth = 6; ctx.strokeStyle = fullBody(i) ? '#7CFC8A' : PCOL[i];
+    rr(zx, H * 0.2, zw, H * 0.76, 30); ctx.stroke(); ctx.setLineDash([]);
+    bigText(fullBody(i) ? pname(i) + ' ✓' : pname(i), zx + zw / 2, H * 0.9, Math.min(W, H) * 0.06, fullBody(i) ? '#7CFC8A' : PCOL[i]);
+  }
+  const fs = Math.min(W, H) * 0.075;
+  if (!allIn) bigText(n === 1 ? 'Step back so I can see you from head to feet' : 'Both step back so I can see you from head to feet', W / 2, H * 0.1, fs * 0.75);
+  else {
+    bigText(n === 1 ? 'Reach to the sky to start!' : 'Both reach to the sky to start!', W / 2, H * 0.1, fs);
+    readyT = allHeld('up', 0.6) ? readyT + dt : 0;
+    if (readyT > 0) { ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 12; ctx.beginPath(); ctx.arc(W / 2, H * 0.55, 60, -Math.PI / 2, -Math.PI / 2 + Math.min(1, readyT / 0.5) * 6.283); ctx.stroke(); }
+    if (readyT > 0.5) startSong();
+  }
+}
+
+function framePlay(dt) {
+  const st = songT(), bd = beatDur();
+  // music scheduler
+  while (beatN < song.endBeat && t0 + beatN * bd < AC.currentTime + 0.2) {
+    const bt = t0 + beatN * bd, b = beatN;
+    drum(bt, b % 4 === 0); block(bt, b % 2 === 0);
+    if (b % 2 === 1) block(bt + bd / 2, false);
+    const d = song.mel[b % song.mel.length]; if (d >= 0 && b >= 4) pluck(bt, SCALE[d]);
+    if (b % 8 === 0 && b >= 4) pluck(bt, SCALE[0] / 2, 0.25);
+    if (b >= 4 && b < 8) block(bt, true);
+    beatN++;
+  }
+  // judging
+  const hold = TH[save.level].hold;
+  for (const n of notes) for (let i = 0; i < save.players; i++) {
+    if (n.hit[i]) continue;
+    if (st > n.t + 1.0) { n.hit[i] = 'miss'; continue; }
+    if (st >= n.t - 0.9 && (pl(i).held[n.pose] || 0) >= hold) {
+      const perfect = Math.abs(st - n.t) <= 0.45; n.hit[i] = perfect ? 'perfect' : 'good';
+      pl(i).held[n.pose] = -0.5; chime(perfect);
+      burst(i, perfect ? 'Perfect!' : 'Good!', perfect ? '#ffd23f' : '#fff');
+    }
+  }
+  // lane
+  const laneH = H * 0.27, cs = laneH * 0.84, tx = Math.max(cs * 0.62, W * 0.12), ty = laneH / 2 + 6, LEAD = 3.2;
+  const g = ctx.createLinearGradient(0, 0, 0, laneH + 20); g.addColorStop(0, 'rgba(143,16,32,.85)'); g.addColorStop(1, 'rgba(143,16,32,.45)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, laneH + 14);
+  const pulse = 1 - ((st / bd) % 1 + 1) % 1;
+  ctx.lineWidth = 8 + pulse * 6; ctx.strokeStyle = '#ffd23f'; rr(tx - cs * 0.58, ty - cs * 0.58, cs * 1.16, cs * 1.16, cs * 0.2); ctx.stroke();
+  let active = null;
+  for (let k = notes.length - 1; k >= 0; k--) {
+    const n = notes[k], dtn = n.t - st; if (dtn > LEAD + 0.3) continue;
+    const doneAll = n.hit.slice(0, save.players).every((h) => h);
+    const anyHit = n.hit.slice(0, save.players).some((h) => h === 'perfect' || h === 'good');
+    if (dtn < -1.4) continue;
+    let x = tx + Math.max(0, dtn) / LEAD * (W - tx + cs * 0.2), a = 1, s = cs, glow = 0;
+    if (dtn < 0) { if (doneAll) { a = Math.max(0, 1 + dtn / 0.4); s = cs * (anyHit ? 1 + (-dtn) * 0.8 : 1 - (-dtn) * 0.4); } }
+    if (Math.abs(dtn) < 0.9 && !doneAll) { glow = 1 - Math.abs(dtn) / 0.9; active = active || n; }
+    if (!doneAll && dtn < 0 && !active) active = n;
+    if (a > 0.02) drawCard(n.pose, x, ty, s, a, glow);
+  }
+  if (active) {
+    const P = POSES[active.pose];
+    bigText(P.name + '!', W / 2, laneH + Math.min(W, H) * 0.075, Math.min(W, H) * 0.08);
+    bigText(P.cue, W / 2, laneH + Math.min(W, H) * 0.15, Math.min(W, H) * 0.045, '#ffe9b0');
+  } else if (st < notes[0].t - 0.9) {
+    const left = Math.ceil((notes[0].t - 0.9 - st) / bd);
+    bigText(left <= 4 ? String(left) : 'Get ready!', W / 2, H * 0.55, Math.min(W, H) * 0.16, '#ffd23f');
+  }
+  // scores
+  for (let i = 0; i < save.players; i++) {
+    const hits = notes.filter((x) => x.hit[i] === 'perfect' || x.hit[i] === 'good').length;
+    ctx.save(); ctx.font = `800 ${Math.round(Math.min(W, H) * 0.05)}px "Baloo 2",sans-serif`; ctx.textBaseline = 'bottom';
+    ctx.textAlign = i === 0 ? 'left' : 'right'; const x = i === 0 ? 18 : W - 18;
+    ctx.lineWidth = 8; ctx.strokeStyle = 'rgba(42,5,8,.9)'; const txt = '★ ' + hits;
+    ctx.strokeText(txt, x, H - 14); ctx.fillStyle = PCOL[i]; ctx.fillText(txt, x, H - 14); ctx.restore();
+  }
+  if (st > song.endBeat * bd) finishSong();
+}
+
+function framePractice(dt) {
+  const id = PRACTICE[prac.i], P = POSES[id], n = save.players;
+  const cs = Math.min(H * 0.3, W * 0.26);
+  ctx.fillStyle = 'rgba(143,16,32,.8)'; ctx.fillRect(0, 0, W, cs + 30);
+  drawCard(id, cs * 0.62 + 10, cs / 2 + 15, cs);
+  const tx = cs * 1.25 + 30, fs = Math.min(W, H) * 0.075;
+  ctx.save(); ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.font = `800 ${fs}px "Baloo 2",sans-serif`;
+  ctx.lineWidth = fs * 0.14; ctx.strokeStyle = 'rgba(42,5,8,.9)'; ctx.strokeText(P.name, tx, cs * 0.32 + 15); ctx.fillStyle = '#fff'; ctx.fillText(P.name, tx, cs * 0.32 + 15);
+  ctx.font = `600 ${fs * 0.6}px "Baloo 2",sans-serif`; ctx.fillStyle = '#ffe9b0'; ctx.fillText(P.cue, tx, cs * 0.62 + 15);
+  ctx.font = `600 ${fs * 0.42}px "Baloo 2",sans-serif`; ctx.fillStyle = '#fff'; ctx.fillText('Move ' + (prac.i + 1) + ' of ' + PRACTICE.length + '. Hold it until the circle fills.', tx, cs * 0.88 + 15);
+  ctx.restore();
+  if (prac.cele > 0) { prac.cele -= dt; if (prac.cele <= 0) { prac.i++; prac.prog = [0, 0]; prac.done = [false, false];
+      if (prac.i >= PRACTICE.length) { setMode('results'); resT = 0; song = null;
+        $('resT').textContent = 'You learned all the moves!'; $('resBox').innerHTML = '<div><span class="st">★★★</span></div>'; show('results'); return; } }
+    return; }
+  for (let i = 0; i < n; i++) {
+    const p = pl(i);
+    if (!prac.done[i]) {
+      const ok = p.c && p.c.ok[id];
+      prac.prog[i] = ok ? prac.prog[i] + dt : Math.max(0, prac.prog[i] - dt * 0.6);
+      if (prac.prog[i] >= 1) { prac.done[i] = true; chime(true); burst(i, 'Yes!', '#ffd23f'); }
+    }
+    const h = p.head, T = p.T || 100;
+    if (h && p.lms) {
+      const r = Math.max(30, T * 0.35), y = Math.max(cs + 30 + r, h.y + T * 0.5), cx = Math.min(W - r - 10, h.x + T * 1.2);
+      ctx.lineWidth = 12; ctx.strokeStyle = 'rgba(0,0,0,.4)'; ctx.beginPath(); ctx.arc(cx, y, r, 0, 7); ctx.stroke();
+      ctx.strokeStyle = prac.done[i] ? '#7CFC8A' : PCOL[i]; ctx.beginPath(); ctx.arc(cx, y, r, -Math.PI / 2, -Math.PI / 2 + Math.min(1, prac.prog[i]) * 6.283); ctx.stroke();
+      if (prac.done[i]) star(cx, y, r * 0.6, '#ffd23f');
+      else if (p.c && p.c.hint[id]) bigText(p.c.hint[id], h.x, h.y + T * 2.6 > H - 30 ? H - 40 : h.y + T * 2.6, Math.min(W, H) * 0.045, '#fff');
+    }
+  }
+  const seen = [...Array(n).keys()].filter((i) => pl(i).lms);
+  if (seen.length && seen.every((i) => prac.done[i])) prac.cele = 1.2;
+  if (!seen.length) bigText('Step back so I can see you!', W / 2, H * 0.6, Math.min(W, H) * 0.06);
+}
+
+function frameResults(dt) {
+  resT += dt; if (resT < 2) return;
+  if (anyHeld('up', 0.8)) { blip(); if (song) getReady(song); else startPractice(); }
+  else if (anyHeld('salute', 0.8)) { blip(); renderSongs(); show('songs'); setMode('songs'); }
+}
+
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  track(dt);
+  ctx.clearRect(0, 0, W, H);
+  if (camOn && ['ready', 'play', 'practice', 'results'].includes(mode)) { drawVideo(); drawPlayers(); }
+  else drawBackdrop(now / 1000);
+  if (mode === 'ready') frameReady(dt);
+  else if (mode === 'play') framePlay(dt);
+  else if (mode === 'practice') framePractice(dt);
+  else if (mode === 'results') frameResults(dt);
+  if (camOn && mode !== 'title') drawDebug();
+  drawFx(dt);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+// ---------- buttons ----------
+function syncTitle() {
+  $('p1b').classList.toggle('on', save.players === 1); $('p2b').classList.toggle('on', save.players === 2);
+  $('dEasy').classList.toggle('on', save.level === 'easy'); $('dNorm').classList.toggle('on', save.level === 'normal');
+  $('n1').value = save.names[0] || ''; $('n2').value = save.names[1] || ''; $("showNums").checked = !!save.debug;
+}
+syncTitle();
+$('p1b').onclick = () => { save.players = 1; store(); syncTitle(); };
+$('p2b').onclick = () => { save.players = 2; store(); syncTitle(); };
+$('playBtn').onclick = () => { ac(); renderSongs(); show('songs'); setMode('songs'); };
+$('pracBtn').onclick = () => go(startPractice);
+$('songBack').onclick = stopAll;
+$('errBack').onclick = stopAll;
+$('againBtn').onclick = () => { if (song) getReady(song); else startPractice(); };
+$('menuBtn').onclick = () => { renderSongs(); show('songs'); setMode('songs'); };
+$('stopBtn').onclick = stopAll;
+$('grownBtn').onclick = () => { syncTitle(); show('grown'); };
+$('grownDone').onclick = () => { save.names = [$('n1').value.trim(), $('n2').value.trim()]; save.debug = $("showNums").checked; store(); show('title'); };
+$('dEasy').onclick = () => { save.level = 'easy'; store(); syncTitle(); };
+$('dNorm').onclick = () => { save.level = 'normal'; store(); syncTitle(); };
+$('resetBtn').onclick = () => { save.stars = {}; store(); $('resetBtn').textContent = 'Stars cleared'; };
+// Test hook: window.__wrFake = ['horse'] feeds made-up players instead of the camera.
+window.__wr = { get mode() { return mode; }, get notes() { return notes; } };
+</script>
+</body>
+</html>
