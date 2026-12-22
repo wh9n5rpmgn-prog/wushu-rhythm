@@ -8,7 +8,8 @@
   let P = null; try { P = parent !== window && parent.FG ? parent : null; } catch (e) {}
   const FG = P && P.FG;
   const who = (() => { try { return String(FG.nm() || '').trim(); } catch (e) { return ''; } })();
-  window.FRIEND = who;
+  // Any name can be typed in, and games put it into their HTML: drop the characters that could become markup, and keep it short enough to fit.
+  window.FRIEND = who.replace(/[<>&"`]/g, '').trim().slice(0, 16);
   // ---- own progress per friend: every save key becomes friendGames.p.<friend>.<key> ----
   const pre = 'friendGames.p.' + (who.toLowerCase() || 'friend') + '.';
   const SP = Storage.prototype, g0 = SP.getItem, s0 = SP.setItem, r0 = SP.removeItem;
@@ -382,9 +383,10 @@ function renderPlot(i) {
   d.classList.toggle('wet', !!(p && p.wet && p.s < 3));
   if (!p) { d.innerHTML = ''; return; }
   const e = p.s === 0 ? '• • •' : p.s === 1 ? '🌱' : p.s === 2 ? '🌿' : CROPS[p.c].e;
-  d.innerHTML = `<span class="crop s${p.s}">${e}</span>` + (p.s < 3 && !p.wet ? '<span class="need">💧</span>' : '') + (p.s < 3 && p.wet ? `<span class="bar"><i style="width:${Math.min(100, p.t / CROPS[p.c].g * 100)}%"></i></span>` : '') + (p.s === 3 ? '<span class="need">✋</span>' : '');
+  d.innerHTML = `<span class="crop s${p.s}">${e}</span>` + (p.s < 3 && !p.wet ? '<span class="need">💧</span>' : '') + (p.s < 3 && p.wet ? `<span class="bar"><i style="width:${Math.min(100, p.t / gt(p) * 100)}%"></i></span>` : '') + (p.s === 3 ? '<span class="need">✋</span>' : '');
 }
 SAVE.plots.forEach((p, i) => renderPlot(i));
+const gt = p => SAVE.grew ? CROPS[p.c].g : 1.5;   // the very first crop grows in seconds
 function plotAction(i) { const p = SAVE.plots[i]; if (!p) return 'plant'; if (p.s === 3) return 'harvest'; if (!p.wet) return 'water'; return 'wait'; }
 function plant(i, c, quiet) {
   if (SAVE.plots[i]) return false;
@@ -564,7 +566,7 @@ function loop(now) {
   const dt = Math.min(.1, (now - last) / 1000); last = now;
   if (!document.getElementById('market').classList.contains('open')) {
     plotRedraw += dt; const redraw = plotRedraw > .25; if (redraw) plotRedraw = 0;
-    SAVE.plots.forEach((p, i) => { if (p && p.wet && p.s < 3) { p.t += dt; if (p.t >= CROPS[p.c].g) { p.s++; p.wet = false; p.t = 0; renderPlot(i); if (p.s === 3) { beep(1200, .1, 'sine', .05); dirty = true; } } else if (redraw) renderPlot(i); } });
+    SAVE.plots.forEach((p, i) => { if (p && p.wet && p.s < 3) { p.t += dt; if (p.t >= gt(p)) { p.s++; p.wet = false; p.t = 0; renderPlot(i); if (p.s === 3) { SAVE.grew = 1; beep(1200, .1, 'sine', .05); dirty = true; } } else if (redraw) renderPlot(i); } });
     animals.forEach(o => tickAnimal(o, dt)); tickVisitor(dt);
   }
   requestAnimationFrame(loop);

@@ -36,6 +36,7 @@ img.px{image-rendering:pixelated}
 @keyframes fall{to{transform:translate(24px,110vh)}}
 #top{position:relative;z-index:2;display:flex;align-items:center;gap:8px;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 4px max(10px,env(safe-area-inset-left))}
 .round{width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.9);font-size:22px;color:var(--pine);flex:none}
+#back.sure{background:var(--gold);color:#1f2a24}
 #back{width:auto;border-radius:24px;padding:0 14px;font-size:18px;font-weight:600;white-space:nowrap}
 #title{flex:1;text-align:center;font-weight:600;font-size:clamp(18px,3.4vw,28px);text-shadow:0 2px 0 rgba(0,0,0,.25)}
 #main{flex:1;position:relative;min-height:0;z-index:1}
@@ -193,6 +194,7 @@ img.photo{border-radius:50%;object-fit:cover!important;aspect-ratio:1;border:3px
 #qfr{position:absolute;bottom:22px;width:clamp(64px,14vmin,115px);transform:translateX(-50%);transition:left .6s cubic-bezier(.3,1.4,.5,1);filter:drop-shadow(0 4px 0 rgba(0,0,0,.25))}
 #qfr.hop{animation:hop .6s}
 @keyframes hop{40%{bottom:60px}}
+#qwho{width:clamp(56px,11vmin,96px);height:clamp(56px,11vmin,96px);object-fit:contain;flex:none}#qwho[hidden]{display:none}.ch img{width:clamp(70px,16vmin,130px)}.ch canvas{width:min(100%,110px)}
 #qrow{display:flex;align-items:center;gap:10px;justify-content:center}
 #qtext{font-size:clamp(24px,5vmin,40px);font-weight:600;text-align:center;line-height:1.15;margin:0}
 #choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;width:min(760px,100%)}
@@ -261,6 +263,8 @@ input{-webkit-user-select:text;user-select:text}
 @keyframes mp{0%{opacity:1}50%{opacity:.35}100%{opacity:1}}.mpulse{animation:mp 1.2s infinite}
 .mwrap{flex:none;display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;justify-content:center}
 .mleg{display:flex;flex-direction:column;gap:5px;background:#1b2421;color:#fff;border-radius:14px;padding:10px 12px;font-weight:700;font-size:15px}
+.mkeyb{display:none!important}@media (max-width:899px){.mwrap .mleg{display:none}#dmap .mkeyb{display:inline-flex!important}}.mleg.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:17px}
+.tripq{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:min(620px,100%)}.tq{background:#eef5f1;border:3px solid #cfdcd5;border-radius:22px;padding:16px 10px;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:4px;font-size:22px}.tq span{font-size:clamp(30px,8vmin,54px);line-height:1.2}.tq small{font-size:16px}
 .lg{display:flex;align-items:center;gap:8px}.lg i{display:inline-flex;width:24px;height:24px;border-radius:50%;align-items:center;justify-content:center;border:2px solid #fff;font-style:normal;font-size:13px;flex:none}
 .lg i.lroad{border-radius:4px;height:8px;border:none;background:#ffd23f}.lg i.lwx{border:none;background:none;font-size:18px}
 .mhill{fill:#b5d4a2;opacity:.8}
@@ -335,7 +339,7 @@ label.sl input{flex:1;accent-color:var(--pine)}
           <button class="g wide" data-g="drive" style="background:#2b7a4b"><span class="ic">🚗🚦</span>Road Trip to the Party<em class="age">Ages 5 to 12</em><small>Drive safely, pick up friends and beat the weather</small></button>
           <button class="g" data-g="catch" style="background:#d93b30"><span class="ic">🧺</span>Catch!<em class="age">Ages 3 to 8</em><small id="t-catch">Catch the things they love</small></button>
           <button class="g" data-g="seek" style="background:#2f8fd8"><span class="ic">⛄</span>Hide and seek<em class="age">Ages 2 to 6</em><small id="t-seek">Find the owl and the stuffed animals</small></button>
-          <button class="g" data-g="quiz" style="background:#e08a1e"><span class="ic">❓</span>Friend quiz<em class="age">Ages 4 to 8</em><small id="t-quiz">What do they love?</small></button>
+          <button class="g" data-g="quiz" style="background:#e08a1e"><span class="ic">❓</span>Friend quiz<em class="age">Ages 4 to 8</em><small id="t-quiz">How well do you know your friends?</small></button>
         </div>
         <div id="moreGames"></div>
         <button id="gear">⚙️ Grown-ups</button>
@@ -355,7 +359,7 @@ label.sl input{flex:1;accent-color:var(--pine)}
 
     <section class="screen" id="quiz">
       <div id="path"></div>
-      <div id="qrow"><h2 id="qtext"></h2><button class="round" id="qsay" aria-label="Say it again">🗣️</button></div>
+      <div id="qrow"><img id="qwho" alt="" hidden><h2 id="qtext"></h2><button class="round" id="qsay" aria-label="Say it again">🗣️</button></div>
       <div id="choices"></div>
     </section>
 
@@ -455,6 +459,12 @@ label.sl input{flex:1;accent-color:var(--pine)}
         <div class="box">
           <h3>Who it's from</h3>
           <input type="text" id="ffrom" autocomplete="off" placeholder="Mia, Theo and Nora">
+        </div>
+        <div class="box">
+          <h3>Save my setup</h3>
+          <p>Everything you added here lives only in this browser. This saves your pictures and words in one file, gift-setup.json. Passwords and game progress are left out.</p>
+          <button type="button" class="big" id="savesetup">💾 Save my setup</button>
+          <p id="savenote" role="status" style="margin:10px 0 0">Then send the file to Claude in this project.</p>
         </div>
         <div class="row">
           <button type="button" class="big" id="done">Done</button>
@@ -606,7 +616,7 @@ function load() {
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && typeof s === 'object') r.list[0] = Object.assign(clone(DEF), s); } catch (e) {}
   return r;
 }
-const APPV = 8;
+const APPV = 11;
 try { const was = localStorage.getItem('friendGames.app'), raw = localStorage.getItem(RKEY); if (raw && was !== String(APPV)) localStorage.setItem('friendGames.backup', JSON.stringify({ from: was || 'before 8', at: new Date().toISOString(), roster: raw })); localStorage.setItem('friendGames.app', String(APPV)); } catch (e) {}
 function save() { try { localStorage.setItem(RKEY, JSON.stringify(R)); } catch (e) {} }
 // Shared library: photos of the host kids (and Ruby) and the kids' drawn obstacles.
@@ -673,10 +683,18 @@ function drawKid(over) {
 }
 const PLACE = drawKid();
 const pic = () => { const h = heroOf(F); return h ? heroSrc(h) : F.pic || standIn(F); };
-// until there is a real picture, each friend's stand-in gets its own shirt color
+// until there is a real picture, each friend gets a different animal
 const SHIRT = ['#d93b30', '#2f8fd8', '#8e44c8', '#e08a1e', '#2b9a5b', '#e25d9c', '#1aa5a5', '#c9a300', '#5b6fd8', '#8a5a35', '#66757f'], STAND = new Map();
-function standIn(f) { const i = Math.max(0, R.list.indexOf(f)) % SHIRT.length; if (!STAND.has(i)) STAND.set(i, drawKid({ r: SHIRT[i] })); return STAND.get(i); }
-const isPix = () => !heroOf(F) && (!F.pic || F.style !== 'cartoon');
+const ANIMAL = ['🐥', '🐼', '🦊', '🐸', '🦁', '🐙', '🐯', '🐨', '🦄', '🐢', '🐬', '🐞', '🦋', '🦕', '🐳', '🦀', '🐝'];
+function standIn(f) {
+  const i = Math.max(0, R.list.indexOf(f)); if (STAND.has(i)) return STAND.get(i);
+  const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = 160;
+  x.fillStyle = '#fff'; x.beginPath(); x.arc(80, 80, 78, 0, 7); x.fill();
+  x.globalAlpha = 0.3; x.fillStyle = SHIRT[i % SHIRT.length]; x.fill(); x.globalAlpha = 1; x.lineWidth = 7; x.strokeStyle = SHIRT[i % SHIRT.length]; x.beginPath(); x.arc(80, 80, 75, 0, 7); x.stroke();
+  x.fillStyle = '#222'; x.font = '96px ' + EMO; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(ANIMAL[i % ANIMAL.length], 80, 87);
+  const u = c.toDataURL('image/png'); STAND.set(i, u); return u;
+}
+const isPix = () => !heroOf(F) && !!F.pic && F.style !== 'cartoon';
 function setPic(el) { el.src = pic(); el.classList.toggle('px', isPix()); }
 
 function makePic(im, o) {
@@ -728,6 +746,7 @@ const later = (f, ms) => { const g = GEN; setTimeout(() => { if (g === GEN) f();
 let stopGame = () => {};
 function stopAll() { GEN++; stopGame(); stopGame = () => {}; dq = null; $('dlg').classList.remove('on'); $('task').classList.remove('on'); if (window.speechSynthesis) speechSynthesis.cancel(); }
 function show(id, title) {
+  unsure();
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
   $('title').textContent = title || '';
   $('back').style.visibility = id === 'home' || id === 'who' ? 'hidden' : 'visible';
@@ -741,11 +760,16 @@ function goHome() {
   $('hfrom').textContent = F.from.trim() ? `From ${F.from.trim()}` : '';
   $('t-catch').textContent = `Catch the things ${nm()} loves`;
   $('t-seek').textContent = `Find ${toyName(TOYS[0])}, the stuffed animals and ${nm()}`;
-  $('t-quiz').textContent = `What does ${nm()} love?`;
+  $('t-quiz').textContent = 'How well do you know your friends?';
   $('bpw').textContent = F.lock ? '🔒 Change my password' : '🔒 Make a password'; $('bart').hidden = !LIB.openUp;
 }
 function needs(f) { const n = []; if (!f.pic) n.push('picture'); if (f.likes.length < 3) n.push('likes'); return n; }
-$('back').onclick = () => { beep(440); if ($('lib').classList.contains('on') && !guest) { openSetup(); return; } if ($('setup').classList.contains('on')) { save(); openWho(); return; } goHome(); };
+let sureT = 0;
+function unsure() { clearTimeout(sureT); if ($('back').classList.contains('sure')) { $('back').classList.remove('sure'); $('back').textContent = '🏠 Games'; } }
+$('back').onclick = () => { beep(440);
+  // a stray tap doesn't end a trip, and the trip is saved at every city
+  if ($('drive').classList.contains('on') && driveOn && TRIP && !TRIP.over && !$('back').classList.contains('sure')) { $('back').classList.add('sure'); $('back').textContent = '🏠 Tap again to leave'; say('Tap again to leave. Your trip is saved.'); clearTimeout(sureT); sureT = setTimeout(unsure, 3000); return; }
+  unsure(); if ($('lib').classList.contains('on') && !guest) { openSetup(); return; } if ($('setup').classList.contains('on')) { save(); openWho(); return; } goHome(); };
 $('ldone').onclick = () => $('back').click();
 // true once a key is used, or on a computer with a mouse
 let keyed = false;
@@ -788,7 +812,7 @@ document.addEventListener('keydown', e => {
 });
 const GAMES = { drive: startDrive, story: startStory, catch: startCatch, seek: startSeek, quiz: startQuiz };
 $('games').onclick = e => { const b = e.target.closest('.g'); if (!b) return; beep(660); start(b.dataset.g); };
-function start(g) { if ((g === 'catch' || g === 'quiz') && F.likes.length < 3) { askLikes(() => start(g)); return; } stopAll(); $('end').classList.remove('on'); current = g; GAMES[g](); }
+function start(g) { if (g === 'catch' && F.likes.length < 3) { askLikes(() => start(g)); return; } stopAll(); $('end').classList.remove('on'); current = g; GAMES[g](); }
 $('gear').onclick = $('wgear').onclick = () => { beep(520); askAdmin(openSetup); };
 
 function ending(st) {
@@ -1009,54 +1033,59 @@ function startSeek() {
 }
 
 /* ---------- game 3: quiz ---------- */
+// Questions are about the other friends, never the player, and only from what the game already knows:
+// friends with likes, the kids' van from the road trip, and faces once real pictures are added.
 function buildQ(N) {
-  const likes = shuffle([...F.likes]), dis = shuffle([...F.dislikes]);
-  const others = shuffle(LIKES.map(l => l[0]).filter(e => !F.likes.includes(e) && !F.dislikes.includes(e)));
-  const out = []; let li = 0, oi = 0, di = 0;
+  const me = nm().trim().toLowerCase(), nw = D().quizOpts - 1, low = f => (f.name || '').trim().toLowerCase();
+  const pals = shuffle(R.list.filter(f => !isSample(f) && low(f) && low(f) !== me && (f.likes || []).length >= 3).slice());
+  const out = [], bag = new Map();
+  const special = [];
+  if (!HOSTCAR.name.toLowerCase().includes(me)) special.push({ text: `Which car do ${HOSTS.who} ride in?`, a: 'van', opts: shuffle([{ k: 'van', car: HOSTCAR }].concat(shuffle([['suv', '#b3122a'], ['sedan', '#2f8fd8'], ['racer', '#2b9a5b'], ['truck', '#e08a1e']].filter(c => KINDS[c[0]])).slice(0, nw).map(([k, color]) => ({ k, car: { name: '', kind: k, color, pic: null } })))), yes: `Yes! ${HOSTS.who} ride in the white van!`, no: 'Good guess! Look for a big car with room for everybody.' });
+  const faces = HOSTKIDS.map(n => ({ n, pic: LIB.kids[n.toLowerCase()] })).concat(R.list.filter(f => f.pic && low(f)).map(f => ({ n: f.name.trim(), pic: f.pic }))).filter(f => f.pic && f.n.toLowerCase() !== me);
+  if (faces.length > nw) shuffle(faces.slice()).slice(0, 2).forEach(f => special.push({ text: `Which one is ${f.n}?`, a: f.n, opts: shuffle([f].concat(shuffle(faces.filter(q => q !== f)).slice(0, nw)).map(q => ({ k: q.n, img: q.pic }))), yes: `Yes! That's ${f.n}!`, no: `Good guess! Look again for ${f.n}.` }));
+  shuffle(special);
   for (let k = 0; k < N; k++) {
-    const nw = D().quizOpts - 1;
-    if (k % 2 === 1 && k < N - 1 && dis.length && likes.length >= nw) {
-      const a = dis[di++ % dis.length];
-      const w = shuffle([...likes]).slice(0, nw);
-      out.push({ text: `Uh oh! Which one does ${nm()} NOT like?`, a, opts: shuffle([a, ...w]) });
-    } else {
-      const a = likes[li++ % likes.length];
-      const w = Array.from({ length: nw }, () => others[oi++ % others.length]);
-      out.push({ text: `Which one does ${nm()} love?`, a, opts: shuffle([a, ...w]) });
-    }
+    if (special.length && (k % 3 === 1 || !pals.length)) { out.push(special.pop()); continue; }
+    if (!pals.length) break;
+    const f = pals[k % pals.length], n = f.name.trim(); if (!bag.has(f)) bag.set(f, shuffle(f.likes.slice()));
+    const a = bag.get(f)[Math.floor(k / pals.length) % f.likes.length], heart = e => /heart|\bblue\b|\bpink\b|\bpurple\b|\byellow\b|\bred\b/i.test(label(e));
+    const wrong = shuffle(LIKES.map(l => l[0]).filter(e => !f.likes.includes(e) && !heart(e))).slice(0, nw);
+    out.push({ who: f, text: `What does ${n} love?`, a, opts: shuffle([a, ...wrong]).map(e => ({ k: e, e, t: label(e) })), yes: `Yes! ${n} loves ${label(a)}!`, no: `Good guess! ${n} loves something else.` });
   }
   return out;
 }
 function startQuiz() {
   show('quiz', 'Friend quiz');
-  const N = D().quizN, Q = buildQ(N);
+  const Q = buildQ(D().quizN), N = Q.length;
   let i = 0, lock = false;
   const pos = k => 6 + k * 88 / N;
   $('path').innerHTML = Array.from({ length: N }, (_, k) => `<div class="stone" style="left:${pos(k)}%"></div>`).join('') + `<div id="qgoal" style="left:${pos(N)}%">🎁</div><img id="qfr" alt="" style="left:${pos(0)}%">`;
   setPic($('qfr'));
+  const read = q => say(q.opts[0].e ? `${q.text} ${q.opts.map(o => o.t).join(', or ')}?` : q.text);
   function ask() {
-    const q = Q[i];
-    $('qtext').textContent = q.text;
-    $('choices').innerHTML = q.opts.map(e => `<button class="ch" data-e="${e}"><b>${e}</b>${label(e)}</button>`).join('');
-    say(`${q.text} ${q.opts.map(label).join(', or ')}?`);
+    const q = Q[i], w = $('qwho');
+    $('qtext').textContent = q.text; w.hidden = !q.who; if (q.who) { w.src = q.who.pic || standIn(q.who); w.classList.toggle('px', !!q.who.pic && q.who.style !== 'cartoon'); }
+    $('choices').innerHTML = q.opts.map((o, n) => `<button class="ch" data-n="${n}" aria-label="${o.e ? esc(o.t) : `Picture ${n + 1}`}">${o.e ? `<b>${o.e}</b>${esc(o.t)}` : o.car ? '<canvas width="110" height="150"></canvas>' : `<img alt="" class="px" src="${o.img}">`}</button>`).join('');
+    $('choices').querySelectorAll('canvas').forEach(c => previewCar(c, q.opts[+c.parentNode.dataset.n].car));
+    read(q);
   }
-  $('qsay').onclick = () => { const q = Q[Math.min(i, N - 1)]; say(`${q.text} ${q.opts.map(label).join(', or ')}?`); };
+  $('qsay').onclick = () => read(Q[Math.min(i, N - 1)]);
   $('choices').onclick = e => {
-    const b = e.target.closest('.ch'); if (!b || b.disabled || lock) return;
-    if (b.dataset.e === Q[i].a) {
+    const b = e.target.closest('.ch'); if (!b || b.disabled || lock || i >= N) return;
+    if (Q[i].opts[+b.dataset.n].k === Q[i].a) {
       lock = true; b.classList.add('right'); beep(880, 0.2, 'triangle');
       $('path').querySelectorAll('.stone')[i].classList.add('done');
       i++;
       const fr = $('qfr'); fr.style.left = pos(i) + '%'; fr.classList.remove('hop'); void fr.offsetWidth; fr.classList.add('hop');
       const q = Q[i - 1];
-      say(q.text.includes('NOT') ? `Yes! ${nm()} doesn't like ${label(q.a)}!` : `Yes! ${nm()} loves ${label(q.a)}!`);
+      say(q.yes);
       later(() => {
         lock = false;
         if (i >= N) { $('qgoal').textContent = '🎉'; tune([523, 659, 784, 1047]); later(() => ending(N * 2), 900); }
         else ask();
       }, 1700);
     } else {
-      b.classList.add('wrong'); b.disabled = true; beep(220, 0.2, 'square'); say('So close! Try again.');
+      b.classList.add('wrong'); b.disabled = true; beep(330, 0.15); say(Q[i].no);
     }
   };
   ask();
@@ -1594,7 +1623,7 @@ function openGarage() {
     if (x) { const gone = nb + +x.dataset.x, sel = F.carSel | 0; F.cars.splice(+x.dataset.x, 1); F.carSel = sel === gone ? 0 : sel > gone ? sel - 1 : sel; if ((F.carSel | 0) >= allCars().length) F.carSel = 0; save(); beep(330); openGarage(); return; }
     if (e.target.closest('#gadd')) { beep(600); addCarForm(); return; }
     const b = e.target.closest('.gpick[data-i]'); if (!b) return;
-    F.carSel = +b.dataset.i; save(); beep(760, 0.15, 'triangle'); closePanel(); startTrip(allCars()[F.carSel]);
+    F.carSel = +b.dataset.i; save(); beep(760, 0.15, 'triangle'); askLength(allCars()[F.carSel]);
   };
 }
 function addCarForm(edit) {
@@ -1704,12 +1733,12 @@ const CITIES = [['San Jose', 56, 92], ['Fremont', 40, 76], ['Oakland', 24, 42], 
 const FWYS = [[0, 1, ['880'], 0.8], [1, 9, ['880'], 0.7, '', -1], [9, 2, ['880'], 0.7], [1, 5, ['680'], 0.8], [9, 5, ['580'], 0.6], [2, 3, ['260'], 0.5, 'Tube'], [5, 6, ['580'], 1], [6, 10, ['205'], 0.8], [10, 4, ['5'], 1.1], [10, 11, ['99'], 0.6], [11, 4, ['99'], 0.7], [4, 8, ['99'], 0.6, '', -1], [2, 7, ['80'], 0.9], [7, 8, ['80'], 1.4], [12, 2, ['80'], 0.7, '', -1], [12, 13, ['101'], 0.8], [13, 9, ['92'], 0.7], [13, 0, ['101'], 1, '', -1]];
 const fwName = e => { const n = e.fw[0]; return (n === '101' ? 'US-' : n === '99' || n === '260' || n === '92' ? 'Highway ' : 'I-') + n; };
 const isEV = car => !!car && (car.ev || /electric/i.test(car.name || ''));
-function addMissions(m, car, prefer) {
+function addMissions(m, car, prefer, count) {
   const ms = [{ e: '🎁', name: 'get a gift at the toy store', say: 'You picked up a gift for the party!' }, { e: '🥪', name: 'pick up lunch', say: 'Lunch to go! Sandwiches for everyone.' },
     isEV(car) ? { e: '🔌', name: 'charge the car', say: 'Plugged in and charged up! The battery is full.' } : { e: '⛽', name: 'get gas', say: 'Tank filled up! Ready to roll.' }];
   const used = new Set([m.start, m.party].concat(m.stops.map(st => st.node)));
   const free = shuffle(prefer.filter(id => !used.has(id))).concat(shuffle(m.nodes.map(n => n.id).filter(id => !used.has(id) && !prefer.includes(id))));
-  ms.forEach((mi, i) => { if (free[i] != null) m.stops.push(Object.assign({ node: free[i], got: false, mission: true }, mi)); });
+  ms.slice(0, count || 3).forEach((mi, i) => { if (free[i] != null) m.stops.push(Object.assign({ node: free[i], got: false, mission: true }, mi)); });
   return m;
 }
 // how many roads away each city is
@@ -1718,14 +1747,16 @@ function hops(edges, from) {
   while (q.length) { const n = q.shift(); edges.forEach(e => { const o = e.a === n ? e.b : e.b === n ? e.a : null; if (o != null && !(o in d)) { d[o] = d[n] + 1; q.push(o); } }); }
   return d;
 }
-function makeBayMap(riders, car) {
+function makeBayMap(riders, car, short) {
   const nodes = CITIES.map(([town, x, y], i) => ({ id: i, x, y, town, fam: null, junc: true }));
   const edges = FWYS.map(([a, b, fw, len, nm, side]) => ({ a, b, fw, len, nm, side: side || 1, wx: rnd(['clear', 'rain', 'wind', 'snow', 'wind']), rider: null }));
-  const start = rnd(nodes).id, far = hops(edges, start), small = tier() === 0;
-  const party = rnd(nodes.filter(n => far[n.id] >= 2 && far[n.id] <= (small ? 2 : 4))).id;
+  const start = rnd(nodes).id, far = hops(edges, start), small = tier() === 0, near = small ? 2 : 3;
+  const party = rnd(nodes.filter(n => short ? far[n.id] === near : far[n.id] >= 2 && far[n.id] <= (small ? 2 : 4))).id;
+  // a short trip puts the friends and the errand on one quickest way to the party
+  const way = [], mid = []; if (short) for (let at = party; at !== start;) { const e = rnd(edges.filter(q => (q.a === at && far[q.b] === far[at] - 1) || (q.b === at && far[q.a] === far[at] - 1))); way.unshift(e); at = e.a === at ? e.b : e.a; if (at !== start) mid.unshift(at); }
   nodes[party].fam = HOSTS;
   const mine = nm().toLowerCase(), houses = shuffle(HOUSES.filter(h => !h.kids.some(k => k.toLowerCase() === mine)));
-  const empty = shuffle(nodes.filter(n => n.id !== start && n.id !== party));
+  const off = nodes.filter(n => n.id !== start && n.id !== party && !mid.includes(n.id)), empty = (mid.length > 1 ? [nodes[mid[1]]] : []).concat(shuffle(off)); if (short) houses.length = Math.min(houses.length, 2);
   const stops = houses.map((h, i) => { const n = empty[i]; n.fam = h; return { node: n.id, got: false, e: '🏡', name: `${h.who}'s house`, say: `You waved hi to ${h.who}! ${h.car.name} is in the driveway. Merry Christmas!` }; });
   nodes.forEach(n => { n.junc = !n.fam && n.id !== start; });
   edges.forEach(e => {
@@ -1736,26 +1767,51 @@ function makeBayMap(riders, car) {
   });
   const cand = shuffle(edges.filter(e => e.a !== start && e.b !== start && (!small || Math.max(far[e.a], far[e.b]) <= 2)));
   const rest = shuffle(edges.filter(e => !cand.includes(e)));
-  riders.forEach((k, i) => { cand.concat(rest)[i].rider = k; });
-  const free = shuffle(nodes.filter(n => n.junc).map(n => n.id));
-  shuffle(SURPRISES.slice()).slice(0, 2).forEach((st, i) => stops.push(Object.assign({ node: free[i], got: false }, st)));
-  return addMissions({ nodes, edges, start, party, stops }, car, free);
+  const spots = short ? way.slice(-riders.length) : cand.concat(rest); riders.forEach((k, i) => { spots[i].rider = k; });
+  const free = shuffle(nodes.filter(n => n.junc && n.id !== mid[0]).map(n => n.id));
+  shuffle(SURPRISES.slice()).slice(0, short ? 1 : 2).forEach((st, i) => stops.push(Object.assign({ node: free[i], got: false }, st)));
+  return addMissions({ nodes, edges, start, party, stops }, car, short ? [mid[0]] : free, short ? 1 : 3);
 }
 function shield(n, x, y) {
   const st = /^(99|260|92|101)$/.test(n), w = n.length > 2 ? 7 : 5.6;
   return st ? `<g><rect x="${x - w / 2}" y="${y - 2.6}" width="${w}" height="5.2" rx="1.4" fill="#fff" stroke="#2c6e2f" stroke-width=".5"/><text x="${x}" y="${y + 1.2}" class="mshd" fill="#1d3b1e">${n}</text></g>`
     : `<g><path d="M${x - w / 2} ${y - 2.6} h${w} v2.6 q0 2.8 -${w / 2} 3.6 q-${w / 2} -.8 -${w / 2} -3.6z" fill="#1f4fa8" stroke="#fff" stroke-width=".4"/><rect x="${x - w / 2}" y="${y - 2.6}" width="${w}" height="1.3" fill="#c8262c"/><text x="${x}" y="${y + 1.5}" class="mshd" fill="#fff">${n}</text></g>`;
 }
-function startTrip(car) {
+function startTrip(car, short) {
   roboSaid = false;
-  const riders = (tier() === 0 ? ['friend', 'mia'] : ['friend', 'mia', 'theo', 'nora']).filter(k => k === 'friend' || SPK[k].n().toLowerCase() !== nm().toLowerCase());
+  // the player is driving, so they are never on the pick-up list
+  const riders = ['mia', 'theo', 'nora'].filter(k => SPK[k].n().toLowerCase() !== nm().trim().toLowerCase()).slice(0, tier() === 0 ? 1 : short ? 2 : 3);
   const bud = grab('side', 'drive');
-  TRIP = { car, bud, riders, map: makeBayMap(riders, car), at: null, got: [], stars: 0, bumps: 0, tickets: 0, bells: 0, legs: 0, last: null };
+  TRIP = { car, bud, riders, short: !!short, map: makeBayMap(riders, car, short), at: null, got: [], stars: 0, bumps: 0, tickets: 0, bells: 0, legs: 0, last: null };
+  TRIP.at = TRIP.map.start;
+  openRoad(); showMap(true);
+}
+// The trip is saved with the friend at every city, so Home or a closed tab never loses it.
+function saveTrip() { const T = TRIP; F.trip = JSON.parse(JSON.stringify(Object.assign({}, T, { car: null, carN: T.car.name || '', carK: T.car.kind, bud: T.bud ? T.bud.id : null, last: null, late: '', rv: RVER }))); save(); }
+function goodTrip() { const s = F.trip; return s && s.rv === RVER && s.map && Array.isArray(s.map.nodes) && s.map.nodes[s.at] && Array.isArray(s.riders) && s.riders.every(k => SPK[k]) ? s : null; }
+function resumeTrip() {
+  const s = JSON.parse(JSON.stringify(goodTrip())), cars = allCars();
+  s.car = cars.find(c => (c.name || '') === s.carN && c.kind === s.carK) || cars[F.carSel | 0] || cars[0]; s.bud = s.bud ? assetOf(s.bud) || null : null;
+  roboSaid = false; TRIP = s; openRoad(); showMap(false);
+}
+function openRoad() {
   show('drive', 'Road Trip'); driveOn = true;
   stopGame = () => { segStop(); segStop = () => {}; driveOn = false; $('dmap').classList.remove('on'); };
-  TRIP.at = TRIP.map.start;
   seatsHud();
-  showMap(true);
+}
+function askTrip() {
+  const s = goodTrip(); if (!s) { delete F.trip; openGarage(); return; }
+  const n = s.got.length, w = s.map.nodes[s.at].town;
+  openPanel('Keep going on your trip?'); say(`You stopped in ${w}. Do you want to keep going, or start a new trip?`);
+  $('tbody').innerHTML = `<div class="tripq"><button type="button" class="tq" id="tgo"><span>🚗</span><b>Keep going</b><small>You're in ${esc(w)}${n ? ` with ${s.got.map(RNM).join(' and ')}` : ''}</small></button><button type="button" class="tq" id="tnew"><span>🗺️</span><b>New trip</b><small>Start over with a new map</small></button></div>`;
+  $('tgo').onclick = () => { beep(760, 0.15, 'triangle'); closePanel(); resumeTrip(); };
+  $('tnew').onclick = () => { beep(600); openGarage(); };
+}
+function askLength(car) {
+  openPanel('How long is your trip?'); say('A short trip, or a long trip?');
+  $('tbody').innerHTML = `<div class="tripq"><button type="button" class="tq" id="tshort"><span>🚗🎄</span><b>Short trip</b><small>About 3 roads</small></button><button type="button" class="tq" id="tlong"><span>🚗🏡🎁🎄</span><b>Long trip</b><small>More friends, houses and errands</small></button></div>`;
+  $('tshort').onclick = () => { beep(760, 0.15, 'triangle'); closePanel(); startTrip(car, true); };
+  $('tlong').onclick = () => { beep(760, 0.15, 'triangle'); closePanel(); startTrip(car, false); };
 }
 function seatsHud() {
   const T = TRIP;
@@ -1842,8 +1898,8 @@ function showMap(first) {
   let msg;
   const stopsHere = (m.stops || []).filter(st => st.node === T.at && !st.got);
   const mis = (m.stops || []).filter(st => st.mission);
-  const misTxt = mis.length ? ` Errands: ${mis.map(st => st.name).join(', ').replace(/, ([^,]*)$/, ' and $1')}.` : '';
-  const greet = `Road trip! Visit your friends' houses to see their cars, pick up ${waiting.map(RNM).join(', ')} on the roads, then drive to the Christmas party in ${m.nodes[m.party].town}.${misTxt} Tap a road to drive it.`;
+  const names = waiting.map(RNM).join(', ').replace(/, ([^,]*)$/, ' and $1');
+  const greet = `Pick up ${names}, then drive to the party in ${m.nodes[m.party].town}! Tap a yellow road.`;
   let stopMsg = '';
   if (T.late) { stopMsg += T.late + ' '; T.late = ''; }
   if (stopsHere.length) { stopsHere.forEach(st => { st.got = true; T.stars++; stopMsg += `${st.say} ⭐ `; }); seatsHud(); tune([659, 880, 1047]); }
@@ -1852,13 +1908,15 @@ function showMap(first) {
   else if (first) msg = greet;
   else msg = waiting.length ? `Pick your next road. ${waiting.length} ${waiting.length > 1 ? 'friends are' : 'friend is'} still waiting.` : 'Everyone is in the car! Now find the road to the Christmas tree.';
   const btns = mine.map(e => { const o = e.a === T.at ? e.b : e.a, ar = dirOf(here, m.nodes[o])[0], r = riderAt(e); return `<button class="btn mgo" data-e="${m.edges.indexOf(e)}">${ar} ${fwName(e)} to ${esc(m.nodes[o].town)} ${WXI[e.wx]}${r ? ' 🙋' : ''}${o === m.party ? ' 🎄' : ''}</button>`; }).join('');
-  $('dmap').innerHTML = `<p class="mmsg"></p>${mis.length ? `<p class="mmis">Errands: ${mis.map(st => `${st.e}${st.got ? '✅' : '⬜'}`).join('  ')}</p>` : ''}${svg}<div class="row">${btns}${atParty ? '<button class="big" id="mparty">Start the party anyway 🎉</button>' : ''}<button class="btn lt mcards" id="mcards">📮 Postcards ${ALLPLACES.filter(hasCard).length}/${ALLPLACES.length}</button></div>`;
+  $('dmap').innerHTML = `<p class="mmsg"></p>${mis.length ? `<p class="mmis">Errands: ${mis.map(st => `${st.e}${st.got ? '✅' : '⬜'}`).join('  ')}</p>` : ''}${svg}<div class="row">${btns}${atParty ? '<button class="big" id="mparty">Start the party anyway 🎉</button>' : ''}<button class="btn lt mkeyb" id="mkey">❓ Map key</button><button class="btn lt mcards" id="mcards">📮 Postcards ${ALLPLACES.filter(hasCard).length}/${ALLPLACES.length}</button></div>`;
   msg = stopMsg + msg;
   $('dmap').querySelector('.mmsg').textContent = msg;
   $('dmap').classList.add('on');
   $('dwx').textContent = '🗺️ Map'; $('dbar').style.width = '0%';
   say(msg);
+  saveTrip();
   $('dmap').onclick = ev => {
+    if (ev.target.closest('#mkey')) { beep(600); const k = $('dmap').querySelector('.mleg').innerHTML; openPanel('Map key'); $('tbody').innerHTML = `<div class="mleg two">${k}</div>`; return; }
     if (ev.target.closest('#mcards')) { beep(600); openCards(); return; }
     if (ev.target.closest('#mparty')) { beep(700); $('dmap').classList.remove('on'); finishTrip(); return; }
     const t = ev.target.closest('[data-e]'); if (!t) return;
@@ -1889,7 +1947,7 @@ window.addEventListener('keydown', ev => {
   } else if ((ev.key === 'Enter' || ev.key === ' ') && $('mparty')) { ev.preventDefault(); $('mparty').click(); }
 });
 function finishTrip() {
-  const T = TRIP; segStop(); segStop = () => {};
+  const T = TRIP; segStop(); segStop = () => {}; T.over = true; delete F.trip; save();
   if (T.bumps === 0) T.stars += 2;
   const mis = (T.map.stops || []).filter(st => st.mission), done = mis.filter(st => st.got).length;
   if (mis.length && done === mis.length) T.stars += 2;
@@ -2293,7 +2351,7 @@ function runSeg(edge) {
   requestAnimationFrame(t => { last = t; frame(t); });
   say(rider ? `${RNM(rider)} is waiting on this road! ${wsay}` : wsay);
 }
-function startDrive() { show('drive', 'Road Trip'); driveOn = false; $('dmap').classList.remove('on'); $('dcv').getContext('2d').clearRect(0, 0, 9999, 9999); openGarage(); }
+function startDrive() { show('drive', 'Road Trip'); driveOn = false; $('dmap').classList.remove('on'); $('dcv').getContext('2d').clearRect(0, 0, 9999, 9999); askTrip(); }
 
 /* ---------- picture library ---------- */
 // Every game takes its characters and things from here. Each kind has stand-ins until a grown-up adds a picture.
@@ -2531,7 +2589,7 @@ const isSample = f => (f.name || '') === 'Sam' && !f.pic && !f.played && JSON.st
 function openWho() {
   stopAll(); $('end').classList.remove('on'); current = null; show('who', "Who's playing?");
   $('wgrid').innerHTML = R.list.map((f, i) => isSample(f) || !(f.name || '').trim() ? '' : `<button type="button" class="wc" data-i="${i}"><img alt=""><b></b>${f.lock ? '<span class="lk">🔒</span>' : ''}</button>`).join('') + '<button type="button" class="wc" data-new="1"><span class="plus">➕</span><b>Someone new</b></button>';
-  $('wgrid').querySelectorAll('[data-i]').forEach(b => { const f = R.list[+b.dataset.i], im = b.querySelector('img'); b.querySelector('b').textContent = f.name.trim(); const h = f.hero && assetOf(f.hero); im.src = h ? heroSrc(h) : f.pic || standIn(f); im.classList.toggle('px', !h && (!f.pic || f.style !== 'cartoon')); });
+  $('wgrid').querySelectorAll('[data-i]').forEach(b => { const f = R.list[+b.dataset.i], im = b.querySelector('img'); b.querySelector('b').textContent = f.name.trim(); const h = f.hero && assetOf(f.hero); im.src = h ? heroSrc(h) : f.pic || standIn(f); im.classList.toggle('px', !h && !!f.pic && f.style !== 'cartoon'); });
   say("Who's playing? Tap your picture.");
 }
 $('wgrid').onclick = e => {
@@ -2572,7 +2630,7 @@ function heroSrc(a) {
 const heroOf = f => { const a = f.hero && assetOf(f.hero); return a && a.cat === 'hero' && !a.off ? a : null; };
 function playAs() {
   openPanel('Who do you want to be?'); say('Who do you want to be? Be yourself, or pick a character.');
-  $('tbody').innerHTML = `<div class="agrid" id="pas"><button type="button" class="acard${heroOf(F) ? '' : ' sel'}" data-h=""><img class="me${!F.pic || F.style !== 'cartoon' ? ' px' : ''}" alt="" src="${F.pic || standIn(F)}"><b>Me!</b></button>${allA().filter(a => a.cat === 'hero' && !a.off).map(a => `<button type="button" class="acard${F.hero === a.id ? ' sel' : ''}" data-h="${esc(a.id)}">${asCanvas(a)}<b>${esc(a.n)}</b></button>`).join('')}</div>`;
+  $('tbody').innerHTML = `<div class="agrid" id="pas"><button type="button" class="acard${heroOf(F) ? '' : ' sel'}" data-h=""><img class="me${F.pic && F.style !== 'cartoon' ? ' px' : ''}" alt="" src="${F.pic || standIn(F)}"><b>Me!</b></button>${allA().filter(a => a.cat === 'hero' && !a.off).map(a => `<button type="button" class="acard${F.hero === a.id ? ' sel' : ''}" data-h="${esc(a.id)}">${asCanvas(a)}<b>${esc(a.n)}</b></button>`).join('')}</div>`;
   $('pas').onclick = e => { const b = e.target.closest('[data-h]'); if (!b) return; F.hero = b.dataset.h || null; save(); tune([659, 880]); closePanel(); goHome(); };
 }
 $('hbtns').onclick = e => { const b = e.target.closest('button'); if (!b) return; beep(560); if (b.id === 'bwho') openWho(); else if (b.id === 'bas') playAs(); else if (b.id === 'bpw') makeMyPw(goHome); else if (b.id === 'bart') openLib(true); };
@@ -2586,13 +2644,13 @@ function chips() {
   $('dc').textContent = `· ${F.dislikes.length} picked`;
 }
 function picUI() {
-  $('ppic').src = F.pic || standIn(F); $('ppic').classList.toggle('px', !F.pic || F.style !== 'cartoon');
+  $('ppic').src = F.pic || standIn(F); $('ppic').classList.toggle('px', !!F.pic && F.style !== 'cartoon');
   const st = F.pic ? F.style : 'pixel';
   $('styles').querySelectorAll('.btn').forEach(b => b.classList.toggle('sel', b.dataset.s === (srcImg ? opt.style : st)));
   ['zoom', 'mx', 'my'].forEach(k => { $(k).value = opt[k]; $(k).disabled = !srcImg; });
 }
 function openSetup() {
-  stopAll(); current = null;
+  stopAll(); current = null; try { const q = saver(); if (q && q.catch) q.catch(() => {}); } catch (e) {}
   show('setup', 'Grown-ups');
   $('openup').checked = !!LIB.openUp; $('fpw').hidden = !F.lock; $('fpwnote').textContent = F.lock ? `${nm()} has a password.` : ''; $('admnote').textContent = '';
   $('fname').value = F.name; $('ffrom').value = F.from;
@@ -2683,6 +2741,25 @@ $('ages').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; 
 $('ffrom').oninput = () => { F.from = $('ffrom').value; save(); };
 [1, 2, 3].forEach(n => { $('m' + n).oninput = () => { F.mem[n - 1] = $('m' + n).value; save(); }; });
 $('done').onclick = () => { beep(660); save(); openWho(); };
+// Only these fields leave the browser: no passwords, stars, cars, trips or backups.
+function setupFile() {
+  const only = (o, ks) => ks.reduce((n, k) => { if (o[k] !== undefined) n[k] = o[k]; return n; }, {});
+  const toys = {}; Object.keys(LIB.toys || {}).forEach(k => { toys[k] = only(LIB.toys[k] || {}, ['name', 'pic']); });
+  return JSON.stringify({ v: 1, friends: R.list.filter(f => !isSample(f) && (f.name || '').trim()).map(f => only(f, ['name', 'age', 'pic', 'style', 'likes', 'dislikes', 'mem', 'from'])),
+    kids: Object.assign({}, LIB.kids), toys, assets: LIB.assets.map(a => only(a, ['id', 'cat', 'n', 'e', 'pic', 'move', 'at', 'size', 'off'])) });
+}
+const saver = () => window.claude && window.claude.use ? window.claude.use('downloads') : null; // inside Claude, files are saved through Claude
+$('savesetup').onclick = async () => {
+  const note = t => { $('savenote').textContent = t; }, filename = 'gift-setup.json', data = setupFile(); beep(660);
+  const sent = 'Saved as gift-setup.json. Now send the file to Claude in this project.', cant = "This app can't save files. Open the game in a web browser on a computer and try again there. Your setup has to be in that same browser.";
+  try {
+    if (window.claude) {
+      note('Getting the file ready...'); const d = await saver(); if (!d) { note(cant); return; }
+      await d.save({ filename, data }); note(sent); return;
+    }
+    const a = document.createElement('a'), url = URL.createObjectURL(new Blob([data], { type: 'application/json' })); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); note(sent);
+  } catch (e) { note(e && e.code === 'declined' ? 'The file was not saved. Tap the button to try again.' : e && e.code === 'rate_limited' ? 'Wait a moment, then tap the button again.' : cant); }
+};
 $('golib').onclick = () => { beep(660); save(); openLib(); };
 $('openup').onchange = () => { LIB.openUp = $('openup').checked; saveLib(); beep(600); };
 $('newadm').onclick = () => askPw({ title: 'New admin password', text: 'Write it down somewhere safe.', make: true, min: 4, ok: pw => { LIB.admin = Object.assign({ v: ADMINV }, newLock(pw)); saveLib(); $('admnote').textContent = 'The admin password is changed.'; } });
@@ -2699,10 +2776,10 @@ const boot = d => { useR(d && d.R ? d.R : load()); openWho(); };
 if (HOT && HOT.ready) HOT.ready(boot); else boot((HOT && HOT.data) || {});
 })();
 </script>
-<script src="games.js?v=80a610e420" defer></script>
+<script src="games.js?v=8bb6e9a789" defer></script>
 <script>
 (function () { // a newer version is out: load it, but never in the middle of a game
-  var V = '80a610e420', busy = false;
+  var V = '8bb6e9a789', busy = false;
   function look() {
     var s = document.querySelector('.screen.on'); if (busy || document.hidden || (s && s.id !== 'home' && s.id !== 'who')) return; busy = true;
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {

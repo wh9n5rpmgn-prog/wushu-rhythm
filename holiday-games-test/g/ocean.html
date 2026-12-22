@@ -8,7 +8,8 @@
   let P = null; try { P = parent !== window && parent.FG ? parent : null; } catch (e) {}
   const FG = P && P.FG;
   const who = (() => { try { return String(FG.nm() || '').trim(); } catch (e) { return ''; } })();
-  window.FRIEND = who;
+  // Any name can be typed in, and games put it into their HTML: drop the characters that could become markup, and keep it short enough to fit.
+  window.FRIEND = who.replace(/[<>&"`]/g, '').trim().slice(0, 16);
   // ---- own progress per friend: every save key becomes friendGames.p.<friend>.<key> ----
   const pre = 'friendGames.p.' + (who.toLowerCase() || 'friend') + '.';
   const SP = Storage.prototype, g0 = SP.getItem, s0 = SP.setItem, r0 = SP.removeItem;
@@ -583,7 +584,7 @@ updateCount();
 // ================= discovery card =================
 let cardCb = null;
 function showCard(c, isNew) {
-  paused = true; touching = false; $('cardName').textContent = c.name; $('cardFact').textContent = c.fact; $('cardNew').style.display = isNew ? 'block' : 'none';
+  paused = true; touching = false; $('talk').style.display = 'none'; talkT = 0; $('cardName').textContent = c.name; $('cardFact').textContent = c.fact; $('cardNew').style.display = isNew ? 'block' : 'none';
   $('cardOk').textContent = isNew ? 'Add to album ✓' : 'OK';
   const cc = $('cardCv').getContext('2d'); let t0 = performance.now();
   $('card').style.display = 'flex';
