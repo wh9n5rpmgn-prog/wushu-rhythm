@@ -22,6 +22,8 @@
 #title .mgKeys{font-size:15px;font-weight:400;margin-left:14px;opacity:.9}
 #back.sure{background:var(--gold);color:#1f2a24}
 #mgToast{position:absolute;left:50%;top:70px;transform:translateX(-50%);z-index:30;background:#fff;color:#1f2a24;border-radius:20px;padding:10px 20px;font-weight:600;font-size:20px;box-shadow:0 6px 0 rgba(0,0,0,.2);display:none;text-align:center;max-width:90%}
+#moreGames .mrow.best{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:620px){#moreGames .mrow.best{grid-template-columns:repeat(2,minmax(0,1fr))}#moreGames .mrow:not(.best) small{display:none}#moreGames .g{padding:9px 6px 11px}#moreGames .g .ic{font-size:38px}}
 @media (max-width:400px){#moreGames .mrow{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
 /* phones held sideways: the game gets the whole screen and Home floats at the top */
 @media (max-height:500px){
@@ -33,14 +35,21 @@
   document.head.appendChild(css);
 
   // ---- cards ----
-  let band = 'all';
+  // Four good first games per level (4 and under, 5 to 7, 8 and up); the level is the player's own, as set in the grown-up screens.
+  const BEST = [['toybox', 'art', 'story', 'band'], ['dino', 'robot', 'art', 'brickracer'], ['brickracer', 'drawtrack', 'tactics', 'detective']];
+  const level = () => { const a = +(FG.F && FG.F.age); return !a ? 1 : a <= 4 ? 0 : a >= 8 ? 2 : 1; };
+  const card = g => `<button class="g" data-mg="${g.id}" style="background:${g.bg}"><span class="ic">${g.e}</span>${g.t}<em class="age">Ages ${g.age}</em><small>${g.d}</small></button>`;
+  let band = 'all', shown = -1;
   const BANDS = [['all', 'All ages'], ['2-4', '2 to 4'], ['5-7', '5 to 7'], ['8-12', '8 to 12']];
   const fits = g => { if (band === 'all') return true; const [a, b] = band.split('-').map(Number), [x, y] = g.age.split(' to ').map(Number); return Math.min(b, y) - Math.max(a, x) >= 1; };
   function draw() {
-    box.innerHTML = '<h2>More games</h2><div id="mgAge" aria-label="Pick an age">' + BANDS.map(b => `<button class="${b[0] === band ? 'sel' : ''}" aria-pressed="${b[0] === band}" data-b="${b[0]}">${b[1]}</button>`).join('') + '</div>' +
-      SHELVES.map(([id, name]) => { const l = GAMES.filter(g => g.shelf === id && fits(g)); return l.length ? `<h3>${name}</h3><div class="mrow">` + l.map(g => `<button class="g" data-mg="${g.id}" style="background:${g.bg}"><span class="ic">${g.e}</span>${g.t}<em class="age">Ages ${g.age}</em><small>${g.d}</small></button>`).join('') + '</div>' : ''; }).join('');
+    shown = level(); const best = band === 'all' ? BEST[shown].map(id => GAMES.find(g => g.id === id)).filter(Boolean) : [];
+    box.innerHTML = '<h2>More games</h2>' + (best.length ? '<h3>⭐ Best for you</h3><div class="mrow best">' + best.map(card).join('') + '</div>' : '') + '<div id="mgAge" aria-label="Pick an age">' + BANDS.map(b => `<button class="${b[0] === band ? 'sel' : ''}" aria-pressed="${b[0] === band}" data-b="${b[0]}">${b[1]}</button>`).join('') + '</div>' +
+      SHELVES.map(([id, name]) => { const l = GAMES.filter(g => g.shelf === id && fits(g) && !best.includes(g)); return l.length ? `<h3>${name}</h3><div class="mrow">` + l.map(card).join('') + '</div>' : ''; }).join('');
   }
   draw();
+  // a new player may be at another level: redraw when home comes back
+  new MutationObserver(() => { if (document.getElementById('home').classList.contains('on') && (shown !== level() || band !== 'all') && !cur) { band = 'all'; draw(); } }).observe(document.getElementById('home'), { attributes: true, attributeFilter: ['class'] });
   box.addEventListener('click', e => {
     const a = e.target.closest('[data-b]'); if (a) { band = a.dataset.b; FG.beep(600); draw(); const s = box.querySelector(`[data-b="${band}"]`); if (s) s.focus({ preventScroll: true }); return; }
     const c = e.target.closest('[data-mg]'); if (c) { FG.beep(660); open(c.dataset.mg); }
@@ -58,7 +67,7 @@
     const home = document.getElementById('home'); scroll = home.scrollTop;
     FG.stopAll(); cur = g;
     const s = stars(); s.jar = s.jar || {}; s.now = ['me']; stars0 = s.jar.me || 0; try { localStorage.setItem(starKey(), JSON.stringify(s)); } catch (e) {}
-    frame = document.createElement('iframe'); frame.title = g.t; frame.allow = 'autoplay; fullscreen'; frame.src = 'g/' + id + '.html?v=e23b44543f';
+    frame = document.createElement('iframe'); frame.title = g.t; frame.allow = 'autoplay; fullscreen'; frame.src = 'g/' + id + '.html?v=01c818d2cc';
     frame.onload = () => { try { frame.contentWindow.focus(); } catch (e) {} };
     scr.replaceChildren(frame); app.classList.add('mini'); app.classList.toggle('side', !!g.side); FG.show('mini', g.t); label = back.textContent; FG.say(g.t);
     if (matchMedia('(hover:hover) and (pointer:fine)').matches) { const k = document.createElement('span'); k.className = 'mgKeys'; k.textContent = '⌨️ ' + g.keys; document.getElementById('title').append(k); }
