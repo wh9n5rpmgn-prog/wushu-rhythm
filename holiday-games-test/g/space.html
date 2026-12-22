@@ -8,8 +8,7 @@
   let P = null; try { P = parent !== window && parent.FG ? parent : null; } catch (e) {}
   const FG = P && P.FG;
   const who = (() => { try { return String(FG.nm() || '').trim(); } catch (e) { return ''; } })();
-  // Any name can be typed in, and games put it into their HTML: drop the characters that could become markup, and keep it short enough to fit.
-  window.FRIEND = who.replace(/[<>&"`]/g, '').trim().slice(0, 16);
+  window.FRIEND = who;
   // ---- own progress per friend: every save key becomes friendGames.p.<friend>.<key> ----
   const pre = 'friendGames.p.' + (who.toLowerCase() || 'friend') + '.';
   const SP = Storage.prototype, g0 = SP.getItem, s0 = SP.setItem, r0 = SP.removeItem;
@@ -237,7 +236,7 @@ button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparen
 #mc{position:fixed;left:50%;top:calc(max(8px,env(safe-area-inset-top)) + 58px);transform:translate(-50%,0);z-index:8;background:#fff;color:#232a4d;border-radius:16px;padding:8px 14px;font-size:clamp(15px,3vmin,20px);max-width:min(92vw,620px);box-shadow:0 6px 0 rgba(0,0,0,.3);display:none;align-items:center;gap:8px;pointer-events:none}
 #mc.show{display:flex;animation:pop .3s}
 </style>
-<style>@media (min-height:501px){#mute,#muteBtn,#muteBtn2,#soundBtn{display:none!important}}#mc{width:max-content;pointer-events:none;top:6px;left:calc(50% + 22px);max-width:calc(100vw - 156px);padding:6px 12px;font-size:15px;line-height:1.2}@media (max-height:480px){#mc{left:128px;transform:none;max-width:min(270px,34vw);font-size:13px}#mc span:first-child{display:none}}</style>
+<style>@media (min-height:501px){#mute,#muteBtn,#muteBtn2,#soundBtn{display:none!important}}</style>
 </head>
 <body>
 <div id="app">
