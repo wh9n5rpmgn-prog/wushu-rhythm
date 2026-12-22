@@ -169,7 +169,7 @@ button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparen
   </div>
 </div>
 <script>
-{
+(() => {
 const KEY = 'melodyBandSave';
 let SAVE = {}; try { SAVE = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
 SAVE.songs = SAVE.songs || [null, null, null]; SAVE.best = SAVE.best || 0;
@@ -347,7 +347,7 @@ function tab(which) {
 document.getElementById('tMake').onclick = () => { tab('make'); say('Make music'); };
 document.getElementById('tEcho').onclick = () => { tab('echo'); say('Copy the song. Melody sings, then you copy her!'); };
 window.__mb = { tab, start, stop };
-}
+})();
 </script>
 </body>
 </html>

@@ -126,7 +126,7 @@ canvas{display:block;width:100%;height:100%}
 <button id="back" class="corner" aria-label="Toy box">🧸</button>
 <button id="mute" class="corner" aria-label="Sound">🔊</button>
 <script>
-{
+(() => {
 const cv = document.getElementById('c'), g = cv.getContext('2d');
 let W = 0, H = 0, DPR = 1, U = 1, GY = 0;
 function fit() { DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; g.setTransform(DPR, 0, 0, DPR, 0, 0); U = Math.min(W, H) * 0.0019 + 0.3; GY = H * 0.42; if (toy && toy.layout) toy.layout(); }
@@ -545,7 +545,7 @@ let last = performance.now();
 function loop(now) { const dt = Math.min(.05, (now - last) / 1000); last = now; busy -= dt; requestAnimationFrame(loop); if (toy) { toy.update(dt); stepFx(dt); toy.draw(now / 1000); drawFx(); } }
 requestAnimationFrame(loop);
 window.__toy = { start, toMenu, TOYS };   // for testing
-}
+})();
 </script>
 </body>
 </html>

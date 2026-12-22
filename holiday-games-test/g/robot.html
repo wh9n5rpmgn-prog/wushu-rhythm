@@ -210,7 +210,7 @@ button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparen
 </div></div>
 
 <script>
-{
+(() => {
 // ---------- save + playroom stars ----------
 const KEY = 'robotGardenSave';
 let SAVE = {}; try { SAVE = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
@@ -547,7 +547,7 @@ if (!SAVE.seen) { SAVE.seen = 1; store(); }
 // self-check for developers: every built-in level is solvable
 LEVELS.forEach((L, i) => { if (!solve(L, L.n)) console.warn('Level ' + (i + 1) + ' cannot be solved'); });
 window.__rg = { solve, LEVELS, load };
-}
+})();
 </script>
 </body>
 </html>

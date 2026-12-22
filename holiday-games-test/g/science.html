@@ -186,7 +186,7 @@ footer{display:flex;align-items:flex-end;gap:12px;padding:2px 12px 10px;padding-
   <div id="bub"><span id="bt"></span><button id="rep" aria-label="Say it again">🔊</button></div>
 </footer>
 <script>
-{
+(() => {
 const $=s=>document.querySelector(s);
 const stage=$('#stage'),act=$('#act');
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
@@ -601,7 +601,7 @@ $('#lab').onclick=home;
 showStars();
 window.__lab={S,start,home};
 const h0=location.hash.slice(1);if(EXPS.some(e=>e.id===h0))start(h0);else home();
-}
+})();
 </script>
 </body>
 </html>
