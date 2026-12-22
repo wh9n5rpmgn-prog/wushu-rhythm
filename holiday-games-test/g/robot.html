@@ -433,7 +433,7 @@ goBtn.onclick = async () => {
   outer: for (let r0 = 0; r0 < R; r0++) for (let i = 0; i < prog.length; i++) {
     drawProg(i);
     if (planted.size === P.patches.length) break outer;
-    for (let s = 0; s < prog[i].n; s++) {
+    for (let s = 0; prog[i] && s < prog[i].n; s++) {
       if (id !== runId) return;
       const [dx, dy] = DIRS[prog[i].d], nx = x + dx, ny = y + dy;
       if (prog[i].d === 'L') robot.firstChild.style.transform = 'scaleX(-1)'; if (prog[i].d === 'R') robot.firstChild.style.transform = '';

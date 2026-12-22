@@ -581,7 +581,7 @@ var VIEW = {}, FX = [], OOPS = null, TIME = 0, AIM = false;
 var cv = document.getElementById('board'), cx = cv.getContext('2d'), TS = 64, OX = 0, OY = 0;
 
 function unitList(s) {
-  var u = [];
+  var u = []; if (!s) return u;
   if (s.T) u.push({ key: 'T', kind: 'tank', x: s.T.x, y: s.T.y, f: s.T.f });
   if (s.H) u.push({ key: 'H', kind: 'icy', x: s.H.x, y: s.H.y, f: s.H.f });
   s.bad.forEach(function (b) { if (b.alive) u.push({ key: 'b' + b.id, kind: b.t, x: b.x, y: b.y, f: b.d, b: b }); });
@@ -653,7 +653,7 @@ function doStep(dir, kind) {
     showTip(msg, true);
     pop(o.x, o.y, 'Oops!', '#ff8a8a');
     setTimeout(function () {
-      S = HIST.pop(); MOVES--; OOPS = null; syncView(true); updateHud(); showTip(goalText() + ' ' + 'Moves do not count when you get bonked.');
+      OOPS = null; if (!HIST.length) return; S = HIST.pop(); MOVES--; syncView(true); updateHud(); showTip(goalText() + ' ' + 'Moves do not count when you get bonked.');
     }, 1300);
   }
   updateHud();

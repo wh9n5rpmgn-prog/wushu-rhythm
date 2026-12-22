@@ -865,7 +865,7 @@ function puzzleCheck() {
   SFX.nope();
   msg(TEAM.w.q, chk ? '<b>Check, but not checkmate.</b> ' + NAME.bolt + ' can still get away. Try again!' : '<b>Not checkmate yet.</b> Try a move that attacks ' + NAME.bolt + '!' + (G.tries >= 2 ? ' Tap 💡 for a hint.' : ''), true);
   G.busy = true;
-  setTimeout(function () { G.busy = false; var h = G.hist.pop(); G.s = h.s; G.bench = h.bench; G.last = h.last; G.keys = h.keys; info(); }, 1300);
+  setTimeout(function () { G.busy = false; var h = G.hist.pop(); if (!h) return info(); G.s = h.s; G.bench = h.bench; G.last = h.last; G.keys = h.keys; info(); }, 1300);
 }
 
 // ===================== hints =====================

@@ -159,7 +159,7 @@ const PT = {
   eng: { w: 2, h: 1, m: 3, name: 'Engine' },
   seat: { w: 2, h: 2, m: 1.5, name: 'Driver' },
   wing: { w: 2, h: 1, m: 0.6, brick: 1, name: 'Wing' },
-  rocket: { w: 2, h: 1, m: 1.2, name: 'Rocket', need: 6 },
+  rocket: { w: 2, h: 1, m: 2, name: 'Rocket', need: 6 },
 };
 const WT = {                       // wheel radius is in studs
   s: { r: 0.75, m: 1.0, mu: 1.0, name: 'Small' },
@@ -229,17 +229,69 @@ const sfx = {
   win() { [523, 659, 784, 1046, 1318].forEach((f, i) => setTimeout(() => tone(f, 0.22, 'square', 0.1), i * 110)); },
   boost() { noise(0.15, 0.08, 1500); },
 };
-function engineSound(on, speed, gas) {
+// ---------- mufflers: each one changes the engine sound, adds silly pops and a puff out the back ----------
+const POPS = {
+  quack() { tone(560, 0.13, 'sawtooth', 0.07, 360); },
+  cluck() { tone(950, 0.05, 'square', 0.05, 620); setTimeout(() => tone(900, 0.05, 'square', 0.05, 580), 90); },
+  burp() { tone(95, 0.3, 'sawtooth', 0.11, 55); },
+  pew() { tone(1500, 0.18, 'sine', 0.08, 180); },
+  squeak() { tone(1700, 0.07, 'sine', 0.07, 2500); },
+  toot() { noise(0.22, 0.12, 70); tone(105, 0.22, 'square', 0.05, 70); },
+  beep() { tone([880, 1175, 1318][Math.floor(Math.random() * 3)], 0.07, 'square', 0.05); },
+  roar() { noise(0.35, 0.13, 90); tone(70, 0.35, 'sawtooth', 0.07, 45); },
+  boing() { tone(180, 0.25, 'triangle', 0.09, 700); },
+  moo() { tone(150, 0.5, 'sawtooth', 0.07, 110); },
+  jingle() { const n = [659, 784, 880, 784, 659, 523, 587, 659]; const i = (POPS.ji = ((POPS.ji || 0) + 1) % n.length); tone(n[i], 0.16, 'triangle', 0.08); },
+  honk() { tone(330, 0.2, 'square', 0.06); tone(415, 0.2, 'square', 0.05); },
+};
+const MUFFLERS = [
+  { id: 'purr',   e: '🐱', n: 'Purr Pipe',      d: 'A calm kitty purr. Vroom, but cozy.', w: ['sawtooth', 'square'], b: 45, k: 0.16, ft: 'lowpass', ff: 500, puff: 'smoke' },
+  { id: 'bee',    e: '🐝', n: 'Bumblebee Buzz', d: 'Bzzzz! Your car is a very busy bee.', w: ['square', 'sawtooth'], b: 180, k: 0.35, ft: 'bandpass', ff: 900, q: 3, lfo: 30, lfoD: 25, puff: 'smoke' },
+  { id: 'kazoo',  e: '🎺', n: 'Kazoo Blaster',  d: 'Sounds like a kazoo band stuck in a tailpipe.', w: ['sawtooth', 'sawtooth'], b: 220, k: 0.3, ft: 'bandpass', ff: 1100, q: 4, lfo: 6, lfoD: 12, puff: 'notes' },
+  { id: 'duck',   e: '🦆', n: 'Duck Quacker',   d: 'Quack quack! Every rev is a duck.', w: ['triangle', 'square'], b: 60, k: 0.1, ft: 'lowpass', ff: 400, pop: 'quack', every: 0.7, puff: 'feathers' },
+  { id: 'robot',  e: '🤖', n: 'Robot Beeper',   d: 'Beep boop. Engine.exe is running.', w: ['square', 'square'], b: 110, k: 0.2, ft: 'lowpass', ff: 1200, lfo: 9, lfoD: 40, pop: 'beep', every: 0.35, puff: 'stars', need: { stars: 3 } },
+  { id: 'burp',   e: '🥤', n: 'Burp Box',       d: 'Drank too much fizzy pop. Excuse me!', w: ['sawtooth', 'triangle'], b: 55, k: 0.12, ft: 'lowpass', ff: 350, lfo: 4, lfoD: 10, pop: 'burp', every: 1.4, puff: 'bubbles', need: { studs: 120 } },
+  { id: 'chick',  e: '🐔', n: 'Chicken Clucker', d: 'Bawk! The chicken is driving. Probably.', w: ['triangle', 'square'], b: 70, k: 0.12, ft: 'lowpass', ff: 600, pop: 'cluck', every: 0.6, puff: 'feathers', need: { stars: 5 } },
+  { id: 'laser',  e: '🚀', n: 'Space Laser',    d: 'Pew pew! Lasers come out the back.', w: ['sine', 'square'], b: 90, k: 0.25, ft: 'lowpass', ff: 1500, pop: 'pew', every: 0.45, puff: 'stars', need: { studs: 250 } },
+  { id: 'squeak', e: '🧸', n: 'Squeaky Toy',    d: 'Squeak squeak! Like driving on a rubber ducky.', w: ['sine', 'triangle'], b: 300, k: 0.4, ft: 'lowpass', ff: 3000, lfo: 12, lfoD: 30, pop: 'squeak', every: 0.4, puff: 'hearts', need: { stars: 8 } },
+  { id: 'moo',    e: '🐮', n: 'Cow Horn',       d: 'Moooo! Please move, the cow is in a hurry.', w: ['sawtooth', 'triangle'], b: 50, k: 0.1, ft: 'lowpass', ff: 450, pop: 'moo', every: 1.6, puff: 'smoke', need: { studs: 400 } },
+  { id: 'toot',   e: '💨', n: 'Whoopee Pipe',   d: 'The tootiest tailpipe ever made. Pfffft!', w: ['sawtooth', 'square'], b: 40, k: 0.1, ft: 'lowpass', ff: 300, pop: 'toot', every: 0.9, puff: 'smoke', need: { stars: 11 } },
+  { id: 'dragon', e: '🐉', n: 'Dragon Roar',    d: 'RAWR! Breathes fire out the back.', w: ['sawtooth', 'sawtooth'], b: 38, k: 0.14, ft: 'lowpass', ff: 380, lfo: 18, lfoD: 6, pop: 'roar', every: 1.1, puff: 'fire', need: { stars: 14 } },
+  { id: 'icecream', e: '🍦', n: 'Ice Cream Truck', d: 'Plays a tune. Everybody chases you for ice cream.', w: ['triangle', 'sine'], b: 60, k: 0.08, ft: 'lowpass', ff: 300, pop: 'jingle', every: 0.22, puff: 'notes', need: { studs: 600 } },
+  { id: 'boing',  e: '🦘', n: 'Boing Spring',   d: 'Boing boing! Your engine is made of springs.', w: ['triangle', 'sine'], b: 80, k: 0.18, ft: 'lowpass', ff: 900, lfo: 3, lfoD: 30, pop: 'boing', every: 0.5, puff: 'stars', need: { stars: 17 } },
+  { id: 'clown',  e: '🤡', n: 'Clown Honker',   d: 'Honk honk! 20 clowns are hiding in the trunk.', w: ['square', 'sawtooth'], b: 100, k: 0.2, ft: 'bandpass', ff: 700, q: 2, pop: 'honk', every: 0.5, puff: 'hearts', need: { stars: 20 } },
+];
+const mufOf = id => MUFFLERS.find(m => m.id === id) || MUFFLERS[0];
+const mufLocked = m => m.need && ((m.need.stars && totalStars() < m.need.stars) || (m.need.studs && (SAVE.studs || 0) < m.need.studs));
+const mufNeedTxt = m => m.need.stars ? `Win ${m.need.stars} ★` : `Collect ${m.need.studs} studs`;
+let engMuf = null, popT = 0;
+function engineSound(on, speed, gas, dt) {
   if (!AC) return;
+  const M = mufOf(R && R.C ? R.C.def.muf : curCar().muf);
+  if (eng && engMuf !== M.id) { try { eng.o.stop(); eng.o2.stop(); eng.lfo.stop(); eng.g.disconnect(); } catch (e) {} eng = null; }
   if (!eng) {
-    const o = AC.createOscillator(), o2 = AC.createOscillator(), f = AC.createBiquadFilter(), g = AC.createGain();
-    o.type = 'sawtooth'; o2.type = 'square'; f.type = 'lowpass'; f.frequency.value = 500; g.gain.value = 0;
-    o.connect(f); o2.connect(f); f.connect(g); g.connect(master); o.start(); o2.start(); eng = { o, o2, g };
+    const o = AC.createOscillator(), o2 = AC.createOscillator(), f = AC.createBiquadFilter(), g = AC.createGain(), lfo = AC.createOscillator(), lg = AC.createGain();
+    o.type = M.w[0]; o2.type = M.w[1]; f.type = M.ft; f.frequency.value = M.ff; f.Q.value = M.q || 1; g.gain.value = 0;
+    lfo.frequency.value = M.lfo || 0.1; lg.gain.value = M.lfoD || 0; lfo.connect(lg); lg.connect(o.frequency); lg.connect(o2.frequency);
+    o.connect(f); o2.connect(f); f.connect(g); g.connect(master); o.start(); o2.start(); lfo.start(); eng = { o, o2, g, lfo }; engMuf = M.id;
   }
-  const t = AC.currentTime, f = 45 + speed * 0.16 + (gas ? 20 : 0);
+  const t = AC.currentTime, f = M.b + speed * M.k + (gas ? M.b * 0.4 : 0);
   eng.o.frequency.setTargetAtTime(f, t, 0.05); eng.o2.frequency.setTargetAtTime(f * 0.5, t, 0.05);
   eng.g.gain.setTargetAtTime(on && !SAVE.mute ? (gas ? 0.07 : 0.035) : 0, t, 0.08);
+  if (on && gas && M.pop && dt && !SAVE.mute) { popT -= dt * (0.7 + speed / 600); if (popT <= 0) { popT = M.every; POPS[M.pop](); } }
 }
+function playRev(M) {   // garage preview: a 1.3 second rev plus a few pops
+  audio(); if (!AC || SAVE.mute) return;
+  const t = AC.currentTime, o = AC.createOscillator(), o2 = AC.createOscillator(), f = AC.createBiquadFilter(), g = AC.createGain(), lfo = AC.createOscillator(), lg = AC.createGain();
+  o.type = M.w[0]; o2.type = M.w[1]; f.type = M.ft; f.frequency.value = M.ff; f.Q.value = M.q || 1;
+  lfo.frequency.value = M.lfo || 0.1; lg.gain.value = M.lfoD || 0; lfo.connect(lg); lg.connect(o.frequency); lg.connect(o2.frequency);
+  o.frequency.setValueAtTime(M.b, t); o.frequency.linearRampToValueAtTime(M.b * 1.4 + 500 * M.k, t + 0.8); o.frequency.linearRampToValueAtTime(M.b, t + 1.3);
+  o2.frequency.setValueAtTime(M.b / 2, t); o2.frequency.linearRampToValueAtTime((M.b * 1.4 + 500 * M.k) / 2, t + 0.8);
+  g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(0.09, t + 0.1); g.gain.setValueAtTime(0.09, t + 1.1); g.gain.linearRampToValueAtTime(0.001, t + 1.3);
+  o.connect(f); o2.connect(f); f.connect(g); g.connect(master); [o, o2, lfo].forEach(x => { x.start(t); x.stop(t + 1.35); });
+  if (M.pop) for (let i = 0; i < 3; i++) setTimeout(POPS[M.pop], 150 + i * 380);
+}
+const PUFF = { feathers: ['🪶'], bubbles: ['🫧', '○'], notes: ['♪', '♫'], stars: ['✦', '★'], hearts: ['♥'], fire: null, smoke: null };
 function say(text) {
   try { if (!window.speechSynthesis || SAVE.mute) return; speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text); u.rate = 1.05; u.pitch = 1.2; speechSynthesis.speak(u); } catch (e) {}
@@ -397,7 +449,9 @@ function physOf(car) {
   for (const w of wh) { w.k = M * g / (nW * w.L * 0.35); w.cd = 2 * 0.55 * Math.sqrt(w.k * M / nW); }
   const pts = [];
   for (const s of sh) pts.push([s.x, s.y], [s.x + s.w, s.y], [s.x, s.y + s.h], [s.x + s.w, s.y + s.h]);
-  return { M, I, com: { x: cx, y: cy }, sh, wh, pts, rows, wings, rockets, engines, seat, tq: T0 + TE * Math.min(engines, 4),
+  const rks = sh.slice(1).map((q, k) => [q, car.parts[k]]).filter(([, p]) => p.t === 'rocket').map(([q]) => q);
+  const rk = rks.length ? { x: rks.reduce((a, q) => a + q.x + q.w / 2, 0) / rks.length - cx, y: rks.reduce((a, q) => a + q.y + q.h / 2, 0) / rks.length - cy } : { x: 0, y: 0 };
+  return { rk, M, I, com: { x: cx, y: cy }, sh, wh, pts, rows, wings, rockets, engines, seat, tq: T0 + TE * Math.min(engines, 4),
            cd: 0.0011 * rows + 0.0009 * wings + (car.parts.some(p => p.t === 'wedge' && p.c + 2 >= Math.max(...car.parts.filter(q => q.r === p.r).map(q => q.c + PT[q.t].w))) ? -0.0008 : 0) };
 }
 
@@ -421,27 +475,32 @@ function stats(car) {
 
 // ---------- tracks ----------
 const STEP = 8;
-const TRACKS = [
+const TRACKS = [   // ['kick', length, up, down]: a jump lip, a drop, then a downhill to land on. 'gap' = water to fly over. Objects: boost, spring, wall
   { id: 'sunny', name: 'Sunny Sprint', theme: 'day', grav: 1, seed: 11,
-    segs: [['flat', 700], ['hills', 2400, 50, 800], ['flat', 300], ['bumps', 600, 10], ['slope', 500, 80], ['flat', 400], ['slope', 500, -80],
-           ['hills', 1600, 70, 800], ['flat', 400], ['ramp', 300, 40], ['flat', 1600]] },
+    segs: [['flat', 700], ['kick', 240, 40, 80], ['flat', 400], ['boost'], ['flat', 300], ['hills', 1600, 50, 800], ['slope', 300, 60], ['kick', 260, 50, 110],
+           ['flat', 300], ['wall', 2], ['flat', 500], ['bumps', 500, 10], ['flat', 200], ['spring'], ['flat', 700], ['boost'], ['flat', 200], ['kick', 280, 60, 60],
+           ['flat', 400], ['kick', 240, 40, 40], ['flat', 1600]] },
   { id: 'hills', name: 'Hill Hop', theme: 'sunset', grav: 1, seed: 22,
-    segs: [['flat', 600], ['hills', 2000, 120, 1000], ['slope', 600, 200], ['flat', 300], ['hills', 2400, -120, 1200], ['slope', 500, -200],
-           ['hills', 3000, 180, 1000], ['flat', 1600]] },
+    segs: [['flat', 600], ['boost'], ['slope', 600, 160], ['kick', 200, 40, 200], ['flat', 200], ['slope', 700, 220], ['kick', 220, 50, 270],
+           ['flat', 300], ['spring'], ['flat', 500], ['hills', 2000, 140, 1000], ['boost'], ['slope', 500, 120], ['kick', 200, 40, 160], ['flat', 300],
+           ['wall', 3], ['flat', 1600]] },
   { id: 'rocky', name: 'Rocky Road', theme: 'desert', grav: 1, seed: 33,
-    segs: [['flat', 600], ['bumps', 2000, 16], ['flat', 300], ['bumps', 2000, 22], ['hills', 1600, 80, 800], ['bumps', 2000, 20], ['flat', 1600]] },
+    segs: [['flat', 600], ['bumps', 1200, 16], ['kick', 240, 50, 50], ['wall', 2], ['bumps', 1200, 20], ['flat', 200], ['spring'], ['flat', 500],
+           ['kick', 280, 70, 70], ['bumps', 1000, 22], ['wall', 3], ['flat', 300], ['kick', 260, 60, 60], ['bumps', 800, 18], ['flat', 1600]] },
   { id: 'jumps', name: 'Mega Jumps', theme: 'day2', grav: 1, seed: 44,
-    segs: [['flat', 600], ['ramp', 400, 80], ['flat', 700], ['ramp', 500, 120], ['flat', 800], ['hills', 1600, 60, 800], ['ramp', 600, 160],
-           ['flat', 900], ['ramp', 400, 100], ['flat', 1800]] },
+    segs: [['flat', 600], ['boost'], ['flat', 300], ['kick', 280, 70, 0], ['gap', 200], ['flat', 500], ['kick', 400, 110, 160], ['flat', 500], ['spring'], ['flat', 600],
+           ['boost'], ['flat', 200], ['kick', 300, 80, 0], ['gap', 200], ['flat', 400], ['kick', 380, 100, 180], ['flat', 300], ['spring'], ['flat', 350], ['spring'],
+           ['flat', 500], ['slope', 400, 80], ['kick', 400, 120, 240], ['flat', 700], ['kick', 300, 60, 60], ['flat', 1600]] },
   { id: 'mud', name: 'Mud Mountain', theme: 'rain', grav: 1, seed: 55,
-    segs: [['flat', 600], ['flat', 800, 0, 0, 1], ['slope', 700, 180, 0, 1], ['flat', 300], ['hills', 1600, 100, 800], ['flat', 700, 0, 0, 1],
-           ['slope', 800, 250], ['flat', 300], ['slope', 800, -300], ['flat', 900, 0, 0, 1], ['flat', 1600]] },
+    segs: [['flat', 600], ['flat', 600, 0, 0, 1], ['spring'], ['flat', 500, 0, 0, 1], ['slope', 600, 160, 0, 1], ['kick', 200, 40, 200], ['flat', 300],
+           ['wall', 2], ['flat', 600, 0, 0, 1], ['boost'], ['slope', 700, 220], ['kick', 220, 50, 270], ['flat', 600, 0, 0, 1], ['spring'], ['flat', 600],
+           ['boost'], ['kick', 240, 50, 90], ['flat', 1600]] },
   { id: 'moon', name: 'Moon Run', theme: 'moon', grav: 0.4, seed: 66,
-    segs: [['flat', 600], ['hills', 1600, -90, 800], ['ramp', 500, 120], ['flat', 800], ['hills', 2400, 150, 1200], ['ramp', 600, 150],
-           ['flat', 1000], ['bumps', 1400, 20], ['flat', 1600]] },
+    segs: [['flat', 600], ['kick', 380, 100, 140], ['flat', 300], ['spring'], ['flat', 500], ['boost'], ['flat', 300], ['kick', 380, 120, 0], ['gap', 260], ['flat', 500],
+           ['hills', 1600, -90, 800], ['boost'], ['kick', 400, 140, 220], ['flat', 900], ['spring'], ['flat', 700], ['kick', 380, 120, 160], ['flat', 1600]] },
 ];
 // gold = Speedy's time, silver = a bit slower. Tuned with a test driver (see tune notes in brick-racer.md).
-const TIMES = { sunny: [20.5, 26], hills: [23.5, 30], rocky: [26.5, 34], jumps: [19.5, 28], mud: [24.5, 33], moon: [24.5, 31] };
+const TIMES = { sunny: [22, 29], hills: [21, 28], rocky: [24, 32], jumps: [24.5, 33], mud: [23, 31], moon: [24.5, 32] };
 // one building puzzle per track (each badge = 2 stars)
 const brickCount = car => car.parts.filter(p => PT[p.t].brick).length;
 const CHALLENGES = {
@@ -450,13 +509,15 @@ const CHALLENGES = {
   rocky: { txt: '8+ bricks, lose none', ok: (car, C) => brickCount(car) >= 8 && C.popped === 0 },
   jumps: { txt: 'Never flip over', ok: (car, C) => C.flips === 0 },
   mud:   { txt: 'Beat Speedy on 2 wheels', ok: (car, C, t) => car.wheels.length === 2 && t <= TIMES.mud[0] },
-  moon:  { txt: 'A car 6 bricks tall', ok: car => car.parts.some(p => p.r + PT[p.t].h >= 6) },
+  moon:  { txt: 'Do 2 flip tricks', ok: () => R.tricks >= 2 },
 };
 const smooth = t => t * t * (3 - 2 * t);
 function genTrack(T) {
-  const rnd = mulberry(T.seed), hs = [0], mud = []; let h = 0, x = 0;
+  const rnd = mulberry(T.seed), hs = [0], mud = [], objs = [], pits = [], lips = []; let h = 0, x = 0;
   for (const s of T.segs) {
-    const [k, L, a, b, isMud] = s, n = Math.round(L / STEP), h0 = h, x0 = x;
+    const [k, L, a, b, isMud] = s;
+    if (k === 'boost' || k === 'spring' || k === 'wall') { objs.push({ k, x: x + 40, y: -h, rows: L || 2 }); continue; }
+    const nL = Math.round(L / STEP), n = k === 'kick' && b > 0 ? nL + 60 : nL, h0 = h, x0 = x;
     let bumps = null;
     if (k === 'bumps') { bumps = []; let bx = 30; while (bx < L - 160) { const w = 70 + rnd() * 90, ht = a * (0.45 + rnd() * 0.55); bumps.push([bx, w, ht]); bx += w + 10 + rnd() * 50; } }
     for (let i = 1; i <= n; i++) {
@@ -465,21 +526,26 @@ function genTrack(T) {
       else if (k === 'hills') y = h0 + a * (1 - Math.cos(2 * Math.PI * xx / b)) / 2;
       else if (k === 'bumps') { for (const [bx, w, ht] of bumps) if (xx > bx && xx < bx + w) y = h0 + ht * Math.sin(Math.PI * (xx - bx) / w); }
       else if (k === 'ramp') y = t < 0.9 ? h0 + a * Math.pow(t / 0.9, 1.6) : h0 + a * (1 - smooth((t - 0.9) / 0.1));
+      else if (k === 'kick') y = t <= nL / n ? h0 + a * Math.pow(t * n / nL, 2.2) : h0 + a - b * (0.45 + 0.55 * smooth((i - nL) / (n - nL)));
+      else if (k === 'gap') y = (i < n / 2 ? h0 : h0 - 36) - 320 * Math.min(1, i / 4, (n - i) / 4);
       hs.push(y);
     }
+    if (k === 'ramp' || k === 'kick') lips.push([x0 + (k === 'ramp' ? Math.round(0.9 * n) : nL) * STEP, -(h0 + a), b || 0]);
+    if (k === 'gap') pits.push([x0, x0 + n * STEP, -h0]);
     if (k !== 'ramp' && k !== 'hills') h = hs[hs.length - 1];
     x += n * STEP; if (isMud) mud.push([x0, x]);
   }
   const ys = new Float32Array(hs.length + 400);
   for (let i = 0; i < ys.length; i++) ys[i] = -(i < hs.length ? hs[i] : hs[hs.length - 1]);
   const len = (hs.length - 1) * STEP;
-  const deco = []; for (let dx = 400; dx < len + 1500; dx += 260 + rnd() * 380) deco.push([dx, rnd(), rnd()]);
-  // gold studs to collect: a line along the road, and arcs after every jump
-  const studs = [], gy = x => -hs[Math.min(hs.length - 1, Math.max(0, Math.round(x / STEP)))];
-  for (let sx = 560; sx < len - 1200; sx += 200) studs.push([sx, gy(sx) - 30]);
-  for (let i = 1; i < hs.length - 1; i++) if (hs[i] - hs[i + 3] > 20 && hs[i - 1] <= hs[i]) { const x0 = i * STEP, y0 = -hs[i];
-    for (let k = 1; k <= 4; k++) studs.push([x0 + k * 70, y0 - 50 - 40 * Math.sin(k / 5 * Math.PI)]); i += 10; }
-  return { ys, n: ys.length, len, finish: len - 1100, start: 260, mud, deco, studs };
+  const deco = []; for (let dx = 400; dx < len + 1500; dx += 260 + rnd() * 380) if (!pits.some(([a, b]) => dx > a - 60 && dx < b + 60)) deco.push([dx, rnd(), rnd()]);
+  const inPit = x => pits.find(([a, b]) => x > a - 20 && x < b + 20);
+  // gold studs along the road (an arc over each pit), star rings in the air after every jump and spring
+  const studs = [], rings = [], gy = x => -hs[Math.min(hs.length - 1, Math.max(0, Math.round(x / STEP)))];
+  for (let sx = 560; sx < len - 1200; sx += 200) { const p = inPit(sx); studs.push(p ? [sx, p[2] - 70 - 50 * Math.sin(Math.PI * (sx - p[0]) / (p[1] - p[0]))] : [sx, gy(sx) - 30]); }
+  for (const [lx, ly, dn] of lips) { rings.push([lx + 140, ly - 40]); rings.push([lx + 290, ly - 25 + Math.min(dn, 120) * 0.4]); }
+  for (const o of objs) if (o.k === 'spring') rings.push([o.x + 110, o.y - 200]);
+  return { ys, n: ys.length, len, finish: len - 1100, start: 260, mud, deco, studs, rings, objs, pits };
 }
 for (const T of TRACKS) T.G = genTrack(T);
 let TR = TRACKS[0], G = TR.G;
@@ -505,9 +571,9 @@ function groundDist(cx, cy, r) {
 // ---------- the race car body ----------
 function makeRacer(car, x) {
   const C = { def: cloneCar(car), x, y: 0, vx: 0, vy: 0, a: 0, w: 0, fuel: 0, popped: 0, flips: 0, upT: 0, stuckT: 0, slowT: 0,
-              impactCd: 0, air: 0, spins: [], wys: [], onAny: false, boosting: false, maxAir: 0 };
+              impactCd: 0, air: 0, rot: 0, landed: null, spins: [], wys: [], onAny: false, boosting: false, maxAir: 0 };
   setPhys(C, true);
-  C.fuel = C.P.rockets ? 2.2 + C.P.rockets * 0.8 : 0; C.fuelMax = C.fuel;
+  C.fuel = C.P.rockets ? 0.8 + Math.min(C.P.rockets, 3) * 0.2 : 0; C.fuelMax = C.fuel;
   C.y = groundY(x) - (-C.P.com.y + Math.max(...C.P.wh.map(w => w.L + w.r), S)) - 2;
   return C;
 }
@@ -522,25 +588,33 @@ function setPhys(C, first) {
 function toWorld(C, lx, ly) { const c = Math.cos(C.a), s = Math.sin(C.a), dx = lx - C.P.com.x, dy = ly - C.P.com.y; return [C.x + dx * c - dy * s, C.y + dx * s + dy * c]; }
 
 let FX = [];                    // particles and falling bricks
-function impact(C, spd) {
+// A hard hit costs speed, and breaks parts. The part that hit the ground breaks first; parts held by few studs break easiest.
+// Engines and the driver seat are bolted on; bricks, slopes, wings and rockets can break off.
+const breakable = p => PT[p.t].brick || p.t === 'rocket';
+function impact(C, spd, shapeIdx, viaWheel) {
   C.maxImp = Math.max(C.maxImp || 0, spd);
-  if (C.impactCd > 0 || spd < 210) return;
-  C.impactCd = 0.35; shake = Math.min(12, spd / 50);
-  const lvl = spd > 600 ? 3 : spd > 400 ? 2 : 1, chance = lvl === 1 ? 0.3 : 0.55;
-  const hs = holds(C.def); const cand = [];
-  C.def.parts.forEach((p, i) => { if (PT[p.t].brick && hs[i] <= lvl) cand.push(i); });
-  const lose = new Set();
-  for (const i of cand) if (Math.random() < chance && lose.size < 2) lose.add(i);
+  if (C.impactCd > 0 || spd < 200) return;
+  C.impactCd = 0.3; shake = Math.min(14, spd / 45);
+  // speed: crashing on the body, or dropping from too high, slows you down
+  if (!viaWheel && spd > 240 && R && R.state === 'run') { const k = spd > 500 ? 0.55 : 0.75; C.vx *= k; C.vy *= k; if (!R.banner) banner(spd > 500 ? 'CRASH! Land on your wheels' : 'Bonk!', '#ffab91'); }
+  if (viaWheel && spd > 620 && R && R.state === 'run') { C.vx *= 0.8; if (!R.banner) banner('Ouch! Too high!', '#ffab91'); }
+  const hs = holds(C.def), lose = new Set(), hitPart = shapeIdx > 0 ? shapeIdx - 1 : -1;
+  C.def.parts.forEach((p, i) => {
+    if (!breakable(p)) return;
+    const need = (i === hitPart ? 170 : viaWheel ? 400 : 330) + 110 * hs[i];   // hit directly = breaks much easier
+    if (spd > need && Math.random() < 0.75 && lose.size < 3) lose.add(i);
+  });
   if (!lose.size) { sfx.land(); return; }
   for (const i of lose) spawnBrick(C, C.def.parts[i]);
   C.def.parts = C.def.parts.filter((_, i) => !lose.has(i));
-  // anything no longer joined to the car falls too (engines and the driver seat are bolted on)
-  let ok = connectedSet(C.def);
-  const loose = C.def.parts.map((p, i) => i).filter(i => !ok.has(i) && PT[C.def.parts[i].t].brick);
+  // anything no longer joined to the car falls too
+  const ok = connectedSet(C.def);
+  const loose = C.def.parts.map((p, i) => i).filter(i => !ok.has(i) && breakable(C.def.parts[i]));
   for (const i of loose) spawnBrick(C, C.def.parts[i]);
   const gone = new Set(loose); C.def.parts = C.def.parts.filter((_, i) => !gone.has(i));
   C.popped += lose.size + loose.length; sfx.crash(); setPhys(C, false);
-  if (!C.saidPop) { C.saidPop = 1; toast('Oh no! Bricks fell off!'); }
+  if (C.fuel > 0 && !C.P.rockets) C.fuel = 0;
+  if (!C.saidPop) { C.saidPop = 1; toast('Oh no! Parts broke off!'); }
 }
 function spawnBrick(C, p) {
   const d = PT[p.t]; const [wx, wy] = toWorld(C, (p.c + d.w / 2) * S, -(p.r + d.h / 2) * S);
@@ -557,15 +631,15 @@ function stepCar(C, dt, inp) {
     const w = P.wh[i];
     const lx = w.x - P.com.x, ly = w.y - P.com.y, rx = lx * c - ly * s, ry = lx * s + ly * c;
     const Px = C.x + rx, Py = C.y + ry, Cx = Px + Dx * w.L, Cy = Py + Dy * w.L;
-    const q = groundDist(Cx, Cy, w.r), pen = w.r - q.d;
+    const q = groundDist(Cx, Cy, w.r), pen = Math.min(w.r - q.d, w.L + w.r * 0.5);   // capped so a wall can't fling the car
     const comp = clamp(pen, 0, w.L * 0.95);
     C.wys[i] = w.y + w.L - comp;
     if (pen > 0) {
       on++;
       const vPx = C.vx - C.w * ry, vPy = C.vy + C.w * rx, nx = q.nx, ny = q.ny, vn = vPx * nx + vPy * ny;
       let Fs = w.k * Math.min(pen, w.L) - w.cd * vn;
-      if (pen > w.L * 0.85) { Fs += w.k * 14 * (pen - w.L * 0.85); if (-vn > 0) impact(C, -vn * 1.1); }
-      if (Fs < 0) Fs = 0;
+      if (pen > w.L * 0.85) { Fs += w.k * 14 * (pen - w.L * 0.85); if (-vn > 0) impact(C, -vn * 1.1, -1, true); }
+      if (Fs < 0) Fs = 0; if (Fs > P.M * 900 * 6) Fs = P.M * 900 * 6;
       const tx = -ny, ty = nx, vt = vPx * tx + vPy * ty, vmax = OM * w.r;
       const mu = w.mu * (mud ? (w.t === 'x' ? 0.8 : w.t === 'b' ? 0.55 : 0.45) : 1);
       let Ft = 0;
@@ -582,14 +656,14 @@ function stepCar(C, dt, inp) {
     } else C.spins[i] += (inp.gas ? 20 : 0) * dt;
   }
   // body bumping the ground
-  const kb = 25 * P.M * 900 / S, cbd = P.M * 11;
-  for (const [lx0, ly0] of P.pts) {
+  const kb = 25 * P.M * 900 / S, cbd = P.M * 11; C.bodyHit = false;
+  for (let pi = 0; pi < P.pts.length; pi++) { const [lx0, ly0] = P.pts[pi];
     const lx = lx0 - P.com.x, ly = ly0 - P.com.y, rx = lx * c - ly * s, ry = lx * s + ly * c, X = C.x + rx, Y = C.y + ry, gy = groundY(X);
     if (Y > gy) {
-      const m = slopeAt(X), l = Math.hypot(m, 1), nx = m / l, ny = -1 / l, pen = (Y - gy) / l;
+      const m = slopeAt(X), l = Math.hypot(m, 1), nx = m / l, ny = -1 / l, pen = Math.min((Y - gy) / l, S * 0.8);
       const vPx = C.vx - C.w * ry, vPy = C.vy + C.w * rx, vn = vPx * nx + vPy * ny, vt = vPx * -ny + vPy * nx;
-      if (-vn > 0) impact(C, -vn);
-      let Fn = kb * pen - cbd * vn; if (Fn < 0) Fn = 0;
+      if (-vn > 0) impact(C, -vn, pi >> 2, false); C.bodyHit = true;
+      let Fn = kb * pen - cbd * vn; if (Fn < 0) Fn = 0; if (Fn > P.M * 900 * 5) Fn = P.M * 900 * 5;
       const Ff = -Math.sign(vt) * Math.min(0.6 * Fn, Math.abs(vt) * P.M * 4);
       const Fx = nx * Fn + -ny * Ff, Fy = ny * Fn + nx * Ff;
       fx += Fx; fy += Fy; tq += rx * Fy - ry * Fx;
@@ -599,16 +673,27 @@ function stepCar(C, dt, inp) {
   fx -= P.cd * sp * C.vx; fy -= P.cd * sp * C.vy;                       // air pushes back on tall cars
   if (P.wings) { const df = P.wings * 0.006 * sp * sp; fx += Dx * df; fy += Dy * df; }   // wings press the wheels down
   // friendly push when stuck: the car always gets to the finish, just slowly
-  if (C.push && on) { const th = 0.55 * P.M * 900 * TR.grav; fx += c * th; fy += s * th; }
+  if (C.push && on) { const th = (0.55 + Math.min(1, (C.stuckT - 3) / 4)) * P.M * 900 * TR.grav; fx += c * th; fy += s * th; }
   C.boosting = false;
-  if (inp.boost && C.fuel > 0) { const th = (0.65 + 0.35 * (P.rockets - 1)) * P.M * 900; fx += c * th; fy += s * th; C.fuel -= dt; C.boosting = true; }
-  if (!on) {                                                              // in the air: gas leans forward, brake leans back
-    C.air += dt; C.maxAir = Math.max(C.maxAir, C.air);
-    tq += P.I * (inp.gas ? 7 : inp.brake ? -7 : 0); C.w *= 1 - 0.6 * dt;
-  } else C.air = 0;
+  if (P.rockets && on) C.fuel = Math.min(C.fuelMax, C.fuel + dt * 0.12);   // rockets only fire in the air, and refill slowly on the ground
+  if (inp.boost && C.fuel > 0 && P.rockets && !on && C.vx * c + C.vy * s < 900) {
+    // thrust pushes where the rockets sit, so it tips the car: steer the nose with LEAN or you'll loop over
+    const th = (0.55 + 0.2 * (Math.min(P.rockets, 3) - 1)) * P.M * 900, rk = P.rk;
+    const rx = rk.x * c - rk.y * s, ry = rk.x * s + rk.y * c, Fx = c * th, Fy = s * th;
+    fx += Fx; fy += Fy; tq += (rx * Fy - ry * Fx) * 2.2 + P.I * Math.sin(T * 9) * 3; C.fuel -= dt; C.boosting = true;
+  }
+  const lean = inp.lean || 0;
+  if (!on) {                                                              // in the air: the lean buttons spin the car
+    C.air += dt; C.maxAir = Math.max(C.maxAir, C.air); C.rot += C.w * dt;
+    tq += P.I * 10 * lean; if (!lean) C.w *= 1 - 1.5 * dt;
+  } else {                                                                // on the ground: lean back = wheelie, lean forward = nose down
+    tq += P.I * 3.5 * lean;
+    if (C.air > 0.3) C.landed = { air: C.air, rot: C.rot };
+    C.air = 0; C.rot = 0;
+  }
   C.onAny = on > 0;
   C.vx += fx / P.M * dt; C.vy += fy / P.M * dt; C.w += tq / P.I * dt;
-  C.w *= 1 - 0.2 * dt; C.w = clamp(C.w, -12, 12);
+  C.w *= 1 - 0.2 * dt; C.w = clamp(C.w, -12, 12); C.vx = clamp(C.vx, -1400, 1600); C.vy = clamp(C.vy, -1200, 1400);
   C.x += C.vx * dt; C.y += C.vy * dt; C.a += C.w * dt;
 }
 
@@ -696,13 +781,14 @@ function gridMove(x, y) {
 }
 function gridUp() {
   const pv = preview; preview = null; const car = curCar();
-  const [c, r] = [pv.c, pv.r];
+  const [c, r] = [pv.c, pv.r]; snap();
   if (tool === 'erase') {
     if (r <= 0 && r >= -2) { const i = car.wheels.findIndex(w => Math.abs(w.c - c) < 1); if (i >= 0 && r < 0) { car.wheels.splice(i, 1); sfx.pop(); after(); return; } }
     if (r >= 1) { const g = occGrid(car); const i = g[r] ? g[r][c] : -1; if (i >= 0) { removePart(car, i); return; } }
     if (r === 0) { const i = car.wheels.findIndex(w => Math.abs(w.c - c) < 1); if (i >= 0) { car.wheels.splice(i, 1); sfx.pop(); after(); return; } }
     return;
   }
+  if (!isWheelTool() && r <= 0 && r >= -2) { const wi = car.wheels.findIndex(w => Math.abs(w.c - c) < 1); if (wi >= 0) { sel = sel && sel.kind === 'wheel' && sel.i === wi ? null : { kind: 'wheel', i: wi }; sfx.click(); return; } }
   if (isWheelTool()) {
     const t = tool[1]; if (WT[t].need && totalStars() < WT[t].need) { sfx.bad(); toast(`Win ${WT[t].need} stars to unlock!`); return; }
     if (!pv.ok) { sfx.bad(); if (r <= 0 && c >= 0 && c < car.len) toast('Too close to another wheel!'); else toast('Wheels go under the gray base.'); return; }
@@ -710,9 +796,10 @@ function gridUp() {
     sfx.snap(); after(); return;
   }
   if (PT[tool].need && totalStars() < PT[tool].need) { sfx.bad(); toast(`Win ${PT[tool].need} stars to unlock!`); return; }
-  // tapping a brick with a brick tool paints it
+  // tapping a part that's already on the car picks it (then 🗑 removes it, or a colour paints it)
   const g = occGrid(car); const hitI = r >= 1 && g[r] && c >= 0 && c < GCOLS ? g[r][c] : -1;
-  if (!pv.ok && hitI >= 0 && PT[car.parts[hitI].t].brick && car.parts[hitI].col !== color) { car.parts[hitI].col = color; sfx.click(); after(); return; }
+  if (hitI >= 0) { sel = sel && sel.kind === 'part' && sel.i === hitI ? null : { kind: 'part', i: hitI }; sfx.click(); return; }
+  sel = null;
   if (!pv.ok) { sfx.bad(); toast(r > GROWS ? 'Too high!' : 'Bricks must snap onto something.'); return; }
   if (tool === 'seat') car.parts = car.parts.filter(q => q.t !== 'seat');
   if (tool === 'eng' && car.parts.filter(q => q.t === 'eng').length >= 4) { sfx.bad(); toast('4 engines is the most!'); return; }
@@ -727,9 +814,22 @@ function removePart(car, i) {
   car.parts = car.parts.filter(q => !fall.includes(q));
   sfx.pop(); if (fall.length) toast(`${fall.length} more fell off. Nothing held them!`); after();
 }
+let undoStack = [], undoKey = '';
 function after() { save(); }
+function snap() { const k = JSON.stringify(curCar()); if (undoStack[undoStack.length - 1] !== k) undoStack.push(k); if (undoStack.length > 30) undoStack.shift(); }
+function undo() {
+  const now = JSON.stringify(curCar()); while (undoStack.length && undoStack[undoStack.length - 1] === now) undoStack.pop();
+  if (!undoStack.length) { sfx.bad(); toast('Nothing to undo'); return; }
+  SAVE.cars[SAVE.cur] = JSON.parse(undoStack.pop()); sel = null; save(); sfx.pop();
+}
+let sel = null;   // a picked part: { kind: 'part' | 'wheel', i }
+function removeSel() {
+  const car = curCar(); if (!sel) return; snap();
+  if (sel.kind === 'wheel') { car.wheels.splice(sel.i, 1); sfx.pop(); } else removePart(car, sel.i);
+  sel = null; save();
+}
 function setLen(d) {
-  const car = curCar(); const n = clamp(car.len + d, 4, GCOLS); if (n === car.len) { sfx.bad(); return; }
+  snap(); const car = curCar(); const n = clamp(car.len + d, 4, GCOLS); if (n === car.len) { sfx.bad(); return; }
   car.len = n; car.wheels = car.wheels.filter(w => w.c < n);
   const ok = connectedSet(car); const fall = car.parts.filter((q, j) => !ok.has(j));
   car.parts = car.parts.filter((q, j) => ok.has(j)); if (fall.length) toast('Some bricks fell off the end!');
@@ -769,7 +869,8 @@ function drawGarage(dt) {
   text('Brick Garage', 20, 30, 28, '#ffd54f');
   const car = curCar();
   // car slots
-  SAVE.cars.forEach((c, i) => button('slot' + i, 236 + i * 58, 8, 52, 44, String(i + 1), () => { SAVE.cur = i; save(); sfx.click(); }, { on: SAVE.cur === i, bg: SAVE.cur === i ? '#ffd54f' : '#cfd8dc', fs: 22 }));
+  SAVE.cars.forEach((c, i) => button('slot' + i, 236 + i * 58, 8, 52, 44, String(i + 1), () => { SAVE.cur = i; sel = null; undoStack = []; undoKey = ''; save(); sfx.click(); }, { on: SAVE.cur === i, bg: SAVE.cur === i ? '#ffd54f' : '#cfd8dc', fs: 22 }));
+  button('undo', 420, 8, 96, 44, '↶ Undo', undo, { fs: 17, dis: !undoStack.some(k => k !== JSON.stringify(car)) });
   muteBtn();
   // grid
   ctx.strokeStyle = 'rgba(255,255,255,0.08)'; ctx.lineWidth = 1;
@@ -790,6 +891,18 @@ function drawGarage(dt) {
     ctx.strokeStyle = preview.ok ? '#76ff03' : '#ff1744'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc((preview.c + 0.5) * S, d.r * S * 0.4, d.r * S, 0, 7); ctx.stroke(); }
   if (preview && tool === 'erase') { ctx.strokeStyle = '#ff1744'; ctx.lineWidth = 1.5; ctx.strokeRect(preview.c * S, -(preview.r + 1) * S, S, S); }
   ctx.restore();
+  // picked part: outline + big remove button
+  if (sel) {
+    let bx, by, bw, bh;
+    if (sel.kind === 'part' && car.parts[sel.i]) { const p = car.parts[sel.i], d = PT[p.t]; bx = GX0 + p.c * GG; by = GY0 - (p.r + d.h) * GG; bw = d.w * GG; bh = d.h * GG; }
+    else if (sel.kind === 'wheel' && car.wheels[sel.i]) { const w = car.wheels[sel.i], r = WT[w.t].r * GG; bx = GX0 + (w.c + 0.5) * GG - r; by = GY0 + WT[w.t].r * GG * 0.4 - r; bw = bh = r * 2; }
+    else sel = null;
+    if (sel) {
+      ctx.save(); ctx.setLineDash([6, 4]); ctx.lineDashOffset = -T * 20; ctx.strokeStyle = '#ffeb3b'; ctx.lineWidth = 3; ctx.strokeRect(bx - 3, by - 3, bw + 6, bh + 6); ctx.restore();
+      const tx = clamp(bx + bw / 2 - 52, 10, 450), ty = by - 62 < 58 ? by + bh + 10 : by - 62;
+      button('trash', tx, ty, 104, 52, '🗑 Remove', removeSel, { bg: '#ef5350', fg: '#fff', fs: 17 });
+    }
+  }
   // garage falling bits
   // palette
   const pal = [['b1', '1'], ['b2', '2'], ['b3', '3'], ['b4', '4'], ['wedge', ''], ['eng', ''], ['seat', ''], ['wing', ''], ['rocket', ''], ['ws', ''], ['wb', ''], ['wx', ''], ['erase', '']];
@@ -802,21 +915,22 @@ function drawGarage(dt) {
     if (PT[k]) { const d = PT[k]; const sc = Math.min(48 / (d.w * S), 40 / (d.h * S)) ; ctx.scale(sc, sc);
       drawPiece({ t: k, col: color, drv: car.drv }, -d.w * S / 2, -d.h * S / 2 + S * 0.15, T); }
     else if (k[0] === 'w') { const d = WT[k[1]]; drawWheel(0, 0, Math.min(26, d.r * 16), k[1], 0); }
-    else { ctx.font = '30px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('🧽', 0, 0); }
+    else { ctx.font = '30px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('🗑', 0, -6); ctx.font = 'bold 12px system-ui'; ctx.fillStyle = '#c62828'; ctx.fillText('Remove', 0, 20); }
     ctx.restore();
     if (locked) { ctx.fillStyle = 'rgba(0,0,0,0.45)'; rrect(x, y, bw, bh, 12); ctx.fill(); text('🔒' + need + '★', x + bw / 2, y + bh / 2, 15, '#fff', 'center'); }
   });
   // colours
   COLS.forEach((c, i) => {
     const x = px0 + i * 44, y = 488, need = COL_NEED[i], locked = need && (SAVE.studs || 0) < need;
-    btns.push({ id: 'col' + i, x, y: y - 4, w: 40, h: 50, fn: () => { if (locked) { sfx.bad(); toast(`Collect ${need} gold studs to unlock!`); return; } color = i; sfx.click(); if (!PT[tool] || !PT[tool].brick) tool = 'b2'; } });
+    btns.push({ id: 'col' + i, x, y: y - 4, w: 40, h: 50, fn: () => { if (locked) { sfx.bad(); toast(`Collect ${need} gold studs to unlock!`); return; } color = i; sfx.click();
+      if (sel && sel.kind === 'part' && curCar().parts[sel.i] && curCar().parts[sel.i].t !== 'seat') { snap(); curCar().parts[sel.i].col = i; save(); return; } if (!PT[tool] || !PT[tool].brick) tool = 'b2'; } });
     ctx.fillStyle = c; rrect(x, y, 38, 38, 8); ctx.fill(); if (color === i) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.stroke(); }
     ctx.fillStyle = shade(c, 0.2); ctx.fillRect(x + 8, y - 4, 9, 5); ctx.fillRect(x + 22, y - 4, 9, 5);
     if (i >= 8 && !locked) { ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.fillRect(x + 6, y + 6, 4, 22); ctx.fillRect(x + 13, y + 6, 3, 12); }
     if (locked) { ctx.fillStyle = 'rgba(0,0,0,0.55)'; rrect(x, y, 38, 38, 8); ctx.fill(); text('🔒', x + 19, y + 19, 16, '#fff', 'center'); }
   });
   text('● ' + (SAVE.studs || 0), 462, 508, 18, '#ffca28');
-  text('Tap a brick, then tap the car', 540, 508, 16, '#cfd8dc');
+  text(sel ? 'Tap 🗑 to remove it, or a colour to paint it' : 'Tap a brick, then the car. Tap a part to pick it.', 520, 508, 15, '#cfd8dc');
   // right panel
   const st = stats(car);
   const key = SAVE.cur + JSON.stringify(car);
@@ -824,7 +938,8 @@ function drawGarage(dt) {
   ctx.fillStyle = 'rgba(0,0,0,0.25)'; rrect(560, 64, 390, 340, 16); ctx.fill();
   button('drv', 572, 74, 84, 84, '', () => { picker = true; sfx.click(); }, { bg: '#90caf9' });
   face(car.drv, 578, 78, 72);
-  text(DRV[car.drv].n, 668, 96, 22, '#fff'); text('Tap to change driver', 668, 124, 14, '#b0bec5', 'left', false);
+  text(DRV[car.drv].n, 668, 92, 20, '#fff');
+  const MF = mufOf(car.muf); button('muf', 664, 112, 164, 44, MF.e + ' ' + MF.n, () => { picker = 'muf'; sfx.click(); }, { fs: 15, bg: '#ffe082' });
   text('Base', 836, 96, 16, '#fff');
   button('lm', 836, 112, 44, 40, '−', () => setLen(-1), { fs: 28 }); button('lp', 892, 112, 44, 40, '+', () => setLen(1), { fs: 28 });
   meter(574, 172, 'Speed', st.speed, '#29b6f6', 'speed');
@@ -840,9 +955,23 @@ function drawGarage(dt) {
   ctx.fillStyle = '#222'; ctx.font = '15px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
   wrap(tip, 620, 326, 214, 18);
   button('race', 846, 346, 98, 52, 'RACE ▶', goTracks, { bg: readyCheck(car) ? '#9e9e9e' : '#43a047', fg: '#fff', fs: 20 });
-  if (picker) drawPicker();
+  if (picker === 'muf') drawMufPicker(); else if (picker) drawPicker();
 }
 function wrap(s, x, y, w, lh) { const words = s.split(' '); let line = ''; for (const wd of words) { const t = line ? line + ' ' + wd : wd; if (ctx.measureText(t).width > w && line) { ctx.fillText(line, x, y); y += lh; line = wd; } else line = t; } ctx.fillText(line, x, y); }
+function drawMufPicker() {
+  btns = [];
+  ctx.fillStyle = 'rgba(0,0,0,0.78)'; ctx.fillRect(0, 0, W, H);
+  text('Pick a muffler!', W / 2, 34, 30, '#ffd54f', 'center');
+  const car = curCar();
+  MUFFLERS.forEach((m, i) => {
+    const x = 18 + (i % 5) * 186, y = 62 + Math.floor(i / 5) * 132, lk = mufLocked(m), on = (car.muf || 'purr') === m.id;
+    button('mf' + m.id, x, y, 176, 122, '', () => { playRev(m); if (lk) { toast(mufNeedTxt(m) + ' to unlock!'); return; } car.muf = m.id; save(); }, { bg: on ? '#fff59d' : lk ? '#90a4ae' : '#eceff1', ring: on ? '#ffb300' : null });
+    ctx.font = '30px system-ui'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(lk ? '🔒' : m.e, x + 10, y + 26);
+    ctx.fillStyle = '#222'; ctx.font = 'bold 15px system-ui'; ctx.fillText(m.n, x + 50, y + 26);
+    ctx.font = '12.5px system-ui'; ctx.fillStyle = '#37474f'; ctx.textBaseline = 'top'; wrap(lk ? mufNeedTxt(m) + ' to unlock. Tap to hear it!' : m.d, x + 10, y + 50, 158, 16);
+  });
+  button('mfx', W / 2 - 70, 484, 140, 46, 'Done', () => { picker = false; }, {});
+}
 function drawPicker() {
   btns = [];
   ctx.fillStyle = 'rgba(0,0,0,0.7)'; ctx.fillRect(0, 0, W, H);
@@ -899,9 +1028,10 @@ const RIVAL = { name: 'Speedy', len: 8, drv: 'speedy', wheels: [{ c: 1, t: 'b' }
 function startRace(track) {
   TR = track; G = track.G; FX = []; menuOpen = false;
   const car = curCar();
-  R = { state: 'count', cd: 3.5, t: 0, C: makeRacer(car, G.start), cam: { x: G.start - 300, y: 0 }, acc: 0, showT: 0, lastBeep: 4, medal: 0, tip: '', newStars: 0, rec: [], recT: 0, studs: 0, got: new Set() };
+  R = { state: 'count', cd: 3.5, t: 0, C: makeRacer(car, G.start), cam: { x: G.start - 300, y: 0 }, acc: 0, showT: 0, lastBeep: 4, medal: 0, tip: '', newStars: 0, rec: [], recT: 0, studs: 0, got: new Set(),
+        rings: new Set(), walls: new Set(), springCd: 0, perfect: 0, tricks: 0, banner: null, splashes: 0, pitFails: {}, wallHits: {} };
   const gh = SAVE.ghost && SAVE.ghost[track.id]; R.ghost = gh ? { car: gh.car, P: physOf(gh.car), path: gh.path } : null;
-  R.cam.y = R.C.y - 300;
+  R.cam.y = R.C.y - 300; ZOOM = 1.15; R.cam.z = 1.15;
   scene = 'race'; sfx.click(); say(track.name + '. Ready?');
 }
 function rivalX(t) {
@@ -915,9 +1045,10 @@ function flipCar() {
 }
 function raceInput() {
   const k = keys;
-  const inp = { gas: !!(k.ArrowRight || k.KeyD || k.ArrowUp || k.KeyW), brake: !!(k.ArrowLeft || k.KeyA || k.ArrowDown || k.KeyS), boost: !!(k.Space || k.KeyX || k.KeyJ || k.Enter) };
+  const inp = { gas: !!(k.ArrowRight || k.KeyD), brake: !!(k.ArrowLeft || k.KeyA), leanB: !!(k.ArrowUp || k.KeyW), leanF: !!(k.ArrowDown || k.KeyS), boost: !!(k.Space || k.KeyX || k.KeyJ || k.Enter) };
   for (const b of holdBtns) if (b.hold && holdIn(b)) inp[b.hold] = true;
   if (inp.gas && inp.brake) inp.brake = false;
+  inp.lean = (inp.leanF ? 1 : 0) - (inp.leanB ? 1 : 0);
   return inp;
 }
 function updateRace(dt) {
@@ -936,21 +1067,91 @@ function updateRace(dt) {
   for (let i = 0; i < G.studs.length; i++) { const st = G.studs[i]; if (R.got.has(i) || Math.abs(st[0] - C.x) > 90) continue;
     if (Math.hypot(st[0] - C.x, st[1] - C.y) < 56) { R.got.add(i); R.studs++; tone(1568 + (R.studs % 5) * 120, 0.08, 'square', 0.06); FX.push({ k: 'spark', x: st[0], y: st[1], life: 0.35 }); } }
   if (R.state === 'run') { R.recT -= dt; if (R.recT <= 0) { R.recT += 0.1; R.rec.push(Math.round(C.x), Math.round(C.y), Math.round(C.a * 100) / 100); } }
-  if (R.state === 'run' && !C.toldAir && C.air > 0.5 && TR.id === 'jumps') { C.toldAir = 1; toast('In the air: GO tips forward, BRAKE tips back!'); }
+  if (R.state === 'run' && !R.toldAir && C.air > 0.45 && !SAVE.leanTip) { R.toldAir = 1; SAVE.leanTip = (SAVE.leanTip || 0) + 1; save(); toast('Lean ↶ ↷ in the air. Land flat to zoom!'); say('Lean in the air, and land flat to zoom!'); }
+  updateTrackBits(C, dt);
   // stuck upside down? flip back for the kid
-  if (Math.cos(C.a) < -0.1 && Math.hypot(C.vx, C.vy) < 150) { C.upT += dt; if (C.upT > 1.1) { flipCar(); C.upT = 0; } } else C.upT = 0;
+  const tilt = Math.abs(wrapA(C.a - Math.atan(slopeAt(C.x))));
+  if ((Math.cos(C.a) < -0.1 && (Math.hypot(C.vx, C.vy) < 150 || (C.bodyHit && !C.onAny))) || (tilt > 0.95 && C.bodyHit && Math.hypot(C.vx, C.vy) < 90)) { C.upT += dt; if (C.upT > 1.1) { flipCar(); C.upT = 0; } } else C.upT = 0;
   if (!C.onAny && Math.hypot(C.vx, C.vy) < 50) { C.hangT = (C.hangT || 0) + dt; if (C.hangT > 1.2) { C.hangT = 0; C.x += 70; flipCar(); } } else C.hangT = 0;
   C.push = R.state === 'run' && inp.gas && C.stuckT > 3;
+  if (C.stuckT > 10) { C.stuckT = 0; respawn(C, C.x + 350); banner('Gray Tank towed you!', '#b3e5fc'); }
   if (C.push && !R.toldPush) { R.toldPush = 1; toast('Gray Tank gives you a push!'); say('Push!'); }
   if (R.state === 'run' && inp.gas && Math.hypot(C.vx, C.vy) < 40) { C.stuckT += dt; } else if (Math.hypot(C.vx, C.vy) > 160 || !inp.gas) C.stuckT = Math.max(0, C.stuckT - dt * 0.5);
   if (R.state === 'run' && C.x >= G.finish) finish();
   if (C.y > groundY(C.x) + 400) flipCar();
   if (C.boosting && Math.random() < 0.6) sfx.boost();
-  engineSound(true, Math.hypot(C.vx, C.vy), inp.gas);
+  engineSound(true, Math.hypot(C.vx, C.vy), inp.gas, dt);
+  if (inp.gas && R.state === 'run' && Math.random() < 0.25) { const M = mufOf(C.def.muf), [ex, ey] = toWorld(C, -S * 0.4, -S * 1.3);
+    FX.push({ k: 'puff2', kind: M.puff, x: ex, y: ey, vx: -Math.cos(C.a) * 80 - 20, vy: -30 - Math.random() * 30, life: 0.9, ch: PUFF[M.puff] ? PUFF[M.puff][Math.floor(Math.random() * PUFF[M.puff].length)] : null }); }
   // camera
   const look = clamp(C.vx * 0.35, -100, 260);
+  // zoom out on big jumps so the road stays in view
+  const high = Math.max(0, groundY(C.x) - C.y - 120);
+  R.cam.z = lerp(R.cam.z || 1.15, clamp(1.15 - high / 900, 0.7, 1.15), 1 - Math.exp(-dt * 3)); ZOOM = R.cam.z;
+  const fy = lerp(C.y, groundY(C.x + C.vx * 0.3), clamp(high / 600, 0, 0.45));
   R.cam.x = lerp(R.cam.x, C.x - 330 / ZOOM + look, 1 - Math.exp(-dt * 4));
-  R.cam.y = lerp(R.cam.y, C.y - 290 / ZOOM, 1 - Math.exp(-dt * 3));
+  R.cam.y = lerp(R.cam.y, fy - 290 / ZOOM, 1 - Math.exp(-dt * 3));
+}
+const wrapA = a => { a = (a + Math.PI) % (2 * Math.PI); if (a < 0) a += 2 * Math.PI; return a - Math.PI; };
+function banner(txt, col) { R.banner = { txt, col: col || '#fff59d', t: 1.3 }; }
+function frontOf(C) { return Math.max(...C.P.sh.map(s => s.x + s.w)) - C.P.com.x; }
+function respawn(C, x) {
+  C.x = x; C.a = 0; C.w = 0; C.vx = 260; C.vy = 0; C.air = 0; C.rot = 0; C.landed = null;
+  C.y = groundY(x) - (-C.P.com.y + Math.max(...C.P.wh.map(w => w.L + w.r), S)) - 4;
+}
+function updateTrackBits(C, dt) {
+  const sp = Math.hypot(C.vx, C.vy);
+  // landings: flat = speed boost, flips = tricks
+  if (C.landed) {
+    const L = C.landed; C.landed = null;
+    const d = wrapA(C.a - Math.atan(slopeAt(C.x))), flips = Math.abs(L.rot) > 2 * Math.PI * 0.8 ? Math.round(Math.abs(L.rot) / (2 * Math.PI)) || 1 : 0;
+    C.a = wrapA(C.a);
+    if (Math.abs(d) < 0.3) {
+      const kick = 150 + 110 * flips, c = Math.cos(C.a), s = Math.sin(C.a);
+      C.vx += c * kick; C.vy += s * kick; R.perfect++; if (C.P.rockets) C.fuel = Math.min(C.fuelMax, C.fuel + 0.25); R.studs += 2 + 4 * flips; R.tricks += flips;
+      banner(flips ? (flips > 1 ? 'DOUBLE FLIP! ' : (L.rot > 0 ? 'FRONT FLIP! ' : 'BACK FLIP! ')) + '+' + (2 + 4 * flips) : 'Perfect landing!', flips ? '#ff80ab' : '#b9f6ca');
+      sfx.win(); for (let i = 0; i < 14; i++) FX.push({ k: 'dust', x: C.x + (Math.random() - 0.5) * 60, y: groundY(C.x) - 4, vx: (Math.random() - 0.5) * 220, vy: -80 - Math.random() * 120, life: 0.6, r: 4, col: '#fff59d' });
+    } else if (Math.abs(d) < 0.7) { if (flips) { R.tricks += flips; banner('Flip! Land flatter next time'); } else banner('Nice!', '#fff'); }
+    else banner('Bumpy landing!', '#ffccbc');
+  }
+  // boost pads, springs, brick walls
+  R.springCd -= dt;
+  G.objs.forEach((o, i) => {
+    if (Math.abs(o.x - C.x) > 160) return;
+    if (o.k === 'boost' && C.onAny && C.x > o.x - 50 && C.x < o.x + 70) {
+      const c = Math.cos(C.a), s = Math.sin(C.a); C.vx += c * 1600 * dt; C.vy += s * 1600 * dt;
+      if (Math.random() < 0.5) FX.push({ k: 'dust', x: C.x - 40, y: o.y - 8, vx: -200, vy: -30, life: 0.4, r: 4, col: '#ffee58' });
+      if (!o.hit || T - o.hit > 1) { o.hit = T; tone(400, 0.3, 'sawtooth', 0.07, 1400); banner('BOOST!', '#ffee58'); }
+    }
+    if (o.k === 'spring' && C.onAny && Math.abs(C.x - o.x) < 36 && R.springCd <= 0) {
+      R.springCd = 0.8; const g = 900 * TR.grav; C.vy = -Math.sqrt(2 * g * 230); C.w = 0; o.hit = T;
+      tone(200, 0.35, 'triangle', 0.15, 900); banner('BOING!', '#80d8ff');
+    }
+    if (o.k === 'wall' && !R.walls.has(i)) {
+      const top = o.y - o.rows * 18, fr = C.x + frontOf(C) * Math.cos(C.a);
+      if (fr > o.x - 8 && C.x < o.x + 20 && C.y > top - 6) {
+        R.wallHits[i] = (R.wallHits[i] || 0) + (fr > o.x - 8 && !C.wallTouch ? 1 : 0);
+        if (sp >= 260 || R.wallHits[i] > 3) {
+          R.walls.add(i); C.vx *= 0.75; shake = 10; sfx.crash(); banner('SMASH!', '#ffab40'); R.studs += 3;
+          for (let r = 0; r < o.rows; r++) for (let k = 0; k < 2; k++) FX.push({ k: 'brick', p: { t: 'b2', col: (r + k) % 6 }, x: o.x + k * 10, y: o.y - r * 18 - 9, vx: C.vx * 0.7 + Math.random() * 200, vy: -250 - Math.random() * 250, a: 0, w: (Math.random() - 0.5) * 14, life: 2 });
+        } else {
+          C.x -= (fr - (o.x - 10)); C.vx = -Math.max(140, Math.abs(C.vx) * 0.5); sfx.bad();
+          if (!R.toldWall) { R.toldWall = 1; toast('Too slow! Back up, then GO fast to smash it!'); }
+        }
+      }
+    }
+  });
+  // star rings in the air
+  G.rings.forEach((r, i) => { if (!R.rings.has(i) && Math.abs(r[0] - C.x) < 60 && Math.hypot(r[0] - C.x, r[1] - C.y) < 52) {
+    R.rings.add(i); R.studs += 3; [1318, 1568, 2093].forEach((f, k) => setTimeout(() => tone(f, 0.1, 'square', 0.06), k * 60)); FX.push({ k: 'spark', x: r[0], y: r[1], life: 0.35 }); banner('★ Star ring +3', '#ffd54f'); } });
+  // fell into the water?
+  for (const [a, b, rim] of G.pits) if (C.x > a - 30 && C.x < b + 30 && C.y > rim + 110) {
+    R.splashes++; noise(0.4, 0.2, 300); for (let i = 0; i < 20; i++) FX.push({ k: 'dust', x: C.x + (Math.random() - 0.5) * 80, y: rim + 140, vx: (Math.random() - 0.5) * 300, vy: -200 - Math.random() * 200, life: 0.8, r: 5, col: '#4fc3f7' });
+    const fails = R.pitFails[a] = (R.pitFails[a] || 0) + 1;
+    if (fails >= 3) { respawn(C, b + 60); banner('Gray Tank carried you over!', '#81d4fa'); } else { respawn(C, a - 420); banner('Splash!', '#81d4fa'); }
+    if (!R.toldGap) { R.toldGap = 1; toast('Go fast up the jump to fly over the water!'); }
+  }
+  if (R.banner) { R.banner.t -= dt; if (R.banner.t <= 0) R.banner = null; }
 }
 function finish() {
   const C = R.C; R.state = 'done'; R.showT = 0;
@@ -962,19 +1163,22 @@ function finish() {
   SAVE.studs = (SAVE.studs || 0) + R.studs;
   const ch = CHALLENGES[TR.id], wasBadge = SAVE.badges && SAVE.badges[TR.id];
   R.badge = !wasBadge && ch.ok(curCar(), C, t); if (R.badge) { SAVE.badges = SAVE.badges || {}; SAVE.badges[TR.id] = 1; prStars(2); }
+  if (R.badge) toast('🏅 Challenge done! +2 ★');
   save();
   // coach tip from what happened in the race
   const st = stats(curCar());
-  if (C.popped >= 2) R.tip = `${C.popped} bricks fell off! Overlap bricks like a wall, so each one holds onto more studs.`;
+  if (R.splashes >= 2) R.tip = 'Splash! Hold GO all the way up the jump, and lean to keep the car flat in the air.';
+  else if (C.popped >= 2) R.tip = `${C.popped} bricks fell off! Overlap bricks like a wall, so each one holds onto more studs.`;
   else if (C.flips) R.tip = 'You flipped! Longer cars with heavy parts down low stay steady.';
   else if (R.toldPush || C.stuckT > 1.5) R.tip = 'You got stuck on a hill. More engines or smaller wheels climb better.';
   else if (medal < 3 && st.speed < 6) R.tip = 'Want more speed? Try bigger wheels, or fewer tall bricks to cut the wind.';
+  else if (medal < 3 && R.perfect < 2) R.tip = 'Lean ↶ ↷ in the air and land flat. Every perfect landing gives you a speed boost!';
   else if (medal < 3) R.tip = 'So close! Try a lighter car, or add an engine.';
   else R.tip = 'You beat Speedy! Awesome building!';
   for (let i = 0; i < 80; i++) FX.push({ k: 'conf', x: C.x + (Math.random() - 0.5) * 300, y: C.y - 250 - Math.random() * 200, vx: (Math.random() - 0.5) * 200, vy: Math.random() * 100, life: 3, col: COLS[i % 6], a: Math.random() * 6 });
   sfx.win(); setTimeout(() => { if (scene === 'race' && R && R.state === 'done') say((medal === 3 ? 'You beat Speedy! ' : medal === 2 ? 'Silver! ' : 'You finished! ') + R.tip); }, 900);
 }
-const ZOOM = 1.15;
+let ZOOM = 1.15;
 function drawBackground(cam) {
   const th = THEMES[TR.theme];
   const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, th.sky[0]); g.addColorStop(1, th.sky[1]); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
@@ -1033,6 +1237,27 @@ function drawWorld() {
     ctx.fillStyle = '#fff'; ctx.font = 'bold 16px system-ui'; ctx.textAlign = 'center'; ctx.fillText(lab, fx + 60, gy - 140);
     if (lab === 'FINISH') for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) { ctx.fillStyle = (i + j) % 2 ? '#111' : '#fff'; ctx.globalAlpha = 0.5; ctx.fillRect(fx + 30 + i * 10 - j * 2, gy - 1 + j * 0, 10, 4); ctx.globalAlpha = 1; }
   }
+  // water in the pits
+  for (const [a, b, rim] of G.pits) { if (b < x0 || a > x1) continue;
+    ctx.fillStyle = '#1e88e5'; ctx.fillRect(a, rim + 130, b - a, 200); ctx.fillStyle = 'rgba(255,255,255,0.5)';
+    for (let wx = a + 10; wx < b - 10; wx += 30) ctx.fillRect(wx + Math.sin(T * 3 + wx) * 4, rim + 130, 14, 3);
+    ctx.fillStyle = '#c62828'; ctx.fillRect(a - 4, rim - 40, 4, 40); ctx.fillRect(b, rim - 40, 4, 40); }
+  // track parts
+  G.objs.forEach((o, i) => { if (o.x < x0 - 60 || o.x > x1 + 60) return;
+    if (o.k === 'boost') { ctx.fillStyle = '#424242'; ctx.fillRect(o.x - 50, o.y - 5, 120, 8);
+      for (let k = 0; k < 4; k++) { ctx.fillStyle = (Math.floor(T * 8) + k) % 4 === 0 ? '#fff59d' : '#ffca28'; ctx.beginPath(); const bx = o.x - 44 + k * 28; ctx.moveTo(bx, o.y - 5); ctx.lineTo(bx + 14, o.y - 1); ctx.lineTo(bx, o.y + 3); ctx.lineTo(bx + 6, o.y - 1); ctx.fill(); } }
+    if (o.k === 'spring') { const sq = o.hit && T - o.hit < 0.3 ? -14 * (1 - (T - o.hit) / 0.3) : 0;
+      ctx.strokeStyle = '#90a4ae'; ctx.lineWidth = 4; ctx.beginPath(); for (let k = 0; k <= 6; k++) ctx.lineTo(o.x + (k % 2 ? 14 : -14), o.y - 2 - k * (22 - sq) / 6); ctx.stroke();
+      ctx.fillStyle = '#e53935'; rrect(o.x - 30, o.y - 30 + sq, 60, 10, 4); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'center'; ctx.fillText('▲', o.x, o.y - 21 + sq); }
+    if (o.k === 'wall' && !R.walls.has(i)) for (let r = 0; r < o.rows; r++) { const off = r % 2 ? -8 : 0;
+      for (let k = 0; k < 1; k++) { const col = COLS[(r * 3 + i) % 6]; studs(o.x - 12 + off, o.y - (r + 1) * 18, 2, col); brickBox(o.x - 12 + off, o.y - (r + 1) * 18, 32, 18, col); } }
+  });
+  // star rings
+  G.rings.forEach((r, i) => { if (R.rings.has(i) || r[0] < x0 - 60 || r[0] > x1 + 60) return;
+    ctx.save(); ctx.translate(r[0], r[1]); ctx.scale(0.55 + 0.45 * Math.abs(Math.cos(T * 2 + i)), 1);
+    ctx.strokeStyle = '#ffb300'; ctx.lineWidth = 7; ctx.beginPath(); ctx.ellipse(0, 0, 28, 38, 0, 0, 7); ctx.stroke();
+    ctx.strokeStyle = '#fff59d'; ctx.lineWidth = 2.5; ctx.stroke(); ctx.restore();
+    ctx.fillStyle = '#fff59d'; ctx.font = '18px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('★', r[0], r[1]); });
   // gold studs
   for (let i = 0; i < G.studs.length; i++) { const [sx, sy] = G.studs[i]; if (R.got.has(i) || sx < x0 || sx > x1) continue;
     const bob = Math.sin(T * 4 + i) * 3; ctx.fillStyle = '#b8860b'; ctx.beginPath(); ctx.ellipse(sx, sy + bob + 4, 11, 5, 0, 0, 7); ctx.fill();
@@ -1050,6 +1275,10 @@ function drawWorld() {
     if (p.k === 'dust') { ctx.globalAlpha = Math.max(0, p.life / 0.6) * 0.7; ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (1.6 - p.life), 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
     else if (p.k === 'brick') { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); const d = PT[p.p.t]; drawPiece(p.p, -d.w * S / 2, -d.h * S / 2, T); ctx.restore(); }
     else if (p.k === 'conf') { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.fillStyle = p.col; ctx.fillRect(-4, -2, 8, 4); ctx.restore(); }
+    else if (p.k === 'puff2') { const a = Math.max(0, p.life / 0.9);
+      if (p.ch) { ctx.globalAlpha = a; ctx.font = '16px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = p.kind === 'hearts' ? '#ff4081' : p.kind === 'notes' ? '#7e57c2' : p.kind === 'stars' ? '#ffd54f' : '#fff'; ctx.fillText(p.ch, p.x, p.y); }
+      else { ctx.globalAlpha = a * 0.6; ctx.fillStyle = p.kind === 'fire' ? ['#ffeb3b', '#ff9800', '#f44336'][Math.floor((1 - a) * 3) % 3] : '#9e9e9e'; ctx.beginPath(); ctx.arc(p.x, p.y, 4 + (1 - a) * 9, 0, 7); ctx.fill(); }
+      ctx.globalAlpha = 1; }
     else if (p.k === 'spark') { ctx.strokeStyle = `rgba(255,224,130,${p.life * 3})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(p.x, p.y, 30 * (0.4 - p.life) + 6, 0, 7); ctx.stroke(); }
     else if (p.k === 'flame') { ctx.globalAlpha = p.life * 3; ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x, p.y, 5 * p.life * 4, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
   }
@@ -1057,7 +1286,8 @@ function drawWorld() {
 }
 function drawRival(x) {
   const P = RIVAL._P || (RIVAL._P = physOf(RIVAL));
-  const wb = 5 * S, ya = groundY(x + S * 1.5), yb = groundY(x + S * 6.5), a = Math.atan2(yb - ya, wb);
+  const gr = gx => { const p = G.pits.find(([a, b]) => gx > a - 40 && gx < b + 40); return p ? p[2] - 90 * Math.sin(Math.PI * clamp((gx - p[0] + 40) / (p[1] - p[0] + 80), 0, 1)) : groundY(gx); };
+  const wb = 5 * S, ya = gr(x + S * 1.5), yb = gr(x + S * 6.5), a = Math.atan2(yb - ya, wb);
   const ry = WT.b.r * S;
   ctx.save(); ctx.translate(x + S * 1.5, ya - ry); ctx.rotate(a); ctx.translate(-S * 1.5, -WT.b.r * S * 0.4 + 2);
   const sp = (R.t * 30) % 100;
@@ -1072,6 +1302,19 @@ function drawRacer(C) {
   ctx.restore();
 }
 let raceInputCached = {};
+function leanIcon(cx, cy, dir) {
+  ctx.save(); ctx.translate(cx, cy - 8); ctx.rotate(dir * 0.5);
+  ctx.fillStyle = '#fff'; ctx.fillRect(-26, -10, 52, 14); ctx.fillRect(-8, -22, 22, 13);
+  ctx.fillStyle = '#1565c0'; ctx.beginPath(); ctx.arc(-15, 6, 8, 0, 7); ctx.arc(15, 6, 8, 0, 7); ctx.fill();
+  ctx.restore();
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.beginPath();
+  if (dir < 0) ctx.arc(cx, cy - 6, 38, -0.4, -2.2, true); else ctx.arc(cx, cy - 6, 38, -2.74, -0.94);
+  ctx.stroke();
+  const ang = dir < 0 ? -2.2 : -0.94, ax = cx + Math.cos(ang) * 38, ay = cy - 6 + Math.sin(ang) * 38;
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.save(); ctx.translate(ax, ay); ctx.rotate(ang + (dir < 0 ? -Math.PI / 2 : Math.PI / 2));
+  ctx.moveTo(0, -10); ctx.lineTo(9, 6); ctx.lineTo(-9, 6); ctx.closePath(); ctx.fill(); ctx.restore();
+  text(dir < 0 ? '↑' : '↓', cx, cy + 56, 14, 'rgba(255,255,255,0.8)', 'center', false);
+}
 function drawHud() {
   const C = R.C;
   // progress bar
@@ -1090,21 +1333,26 @@ function drawHud() {
   // pedals
   raceInputCached = raceInput();
   if (R.state !== 'done') {
-    button('brake', 14, 380, 150, 146, '', null, { hold: 'brake', bg: 'rgba(239,83,80,0.85)', r: 26 });
-    text('◀', 89, 440, 54, '#fff', 'center'); text('BRAKE', 89, 498, 18, '#fff', 'center');
+    // left thumb leans the car, right thumb drives
+    button('leanB', 14, 392, 104, 134, '', null, { hold: 'leanB', bg: 'rgba(66,165,245,0.88)', r: 24 }); leanIcon(66, 444, -1);
+    button('leanF', 126, 392, 104, 134, '', null, { hold: 'leanF', bg: 'rgba(66,165,245,0.88)', r: 24 }); leanIcon(178, 444, 1);
+    text('LEAN', 122, 380, 16, '#fff', 'center');
+    button('brake', W - 274, 420, 102, 106, '', null, { hold: 'brake', bg: 'rgba(239,83,80,0.85)', r: 22 });
+    text('◀', W - 223, 458, 36, '#fff', 'center'); text('BRAKE', W - 223, 500, 15, '#fff', 'center');
     button('gas', W - 164, 380, 150, 146, '', null, { hold: 'gas', bg: 'rgba(102,187,106,0.9)', r: 26 });
-    text('▶', W - 89, 440, 54, '#fff', 'center'); text('GO', W - 89, 498, 20, '#fff', 'center');
+    text('▶', W - 89, 440, 54, '#fff', 'center'); text('GO  →', W - 89, 498, 20, '#fff', 'center');
     if (C.P.rockets) {
-      button('boost', W - 150, 262, 122, 100, '', null, { hold: 'boost', bg: C.fuel > 0 ? 'rgba(255,167,38,0.92)' : 'rgba(120,120,120,0.7)', r: 22 });
-      text('🚀', W - 89, 300, 36, '#fff', 'center');
+      button('boost', W - 150, 262, 122, 100, '', null, { hold: 'boost', bg: C.fuel > 0 && !C.onAny ? 'rgba(255,167,38,0.92)' : 'rgba(120,120,120,0.7)', r: 22 });
+      text('🚀', W - 89, 296, 34, '#fff', 'center'); text('in the air', W - 89, 328, 12, '#fff', 'center', false);
       ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.fillRect(W - 138, 342, 98, 10); ctx.fillStyle = '#fff59d'; ctx.fillRect(W - 138, 342, 98 * Math.max(0, C.fuel / C.fuelMax), 10);
     }
-    button('flip', 14, 300, 70, 62, '↺', flipCar, { fs: 30, bg: 'rgba(255,255,255,0.85)' });
+    button('flip', 14, 306, 64, 56, '↺', flipCar, { fs: 28, bg: 'rgba(255,255,255,0.85)' });
     if (C.stuckT > 4 && R.state === 'run') button('help', W / 2 - 110, 400, 220, 60, '🔧 Fix my car', () => { scene = 'garage'; engineSound(false, 0, 0); toast('Try adding an engine!'); }, { bg: '#ffca28', fs: 22 });
   }
   if (R.state === 'count') { const n = Math.ceil(R.cd); text(n > 3 ? 'Ready?' : n > 0 ? String(n) : 'GO!', W / 2, H / 2 - 40, n > 3 ? 64 : 110, '#ffd54f', 'center'); }
   if (R.state === 'run' && R.t < 1) text('GO!', W / 2, H / 2 - 40, 110 * (1 + R.t), `rgba(255,213,79,${1 - R.t})`, 'center');
-  if (C.air > 0.6 && R.state === 'run') text('AIR!', W / 2, 120, 40 + C.air * 10, '#fff59d', 'center');
+  if (C.air > 0.6 && R.state === 'run' && !R.banner) text('AIR!', W / 2, 130, Math.min(70, 40 + C.air * 10), '#fff59d', 'center');
+  if (R.banner) { const b = R.banner, k = Math.min(1, b.t * 3), pop = 1 + Math.max(0, b.t - 1) * 1.5; ctx.save(); ctx.globalAlpha = k; ctx.translate(W / 2, 196); ctx.scale(pop, pop); text(b.txt, 0, 0, 44, b.col, 'center'); ctx.restore(); }
 }
 function drawResults() {
   const a = Math.min(1, R.showT / 0.6); if (R.showT < 0.8) return;
@@ -1120,8 +1368,7 @@ function drawResults() {
   let line = R.newBest ? 'New best time!' : '';
   if (R.prev != null) { const d = R.prev - Math.round(R.t * 10) / 10; line = Math.abs(d) < 0.15 ? 'Same as last try with this car.' : d > 0 ? `▲ ${d.toFixed(1)}s faster than last try!` : `▼ ${(-d).toFixed(1)}s slower than last try.`; if (R.newBest) line += '  New best!'; }
   if (line) { ctx.fillStyle = R.prev != null && R.prev < R.t - 0.1 ? '#e65100' : '#2e7d32'; ctx.font = 'bold 18px system-ui'; ctx.fillText(line, W / 2, 250); }
-  ctx.font = 'bold 18px system-ui'; ctx.fillStyle = '#b8860b'; ctx.textAlign = 'center'; ctx.fillText(`● ${R.studs} gold studs`, W / 2 - (R.badge ? 120 : 0), 278);
-  if (R.badge) { ctx.fillStyle = '#6a1b9a'; ctx.fillText('🏅 Challenge done! +2 ★', W / 2 + 110, 278); }
+  ctx.font = 'bold 18px system-ui'; ctx.fillStyle = '#b8860b'; ctx.textAlign = 'center'; ctx.fillText(`● ${R.studs} studs  ·  ${R.perfect} perfect landing${R.perfect === 1 ? '' : 's'}${R.tricks ? `  ·  ${R.tricks} flip${R.tricks > 1 ? 's' : ''}` : ''}`, W / 2, 278);
   face('tank', 200, 290, 64);
   ctx.fillStyle = '#e3f2fd'; rrect(276, 294, 484, 80, 12); ctx.fill();
   ctx.fillStyle = '#222'; ctx.font = '18px system-ui'; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; wrap(R.tip, 290, 306, 456, 22);
@@ -1146,7 +1393,7 @@ function updateFX(dt) {
   const g = scene === 'race' ? 900 * TR.grav : 900;
   for (const p of FX) {
     p.life -= dt;
-    if (p.k === 'dust') { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 60 * dt; }
+    if (p.k === 'dust' || p.k === 'puff2') { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += (p.k === 'dust' ? 60 : -20) * dt; }
     else if (p.k === 'brick' || p.k === 'gbrick') { p.vy += g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.a += p.w * dt;
       if (p.k === 'brick') { const gy = groundY(p.x); if (p.y > gy - 6) { p.y = gy - 6; p.vy *= -0.35; p.vx *= 0.7; p.w *= 0.6; } } }
     else if (p.k === 'conf') { p.vy = Math.min(p.vy + 200 * dt, 120); p.x += p.vx * dt + Math.sin(T * 5 + p.a) * 0.5; p.y += p.vy * dt; p.a += dt * 4; }
@@ -1183,7 +1430,7 @@ function frame(ts) {
 }
 requestAnimationFrame(frame);
 // test hooks (used by the build checks; harmless for players)
-window.__game = { get R() { return R; }, startRace, updateRace, setTrack: t => { TR = t; G = t.G; }, makeRacer, stepCar, groundY, TRACKS, SAVE: () => SAVE, stats, curCar, physOf, set scene(v) { scene = v; }, get scene() { return scene; }, setTool: t => { tool = t; } };
+window.__game = { slopeAt, get G() { return G; }, get R() { return R; }, startRace, updateRace, setTrack: t => { TR = t; G = t.G; }, makeRacer, stepCar, groundY, TRACKS, SAVE: () => SAVE, stats, curCar, physOf, set scene(v) { scene = v; }, get scene() { return scene; }, setTool: t => { tool = t; } };
 </script>
 </body>
 </html>

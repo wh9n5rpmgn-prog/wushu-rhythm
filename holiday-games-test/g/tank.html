@@ -2995,7 +2995,7 @@ function openMap() {   // the world map: 8 worlds, a dot for each level. Beat a 
   state = 'title'; bossBar(null); tipHTML('');
   for (const id of ['titleScr', 'pauseScr', 'winScr', 'bonusScr', 'garageScr', 'runScr']) show(id, false);
   const here = hereLevel();
-  $('worlds').innerHTML = WORLDS.map((w, wi) => `<div class="world${w.lv.length ? '' : ' soon'}" style="background:linear-gradient(160deg,${w.c[0]},${w.c[1]})">
+  $('worlds').innerHTML = WORLDS.filter(w => w.lv.length).map((w, wi) => `<div class="world${w.lv.length ? '' : ' soon'}" style="background:linear-gradient(160deg,${w.c[0]},${w.c[1]})">
     <small>World ${wi + 1}</small><h3>${w.name}</h3><div class="dots">${w.lv.length ? w.lv.map((n, k) => { const i = lvIndex(n), open = isOpen(i), done = isDone(i);
       return `<button class="dot${done ? ' done' : ''}${i === here ? ' here' : ''}" data-lv="${i}" ${open ? '' : 'disabled'} aria-label="${n}${done ? ', done' : open ? '' : ', locked'}" title="${n}">${open ? (done ? '★' : k + 1) : '🔒'}</button>`; }).join('')
       : '<span class="soon">Coming soon</span>'}</div></div>`).join('');

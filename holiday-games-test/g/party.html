@@ -787,7 +787,7 @@ function drawIntro(p, w, h) {
   text(tag, w / 2, TOP + U * 3, U * 0.36, '#fff');
   const lines = wrap(g.how, w * 0.86, U * 0.42); lines.forEach((l, i) => text(l, w / 2, TOP + U * 3.9 + i * U * 0.55, U * 0.42, '#2b1d3a'));
   const b = readyBtn(w, h);
-  spr(P[p].ch, 'idle', w / 2, Math.min(TOP + U * 4.2 + lines.length * U * 0.55 + U * 0.6, b.y - U * 0.8), U * 1.5, { f: Math.floor(performance.now() / 400) });
+  if (TOP + U * 3.6 + lines.length * U * 0.55 < b.y - U * 1.5) spr(P[p].ch, 'idle', w / 2, Math.min(TOP + U * 4.2 + lines.length * U * 0.55 + U * 0.6, b.y - U * 0.8), U * 1.5, { f: Math.floor(performance.now() / 400) });
   if (cd > 0) { text(cd > 0.4 ? String(Math.ceil(cd - 0.2)) : 'GO!', w / 2, b.y + b.h / 2, U * 1.4, '#fff', 'center', SIDE[p]); return; }
   rrect(b.x, b.y, b.w, b.h, 99); cx.fillStyle = ready[p] ? '#8a8a9a' : '#2f9e57'; cx.fill();
   text(ready[p] ? (ready[1 - p] ? 'Go!' : 'Waiting...') : "I'm ready!", w / 2, b.y + b.h / 2, U * 0.5, '#fff');

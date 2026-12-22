@@ -168,7 +168,7 @@
   #stats { position:absolute; right:10px; bottom: 98px; font-size:11px; color:rgba(43,29,58,.55); pointer-events:none; text-align:right; }
   #hint { position:absolute; left:50%; top:22%; transform:translateX(-50%); background:rgba(255,255,255,.9); padding:10px 18px; border-radius:16px; font-weight:bold; font-size:18px; pointer-events:none; transition: opacity .6s; text-align:center; }
 </style>
-<style>@media (min-height:501px){#mute,#muteBtn,#muteBtn2,#soundBtn{display:none!important}}@media (max-width:560px){#maker header{gap:6px}#maker h1{font-size:22px;flex:1;min-width:0}#maker .pill{padding:10px 11px;font-size:15px;white-space:nowrap}}</style>
+<style>@media (min-height:501px){#mute,#muteBtn,#muteBtn2,#soundBtn{display:none!important}}#stats{display:none!important}@media (max-height:500px){#maker .big{padding:9px 6px;font-size:17px}#maker #preview{min-height:110px}}@media (max-width:560px){#maker header{gap:6px}#maker h1{font-size:22px;flex:1;min-width:0}#maker .pill{padding:10px 11px;font-size:15px;white-space:nowrap}}</style>
 </head>
 <body>
 
@@ -919,7 +919,7 @@ Fx.prototype.draw = function (g, W, top = 0) {
           g.beginPath(); g.ellipse(Math.sin(a) * 3 * s, yy, w, 3.5 * s, 0, 0, 7); g.stroke(); } break; }
       case 'arc': { g.globalAlpha = Math.min(1, (1 - k) * 2); const cols = ['#ff4d4d','#ff9f1c','#ffe14d','#4cd964','#2ec5ff','#6b6bff','#c86bff'];
         const r0 = o.r * Math.min(1, k * 4);
-        cols.forEach((c, i) => { g.strokeStyle = c; g.lineWidth = 5 * s; g.beginPath(); g.arc(o.x, o.y, r0 - i * 5 * s, Math.PI, 0); g.stroke(); }); break; }
+        cols.forEach((c, i) => { g.strokeStyle = c; g.lineWidth = 5 * s; g.beginPath(); g.arc(o.x, o.y, Math.max(0, r0 - i * 5 * s), Math.PI, 0); g.stroke(); }); break; }
       case 'blob': { g.fillStyle = '#5fd34a'; g.strokeStyle = '#1d6b2a'; g.lineWidth = 2; g.translate(o.x, o.y);
         const sq = o.splat ? 1 : 0; g.beginPath(); g.ellipse(0, 0, o.r * s * (1 + sq * 0.8), o.r * s * (1 - sq * 0.5), 0, 0, 7); g.fill(); g.stroke();
         g.fillStyle = 'rgba(255,255,255,.6)'; g.beginPath(); g.arc(-o.r * s * .3, -o.r * s * .3, o.r * s * .25, 0, 7); g.fill(); break; }
