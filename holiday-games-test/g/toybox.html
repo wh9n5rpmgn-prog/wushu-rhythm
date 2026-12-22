@@ -401,7 +401,7 @@ const homes = {
     this.p.y = H - 40 * U;
   },
   send() {
-    const p = this.p, h = p.home; if (!p || p.going) return; p.going = true; this.hint = 0;
+    const p = this.p; if (!p || p.going) return; const h = p.home; p.going = true; this.hint = 0;
     goTo(p, h.x, h.y + h.r * .1, () => {
       h.inside.push(p.coat); h.bounce = 1; this.p = null; this.homed++; bump('homed'); SFX.ding(); hearts(h.x, h.y - h.r, 4); stars(h.x, h.y - h.r * .5, 10);
       const total = this.houses.reduce((a, q) => a + q.inside.length, 0);
