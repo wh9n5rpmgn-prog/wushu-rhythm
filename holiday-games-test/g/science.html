@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>// Added to every mini game inside Friend gift games (build.py puts it first in <head>).
+// Gives each friend their own saves, the page's voice and sound switch, and keyboard play on laptops. CFG comes from build.py.
+(() => {
+  const CFG = {"hands": 1};
+  let P = null; try { P = parent !== window && parent.FG ? parent : null; } catch (e) {}
+  const FG = P && P.FG;
+  const who = (() => { try { return String(FG.nm() || '').trim(); } catch (e) { return ''; } })();
+  window.FRIEND = who;
+  // ---- own progress per friend: every save key becomes friendGames.p.<friend>.<key> ----
+  const pre = 'friendGames.p.' + (who.toLowerCase() || 'friend') + '.';
+  const SP = Storage.prototype, g0 = SP.getItem, s0 = SP.setItem, r0 = SP.removeItem;
+  SP.getItem = function (k) { return g0.call(this, pre + k); };
+  SP.setItem = function (k, v) { return s0.call(this, pre + k, v); };
+  SP.removeItem = function (k) { return r0.call(this, pre + k); };
+  // ---- voice and sound: same voice as the page, and quiet when the page is quiet ----
+  const quiet = () => { try { return !!FG && !FG.sound; } catch (e) { return false; } };
+  if (window.speechSynthesis) {
+    const S = speechSynthesis, speak = S.speak.bind(S);
+    S.speak = u => {
+      if (quiet()) { if (u.onend) setTimeout(() => u.onend({}), 400); return; }
+      try { const v = P && P.bestVoice && P.bestVoice(); if (v) { const m = S.getVoices().find(x => x.voiceURI === v.voiceURI) || v; u.voice = m; u.lang = m.lang; } } catch (e) {}
+      try { if (FG.spoken) u.text = FG.spoken(u.text); } catch (e) {}
+      u.pitch = 1 + (u.pitch - 1) * .6; speak(u);
+    };
+  }
+  if (window.AudioNode) {
+    const con = AudioNode.prototype.connect, outs = new WeakMap(), all = [];
+    AudioNode.prototype.connect = function (d, ...a) {
+      if (window.AudioDestinationNode && d instanceof AudioDestinationNode) {
+        let o = outs.get(d.context); if (!o) { o = d.context.createGain(); o.gain.value = quiet() ? 0 : 1; con.call(o, d); outs.set(d.context, o); all.push(o); }
+        con.call(this, o, ...a); return d;
+      }
+      return con.call(this, d, ...a);
+    };
+    window.__fgSound = () => all.forEach(o => { o.gain.value = quiet() ? 0 : 1; });
+  }
+  // ---- made-up taps from the keyboard hand need these two to be forgiving ----
+  const cap = Element.prototype.setPointerCapture; Element.prototype.setPointerCapture = function (id) { try { cap.call(this, id); } catch (e) {} };
+  const rel = Element.prototype.releasePointerCapture; Element.prototype.releasePointerCapture = function (id) { try { rel.call(this, id); } catch (e) {} };
+  const gce = window.PointerEvent && PointerEvent.prototype.getCoalescedEvents;
+  if (gce) PointerEvent.prototype.getCoalescedEvents = function () { const l = gce.call(this); return l.length ? l : [this]; };
+
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !CFG.esc && P && P.FGmini) { e.preventDefault(); P.FGmini.leave(); } }, true);
+
+  addEventListener('DOMContentLoaded', () => {
+    const add = (css, html) => { const d = document.createElement('div'); d.style.cssText = css; d.innerHTML = html; document.body.appendChild(d); return d; };
+    // wide games: ask a phone held upright to turn sideways
+    if (CFG.wide) {
+      const r = add('position:fixed;inset:0;z-index:99999;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:#17503b;color:#fff;font:600 24px/1.3 Fredoka,"Trebuchet MS",system-ui,sans-serif',
+        '<style>@keyframes fgturn{0%,20%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}</style><div style="font-size:84px;line-height:1;animation:fgturn 1.8s ease-in-out infinite alternate">📱</div><div>Turn your phone sideways to play</div><button style="font:600 18px Fredoka,sans-serif;border:0;border-radius:14px;padding:12px 18px;background:rgba(255,255,255,.2);color:#fff;min-height:44px">Play this way</button>');
+      let ok = false; const chk = () => { r.style.display = !ok && innerWidth < 560 && innerHeight > innerWidth ? 'flex' : 'none'; };
+      r.querySelector('button').onclick = () => { ok = true; chk(); }; addEventListener('resize', chk); chk();
+    }
+    if (!CFG.hands) return;
+    // ---- keyboard hands: arrows (or WASD) move a hand, Space or Enter taps and holds ----
+    const two = CFG.hands === 2;
+    const SETS = two ? [{ KeyA: 'l', KeyD: 'r', KeyW: 'u', KeyS: 'd', Space: 'p', KeyF: 'p' }, { ArrowLeft: 'l', ArrowRight: 'r', ArrowUp: 'u', ArrowDown: 'd', Enter: 'p', NumpadEnter: 'p' }]
+      : [{ ArrowLeft: 'l', ArrowRight: 'r', ArrowUp: 'u', ArrowDown: 'd', KeyA: 'l', KeyD: 'r', KeyW: 'u', KeyS: 'd', Space: 'p', Enter: 'p' }];
+    const H = SETS.map((m, i) => { const el = add('position:fixed;left:0;top:0;z-index:99997;pointer-events:none;display:none;font-size:44px;line-height:1;margin:-6px 0 0 -20px;filter:drop-shadow(0 3px 2px rgba(0,0,0,.45))' + (two && !i ? ' hue-rotate(170deg) saturate(2)' : ''), '👆'); return { el, m, k: {}, v: 0, x: innerWidth * (two ? .25 + .5 * i : .5), y: innerHeight * .55, id: 901 + i, on: false, down: null }; });
+    const at = h => document.elementFromPoint(h.x, h.y) || document.body;
+    const fire = (h, t, type) => { const o = { bubbles: true, cancelable: true, composed: true, clientX: h.x, clientY: h.y, button: 0, buttons: h.down ? 1 : 0, view: window };
+      t.dispatchEvent(type === 'click' ? new MouseEvent('click', o) : new PointerEvent(type, Object.assign(o, { pointerId: h.id, pointerType: 'touch', isPrimary: true, pressure: h.down ? .5 : 0 }))); };
+    let raf = 0, last = 0;
+    const tick = now => {
+      const dt = Math.min(.05, (now - last) / 1000 || .016); last = now; let busy = false;
+      for (const h of H) {
+        const dx = (h.k.r ? 1 : 0) - (h.k.l ? 1 : 0), dy = (h.k.d ? 1 : 0) - (h.k.u ? 1 : 0);
+        if (dx || dy) {
+          busy = true; h.v = Math.min(1, h.v + dt * 1.8); const s = (170 + 780 * h.v) * dt * (dx && dy ? .72 : 1);
+          h.x = Math.max(4, Math.min(innerWidth - 4, h.x + dx * s)); h.y = Math.max(4, Math.min(innerHeight - 4, h.y + dy * s));
+          fire(h, h.down || at(h), 'pointermove');
+          if (!h.down) { const sc = at(h).closest('*'); let q = sc; const edge = h.y > innerHeight - 40 ? 1 : h.y < 40 ? -1 : 0; if (edge) while (q && q !== document.documentElement) { if (q.scrollHeight > q.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(q).overflowY)) { q.scrollTop += edge * 500 * dt; break; } q = q.parentElement; } }
+        } else h.v = 0;
+        h.el.style.display = h.on ? 'block' : 'none'; h.el.style.transform = `translate(${h.x}px,${h.y}px) scale(${h.down ? .85 : 1})`;
+      }
+      raf = busy ? requestAnimationFrame(tick) : 0;
+    };
+    const kick = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+    const typing = e => e.target.matches && e.target.matches('input:not([type=range]):not([type=checkbox]),textarea,select');
+    const lift = h => { if (!h.down) return; const t = h.down; fire(h, t, 'pointerup'); h.down = null; const u = at(h); if (t.isConnected && (u === t || t.contains(u) || u.contains(t))) fire(h, u.contains(t) ? t : u, 'click'); kick(); };
+    addEventListener('keydown', e => {
+      if (typing(e) || e.ctrlKey || e.metaKey || e.altKey) return;
+      for (const h of H) { const a = h.m[e.code]; if (!a) continue;
+        e.preventDefault(); e.stopPropagation(); if (e.repeat) return;
+        h.on = true; if (a === 'p') { if (!h.down) { const t = at(h); h.down = t; fire(h, t, 'pointerdown'); } } else h.k[a] = 1; kick(); return; }
+    }, true);
+    addEventListener('keyup', e => { for (const h of H) { const a = h.m[e.code]; if (!a) continue; e.preventDefault(); if (a === 'p') lift(h); else h.k[a] = 0; } }, true);
+    addEventListener('blur', () => H.forEach(h => { h.k = {}; lift(h); }));
+    addEventListener('pointerdown', e => { if (e.isTrusted) { H.forEach(h => { h.on = false; }); kick(); } }, true);
+  });
+})();
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Grandpa Gears' Science Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--teal:#146b7d;--wall:#bfe6ef;--ink:#1d2a33;--tom:#ff5a3c;--sun:#ffd23f;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{font-family:'Fredoka',ui-rounded,'Arial Rounded MT Bold',system-ui,sans-serif;background:var(--wall);color:var(--ink);display:flex;flex-direction:column;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+header{display:flex;align-items:center;gap:10px;padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top));background:var(--teal);color:#fff}
+header h1{font-size:clamp(16px,3vw,24px);margin:0;font-weight:600;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#steps{display:flex;gap:6px}
+.stp{padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.18);font-size:clamp(13px,2vw,16px);white-space:nowrap}
+.stp.on{background:var(--sun);color:var(--ink);font-weight:600}
+button{font:inherit;cursor:pointer;border:0;border-radius:16px;min-height:48px;padding:8px 16px;background:#fff;color:var(--ink);box-shadow:0 4px 0 rgba(0,0,0,.18)}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+button:focus-visible{outline:4px solid var(--tom)}
+#lab{background:var(--sun);font-weight:600}
+#stars{font-size:clamp(16px,2.6vw,20px);font-weight:600;background:rgba(255,255,255,.16);padding:6px 12px;border-radius:99px;white-space:nowrap}
+main{flex:1;position:relative;min-height:0;display:flex;align-items:center;justify-content:center;padding:6px}
+#sc{width:100%;height:100%;display:block}
+#act{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;padding:4px 10px;min-height:60px}
+.ask{width:100%;text-align:center;font-weight:600;font-size:18px;margin-bottom:-4px}
+.choice{font-size:clamp(17px,2.5vw,23px);min-width:120px;min-height:62px;display:flex;align-items:center;gap:10px;justify-content:center}
+.choice b{font-size:1.4em;font-weight:400}
+.sw{width:34px;height:34px;border-radius:50%;border:3px solid rgba(0,0,0,.25);display:inline-block}
+.go{background:var(--tom);color:#fff;font-size:clamp(18px,2.6vw,22px);font-weight:600;min-width:150px;min-height:58px}
+footer{display:flex;align-items:flex-end;gap:12px;padding:2px 12px 10px;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+#gg{width:clamp(74px,12vw,116px);flex:none}
+#gg .mo{transform-box:fill-box;transform-origin:center}
+#gg.talk .mo{animation:tk .22s infinite alternate}
+@keyframes tk{to{transform:scaleY(.3)}}
+#bub{flex:1;background:#fff;border-radius:22px;padding:10px 14px;font-size:clamp(17px,2.5vw,23px);line-height:1.3;position:relative;display:flex;gap:10px;align-items:center;min-height:64px;margin-bottom:8px;box-shadow:0 4px 0 rgba(0,0,0,.12)}
+#bub::before{content:'';position:absolute;left:-14px;bottom:16px;border:10px solid transparent;border-right:16px solid #fff;border-left:0}
+#bt{flex:1}
+#rep{min-height:44px;padding:4px 10px;font-size:20px;background:var(--wall);box-shadow:none}
+.home{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:14px;width:100%;max-width:980px;max-height:100%;overflow:auto;padding:6px}
+.card{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px;border-radius:22px;min-height:140px;font-size:clamp(18px,2.4vw,21px);font-weight:600}
+.card .ic{font-size:52px;line-height:1.1}
+.card small{font-weight:400;font-size:15px;opacity:.75}
+.card.nb{background:#fff6dc}
+.book{width:100%;max-width:980px;max-height:100%;overflow:auto;background:#fffdf5;border-radius:18px;padding:12px 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:4px 24px;background-image:repeating-linear-gradient(#fffdf5 0 31px,#d6ecf3 31px 32px)}
+.book h3{margin:8px 0 2px;font-size:20px}
+.book p{margin:0;line-height:32px;font-size:18px;cursor:pointer}
+.book .mt{opacity:.5;cursor:default}
+.ring{display:none}
+.on>.ring{display:inline}
+.glow{animation:gl .7s infinite alternate}
+@keyframes gl{to{opacity:.3}}
+.bob{animation:bob 2.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(7px)}}
+.flow{stroke-dasharray:14 18;animation:fl .5s linear infinite}
+@keyframes fl{to{stroke-dashoffset:-32}}
+.pop{position:fixed;left:50%;top:42%;font-size:60px;pointer-events:none;animation:pop 1s ease-out forwards;z-index:9}
+@keyframes pop{from{transform:translate(-50%,-50%) scale(.3)}45%{transform:translate(-50%,-80%) scale(1.35)}to{transform:translate(-50%,-170%) scale(1);opacity:0}}
+@media (max-height:520px){footer{padding-bottom:4px}#gg{width:64px}#bub{min-height:48px;font-size:16px}.choice{min-height:50px}}
+@media (prefers-reduced-motion:reduce){.glow,.bob,.flow,#gg.talk .mo{animation:none}}
+</style>
+<style>@media (min-height:501px){#mute,#muteBtn,#muteBtn2,#soundBtn{display:none!important}}</style>
+</head>
+<body>
+<header>
+  <button id="lab" aria-label="Back to the lab">🧪 Lab</button>
+  <h1>Grandpa Gears' Science Lab</h1>
+  <div id="steps" hidden><span class="stp">1 Guess</span><span class="stp">2 Test</span><span class="stp">3 See</span></div>
+  <span id="stars">⭐ 0</span>
+</header>
+<main id="stage"></main>
+<div id="act"></div>
+<footer>
+  <svg id="gg" viewBox="0 0 120 140" aria-label="Grandpa Gears">
+    <path d="M12 140q4-42 48-46q44 4 48 46z" fill="#fff" stroke="#9ab" stroke-width="3"/>
+    <path d="M60 96l-10 44M60 96l10 44" stroke="#9ab" stroke-width="2"/>
+    <path d="M46 98l14 7l14-7v13l-14-6l-14 6z" fill="#ff5a3c"/>
+    <circle cx="88" cy="124" r="7" fill="none" stroke="#e0a400" stroke-width="4" stroke-dasharray="3 2.5"/>
+    <circle cx="26" cy="62" r="7" fill="#f0b98d"/><circle cx="94" cy="62" r="7" fill="#f0b98d"/>
+    <circle cx="60" cy="60" r="34" fill="#f6c9a0"/>
+    <path d="M24 54q-12-14 4-24q-2 10 8 13zM96 54q12-14-4-24q2 10-8 13z" fill="#fff" stroke="#ccd" stroke-width="1.5"/>
+    <rect x="27" y="29" width="66" height="7" rx="3" fill="#5a3b26"/>
+    <circle cx="46" cy="32" r="10" fill="#8fd3ff" stroke="#5a3b26" stroke-width="4"/>
+    <circle cx="74" cy="32" r="10" fill="#8fd3ff" stroke="#5a3b26" stroke-width="4"/>
+    <circle cx="47" cy="60" r="9" fill="#fff" stroke="#333" stroke-width="3"/>
+    <circle cx="73" cy="60" r="9" fill="#fff" stroke="#333" stroke-width="3"/>
+    <path d="M56 60h8" stroke="#333" stroke-width="3"/>
+    <circle cx="48" cy="61" r="3.5" fill="#222"/><circle cx="74" cy="61" r="3.5" fill="#222"/>
+    <ellipse cx="60" cy="71" rx="6" ry="5" fill="#eaa77e"/>
+    <ellipse class="mo" cx="60" cy="86" rx="7" ry="4" fill="#8a3324"/>
+    <path d="M60 77q-14-7-27 4q13 5 27-1q14 6 27 1q-13-11-27-4z" fill="#fff" stroke="#ccd" stroke-width="1.5"/>
+  </svg>
+  <div id="bub"><span id="bt"></span><button id="rep" aria-label="Say it again">🔊</button></div>
+</footer>
+<script>
+{
+const $=s=>document.querySelector(s);
+const stage=$('#stage'),act=$('#act');
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const an=n=>(/^[aeiou]/.test(n)?'an ':'a ')+n;
+const easeIO=p=>p<.5?2*p*p:1-2*(1-p)*(1-p);
+const easeOut=p=>1-(1-p)*(1-p);
+
+class Stop extends Error{}
+let RUN=0;
+const live=t=>{if(t!==RUN)throw new Stop()};
+async function wait(ms){const t=RUN;await new Promise(r=>setTimeout(r,ms));live(t)}
+function tween(ms,f,ease){const t=RUN;return new Promise(r=>{const t0=performance.now();const st=n=>{const p=Math.min(1,(n-t0)/ms);f(ease?ease(p):p);if(p<1&&t===RUN)requestAnimationFrame(st);else r()};requestAnimationFrame(st)}).then(()=>live(t))}
+
+/* save */
+const KEY='scienceLabSave';
+let S={stars:0,st:{},notes:[],rampBest:0};
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o)S=Object.assign(S,o)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* sound */
+let AC;
+function tone(f,d=.15,type='sine',v=.15,when=0){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+when;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+const ding=()=>{tone(660,.2);tone(880,.35,'sine',.15,.12)};
+const hmm=()=>{tone(500,.15,'triangle');tone(720,.25,'triangle',.12,.15)};
+const splash=()=>{for(let i=0;i<7;i++)tone(350+Math.random()*700,.09,'triangle',.06,i*.03)};
+const clink=()=>{tone(1400,.12,'square',.05);tone(1900,.12,'square',.04,.06)};
+const glug=()=>{for(let i=0;i<5;i++)tone(220+i*40,.12,'sine',.08,i*.12)};
+
+/* voice */
+let last='';
+function say(t){last=t;$('#bt').textContent=t;const gg=$('#gg');gg.classList.add('talk');clearTimeout(say.k);say.k=setTimeout(()=>gg.classList.remove('talk'),Math.min(7000,t.length*60));
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE0F}\u{2B50}]/gu,'').replace(/\+/g,' plus ').replace(/=/g,' makes '));u.rate=.92;speechSynthesis.speak(u)}catch(e){}}
+$('#rep').onclick=()=>say(last);
+
+/* stars + notebook */
+function step(i){$('#steps').hidden=i<0;document.querySelectorAll('.stp').forEach((e,j)=>e.classList.toggle('on',j===i))}
+function showStars(){$('#stars').textContent='⭐ '+S.stars}
+/* Playroom star jars: adds n stars to whoever is playing (set by the hub's "Who's playing?") */
+function prStars(n){try{n=Math.round(n);if(!(n>0))return;const k='playroomStars',s=JSON.parse(localStorage.getItem(k)||'{}');if(!s.now||!s.now.length)return;s.jar=s.jar||{};s.now.forEach(w=>{s.jar[w]=(s.jar[w]||0)+n});localStorage.setItem(k,JSON.stringify(s))}catch(e){}}
+function star(id){S.stars++;S.st[id]=(S.st[id]||0)+1;save();showStars();const p=document.createElement('div');p.className='pop';p.textContent='⭐';document.body.appendChild(p);setTimeout(()=>p.remove(),1100);prStars(1)}
+function note(id,t){if(S.notes.some(n=>n.t===t))return false;S.notes.push({e:id,t});save();return true}
+
+/* shared flow */
+function scene(inner){stage.innerHTML=`<svg id="sc" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid meet">${inner}</svg>`;return $('#sc')}
+function buttons(list,ask){const t=RUN;act.onclick=null;return new Promise(res=>{
+  act.innerHTML=(ask?`<div class="ask">${ask}</div>`:'')+list.map((o,i)=>`<button class="${o.cls||'choice'}" data-i="${i}">${o.html||''}<span>${o.label}</span></button>`).join('');
+  act.onclick=e=>{const b=e.target.closest('button');if(!b)return;act.onclick=null;act.innerHTML='';tone(520,.08);res(list[+b.dataset.i])}}).then(v=>{live(t);return v})}
+function predict(q,opts){step(0);say(q);return buttons(opts,'I think...')}
+function tryIt(m){step(1);say(m)}
+const RIGHT=['You were right!','Great guess, scientist!','Yes! Just like you predicted!'];
+const SURP=['Surprise! Scientists love surprises.','Ooh, a surprise! Now we know something new.','Not what we guessed, and that is how scientists learn!'];
+async function reveal(ok,why,id,nt){step(2);ok?ding():hmm();say((ok?rnd(RIGHT):rnd(SURP))+' '+why);star(id);if(nt)note(id,nt);await wait(500)}
+const next=(label='Next ➜')=>buttons([{label,cls:'go'}]);
+function tapOn(sel){const t=RUN,sc=$('#sc');return new Promise(r=>{const h=e=>{const el=e.target.closest(sel);if(el){sc.removeEventListener('click',h);r(el)}};sc.addEventListener('click',h)}).then(v=>{live(t);tone(520,.06);return v})}
+const add=(parent,html)=>{parent.insertAdjacentHTML('beforeend',html);return parent.lastElementChild};
+const ring=(r,cy=0,cx=0)=>`<circle class="ring glow" r="${r}" cx="${cx}" cy="${cy}" fill="none" stroke="#ff5a3c" stroke-width="7"/>`;
+const emo=(e,size)=>`<text font-size="${size}" text-anchor="middle" dy=".35em">${e}</text>`;
+function backBtn(extra=''){act.onclick=null;act.innerHTML=extra+'<button class="go" id="bk">Back to the lab</button>';$('#bk').onclick=home}
+
+/* ========== 1. COLOR MIXER ========== */
+const PAINT={r:['red','#e63946'],y:['yellow','#ffd23f'],b:['blue','#2f6fde'],w:['white','#ffffff']};
+const MIX={b:PAINT.b,r:PAINT.r,y:PAINT.y,br:['purple','#8e44c9'],bry:['brown','#8b5a2b'],by:['green','#3bb54a'],ry:['orange','#ff8c1a']};
+const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const toHex=a=>'#'+a.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
+const lerpC=(a,b,p)=>{const A=hx(a),B=hx(b);return toHex(A.map((v,i)=>v+(B[i]-v)*p))};
+function mixOf(set){const k=['b','r','y'].filter(c=>set.has(c)).join('');if(!k)return PAINT.w;let[n,c]=MIX[k];if(set.has('w')){n=k==='r'?'pink':'light '+n;c=lerpC(c,'#ffffff',.5)}return[n,c]}
+const JX={r:120,y:270,b:730,w:880};
+const FLASK='M-30 -240h60v90l105 135q10 15-8 15h-254q-18 0-8-15l105-135z';
+function jar(k){const[n,c]=PAINT[k];return `<g class="jar" data-j="${k}" transform="translate(${JX[k]},430)">${ring(92,-55)}<rect x="-70" y="-140" width="140" height="200" fill="#fff0"/><path d="M-48 -120h96v12h-8v108q0 16-16 16h-48q-16 0-16-16v-108h-8z" fill="#eaf7fb" stroke="#244" stroke-width="5"/><rect x="-34" y="-74" width="68" height="82" rx="10" fill="${c}" stroke="#0003" stroke-width="2"/><text y="52" text-anchor="middle" font-size="30" fill="#244">${n}</text></g>`}
+function drawColor(){scene(`<rect width="1000" height="560" fill="#d9f1f7"/><rect x="0" y="80" width="1000" height="16" fill="#9cc9d6"/><rect y="430" width="1000" height="130" fill="#c98b4f"/><rect y="430" width="1000" height="12" fill="#a66f3a"/>
+ ${['r','y','b','w'].map(jar).join('')}
+ <g transform="translate(500,445)"><clipPath id="fc"><path d="${FLASK}"/></clipPath><g clip-path="url(#fc)"><rect id="liq" x="-140" y="0" width="280" height="0" fill="#ffffff"/></g><path d="${FLASK}" fill="#ffffff44" stroke="#244" stroke-width="6"/><path d="M-60 -60l-30 40" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".7"/><text id="fname" y="-262" text-anchor="middle" font-size="42" font-weight="600" fill="#244"></text></g>
+ <line id="stream" stroke-width="14" stroke-linecap="round" opacity="0"/>`)}
+function setLiq(L,c){const l=$('#liq');l.setAttribute('y',-L);l.setAttribute('height',L);l.setAttribute('fill',c)}
+async function pour(k,newL,newC){
+  const g=$(`[data-j="${k}"]`),x0=JX[k],y0=430,left=x0<500,tx=left?370:630,ty=170,rot=left?72:-72;
+  g.classList.remove('on');
+  await tween(450,p=>g.setAttribute('transform',`translate(${x0+(tx-x0)*p},${y0+(ty-y0)*p}) rotate(${rot*p})`),easeIO);
+  const st=$('#stream'),l=$('#liq'),L0=+l.getAttribute('height'),c0=L0?l.getAttribute('fill'):PAINT[k][1];
+  st.setAttribute('x1',tx+(left?112:-112));st.setAttribute('y1',ty-40);st.setAttribute('x2',500);st.setAttribute('y2',445-Math.max(L0,newL));st.setAttribute('stroke',PAINT[k][1]);st.setAttribute('opacity',1);glug();
+  await tween(900,p=>setLiq(L0+(newL-L0)*p,lerpC(c0,newC,p)));
+  st.setAttribute('opacity',0);
+  await tween(400,p=>g.setAttribute('transform',`translate(${tx+(x0-tx)*p},${ty+(y0-ty)*p}) rotate(${rot*(1-p)})`),easeIO);
+}
+async function pourTap(k,L,c){$(`[data-j="${k}"]`).classList.add('on');await tapOn(`[data-j="${k}"]`);await pour(k,L,c)}
+async function colorLab(){
+  const rounds=[['r','y'],['y','b'],['r','b'],['r','w']];
+  const COLS={orange:'#ff8c1a',green:'#3bb54a',purple:'#8e44c9',pink:lerpC('#e63946','#ffffff',.5),brown:'#8b5a2b'};
+  drawColor();
+  for(const[a,b]of rounds){
+    setLiq(0,'#ffffff');$('#fname').textContent='';
+    const ans=mixOf(new Set([a,b])),A=PAINT[a][0],B=PAINT[b][0];
+    const opts=shuffle([ans[0],...shuffle(Object.keys(COLS).filter(n=>n!==ans[0])).slice(0,2)]);
+    const g=await predict(`${cap(A)} and ${B}. What color will they make when we mix them?`,opts.map(n=>({id:n,label:n,html:`<i class="sw" style="background:${COLS[n]}"></i>`})));
+    tryIt(`Let's test it! Tap the ${A} jar.`);
+    await pourTap(a,110,PAINT[a][1]);
+    say(`Now tap the ${B} jar.`);
+    await pourTap(b,200,ans[1]);
+    $('#fname').textContent=ans[0];
+    await reveal(g.id===ans[0],`${cap(A)} and ${B} make ${ans[0]}!`,'color',`🎨 ${cap(A)} + ${B} = ${ans[0]}`);
+    await next();
+  }
+  step(1);setLiq(0,'#ffffff');$('#fname').textContent='';
+  say("Now you're the scientist! Tap any jars to mix your own colors. Can you make brown?");
+  let set=new Set(),busy=false;
+  $('#sc').onclick=async e=>{const j=e.target.closest('[data-j]');if(!j||busy)return;busy=true;const k=j.dataset.j;set.add(k);const[n,c]=mixOf(set);
+    try{await pour(k,Math.min(230,60+set.size*45),c)}catch(err){return}
+    $('#fname').textContent=n;busy=false;
+    const key=['r','y','b','w'].filter(x=>set.has(x));
+    if(key.length>1&&note('color',`🎨 ${cap(key.map(x=>PAINT[x][0]).join(' + '))} = ${n}`)){ding();star('color');say(`You made ${n}! That's a new discovery for your notebook.`)}else say(`It's ${n}!`)};
+  backBtn('<button class="choice" id="emp">Empty the flask</button>');
+  $('#emp').onclick=()=>{if(busy)return;set=new Set();setLiq(0,'#ffffff');$('#fname').textContent='';say('All clean. Mix again!')};
+}
+
+/* ========== 2. FLOAT OR SINK ========== */
+const FLOATS=[
+ ['🍎','apple',1,'Apples have lots of air inside, so they float.'],
+ ['🪨','rock',0,'A rock is heavy for its size, so it sinks.'],
+ ['🦆','rubber duck',1,'A rubber duck is full of air, so it floats.'],
+ ['🔑','key',0,'A metal key is small but heavy for its size, so it sinks.'],
+ ['🍃','leaf',1,'A leaf is light and flat, so it floats.'],
+ ['🪙','coin',0,'A coin is made of metal, heavy for its size. It sinks.'],
+ ['🪵','piece of wood',1,'Wood floats. That is why the first boats were made of wood!'],
+ ['⚽','ball',1,'A ball is full of air, so it floats.'],
+ ['🥄','spoon',0,'A metal spoon sinks to the bottom.'],
+ ['🥚','egg',0,'A fresh egg sinks to the bottom.'],
+ ['🍊','orange',1,'The orange peel is full of tiny air pockets, like a life jacket! It floats.'],
+ ['🧊','ice cube',1,'Ice is lighter than water, so it floats.'],
+ ['🍇','grape',0,'A grape is heavy for its size, so it sinks.'],
+ ['🧽','sponge',1,'A sponge has lots of air holes, so it floats.']];
+let floatPool=[];
+async function floatLab(){
+  while(true){
+    scene(`<rect width="1000" height="560" fill="#d9f1f7"/><rect y="500" width="1000" height="60" fill="#c98b4f"/>
+      <rect x="150" y="185" width="700" height="320" rx="20" fill="#eefaff" stroke="#244" stroke-width="8"/>
+      <rect x="158" y="250" width="684" height="247" rx="12" fill="#4fb3e8" opacity=".55"/>
+      <path d="M158 250q30-10 60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t24 0" fill="none" stroke="#fff" stroke-width="4" opacity=".8"/>
+      <g id="items"></g>`);
+    if(floatPool.length<5)floatPool=shuffle(FLOATS);
+    const set=floatPool.splice(0,5),box=$('#items');
+    for(let i=0;i<set.length;i++){
+      const[e,n,fl,why]=set[i],x=250+i*125;
+      const el=add(box,`<g data-k="${i}" transform="translate(${x},110)">${ring(52)}<circle r="48" fill="#fff0"/><g>${emo(e,76)}</g></g>`);
+      const g=await predict(`Here is ${an(n)}. Will it float or sink?`,[{id:1,label:'Float',html:'<b>🛟</b>'},{id:0,label:'Sink',html:'<b>⚓</b>'}]);
+      tryIt(`Tap the ${n} to drop it in the water!`);el.classList.add('on');
+      await tapOn(`[data-k="${i}"]`);el.classList.remove('on');
+      await tween(450,p=>el.setAttribute('transform',`translate(${x},${110+140*p*p})`));
+      splash();
+      if(fl){await tween(600,p=>el.setAttribute('transform',`translate(${x},${250+18*Math.sin(p*Math.PI)})`));el.lastElementChild.classList.add('bob')}
+      else await tween(1400,p=>el.setAttribute('transform',`translate(${x},${250+212*p})`),easeOut);
+      await reveal(g.id===fl,why,'float',`${e} ${cap(n)} ${fl?'floats':'sinks'}`);
+      await next(i<set.length-1?'Next thing ➜':'Look at the tank ➜');
+    }
+    step(2);say('Look! The floaters stay on top, and the sinkers go to the bottom.');
+    const c=await buttons([{label:'Test more things',cls:'go',id:1},{label:'Back to the lab',id:0}]);
+    if(!c.id)return home();
+  }
+}
+
+/* ========== 3. MAGNET CRANE ========== */
+const MAGS=[
+ ['📎','paper clip',1,'Paper clips are made of steel. Magnets pull on iron and steel.'],
+ ['🥄','spoon',1,'This spoon is made of steel, so the magnet grabs it.'],
+ ['🔩','bolt',1,'Bolts are made of steel. Click! It sticks.'],
+ ['✏️','pencil',0,'A pencil is made of wood. Magnets do not pull wood.'],
+ ['🧸','teddy bear',0,'A teddy bear is soft cloth. No iron, no stick.'],
+ ['🪙','coin',0,'Our coins are made of copper and nickel mixed together, and magnets do not pull them.'],
+ ['🥫','soup can',1,'Soup cans are made of steel, so the magnet holds it.'],
+ ['🍌','banana',0,'Bananas have no iron or steel in them.'],
+ ['🧦','sock',0,'A sock is made of cloth. Magnets do not pull cloth.'],
+ ['✂️','scissors',1,'The blades of the scissors are steel. They stick!'],
+ ['🧱','brick',0,'A brick is made of clay. Magnets do not pull it.'],
+ ['🔔','bell',0,'This bell is made of brass. Brass is a metal, but magnets do not pull it!']];
+let magPool=[];
+async function magnetLab(){
+  while(true){
+    scene(`<rect width="1000" height="560" fill="#ffeec9"/><rect y="470" width="1000" height="90" fill="#c98b4f"/><rect y="470" width="1000" height="10" fill="#a66f3a"/>
+      <rect x="40" y="20" width="920" height="20" rx="8" fill="#5c6b73"/>
+      <rect x="40" y="440" width="230" height="110" rx="14" fill="#ffd23f" stroke="#244" stroke-width="5"/><text x="155" y="535" text-anchor="middle" font-size="28" fill="#244">🧲 Sticks</text>
+      <rect x="730" y="440" width="230" height="110" rx="14" fill="#cfe3ea" stroke="#244" stroke-width="5"/><text x="845" y="535" text-anchor="middle" font-size="28" fill="#244">No stick</text>
+      <line id="rope" x1="500" y1="40" x2="500" y2="170" stroke="#333" stroke-width="6"/>
+      <g id="items"></g>
+      <g id="mag" transform="translate(500,170)">${ring(95,30)}<rect x="-80" y="-30" width="160" height="120" fill="#fff0"/><path d="M-45 70V20A45 45 0 0 1 45 20V70" fill="none" stroke="#e63946" stroke-width="32"/><rect x="-61" y="58" width="32" height="22" fill="#cfd8dc"/><rect x="29" y="58" width="32" height="22" fill="#cfd8dc"/></g>`);
+    if(magPool.length<5)magPool=shuffle(MAGS);
+    const set=magPool.splice(0,5),box=$('#items'),mag=$('#mag'),rope=$('#rope');
+    let nS=0,nN=0;
+    const setMag=y=>{mag.setAttribute('transform',`translate(500,${y})`);rope.setAttribute('y2',y)};
+    for(const[e,n,m,why]of set){
+      const el=add(box,`<g transform="translate(500,420)">${emo(e,80)}</g>`);
+      const g=await predict(`Will the magnet pick up the ${n}?`,[{id:1,label:'Yes, it sticks',html:'<b>🧲</b>'},{id:0,label:'No, it stays',html:'<b>🙅</b>'}]);
+      tryIt('Tap the magnet to lower it down!');mag.classList.add('on');
+      await tapOn('#mag');mag.classList.remove('on');
+      await tween(700,p=>setMag(170+142*p),easeIO);
+      if(m){clink();await wait(200);await tween(800,p=>{setMag(312-142*p);el.setAttribute('transform',`translate(500,${420-142*p})`)},easeIO)}
+      else{await tween(800,p=>setMag(312-142*p),easeIO);await tween(400,p=>el.setAttribute('transform',`translate(${500+8*Math.sin(p*Math.PI*4)},420)`))}
+      await reveal(g.id===m,why,'magnet',`${e} ${cap(n)} ${m?'sticks to a magnet':'does not stick to a magnet'}`);
+      const fx=m?85+(nS++)*45:775+(nN++)*45,fy=470,y0=m?278:420;
+      await tween(600,p=>el.setAttribute('transform',`translate(${500+(fx-500)*p},${y0+(fy-y0)*p}) scale(${1-.45*p})`),easeIO);
+      await next();
+    }
+    step(2);say('Magnets only pull things made of iron or steel. Everything else stays put!');
+    const c=await buttons([{label:'Test more things',cls:'go',id:1},{label:'Back to the lab',id:0}]);
+    if(!c.id)return home();
+  }
+}
+
+/* ========== 4. RAMP RACE ========== */
+const FLOOR={smooth:['smooth floor','#e9c48f',1],carpet:['bumpy carpet','#c0392b',.42],grass:['grass','#5cb85c',.6]};
+const OBJ={ball:['ball',1],box:['box',.3]};
+const RX=260,FY=470,TICK=68;
+const rampPts=h=>`30,${FY} ${RX},${FY} 30,${FY-h}`;
+function drawRamp(h,fl){
+  const keep=$('#flags')?$('#flags').innerHTML:'';
+  scene(`<defs><pattern id="cp" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r="3" fill="#0003"/></pattern></defs>
+    <rect width="1000" height="560" fill="#cdeefa"/><rect y="${FY}" width="1000" height="90" fill="${FLOOR[fl][1]}"/>${fl==='carpet'?`<rect y="${FY}" width="1000" height="90" fill="url(#cp)"/>`:''}${fl==='grass'?`<path d="${Array.from({length:60},(_,i)=>`M${i*17} ${FY}l5-12l4 12`).join('')}" fill="#3e9b3e"/>`:''}
+    ${Array.from({length:10},(_,i)=>{const x=RX+(i+1)*TICK;return `<line x1="${x}" y1="${FY}" x2="${x}" y2="${FY+16}" stroke="#0007" stroke-width="3"/><text x="${x}" y="${FY+44}" font-size="24" text-anchor="middle" fill="#1d2a33">${i+1}</text>`}).join('')}
+    <polygon id="rampP" points="${rampPts(h)}" fill="#f4a259" stroke="#7a4a1e" stroke-width="5"/>
+    <g id="flags">${keep}</g><g id="obj"></g>`)}
+function objHTML(o){return o==='ball'?`<g><circle r="20" fill="#e63946" stroke="#7a1d22" stroke-width="3"/><path d="M-20 0h40M0-20v40" stroke="#fff" stroke-width="4"/></g>`:`<g><rect x="-22" y="-22" width="44" height="44" fill="#c8915a" stroke="#6b4423" stroke-width="3"/><path d="M-22-6h44" stroke="#6b4423" stroke-width="3"/></g>`}
+async function roll(h,fl,ob,color,label){
+  const o=$('#obj');o.innerHTML=objHTML(ob);const g=o.firstElementChild,r=ob==='ball'?20:22;
+  const th=Math.atan2(h,RX-30),deg=th*180/Math.PI,slope=Math.hypot(RX-30,h);
+  const d=h*3*FLOOR[fl][2]*OBJ[ob][1];
+  const put=(x,y,a)=>g.setAttribute('transform',`translate(${x},${y}) rotate(${a})`);
+  tone(300,.6,'triangle',.05);
+  await tween(900,s=>{const x=30+s*(RX-30)+r*Math.sin(th)+(ob==='box'?8:0),y=FY-h*(1-s)-r*Math.cos(th);put(x,y,ob==='ball'?s*slope/r*57.3:deg)},p=>p*p);
+  await tween(500+d*2.2,p=>{const x=RX+r+d*p;put(x,FY-r,ob==='ball'?(slope+d*p)/r*57.3:0)},ob==='box'?p=>1-(1-p)**3:easeOut);
+  const steps=Math.max(0,Math.round(d/TICK));
+  add($('#flags'),`<g transform="translate(${RX+r+d},${FY})"><line y2="-110" stroke="#333" stroke-width="4"/><path d="M0-110l50 15l-50 15z" fill="${color}"/><text x="6" y="-118" font-size="24" font-weight="600" fill="#1d2a33">${label}</text></g>`);
+  return steps;
+}
+async function rampLab(){
+  const R=[
+   {q:'Which ramp will make the ball roll farther, a low ramp or a high ramp?',opts:[['low','Low ramp'],['high','High ramp'],['same','The same']],ans:'high',
+    runs:[{h:80,fl:'smooth',ob:'ball',lab:'Low',c:'#2f6fde',btn:'Roll from the low ramp'},{h:200,fl:'smooth',ob:'ball',lab:'High',c:'#ff5a3c',btn:'Roll from the high ramp'}],
+    why:'A higher ramp gives the ball more speed, so it rolls farther.',nt:'⚽ A higher ramp makes a ball roll farther'},
+   {q:'Will the ball roll farther on a smooth floor or on bumpy carpet?',opts:[['smooth','Smooth floor'],['carpet','Bumpy carpet'],['same','The same']],ans:'smooth',
+    runs:[{h:150,fl:'smooth',ob:'ball',lab:'Smooth',c:'#ffd23f',btn:'Roll on the smooth floor'},{h:150,fl:'carpet',ob:'ball',lab:'Carpet',c:'#8e44c9',btn:'Roll on the carpet'}],
+    why:'Bumpy carpet rubs on the ball and slows it down. Scientists call that rubbing friction.',nt:'🧶 Carpet slows things down. That rubbing is called friction'},
+   {q:'Which will go farther, a ball or a box?',opts:[['ball','Ball'],['box','Box'],['same','The same']],ans:'ball',
+    runs:[{h:160,fl:'smooth',ob:'ball',lab:'Ball',c:'#e63946',btn:'Roll the ball'},{h:160,fl:'smooth',ob:'box',lab:'Box',c:'#c8915a',btn:'Slide the box'}],
+    why:'A ball rolls. A box has to slide, and sliding rubs a lot more, so it stops sooner.',nt:'📦 Balls roll farther than boxes slide'}];
+  for(const rd of R){
+    if($('#flags'))$('#flags').innerHTML='';
+    drawRamp(rd.runs[0].h,rd.runs[0].fl);$('#flags').innerHTML='';
+    const g=await predict(rd.q,rd.opts.map(([id,label])=>({id,label})));
+    tryIt("Let's test it! Tap the button to roll.");
+    for(const run of rd.runs){
+      await buttons([{label:run.btn,cls:'go'}]);
+      drawRamp(run.h,run.fl);
+      const n=await roll(run.h,run.fl,run.ob,run.c,run.lab);
+      say(`${run.lab}: ${n} steps!`);await wait(900);
+    }
+    await reveal(g.id===rd.ans,rd.why,'ramp',rd.nt);
+    await next();
+  }
+  /* free play */
+  let h=140,fl='smooth',ob='ball',busy=false;
+  $('#flags').innerHTML='';drawRamp(h,fl);step(1);
+  say('Now you design the test! Change the ramp, the floor, or the thing that rolls. How far can you make it go?');
+  const FLS=Object.keys(FLOOR);
+  const ui=()=>{backBtn(`<button class="choice" id="lo">Lower</button><button class="choice" id="hi">Higher</button><button class="choice" id="fl">Floor: ${FLOOR[fl][0]}</button><button class="choice" id="ob">${ob==='ball'?'⚽ Ball':'📦 Box'}</button><button class="go" id="go">Roll!</button>`);
+    const setH=v=>{if(busy)return;h=Math.max(50,Math.min(230,v));$('#rampP').setAttribute('points',rampPts(h));$('#obj').innerHTML=''};
+    $('#lo').onclick=()=>setH(h-30);$('#hi').onclick=()=>setH(h+30);
+    $('#fl').onclick=()=>{if(busy)return;fl=FLS[(FLS.indexOf(fl)+1)%FLS.length];drawRamp(h,fl);$('#obj').innerHTML='';ui();say(cap(FLOOR[fl][0])+'.')};
+    $('#ob').onclick=()=>{if(busy)return;ob=ob==='ball'?'box':'ball';ui()};
+    $('#go').onclick=async()=>{if(busy)return;busy=true;$('#flags').innerHTML='';let n;try{n=await roll(h,fl,ob,'#ff5a3c','')}catch(e){return}busy=false;
+      if(n>(S.rampBest||0)){S.rampBest=n;save();if(note('ramp',`🏁 Best roll: ${n} steps`))star('ramp');ding();say(`${n} steps! That's your new record!`)}else say(`${n} steps. Your record is ${S.rampBest}.`)}};
+  ui();
+}
+
+/* ========== 5. PLANT GARDEN ========== */
+function plant(x,y,o){
+  const cy=y-o.h*.6,tx=x+o.lean,ty=y-o.h,ls=o.ls||1,dr=o.droop||0;
+  const P=f=>[(1-f)*(1-f)*x+2*(1-f)*f*x+f*f*tx,(1-f)*(1-f)*y+2*(1-f)*f*cy+f*f*ty];
+  let s=o.h<4?'':`<path d="M${x} ${y}Q${x} ${cy} ${tx} ${ty}" fill="none" stroke="${o.col}" stroke-width="${o.w||9}" stroke-linecap="round"/>`;
+  for(let i=0;i<o.leaves;i++){const[bx,by]=P((i+1)/(o.leaves+1)),sd=i%2?1:-1;
+    s+=`<ellipse transform="translate(${bx} ${by}) rotate(${sd*dr-sd*30})" cx="${sd*24*ls}" rx="${24*ls}" ry="${10*ls}" fill="${o.leaf}"/>`}
+  if(o.flower)s+=[0,72,144,216,288].map(a=>`<circle cx="${tx+14*Math.cos(a*Math.PI/180)}" cy="${ty+14*Math.sin(a*Math.PI/180)}" r="11" fill="#ff7eb6"/>`).join('')+`<circle cx="${tx}" cy="${ty}" r="8" fill="#ffd23f"/>`;
+  else if(o.h>12)s+=`<ellipse transform="translate(${tx} ${ty}) rotate(${o.lean/3+dr})" cy="-8" rx="7" ry="12" fill="${o.leaf}"/>`;
+  return s}
+const pot=x=>`<path d="M${x-55} 430h110l-14 70h-82z" fill="#c8693f"/><rect x="${x-64}" y="420" width="128" height="20" rx="6" fill="#d9794d"/><ellipse cx="${x}" cy="424" rx="54" ry="6" fill="#5a3a22"/>`;
+function drawPlants(list){$('#plants').innerHTML=list.map(([x,o])=>plant(x,424,o)+pot(x)).join('')}
+const sprout=()=>({h:8,lean:0,col:'#3a9d3a',leaf:'#4cc24c',leaves:0,droop:0,flower:false});
+function plantScene(extra){scene(`<rect width="1000" height="560" fill="#fff3d6"/><rect y="500" width="1000" height="60" fill="#b07a4f"/>${extra}<g id="plants"></g>`)}
+async function plantLab(){
+  /* round 1: what plants need */
+  plantScene(`<rect x="370" y="140" width="260" height="360" rx="10" fill="#3b2f4a"/><text x="500" y="178" text-anchor="middle" font-size="26" fill="#fff">dark closet</text>
+    <text x="200" y="110" font-size="70" text-anchor="middle">☀️</text><text x="800" y="110" font-size="70" text-anchor="middle">☀️</text>
+    <text x="110" y="340" font-size="48" text-anchor="middle">💧</text><text x="410" y="340" font-size="48" text-anchor="middle">💧</text><g transform="translate(710,340)"><text font-size="48" text-anchor="middle">💧</text><path d="M-26-46l52 52" stroke="#e63946" stroke-width="7"/></g>
+    ${[[200,'Sun + water'],[500,'Dark + water'],[800,'Sun, no water']].map(([x,t])=>`<text x="${x}" y="540" text-anchor="middle" font-size="26" fill="#fff" font-weight="600">${t}</text>`).join('')}`);
+  const A=sprout(),B=sprout(),C=sprout();const draw=()=>drawPlants([[200,A],[500,B],[800,C]]);draw();
+  let g=await predict('Three seeds. One gets sun and water. One is in a dark closet. One gets no water. Which plant will be the healthiest?',
+    [{id:'a',label:'Sun + water',html:'<b>☀️</b>'},{id:'b',label:'Dark + water',html:'<b>🌑</b>'},{id:'c',label:'Sun, no water',html:'<b>🏜️</b>'}]);
+  const DAYS=['Day 1. Tiny sprouts!','Day 2. Look closely at each plant.','Day 3. Something is different...','Day 4. Hmm! What do you notice?','Day 5. Let us look!'];
+  tryIt("Let's watch them grow. Tap the button to go to the next day.");
+  for(let d=0;d<5;d++){
+    await buttons([{label:`Day ${d+1} ➜`,cls:'go',html:'<b>🌙</b>'}]);
+    A.h+=45;A.leaves=Math.min(6,d+2);A.flower=d===4;
+    B.h+=52;B.leaves=Math.min(2,d+1);B.ls=.6;B.w=4;B.col='#c9c25a';B.leaf='#e3df8a';B.lean=d*4;
+    if(d<2){C.h+=18;C.leaves=1}else{C.droop=Math.min(75,C.droop+25);C.lean=Math.min(40,C.lean+14);C.col='#9a8a4a';C.leaf='#b59a52'}
+    tone(400+d*80,.2);draw();say(DAYS[d]);await wait(700);
+  }
+  await reveal(g.id==='a','Plants need sunlight AND water. The dark plant grew tall and pale, stretching to find light. The dry plant wilted.','plant','🌱 Plants need sunlight and water to grow strong');
+  await next();
+  /* round 2: bending toward light */
+  plantScene(`<polygon points="790,90 790,290 520,424 470,424" fill="#ffe680" opacity=".45"/><rect x="790" y="70" width="180" height="230" fill="#9fd8ff" stroke="#fff" stroke-width="12"/><path d="M880 70v230M790 185h180" stroke="#fff" stroke-width="8"/><text x="880" y="150" font-size="56" text-anchor="middle">☀️</text><text x="880" y="340" text-anchor="middle" font-size="26" fill="#1d2a33">window</text>`);
+  const P=sprout();const d2=()=>drawPlants([[420,P]]);d2();
+  g=await predict('The only window is over here. Which way will this plant grow?',[{id:'to',label:'Toward the window',html:'<b>➡️</b>'},{id:'away',label:'Away from it',html:'<b>⬅️</b>'},{id:'up',label:'Straight up',html:'<b>⬆️</b>'}]);
+  tryIt('Tap to pass the days and watch!');
+  for(let d=0;d<4;d++){await buttons([{label:`Day ${d+1} ➜`,cls:'go',html:'<b>🌙</b>'}]);P.h+=50;P.leaves=Math.min(5,d+2);P.lean+=32;tone(400+d*80,.2);d2();await wait(500)}
+  await reveal(g.id==='to','Plants bend toward the light, so their leaves can catch more sunshine.','plant','🪟 Plants bend toward the light');
+  await next();
+  /* free garden */
+  let sun=2,wat=1,busy=false;
+  const freeScene=()=>{plantScene(`<text id="sunI" x="500" y="100" font-size="60" text-anchor="middle"></text><text id="watI" x="500" y="300" font-size="44" text-anchor="middle"></text>`);
+    $('#sunI').textContent=sun?'☀️'.repeat(sun):'🌑';$('#watI').textContent=wat?'💧'.repeat(wat):'no water';drawPlants([[500,sprout()]])};
+  freeScene();step(1);say('Your turn! Choose how much sun and water, then grow your plant.');
+  const ui=()=>{backBtn(`<button class="choice" id="su">☀️ Sun: ${sun}</button><button class="choice" id="wa">💧 Water: ${wat}</button><button class="go" id="gr">Grow!</button>`);
+    $('#su').onclick=()=>{if(busy)return;sun=(sun+1)%4;freeScene();ui()};
+    $('#wa').onclick=()=>{if(busy)return;wat=(wat+1)%4;freeScene();ui()};
+    $('#gr').onclick=async()=>{if(busy)return;busy=true;freeScene();const p=sprout();let msg,ok=false;
+      try{for(let d=0;d<5;d++){
+        if(wat===0){if(d<2){p.h+=16;p.leaves=1}else{p.droop=Math.min(75,p.droop+25);p.lean=Math.min(40,p.lean+14);p.col='#9a8a4a';p.leaf='#b59a52'}}
+        else if(sun===0){p.h+=52;p.leaves=Math.min(2,d+1);p.ls=.6;p.w=4;p.col='#c9c25a';p.leaf='#e3df8a'}
+        else if(wat===3){p.h+=22;p.leaves=Math.min(3,d+1);p.col='#8aa83a';p.leaf='#d4cf5a';p.droop=d*8}
+        else{p.h+=sun===1?28:45;p.leaves=Math.min(sun===1?4:6,d+2);p.flower=sun>=2&&d===4}
+        tone(400+d*80,.15);drawPlants([[500,p]]);await wait(450)}}catch(e){return}
+      if(wat===0)msg='Too dry! Plants need water to drink.';
+      else if(sun===0)msg='Too dark! It grew tall and pale, stretching to find light.';
+      else if(wat===3)msg='Too much water! The leaves turned yellow because the roots could not breathe.';
+      else if(sun===1){msg='It grew, but more sunshine would make it bigger.';ok=true}
+      else{msg='Beautiful! Just the right sun and water. It even made a flower!';ok=true}
+      busy=false;
+      if(note('plant',`🌼 Sun ${sun}, water ${wat}: ${ok?'it grew!':'it struggled'}`)){star('plant');ding()}
+      say(msg)}};
+  ui();
+}
+
+/* ========== 6. LIGHT THE BULB ========== */
+const CONDS=[['🥄','spoon',1],['🪙','coin',1],['🔑','key',1],['📎','paper clip',1],['🔩','bolt',1],['🧸','teddy bear',0],['🍃','leaf',0],['🖍️','crayon',0],['🧽','sponge',0],['🧦','sock',0]];
+function drawCircuit(){scene(`<defs><radialGradient id="rg"><stop offset="0" stop-color="#fff59d"/><stop offset="1" stop-color="#fff59d" stop-opacity="0"/></radialGradient></defs>
+  <rect width="1000" height="560" fill="#e6e1f5"/>
+  <circle id="glow" cx="500" cy="80" r="140" fill="url(#rg)" opacity="0"/>
+  <path d="M180 230V140H455M545 140H820V440H560M440 440H180V350" fill="none" stroke="#c0672b" stroke-width="12" stroke-linejoin="round"/>
+  <path id="flow" class="flow" d="M180 230V140H820V440H180V350" fill="none" stroke="#ffd23f" stroke-width="6" opacity="0"/>
+  <g id="bat">${ring(90,290,180)}<rect x="120" y="215" width="120" height="150" fill="#fff0"/><rect x="145" y="230" width="70" height="120" rx="8" fill="#2d3436"/><rect x="145" y="230" width="70" height="38" rx="8" fill="#e0a400"/><rect x="165" y="218" width="30" height="14" rx="3" fill="#888"/><text x="180" y="260" text-anchor="middle" font-size="30" fill="#2d3436" font-weight="600">+</text><text x="180" y="335" text-anchor="middle" font-size="36" fill="#fff">−</text></g>
+  <rect x="470" y="120" width="60" height="34" rx="6" fill="#9aa"/><path d="M470 128h60M470 138h60M470 148h60" stroke="#788" stroke-width="3"/>
+  <circle id="glass" cx="500" cy="80" r="50" fill="#f4f4f4" stroke="#555" stroke-width="4"/>
+  <path d="M485 120V90l6-12l6 12l6-12l6 12v30" fill="none" stroke="#666" stroke-width="3"/>
+  <circle cx="440" cy="440" r="10" fill="#555"/><circle cx="560" cy="440" r="10" fill="#555"/>
+  <g id="gap">${ring(70,440,500)}<rect x="420" y="395" width="160" height="90" fill="#fff0"/><text x="500" y="520" text-anchor="middle" font-size="26" fill="#1d2a33">the gap</text></g>
+  <g id="gapItem"></g>`)}
+function light(on){$('#glass').setAttribute('fill',on?'#fff36b':'#f4f4f4');$('#glow').setAttribute('opacity',on?1:0);$('#flow').setAttribute('opacity',on?1:0);if(on)ding()}
+async function circuitLab(){
+  drawCircuit();
+  let g=await predict('Here is a battery, a light bulb, and wires. But look, there is a gap in the wire! Will the bulb light up?',[{id:1,label:'Yes, it lights',html:'<b>💡</b>'},{id:0,label:'No, it stays dark',html:'<b>🌑</b>'}]);
+  tryIt('Tap the battery to switch it on!');$('#bat').classList.add('on');
+  await tapOn('#bat');$('#bat').classList.remove('on');hmm();await wait(700);
+  await reveal(g.id===0,'Electricity has to travel all the way around in a loop, like a race track. A gap stops it.','circuit','🔌 Electricity needs a full loop to flow');
+  await wait(1500);
+  say("Let's fix it! Tap the gap to add a wire.");$('#gap').classList.add('on');
+  await tapOn('#gap');$('#gap').classList.remove('on');
+  $('#gapItem').innerHTML='<line x1="440" y1="440" x2="560" y2="440" stroke="#c0672b" stroke-width="12"/>';light(true);
+  say('The loop is closed. The bulb lights up!');
+  await next();
+  const tests=shuffle([...shuffle(CONDS.filter(c=>c[2])).slice(0,2),...shuffle(CONDS.filter(c=>!c[2])).slice(0,2)]);
+  for(const[e,n,c]of tests){
+    light(false);$('#gapItem').innerHTML='';
+    const it=add($('#gapItem'),`<g transform="translate(500,300)">${emo(e,70)}</g>`);
+    g=await predict(`Let's put ${an(n)} in the gap. Will the bulb light up?`,[{id:1,label:'Yes, it lights',html:'<b>💡</b>'},{id:0,label:'No, it stays dark',html:'<b>🌑</b>'}]);
+    tryIt(`Tap the gap to put the ${n} in!`);$('#gap').classList.add('on');
+    await tapOn('#gap');$('#gap').classList.remove('on');
+    await tween(500,p=>it.setAttribute('transform',`translate(500,${300+140*p})`),easeIO);
+    await wait(300);light(!!c);if(!c)hmm();await wait(600);
+    await reveal(g.id===c,c?`The ${n} is metal. Metal lets electricity flow through it. That's called a conductor.`:`The ${n} is not metal, so electricity can't get through. That's called an insulator.`,'circuit',`${e} ${cap(n)} ${c?'lets electricity through (conductor)':'stops electricity (insulator)'}`);
+    await next();
+  }
+  /* free tester */
+  light(false);$('#gapItem').innerHTML='';step(1);
+  say('Now test anything you like! Tap a thing to put it in the gap.');
+  backBtn(CONDS.map((c,i)=>`<button class="choice" data-c="${i}"><b>${c[0]}</b></button>`).join(''));
+  act.onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const[em,n,c]=CONDS[+b.dataset.c];
+    $('#gapItem').innerHTML=`<g transform="translate(500,440)">${emo(em,70)}</g>`;light(!!c);if(!c)hmm();
+    if(note('circuit',`${em} ${cap(n)} ${c?'lets electricity through (conductor)':'stops electricity (insulator)'}`))star('circuit');
+    say(c?`The ${n} lights the bulb!`:`The ${n} keeps it dark.`)};
+}
+
+/* ========== HOME + NOTEBOOK ========== */
+const EXPS=[
+ {id:'color',ic:'🎨',name:'Color Mixer',sub:'Mix paints, make new colors',run:colorLab},
+ {id:'float',ic:'🛁',name:'Float or Sink',sub:'Drop things in the water',run:floatLab},
+ {id:'magnet',ic:'🧲',name:'Magnet Crane',sub:'What will a magnet grab?',run:magnetLab},
+ {id:'ramp',ic:'⚽',name:'Ramp Race',sub:'How far will it roll?',run:rampLab},
+ {id:'plant',ic:'🌱',name:'Plant Garden',sub:'What do plants need?',run:plantLab},
+ {id:'circuit',ic:'💡',name:'Light the Bulb',sub:'Make electricity flow',run:circuitLab}];
+function reset(){RUN++;act.onclick=null;act.innerHTML='';try{speechSynthesis.cancel()}catch(e){}}
+function start(id){reset();const x=EXPS.find(e=>e.id===id);x.run().catch(e=>{if(!(e instanceof Stop))console.error(e)})}
+function home(){reset();step(-1);
+  stage.innerHTML=`<div class="home">${EXPS.map(x=>{const n=S.st[x.id]||0;return `<button class="card" data-x="${x.id}"><span class="ic">${x.ic}</span>${x.name}<small>${x.sub}</small><small>${n?'⭐ '+n:'New!'}</small></button>`}).join('')}<button class="card nb" data-x="nb"><span class="ic">📓</span>Lab Notebook<small>${S.notes.length} discoveries</small></button></div>`;
+  stage.querySelector('.home').onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;tone(520,.08);b.dataset.x==='nb'?notebook():start(b.dataset.x)};
+  say(S.stars?'Welcome back, scientist! Pick an experiment.':"Hello! I'm Grandpa Gears. Scientists guess what will happen, then test it, then see. Pick an experiment!")}
+function notebook(){reset();step(-1);
+  stage.innerHTML=`<div class="book">${EXPS.map(x=>{const ns=S.notes.filter(n=>n.e===x.id);return `<section><h3>${x.ic} ${x.name}</h3>${ns.length?ns.map(()=>'<p></p>').join(''):'<p class="mt">Not tested yet</p>'}</section>`}).join('')}</div>`;
+  const ps=[...stage.querySelectorAll('section')];EXPS.forEach((x,i)=>{const ns=S.notes.filter(n=>n.e===x.id);ps[i].querySelectorAll('p:not(.mt)').forEach((p,j)=>p.textContent=ns[j].t)});
+  stage.querySelector('.book').onclick=e=>{const p=e.target.closest('p');if(p&&!p.classList.contains('mt'))say(p.textContent)};
+  backBtn();
+  say(S.notes.length?`You made ${S.notes.length} discoveries! Tap one to hear it.`:'Your notebook is empty. Do an experiment and your discoveries will go here!')}
+$('#lab').onclick=home;
+showStars();
+window.__lab={S,start,home};
+const h0=location.hash.slice(1);if(EXPS.some(e=>e.id===h0))start(h0);else home();
+}
+</script>
+</body>
+</html>

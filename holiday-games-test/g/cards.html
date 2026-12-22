@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>// Added to every mini game inside Friend gift games (build.py puts it first in <head>).
+// Gives each friend their own saves, the page's voice and sound switch, and keyboard play on laptops. CFG comes from build.py.
+(() => {
+  const CFG = {"hands": 1};
+  let P = null; try { P = parent !== window && parent.FG ? parent : null; } catch (e) {}
+  const FG = P && P.FG;
+  const who = (() => { try { return String(FG.nm() || '').trim(); } catch (e) { return ''; } })();
+  window.FRIEND = who;
+  // ---- own progress per friend: every save key becomes friendGames.p.<friend>.<key> ----
+  const pre = 'friendGames.p.' + (who.toLowerCase() || 'friend') + '.';
+  const SP = Storage.prototype, g0 = SP.getItem, s0 = SP.setItem, r0 = SP.removeItem;
+  SP.getItem = function (k) { return g0.call(this, pre + k); };
+  SP.setItem = function (k, v) { return s0.call(this, pre + k, v); };
+  SP.removeItem = function (k) { return r0.call(this, pre + k); };
+  // ---- voice and sound: same voice as the page, and quiet when the page is quiet ----
+  const quiet = () => { try { return !!FG && !FG.sound; } catch (e) { return false; } };
+  if (window.speechSynthesis) {
+    const S = speechSynthesis, speak = S.speak.bind(S);
+    S.speak = u => {
+      if (quiet()) { if (u.onend) setTimeout(() => u.onend({}), 400); return; }
+      try { const v = P && P.bestVoice && P.bestVoice(); if (v) { const m = S.getVoices().find(x => x.voiceURI === v.voiceURI) || v; u.voice = m; u.lang = m.lang; } } catch (e) {}
+      try { if (FG.spoken) u.text = FG.spoken(u.text); } catch (e) {}
+      u.pitch = 1 + (u.pitch - 1) * .6; speak(u);
+    };
+  }
+  if (window.AudioNode) {
+    const con = AudioNode.prototype.connect, outs = new WeakMap(), all = [];
+    AudioNode.prototype.connect = function (d, ...a) {
+      if (window.AudioDestinationNode && d instanceof AudioDestinationNode) {
+        let o = outs.get(d.context); if (!o) { o = d.context.createGain(); o.gain.value = quiet() ? 0 : 1; con.call(o, d); outs.set(d.context, o); all.push(o); }
+        con.call(this, o, ...a); return d;
+      }
+      return con.call(this, d, ...a);
+    };
+    window.__fgSound = () => all.forEach(o => { o.gain.value = quiet() ? 0 : 1; });
+  }
+  // ---- made-up taps from the keyboard hand need these two to be forgiving ----
+  const cap = Element.prototype.setPointerCapture; Element.prototype.setPointerCapture = function (id) { try { cap.call(this, id); } catch (e) {} };
+  const rel = Element.prototype.releasePointerCapture; Element.prototype.releasePointerCapture = function (id) { try { rel.call(this, id); } catch (e) {} };
+  const gce = window.PointerEvent && PointerEvent.prototype.getCoalescedEvents;
+  if (gce) PointerEvent.prototype.getCoalescedEvents = function () { const l = gce.call(this); return l.length ? l : [this]; };
+
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !CFG.esc && P && P.FGmini) { e.preventDefault(); P.FGmini.leave(); } }, true);
+
+  addEventListener('DOMContentLoaded', () => {
+    const add = (css, html) => { const d = document.createElement('div'); d.style.cssText = css; d.innerHTML = html; document.body.appendChild(d); return d; };
+    // wide games: ask a phone held upright to turn sideways
+    if (CFG.wide) {
+      const r = add('position:fixed;inset:0;z-index:99999;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:#17503b;color:#fff;font:600 24px/1.3 Fredoka,"Trebuchet MS",system-ui,sans-serif',
+        '<style>@keyframes fgturn{0%,20%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}</style><div style="font-size:84px;line-height:1;animation:fgturn 1.8s ease-in-out infinite alternate">📱</div><div>Turn your phone sideways to play</div><button style="font:600 18px Fredoka,sans-serif;border:0;border-radius:14px;padding:12px 18px;background:rgba(255,255,255,.2);color:#fff;min-height:44px">Play this way</button>');
+      let ok = false; const chk = () => { r.style.display = !ok && innerWidth < 560 && innerHeight > innerWidth ? 'flex' : 'none'; };
+      r.querySelector('button').onclick = () => { ok = true; chk(); }; addEventListener('resize', chk); chk();
+    }
+    if (!CFG.hands) return;
+    // ---- keyboard hands: arrows (or WASD) move a hand, Space or Enter taps and holds ----
+    const two = CFG.hands === 2;
+    const SETS = two ? [{ KeyA: 'l', KeyD: 'r', KeyW: 'u', KeyS: 'd', Space: 'p', KeyF: 'p' }, { ArrowLeft: 'l', ArrowRight: 'r', ArrowUp: 'u', ArrowDown: 'd', Enter: 'p', NumpadEnter: 'p' }]
+      : [{ ArrowLeft: 'l', ArrowRight: 'r', ArrowUp: 'u', ArrowDown: 'd', KeyA: 'l', KeyD: 'r', KeyW: 'u', KeyS: 'd', Space: 'p', Enter: 'p' }];
+    const H = SETS.map((m, i) => { const el = add('position:fixed;left:0;top:0;z-index:99997;pointer-events:none;display:none;font-size:44px;line-height:1;margin:-6px 0 0 -20px;filter:drop-shadow(0 3px 2px rgba(0,0,0,.45))' + (two && !i ? ' hue-rotate(170deg) saturate(2)' : ''), '👆'); return { el, m, k: {}, v: 0, x: innerWidth * (two ? .25 + .5 * i : .5), y: innerHeight * .55, id: 901 + i, on: false, down: null }; });
+    const at = h => document.elementFromPoint(h.x, h.y) || document.body;
+    const fire = (h, t, type) => { const o = { bubbles: true, cancelable: true, composed: true, clientX: h.x, clientY: h.y, button: 0, buttons: h.down ? 1 : 0, view: window };
+      t.dispatchEvent(type === 'click' ? new MouseEvent('click', o) : new PointerEvent(type, Object.assign(o, { pointerId: h.id, pointerType: 'touch', isPrimary: true, pressure: h.down ? .5 : 0 }))); };
+    let raf = 0, last = 0;
+    const tick = now => {
+      const dt = Math.min(.05, (now - last) / 1000 || .016); last = now; let busy = false;
+      for (const h of H) {
+        const dx = (h.k.r ? 1 : 0) - (h.k.l ? 1 : 0), dy = (h.k.d ? 1 : 0) - (h.k.u ? 1 : 0);
+        if (dx || dy) {
+          busy = true; h.v = Math.min(1, h.v + dt * 1.8); const s = (170 + 780 * h.v) * dt * (dx && dy ? .72 : 1);
+          h.x = Math.max(4, Math.min(innerWidth - 4, h.x + dx * s)); h.y = Math.max(4, Math.min(innerHeight - 4, h.y + dy * s));
+          fire(h, h.down || at(h), 'pointermove');
+          if (!h.down) { const sc = at(h).closest('*'); let q = sc; const edge = h.y > innerHeight - 40 ? 1 : h.y < 40 ? -1 : 0; if (edge) while (q && q !== document.documentElement) { if (q.scrollHeight > q.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(q).overflowY)) { q.scrollTop += edge * 500 * dt; break; } q = q.parentElement; } }
+        } else h.v = 0;
+        h.el.style.display = h.on ? 'block' : 'none'; h.el.style.transform = `translate(${h.x}px,${h.y}px) scale(${h.down ? .85 : 1})`;
+      }
+      raf = busy ? requestAnimationFrame(tick) : 0;
+    };
+    const kick = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+    const typing = e => e.target.matches && e.target.matches('input:not([type=range]):not([type=checkbox]),textarea,select');
+    const lift = h => { if (!h.down) return; const t = h.down; fire(h, t, 'pointerup'); h.down = null; const u = at(h); if (t.isConnected && (u === t || t.contains(u) || u.contains(t))) fire(h, u.contains(t) ? t : u, 'click'); kick(); };
+    addEventListener('keydown', e => {
+      if (typing(e) || e.ctrlKey || e.metaKey || e.altKey) return;
+      for (const h of H) { const a = h.m[e.code]; if (!a) continue;
+        e.preventDefault(); e.stopPropagation(); if (e.repeat) return;
+        h.on = true; if (a === 'p') { if (!h.down) { const t = at(h); h.down = t; fire(h, t, 'pointerdown'); } } else h.k[a] = 1; kick(); return; }
+    }, true);
+    addEventListener('keyup', e => { for (const h of H) { const a = h.m[e.code]; if (!a) continue; e.preventDefault(); if (a === 'p') lift(h); else h.k[a] = 0; } }, true);
+    addEventListener('blur', () => H.forEach(h => { h.k = {}; lift(h); }));
+    addEventListener('pointerdown', e => { if (e.isTrusted) { H.forEach(h => { h.on = false; }); kick(); } }, true);
+  });
+})();
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Card Games</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#1f6f54;font-family:"Trebuchet MS",system-ui,sans-serif;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;color:#fff}
+button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;color:inherit}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 40%,#2e9a74,#1a5e47 75%)}
+#top{display:flex;align-items:center;gap:8px;padding:max(8px,env(safe-area-inset-top)) 10px 4px;flex:none}
+.round{width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.85);font-size:22px;flex:none;color:#1a5e47}
+#title{flex:1;text-align:center;font-weight:bold;font-size:clamp(17px,3.2vw,26px);text-shadow:0 2px 0 rgba(0,0,0,.25);padding:0 60px}
+#main{flex:1;position:relative;min-height:0}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:6px 10px max(10px,env(safe-area-inset-bottom));gap:10px}
+.screen.on{display:flex}
+/* menu */
+#games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;width:min(760px,100%)}
+@media (orientation:landscape) and (min-width:700px){#games{grid-template-columns:repeat(4,minmax(0,1fr));width:min(1000px,100%)}}
+.gbtn{border:0;border-radius:24px;padding:12px 8px 14px;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:0 7px 0 rgba(0,0,0,.25);font-weight:bold;font-size:clamp(18px,3.6vmin,26px);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.gbtn:active{transform:translateY(4px);box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.gbtn small{font-size:clamp(12px,2.2vmin,16px);font-weight:normal;opacity:.95}
+.gbtn .mini{display:flex;height:clamp(70px,15vmin,120px);align-items:center}
+.gbtn .mini .card{--cw:clamp(44px,9vmin,74px);margin:0 -8px}
+.gbtn .mini .card:nth-child(1){transform:rotate(-10deg)}.gbtn .mini .card:nth-child(3){transform:rotate(10deg)}
+h2{margin:0;font-size:clamp(22px,4.6vmin,36px);text-align:center;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+/* setup */
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.big{border:0;border-radius:22px;background:#ffcf5a;color:#5a2d0c;box-shadow:0 6px 0 #c48a14;padding:12px 20px;font-size:clamp(18px,3.6vmin,26px);font-weight:bold;min-width:150px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.big:active{transform:translateY(3px);box-shadow:0 3px 0 #c48a14}
+.big.alt{background:#fff;box-shadow:0 6px 0 #b9b9b9}
+.big img{width:70px;height:70px;image-rendering:pixelated}
+.big .two{display:flex}.big .two img{width:56px;height:56px}
+.opt{border:3px solid transparent;border-radius:16px;background:rgba(255,255,255,.18);padding:8px 14px;font-size:clamp(15px,3vmin,20px);font-weight:bold}
+.opt.sel{background:#fff;color:#1a5e47;border-color:#ffcf5a}
+.pal{border:3px solid transparent;border-radius:16px;background:rgba(255,255,255,.18);padding:4px;width:clamp(58px,11vmin,80px);display:flex;flex-direction:column;align-items:center;font-size:11px;font-weight:bold}
+.pal img{width:100%;image-rendering:pixelated}
+.pal.sel{background:#fff;color:#1a5e47;border-color:#ffcf5a}
+.lbl{font-size:clamp(14px,2.8vmin,18px);opacity:.9}
+/* cards */
+.card{--cw:80px;width:var(--cw);height:calc(var(--cw)*1.4);perspective:700px;flex:none;position:relative;--c:#888}
+.card .in{position:absolute;inset:0;transition:transform .35s;transform-style:preserve-3d}
+.card.down .in{transform:rotateY(180deg)}
+.card .f,.card .b{position:absolute;inset:0;border-radius:calc(var(--cw)*.1);backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.card .f{background:#fff;border:calc(var(--cw)*.05) solid var(--c);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#333;overflow:hidden}
+.card .f img{width:86%;image-rendering:pixelated;margin-top:-6%}
+.card .f b{font-size:calc(var(--cw)*.14);line-height:1;white-space:nowrap;margin-top:-4%}
+.card .f .num{position:absolute;left:6%;top:3%;font-size:calc(var(--cw)*.26);font-weight:bold;color:var(--c);line-height:1}
+.card .f .num.r{left:auto;right:6%}
+.card .f .tf{display:grid;grid-template-columns:repeat(5,1fr);gap:calc(var(--cw)*.025);width:80%;margin-top:3%}
+.card .f .tf i{aspect-ratio:1;border-radius:50%;border:1px solid #bbb}
+.card .f .tf i.on{background:var(--c);border-color:var(--c)}
+.card.num .f img{width:70%;margin-top:14%}
+.card .b{transform:rotateY(180deg);background:repeating-linear-gradient(45deg,#e8453c 0 8px,#d63a31 8px 16px);border:calc(var(--cw)*.05) solid #fff;display:flex;align-items:center;justify-content:center;font-size:calc(var(--cw)*.4)}
+.card .b::after{content:"★";color:#ffd84a;text-shadow:0 2px 0 rgba(0,0,0,.2)}
+.card.tap{cursor:pointer}
+.card.tap:active{transform:translateY(-4px)}
+.card.gone{opacity:.12;pointer-events:none;transition:opacity .5s}
+.card.glow .f,.card.glow .b{box-shadow:0 0 0 4px #ffd84a,0 0 18px 4px #ffd84a}
+.card.pop{animation:pop .4s}
+@keyframes pop{from{transform:scale(.4) translateY(-40px);opacity:.2}}
+.card.lift{transform:translateY(-14%)}
+.card.shake{animation:shake .5s}
+@keyframes shake{25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+/* table */
+#play{justify-content:space-between;padding-top:2px}
+.bar{display:flex;align-items:center;gap:10px;width:100%;max-width:900px;justify-content:center}
+.who{display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.18);border-radius:18px;padding:4px 12px 4px 4px;font-weight:bold;font-size:clamp(15px,3vmin,22px);border:3px solid transparent;transition:all .2s}
+.who img{width:clamp(36px,7vmin,54px);height:clamp(36px,7vmin,54px);image-rendering:pixelated;background:rgba(255,255,255,.85);border-radius:12px}
+.who .sc{background:#ffcf5a;color:#5a2d0c;border-radius:12px;padding:0 9px;min-width:30px;text-align:center}
+.who.turn{border-color:#ffd84a;background:rgba(255,216,74,.28);transform:scale(1.06)}
+#msg{background:rgba(255,255,255,.92);color:#1d4537;border-radius:16px;padding:6px 14px;text-align:center;font-size:clamp(16px,3.4vmin,24px);min-height:2.1em;display:flex;align-items:center;justify-content:center;max-width:min(760px,96%);font-weight:bold}
+#board{flex:1 1 0;width:100%;min-height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;position:relative}
+.grid{display:grid;gap:8px;justify-content:center;align-content:center}
+.hand{display:flex;justify-content:center;align-items:flex-end;min-height:0}
+.hand .card{margin:0 calc(var(--ov,0px) * -1)}
+.zone{display:flex;flex-direction:column;align-items:center;gap:6px}
+.pile{position:relative}
+.cnt{position:absolute;right:-8px;bottom:-8px;background:#ffcf5a;color:#5a2d0c;border-radius:12px;padding:1px 8px;font-weight:bold;font-size:clamp(14px,2.8vmin,20px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.books{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;min-height:30px}
+.books img{width:clamp(28px,5.5vmin,42px);height:clamp(28px,5.5vmin,42px);image-rendering:pixelated;background:#fff;border-radius:8px;padding:1px;border:2px solid #ffd84a}
+.go{border:0;border-radius:18px;background:#ffcf5a;color:#5a2d0c;box-shadow:0 5px 0 #c48a14;padding:10px 22px;font-weight:bold;font-size:clamp(17px,3.4vmin,24px)}
+.go:active{transform:translateY(3px);box-shadow:0 2px 0 #c48a14}
+.vs{font-size:clamp(34px,8vmin,64px);font-weight:bold;text-shadow:0 3px 0 rgba(0,0,0,.3);min-width:1.4em;text-align:center}
+.slot{display:flex;gap:6px;align-items:center;min-height:calc(var(--cw)*1.4)}
+.sum{font-size:clamp(18px,3.8vmin,28px);font-weight:bold;min-height:1.3em}
+/* overlays */
+.ov{position:fixed;inset:0;background:rgba(10,40,30,.78);display:none;align-items:center;justify-content:center;padding:16px;z-index:9;flex-direction:column;gap:14px;text-align:center}
+.ov.on{display:flex}
+.ov img.face{width:clamp(90px,22vmin,160px);height:clamp(90px,22vmin,160px);image-rendering:pixelated;background:#fff;border-radius:24px}
+.ov .stars{font-size:clamp(28px,7vmin,50px)}
+.hop{animation:hop .5s infinite alternate}
+@keyframes hop{to{transform:translateY(-10%)}}
+</style>
+<style>@media (min-height:501px){#mute,#muteBtn,#muteBtn2,#soundBtn{display:none!important}}</style>
+</head>
+<body>
+<div id="app">
+  <div id="top"><button class="round" id="back" title="Back">⬅</button><div id="title">Card Games</div><button class="round" id="mute" title="Sound">🔊</button></div>
+  <div id="main">
+    <div class="screen on" id="menu"><h2>Pick a card game!</h2><div id="games"></div></div>
+    <div class="screen" id="setup"></div>
+    <div class="screen" id="play"><div class="bar" id="bar"></div><div id="board"></div><div id="msg"></div></div>
+  </div>
+</div>
+<div class="ov" id="pass"></div>
+<div class="ov" id="end"></div>
+<script>
+// ---------- characters (the kids' drawings) ----------
+const CH = {
+  tank:  { n:'Gray Tank',   c:'#6f7d8c', img:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAC3UlEQVR4nO2Zv2rjMBjAvxz3AH0CDzlIPeXWUvwIpYQbQulUSudOxni6oVMImW4upVOHDkcIeYQQusaTG0gGDZ37Br4hyKfIki1LiuTG+k2W9Sn59En6/sgADofD4XA4ZPkIguwjCDLbesjyzbYCR0G313c74KviDGBbAds4A9hWwDbOALYVsE3rDdCpO8BU0rNdJ7V1k+G7zKDHp+faY+5ub/bG0m2WrCysReIZtLYBtuukc3d7k4VRLCQ/GY8AAADLp2m618aTFf09UcIozv9rPpty5ZR9AP6TsmeAnSGwMVhtW0gdge066UzGI+FdsHlfwY/Tn8LvAcz5GikDYNI0Bd/3S59lkfEzmDo+RMkAovBWmfceoHiEDoW0AXZedVC5TXnHRLfTk0XaAPfh72w+m4Lvx9ztP/z8hNeTk0pnF0ZxLotp/A4A+O8MLy4HzH5yQpv3FVMGHwNSFqA8dOlE2gB/Jg95YkE6PJbzC6OYe955R0ElE6wTQZSdoGhIbMqZpxGyctMvPendcpBUuKkryHKwdY7PUe6AOhhxNLrRWSorOUGVdFUW1VKZRrkW+OpoqQVoR0Q6zEP06UTbneB0uYLh+K+xPl1oM8DLYmO0TxfayuHX6JfRPl0ohUEbydFkPNIaBlv/XaD1BqjcSk1Ng3UdA64TxBMfXl3D23KRvz87D5rSzgDUDcEc3O31M8/zVH7XGAghvcVQ2eQRQvlzE2RIWVkjFI4AveVJZci7P3xnh5UzKcPSefSQMPuq2IsC3V4/oyePubgcgO/7sLsJ9oF1EWpShuRtuZB21pWZIEIoV4hk1x7kq2NKRrdvEk6FcXX2+PSc1+T0ypiU0UXBAHTYwZCfs+lP3TZkaJ0ReuH2l1HIBOnJe54H89m0oECapvmWNCnDgue3RBAKg02PAiphsPV5QOszQWY1uF0nHYQQIITg7DzY62tKG+t3kFqA5NirQYfD4XC0mX+CEyVoWHZuvwAAAABJRU5ErkJggg==' },
+  icy:   { n:'Icy Hot',     c:'#2f8fd8', img:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAD+0lEQVR4nO2bvUsjQRTAn8dhZSUWQZYr9sBiCSJikSJFqhQSUgROLCz9A64MQSxEFkurqyzlOO46CccRrrgixRUiImERkS3CInLIckUqm70izmR29nNmZ2b3zP6q/Zi8mffmvTdvxhWgRA2apnuapnt5j4PmrUzhpMI3e4uwfv4sszsupBgAKX6ztyhDvFAWZAkOMwLyAMexQ/tlCZEoGaxICwE0wPVzNm+wO7XY9+PhLTT+/M04uhlScwBA0BBJjIe3cgdE8UZVR45jL4hyW5EoH5Cm6Z7j2Auil0Re40oPgTiWlpaEyJlMJty/VRYCCBmzn4VcPYBkqzsrki5PwleMNG1YKYQBtrrPsLG5MnvQfQoomKYND8pDAMCfsJBitXd1/H5jc8U322naoL0GHV5RzxG5GEAGnUYNOo1pEUUrjZ6HIS0ESIuzLFGn2w/w8ftqpjZnJ4f4er97FCtL6maIhyTl07Sx7+9T9yfcAEh5ctZpg/QODsE8jp8ZVShZBXoHh757UvnLk0WA7hMADPGz6yt/hk/Txif/7HPqsQkvhaM8gM4DmqZ7ZCWYpQ6gK8Eo7wvLRVL2ArTLh3VMGyALk8mEey8gZRks4q4vCukHInEMfg5gPHYy97W7s8P921dTCPGS616g3/+RZ/cAkMOBCKIoByKFS1aapntk3WAeH0lNqr4cUKSDClXMfRIMVGcA6eIpT28RGRJcq4Cm6V6r1RY1Bmb6/YtAac0LFvLpxvPM7fcAEG9hTdM9w6gCAMDj4wNUKrOtqcp7yxoJ8YSABxi9IYBZ57awZY18967rMt8jA6sgUyFUqaz6ZqVSWQXXdeHLiL803a1+jZVPe0VWQg2Q1Qt+j6f79uurJ3ySm/ZaNXgZ/LCmvO9CgA3w7e5l5hkR6Y5p5IvuL7IQMnrDuagM574SlLIdPt1+wNe/gO1aNb7Dw7AcYJn1wCGjzHUa1RFJfUgrhHydmPW414EB0SAlaKWilLSsEdid2vQ7IGukpCAKGIBUmtXC5CkvOqq2rBHcDaaZe605VZy8p5XM9Rshy6yDYVSVlqJ54/MAw6iCrutg23Zo42az7YW5OiLsUxXDqOKZR4al78m2jZQ5QBTYAC/ujtf9lwHgcrjZbPtqgriYT3pO3rPIkUHiMkhnfcOo4kG3Wm3sLXGekQSrHFErAECCAciBkUR96JTFCCxypJ0IoTBAMx6m/GBwEdv58vIyvnZdN3GwUeU2qxxeAh5A5wKAWUwmKf8/EhoCIdYWdgZXNFJthl6r8gDlbrA0QGmAvAeQN1zJjfWoTMT/CMXJyQL3iRBZqCBc1w08p//wIUsOL3MfAtweEDUjrDMlSk5JSUkJD/8AXgwZBzAxwvAAAAAASUVORK5CYII=' },
+  mia: { n:'Mia',       c:'#c050d0', img:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAADwElEQVR4nO1aP2sbMRR/DkF08HRc3COUDsaTMSXcFDKGUDpmygfoZ8iQKUPmzP0Q+QQZQoYOoZMJxWQKHkIwF9t4MqWYgjo076pT7s76895dTPwDg056J+n99JOepDPAG0ej6gbDIJLLbKazpLJ+VdKQ6rQQYqn9YrFI09xksFaOjps4XQQkg4uIDY5KP+8fyjCIpBAChBDQ68aZcptnIQTEO7sQBpE0mT62IGcVHe91Yxjc9dN8qufFYkGqBlIFoPOcEEIYLaSmICNAd35w189ImfKZkgSWNWCVQEJAkfRXQQVvXgEkqylHeDJFlbvGUoRBJOWfX5lfXh5VfhhEcjv6WBvxGdg4X1Rua495vn0nnQKT8RAAALZa7TSNzwg9fzIeOtkjhBAwSh6c/dh0fVGH3jFT2L6jkuXSng7vKKDKcDIeZkbMBL726snRBV4EhEEkD1qnS+2QGFNnbewPWqdeUciZgDLnTaaDKmVbex0+JLBthMqcynPG1p4KzougEAKuxmdQNgWKnCpyxtYecTU+c750cQ4fuAlRF6HB7Q28345cqzTG0yiB3s5e+qw6bxsSvacA3vrUgeksafi27TQF8rag01nS6O3sySIVuMTsPOnj6FOdAUgWQZ+dGDVszwfWBJQ18KwCeBolL8qKFrJvzSb8aH8wss8bfV/yvRWgd6CMBB2q43kkqLCRvo0KrAkYJQ8N/BXZFJFgsxNUscz52g5DBiTIwe0NAEC6MC47yKjOI4GmI+9CBPvihVtUJALgPxlbrXYq/d3hI0zGw4xqMNZz3vpUQsCX5j5czq/TPJUMdBLz1A0OOh4GkeQigew+wAQXzWPoxN2MkwjMQ5v4+9dc8qjBSgA6oOOieQwAAJ24C/f9uxdphPoulwpW4lo8j0QqsBFQNPq+dZJWCCuiAAA+FbAQgKPf+eB/aanXQa0CVgXcP/rd4lzOrzN1cKiAnAAcITV0UYSxy/l1Wg+lCkjDShhEUv+Q4RPHp7OkoX90wXqpQiIZAbrzCNzzY+y3wdH8HADyD1FUJFQSBU42D9N0//e9VVp9lwOvOgy6qMYWZARMZ0lDP+JutdpwsnkI8bsOAPwbWZd0Xr1UawDpWeCZBJZv9ioJlGcCtuNwGESSYvQRR/NzlnuBV70GVAEWBXD+Z4haBWsFVNmYrgx1NMvKOPHmFbAmoO4O1I01AXV3oG6sCai7A3WjVgLKdoxV/QO9sk9jYRDJTxsv/wPwMwAJAFBUxr0hWk+BujtQN2o9CwBkP4EXla2xBh/+AgQH917xEL7sAAAAAElFTkSuQmCC' },
+  axo:   { n:'Axolotl',     c:'#ff6fa8', img:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAADpklEQVR4nO2av08bMRTHv1RdOnVAijpCK1Vii1CG/g1JBwbUgQFVGVCHKFMGxswVU5QBdUAoQxUhhixB/RMYEMqGVKnAiBAMnRjdAd7F8dk+352fa8F9ppPv/ON9897zswGoqKioqKioqHihLIWYpFlriCL9Tm7P2NfHOgEZPh0MC/VvdTsAeIVgGbis4SqcQjgPaHJjeVELhn98Zx/w943r1Ak6IVzWZSPzI5rgeONb6t3mZD+ZqFlrCCfDVQoKIc9rWhuQLcRr20sa/E39/UL7w+wy9Z0vd3dhOhii1e0I1Th5ndP6dzzMLrE52U99J2N8kWU8/fpG4xlCQIU8QfYC3XplT1WxegANIOPqWmTg2s5W0nTx42fWdIX6nNyeLW1O9h9DFelwsGH1ANNk8jc211/b2cLF3z+Pz28/AMg2KG8fOR+4rlvG6AEug7pChnD3UXHZCbQfqAbLWZZCALDv87Ibq5h+0SJ9gPn2CJjXCugFSTWo24otCWZlfp1BLiGQt0+r24EtCRK6ZPjKOrJHNj59DtInL2whQITYBbyGgA5ZkFTlFwFqZUjtLknQuAuUzfwx4CKGtRAy1NiCBmx1O2G8YHYO1Ne1r+RqEDCfWUxkVoJqVqVKi4QwLhgwLhp4XDiJJz9rx8kYM6sUtmHcBZ7Ky9QANAFNKCeghPq61Xhf0NxFzwFAhgckNfZE71pleDrRJc9aSERLCMioez6QnQi9XIj8jx1BjX3dulzG8XbFFFIE9QBUBq93bL7vAlU47garS1HfA8q82GtxmTIV5bP4w0jeX99ngnOB7ThcdFeYDoZBzyFsSVD7N4IcN8GhPCHzLBCEEkKVxbvChVzfIEAIL4jDAwL+4irB7gRjhVWAq/4hrvqHqeeYYBPgqn+I1e6X5FlujwleDxgccQ7vBe8CPN0VYrX/Vfve1K4Sqg5g9QDVWFfjiRAVIYsA5AXA3Og8xre6HYzaPYzaPXYRojwMTQdD3M+uk7btgz22cGC9EFExiSHfLI/aPSzXVwAgiAgspfCo3Vtoo8W7uDP1DSVC0FJYXbxJLLltub6yIIJvgoSA6VczCQAA01/HyRmB0wuC3byY0IWF6gHAXATOhBgNzVpD3O2ORbPWEOL8WojxqRDjU3G3O07afc0V9Wlw1O7h/uiUdY4oBTi5PVuiXADM3Z/CwWeBFKUAwKII2wd7+f8H2ZHok4lupwD8JcNoPYBQw8E30XsAoYv5Z78dVlTw8w/xqFm9BauQpwAAAABJRU5ErkJggg==' },
+  puppy: { n:'Puppy',       c:'#c98a45', img:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAADcUlEQVR4nO2aPWgUQRTH/wkWqdQqXGSxOIKYzVVXpEl3dQrLYCEWchwWVsHOyk6sLEJIJSnESkRSpJB0aUSuOi8ikkIOE9LZpTsLmfPt7ny8Nzu7e5D5gSS7Nzfu+8/7mtkAkUgkEolEIteUhaYfwEWatKauMePJhbcdcylA3uj9Qdc4tr83zFxLxWhUAGroeHKxQK9tRpugYnCFaEwAZez2xjLef7mc3d8fdLG5c1AYf/L6EXtuJQRHhEX2rIFIk9aUGk8xGQ/AeF+H8h5O/qjVA0yGA0Cvm7CMDO0JtQhAV0JnPAC8eHfMni+kCLWFwPbGstF4E2vtNPNT4RMOJmrPASZePuxp7+eN98WUD+ZGgCqxecFcCWDyglDovOCG7wRl2k8up2fjYHPtD7qFrhFwCKBTTE2UJq1pHSLokFSBJ7tfrZ87PUAXPyY1y8IphXnjbRVBl0Dv31mefv99OVs4Zw6wGcrptDhjFK6VpZ9v7hyIyqEJqwA2F5dsVjj1v9dNAJhFUPdDGa5gJcH+3tBocBW5wCSC1PDTs3EhDBYXs2vuDIFQXmBDrT4AdJa20FnaCjIv8E8E+g/IhiW7D5DmArrrkzC6OsTo6rBwP5Tbf/s5ylyzQiB/WEGhZVH3GQAcDyfyJ60JUSNkywWAX0hQ9/dlrZ1qmyYV/7aGSpS80qQ19THS5gESATg1nyY+neHrqx0A/3ObWACgXPKjYkhX35UH/jx/m7m+9epxYcz6aieT2GvfDPW6ibfbS1pgHWr1KewcEGL1KVSE9tFt9vfOj54BAFY+v2F/hxqeL+uiJBjK+BDQztCEzXAFSwCfel6Wld1fs9/Pn941jqNh0f9Q7FVcXSorCfpmfx2shubHg8Ktk083tUPLvhkShYAvITcvFMkLEBOVV4GqjFeU3YhVKoC38fc+2q8Dws4BgKwKVLHymYQXwP0Bpgc0dfbnIsRziUKginNAH0I+B1sApTb3Py/btrrmC+WVIg+gInD2+KFECC0mRVwFqPJ1iFCl8UCARoizvc0fZ7tQ410HMCEI2gn294aZI3CdIFWvqJRKW2HlHfRvgEw0tdOsZS8A2LN2E7tNxVy9Hm8CsQC+q2X6Xuj5pIibiTRpTfMvFzjkDyOrmk9KDIGmH6Bprr0AXmVQd75ehtDzRSKRSCQSYfEXD9N6y3l+tyEAAAAASUVORK5CYII=' },
+  speedy:{ n:'Speedy',      c:'#3aa83a', img:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAADbElEQVR4nO1bu27iQBQ9rPYLViA5jSOkFKZxsaJMEVFSb0XNJ2ztgno/IXWqrSkRBSXaggYKpCgUiaWgVZQf8Ba7F40nY+x53Bmk9aliG8+cc+bOnTsDAVq0aPE/oxOagIwoiQv5Xr47sPH8zNVwFVQCRfzc/Chdf0u/s/JhNUAlNltOkH75WvnO5vcvTkofwB4BKsGyyNndw+mzvsGaA6IkLnREkRFA2YzZ3QNbHvjE0agJRPF0Ld/jwMUYAAAv26fStY8pcVEGhEBrAGfj+e7Q0ZnHV4NrRjZqXEwEZMtJ5ZzPlpPaAsoU3ivBKoSqBS7GgBBFEHBBBsjwUQMAgQxoIo5zByiCvZO67S099yVYRtDzANGcUAYEWwajJC5u7m9L1yF4eHedhIriCfvpCoDfaPDWkTjCJD7f5IjSqPS5t+d3HLPN3+cejPCyCkRJXHRnKQCcxKnw9vwOAKDPIkPBbYKXI7GToDMg8SK6sxTIwLpKsBkgjjrhmG2Uc5+eAR/N4o4G5wbojLoIMmY/XSnf5YoGpwaoRp1wbu6LuLm/Pa0GPqLBSR0QJXFRJ16XcL47dKpM687SU5/6bMtwYsA54SbiCWTCOSNs4cSAY7bBYr4uESXhtqFKbchty/2ZwioHUAgu5uvTPa4iJt8dOpQECYv5GqPx0CoxGkdAlMTFYr4uiae/udZsalfuczFfG+8ljAwg8SJG4yFG4yF7+ZrvDh3qS4SpCcZkoyQuXrZP2D6+agkXd4GqvcB+utJqazFfY9Dv4WpwbWS+VRLcPr7avO4MNjycTAHT8JNHPwQH7ZCRO6a5qBN+8mEIYHYWoFqFdPOQlgEq8aZJT64cbQomG16Np4Br8Tr360ArA0FnOjQ2gDoZ9HsGFNUQKzkXZS0ADPo9ngggUMa1KT4Ad4KBcnTqrghGpbBJ4iPUmRYlsfZW9190fkiITaCdAyi8bCo+Ofmp7uuCOI3GQ/c5QBZvSlImVSXYZmrpmtC45KTGTYlRO01G32ZJFPsC6jnXRgDNSe4dHke7+e7QqYuCWgNcEdQNa1dflVlHgEtUhb987XKJrEPQ3wjR6IT6Zhi4oB9JhUJrgI9Omuz85JNfOvvn5tZGQGgCodEaEJpAaLAboHP0FSIRsv/LjOr+ucLH5B0btFMgNIEWLcLiD19dJAWW1MUzAAAAAElFTkSuQmCC' },
+  toe:   { n:'Toe Cut',     c:'#e53935', img:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAADwUlEQVR4nO2avW7bMBDHT0WHTjJgFMrmwYOHoFulvQYyd9QD9An8BB78As1eIENHj5kLpLtVoIPhQYMHbRGCANGUjV1K9czy40hRX4Z/gGHClij+j3fHoySAC+MiDiPms7+3PjujIorIqjJQHYf/8y0eoCUDmAb648vnun1zd2/sK6vKIA4jtnu4hmR58DPIv3gxgCgYC2zS5+7hGgAAkiXUbXw9meewX59Y8PGn1KNkePMAH6JVYPG4nSyBqcIHozPKGx8DdOXm7l4Z/66IQk0e4d0Ak6/fpHGt+l0Gdv+2cQoBHPPiDCaTK+k5qt9dSZYHo/dQ8oGVASjLkCoXtJkjxOXSBnIIyMT7jl8q1KWQshqQPIBauNigSoC6+OfCfRZH1kmQIp4nO9N3HEZM/OB+kuXh5JNVZSC7fpMJMXqALuGp2L08QjK5Mn6L/fFryWbaNDZXjIJ0VRc+xjbJyUIgDiN2G0YAALCqyvp3VaiYxkVB6wFtbD4AaAUQNgQWKxOuGifFOL3sBm2QGQLgVDQ/BsOPNxmBFGO+Y1G3/ZWJcWVVlcaxe/EAH8tiW+FmQrkM9jGgrmcfYAQ5wBa8elAwGqCvctcW07KpYvQe4CqcM3oDALRcCo+Bsy6ETKhWDrGCVJ3f6z3BNrkNI9Ky2tgDdPXCGFYQZwNg4dvF7L//07xodKvKB5SawDoE8I2L7WImFc//48dT+7YtYih9mSbAygAU4RgbI/jylFVVksUDaHaDYgY9xjFL84IkXCTNC9KA+DVt9gSi19gakmSAJuI5/Px5lnWytaZCSoJ8BpuwXcwgzQs4xjHTGaHrpGnMAcc4ruP+HDGGAIBf8WleDKo+8FIKp3kB66k6cX14/65ur6cRbID2WLsLGpXCaV7A/ukVAAA2z+o1fP/0Wn84fd0CE1EaAM+QLGnhWeffOiNgdN7SNeR7gvMsC+ZZFvBZF0UMSZQN1pWgTuh6GpG9gPdnc/020BoAizWJx1CMMBSPMXrAehpZiR8brdwQyaoysAmFPmnFADy2x2AE7wbgocKX0aEbgWwAFyFDqfZ0WL9rQ0mGm+d/z+V4v6rz8LF9cOIBu5dH+P57r23bMnQvqA2QVWWAX2ZUtV1jeqi5QPqSkvgqiqytCwXRranh1Ye3nIQAHgClbUMb4eUDp2XQttChhlcfOLucLhRkmZ0SXq5jaYJzIWRb6PgOKV94uSUmM4LLG6ajIw4jxhhjh2PJdO2+x6mj0V5gyMmtM/DDUlX77FG9wjoGA5ztGyIXLlwg8QeX94m+HqD8QQAAAABJRU5ErkJggg==' },
+  bolt:  { n:'Lightning',   c:'#8e44c8', img:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAADr0lEQVR4nO1bsW7bMBB9LjoW6h7kA+ROBZrBkxugW8Z+QQYPRe1JX5CxUyZ5CwJ/QeEpWwHDUwZ3Tbw0U+Cpkydv6hDQoCmS4lF3kozmAUEQmibv3b27Iy0HeEU7SJNh0bYNAPCmbQPaRqsOsKmgaWW04oA0GRaP99s2ti6hUymgHONTAbdCWnVAFVkTEunxlnvBWPjSQie+3i57nPuKK6Bu1JRjpGoGqzdtUA5QkbNFuj9ISgT7gwQA9uP9QcIefaChFHi836I/oCuhiU7RWBH0ydg2ro9JRR8QdoBN7urvP1/flebbxqQhWgPSZFj8/PFQe50P3/+K2SnuAI51pOQPCBRBnfTk7Br5KsPk7Dp6vXyVsdjlAosDTNKxoDqrSmEhyqnlAGVAqNEqmuZ817i5jwnX/HyVBadNlAOoxBXUfJ1wSNQp+1DIAxFFME2GRZ2Ij399AgBMv/w+mGsbp6YElTxAPAeEks9XGfJVhvOTS+vr/fefSeMAMM5HlXvGdIvgN4SQVxHXiS82MwBxxdFUwDgfYTq5cc6NcUCwAtbbZc/VkvSIu6Juzrf9jkUseYBYA0wV2CJuYrGZYb1d9mzv9RVB1/j47hnTi9ODeXUOSqQUOD+53EsaqCZuwte2bHDNV6kQqhyfg4IcoMiHYrGZOaNqQ0x98NUDfb8qdbAfhV3kgXqnRClUKoASfR95CZj1QEdobfB2AUny43z08nP3bH/dMa5jenFaeT6oQu0UoPR53Vg9f9X4QU4/XWGcl+eGgNIZnJOqoq9XeS7Z+xzkc4L5eu3LkI+8Iq5/yhuyUQgUCVP+08lNSSUu6VPPBcEpYBKXhK2wHTjn6aqkiJC2aEPJAWb0myQeghfn8N0HrJOpj6IoV2RJxDjAmQJdiXgI1AkzxmarA7pO3nakbuQ26ELsR2RA3FVY70DqgtaqAxR8jnARjTWcgzzAfBlShuSrrHQ24DBWAmLG6O1UopWaj91jIfJ43CSvG2k7OVJJ2D6ciYXo9wOUgTpp85AVG0GudGJ/PE799Ehif8r9RKQLKJgR8qUGdQ9fWok+GYoFB3m1jjlWZ93GvybHlbtmmsWu25nvCYbAVl/0TpAmw4LlNsgNrlObq7h19ZC1B7UyU9b9lt6KrM0KKQM5HNv5r8pWrdtZ2StISZ97TVEUDx/ZDD5K8sVuzmL0UZEvdvPiv448wCP9YjfvfptzgUv6nEpqDNxGH50TJAzmUtTR4tUBx5YGnJAi36n/HG0D/wBEsYlAM4iXqgAAAABJRU5ErkJggg==' },
+  dino:  { n:'Dino Boss',   c:'#4f9e35', img:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAE1UlEQVR4nO1bPWgbMRh9Z0LxkCFThuOGIkII5chQOhSPHTqVDiF0CqYUk9F06BA8dOgQOnQIHo0pwWQqIZSSqUPH0KFkCKYEE44Ox1EyZcgQMuQ6pLJ1OulOdyfJ7s+b5DtZ0vf0fXr6ZBn4x+FMo1PPJbHoeRgF1sdjvUPPJXHw40T4jtxdTT0zTcpc1QZks6kKcncVLCHzm8vJ9nuITZJQmQAgPegsXPZGANKGTwtaCCgDajxPAiXIFrQQoDJo6iV53sK/N01IrWoDYRQ4Gzd3xp9l5VmF1hDYuLmDvdq1sPxRsY0/MgQAfbNtOwS0EUBnW/R5r3aNeV0daUaCAFbTy2ivihxe9kZAp2jL5iD1gCIbnD1c51diINrxAcB28widXiPxTNcmSGRPGAWOw1cKo8BhK9ef+0odXO0OCw1ofXmA4PwEZPGWjOD8BMcX7wq1URUJAqjRlHHPJTFrPFl2EYyiymXglqz15UFqQPujJnT3yU4M602eS+Lho2fZyRAlQafxr296WV0CAN7UNrWTIAulOWookGYI+O3a227uoFXxprY59gBRCKiGXBHUn/vwdidJFWtvymBbEIUAkA4DHeDDgK51AHMeYIuA7eZRbp3OoJFbRweUVKDV1Tsb/fZkAeRDgCyuYn/U1NpfFsIocOYuNrZiAPC/fEi88FwSs8b7hGAYBJXLLKjxfJn2q6PPfluuAp5L4lwVaHV9rcaTb/kqEDyYqIAuEkqrQL89xM4hyR20KjqDRm4ItB7oDbtW10e/PUMqIFMA4FYFTKw7FIVUQPdh5GDrpzLJNpRAqALGewVmSwVED8skQ4Da9pTdlMhUgPZpOhdIqEDVZEhlUCp5AAXNB0zmAhcbW/HYA/gKYRQ43i6UkyEVsAoAiEMA0L8dluUCC3tvnZQs0C+xYXBv+zG+dz5nllWRpQAUugmolAvoVIKZVoGqMqiqIKohYANaZbBdl8/Y6tIKWsP3Su5PsT9qou+/wMnZ6biNMuXu1ST7FIV4bjYoMqzIANiBqKTCFJ1BA+16o7ThPAmZuQDLCDBZKFjjeYNUB8Hi+OtZ4rMsBHSjXW+g64pzgUwZ7LqI+VnIAnW3PlYmrjeUz7psI8SC7bdsmY6FXf3HKsCeB8hksO+/QGv4XmoI26AMnkvioiFgGkrZYBkZlLXFL4JZIWBDCYS5AF9B9i5LMfh01icEL598StXLC4Gdw6d2T4SKyKAoZxcNgB1I0RDQdRqVeyLEQuVQNMtQ/j0LVRXQfSgiOxFK/DIkygZFh6KqzItcHlDPBXQSoHQiJILKoajMUJHLzVIukCAgLxvcOXwqNLSoQnguiVVzARN3A0X3H6xmgzwBMlAJtHF1trQMFkWRjdD9h0fWfh6zdldY5GH3F16NL0WwZQobHmCVgM7S5A7RaRjh4OoyIbuy9ybHZeWqrOeSeK0+j9NQfH5ISZC9N4nKN0XL4uDqclpdJ2DtsvSKN7llQmead29RHdMwTkCe+7P4Z0JA5v7887X6vPGf66yEgIr704XQdhgYJaCI+1PYDgPrITArqz+F8RBQcf+8+iZhbJdF3Z9H1u6OLnj890zuCK2GQJ77T+OPk8ZCIIwCp/u7zHrDNIycGahouu0ru0ZmI8uIskftf8Ua8B8ziF8v/p8T5cdREQAAAABJRU5ErkJggg==' },
+  fox:   { n:'Fox Robot',   c:'#f07a1a', img:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAEmElEQVR4nO1aMYtTQRD+EuRIYSES5HikOK5KISLB4gq5UixE/AUiFvkBV1pZWfoDUohYWYpYiOVhISJBxCKVWITHcQSxuCJckVjIvJtsZvfN7pv37sR8cFzu3tuZb7/dmZ3dLLCBPbJub/mv2G1bGyRYk61L1NoEGLYHZqSzbm85bA9MbRLMBSCygK0IdaGWGfDw5l0zW1xQS7uES+YWAbz6+h6jxbj4u+osKGx9rWJFRsvaIHWWRs0So8UYw/YAo8UY+Wxqwt1UgDo7T6DZYCWAWQjwWO1nO1Zm1zDM//4edbG0EMFERd55DpqyVeGzYxEKtSRBDpqyKULwRFoXzHKAOwsm8yP0O9sAVjtC7/DnKe9bJcLaBABk0oRhexD93BXJQoDaSmEXVUKhTpQKkHV7S/qJNd7vbGMyP1r532R+VIjgPnfFcZ9L9qry9ibBrNtb7p9m6Le3C+KHXSwBeQ3OZ9PWqAtxNbBGaPrH8o4KgZTOUczSbo7HNH/OfXA/Ze9rEOItCuBb18mYb1rls2lrtBhXWr7K2paNfizv4AzgamuVz2fTFgkhIdTBUOFEwmoyfwzv2gohX06gzYyEUOetan8XXqNl5a2WVNUNUoyf/dMMh1t5VNkcDAF3pNxCRbM0loVEyHdM53mCDfF2oR5B4Kw6A5BUkcXUEjE290+zgg9Vi7zTIVtqJ26dD5yJ8PT4rdrOx8ETXLtzA8cfvgGA+Pn2+JlagKfX7i+JkyRCmR1VEiwrcnwjSzGZAh7TKdDOTPUqwEXgSgPAsCPv2NABMIc3NkMYtgdr7aVRJlCZ3O9s43ArV8+gqEpQMsrr85haPQVaXzFLZvRukI+ipjiqKkpMezf5aRAtgLSknfcsID4pBVNSJUj5ADir7PaRFUT4ZwDAFnC4iEtmofauL+KTUi0ml8LkjBy/xrR4xj9zWNUB3H5oq6tB5ROhumr0pvw3diR2UbERQPNSKHab/Pq7Dh7RmxiKOb7N1Sw/KQRdmxY8XERvhjTH29JOLOv2luPHl9E5eIf583vetvR88OJEFKAqDxeqUfM5cY+sJQKuAFev90MuAQC/vk9WBLDk4WKtDnD3/5ITwoPdPZlQ/tPr9Nf3idhGgtRxKx6ENQHy2bTl7v/72Q762Flr/ObHJ9Hos71HGI3lmvzbj98+LgVu7F4pPlfhodmrlJ4Jhup6ciDd3eHXZEjU8ePLpYQArE1/LQ8X7umQNBNKcwA/bgL8F5WefHrpJcWT0c/nt0IuAQA7B19WyEo8OLTiSEKIewEeew/31jtMneWxxz9T7BH4aCbngI6/o2U5wOXBEUyChM/Hq6TJoRR7XHHJoSYHAJdEHr6OpvAgqIsXflFBciLBzcBltYCvBrDmwRF18lrmRILUkVAyHLw4WWtnzYMjqhJ0szqQVoJKQoQ6XhcPNUIXDVJqfGrjXmIos2XN49xwkTrx358HnAsuyvkCsJkBGwEahybTN8XlXKDpYJMiNBoCmvVeWxNYofbb4oB8sjNyvtHRvFMHGpsB0m2xlHes0fhlad/f2nes0ej3etK5fso7G2ywgRn+AD39ldfTlerfAAAAAElFTkSuQmCC' },
+  mega:  { n:'Mega Robot',  c:'#7a3b3b', img:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAFI0lEQVR4nO1bPWgjRxT+FI4rQgjGhbnCTIxQsUUwKkIQQRgVIYjDhYpgUqhwEa4+jiuOw7gQR1BxhCtSHSlSqAgmhQthVKgwQoTlSCHCFSqE0C0ujKsQDhdHYFMos55dze/uG8fH+QOh3dXbN2/efPNm3syoBGIwVon5dRTNSjdd7x0qRcDSyMFGkNw3gZjCWF96AeAjCiXvM0gZYIJIYxMoaa4DqQOiaFZqAtq++nNw36jn++mJs968IGcAN07V2tnK5dFNCa80Y6wiDVaMVeInH3++It+9fC2tpEoPBciVuvTzvLixXYCxSrzzoEapUorRS7phkHSisvU1o1JnxGIYkTDByzA4OEirDRrz5Hp6Wja+r5NvPvunoHVpeJ0H8Iq8mY+SZ5+VdwDIHeEqTwHvE6E381FSCdl9UfmiKOQAXcQPGvPE+GyL8udiq7rKZ8vPGw8K5wKDjQBioqKCayvayNuWrcO1JUNiq/qQzwtvMWB6Wk7Rl0NFZ1d5KngPgrI+TSlfFF4dwFtNrISuJV3lKeDHAaPL1O20cw/B4TmA9CTHhGnn3oou4G5R61K41hWhMBwgDAfJteqbX18HCs2lxbW65sUUPBcY7LxbkQ0Oz1GvVa11j8PJkgEZNEdLBiyGEcSy884DCneB5sXUWvb5iy4AoFZrIgwHym8uQ1m2Cl6ywe9+/3Tl9+7la2edskWTX7/6G8ANzwZlkFXmJuB2WdyHUk7T9wFkDIiiWWkxjKjUaUHV/4HbRVF/QfDJ8Sa5zm7rjFxnbk/KWjqKZiXGKvH9zifFrNLg5PBtUo6sfFd9hRggrgIvhtFyw+N4E/trd/HLX++8fG8fr6HbWm6TZcvPg0IMkBngSv1u6yzXO8CqA/IwINcowOlXX99WynRbZ8lHJzM9LRtlTHoAoL23azJbCmcH8MrzAuvr20r6UcUCkx7eEE8fP3QegXIxIOvt9t6ucwvw1gdgZIEK9fXtFRa6OsHJAboxvnfUt9YjVp4jjxNcylTBehRgrBLzfH4RXRm6xTbxw/MX2jMBImSV55ielhE05lZBkQ+Foi0cTx8/jLlNJlg5gFdsi60apivo5PCtjXojVHqiaFYa/3dyJNsFbZ1g5SXGKrGqj4uFqA4+cLisCZj0iEOezr7eUV87PBaaCNnSjCNbKdEhRdcLekf9FAuy9yoYg6DKuxQBCKDJGXgLizaJNutiU65hkKryALC/RrPMraK5iQXGLlCvVSGLtFQp6WKPbp0/imalRXTmNA/QOoCxSiyL/ONw4maZBhQruyLG4WSl1cfhRHnSzDkImuifZ/W3yHs2aO/tKu1W0viLb8P44lU7dfBx48seAOCP32rS98QMcXBwJ3Weh/Jel/lxuzkLekd96OzWMmD5YjuhTrVawWQy072SJEbBMP2c+l6Hbx6E6L2sKRdORCi9CAAXr9oAkFJkYgGHj7VBU+DNY7fXfQGeO3QOHqWeJ6l0rZp8THK+4JQLuECcpx8++zFzIEoekFRy43CSa9i1sVsbBIErOgH29BcN4BWSHX4MGnPUa9XlTrBBztYBrnYbGcBfLoKgMU+NzUGjrzwoaSNnA1u7lQ7g3uIeFZ9RgnJSBbjb7f3/AjbUtpXzYaP3/+XwQJQ9FQpgJae3kaPGtWyPdw4eIWjMk48qQ7OVo4Q3z/4fE6E88LI5yrfITHDdFeq26P4pwnF7QsSX4v0/zf/s6FrKifLU8OaAxU9rFlLnlnJX8tT44LvABz8K/AtuiikB1j9rrgAAAABJRU5ErkJggg==' },
+};
+const ALL = Object.keys(CH);
+const NUMCH = ['puppy','axo','mia','tank','icy','speedy','toe','bolt','dino','mega']; // card number n shows NUMCH[n-1]
+const FRIENDS = ['icy','tank','axo','puppy','dino','mega'];  // computer friends to play against
+const NUMW = ['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'];
+const plural = (n, w) => n === 1 ? w : /[^aeiou]y$/.test(w) ? w.slice(0, -1) + 'ies' : w + 's';
+
+// ---------- save, stars, sound ----------
+const KEY = 'cardGamesSave';
+let SAVE = {}; try { SAVE = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify(SAVE)); } catch (e) {} };
+function prStars(n) { try { n = Math.round(n); if (!(n > 0)) return; var k = 'playroomStars', s = JSON.parse(localStorage.getItem(k) || '{}'); if (!s.now || !s.now.length) return; s.jar = s.jar || {}; s.now.forEach(function (w) { s.jar[w] = (s.jar[w] || 0) + n; }); localStorage.setItem(k, JSON.stringify(s)); } catch (e) {} }
+function kids() { try { return (JSON.parse(localStorage.getItem('playroomStars') || '{}').now || []).filter(k => k === 'theo' || k === 'mia'); } catch (e) { return []; } }
+const KIDFACE = { theo: 'tank', mia: 'mia' };
+let muted = !!SAVE.muted;
+const muteBtn = document.getElementById('mute');
+const showMute = () => muteBtn.textContent = muted ? '🔇' : '🔊';
+showMute();
+muteBtn.onclick = () => { muted = !muted; SAVE.muted = muted; store(); showMute(); if (muted && window.speechSynthesis) speechSynthesis.cancel(); };
+let voice = null;
+function pickVoice() { if (!window.speechSynthesis) return; const vs = speechSynthesis.getVoices(); voice = vs.find(v => /en[-_]US/i.test(v.lang) && /female|samantha|google us/i.test(v.name)) || vs.find(v => /^en/i.test(v.lang)) || null; }
+if (window.speechSynthesis) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function speak(t) { if (muted || !window.speechSynthesis) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); if (voice) u.voice = voice; u.pitch = 1.15; u.rate = .95; speechSynthesis.speak(u); } catch (e) {} }
+let AC = null;
+function beep(f, d = .12, type = 'sine', v = .08) { if (muted) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(v, AC.currentTime); g.gain.exponentialRampToValueAtTime(.001, AC.currentTime + d); o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime + d); } catch (e) {} }
+const flipSnd = () => beep(520 + Math.random() * 120, .06, 'triangle', .06);
+const yay = () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, .14, 'triangle', .07), i * 90));
+const aww = () => [330, 262].forEach((f, i) => setTimeout(() => beep(f, .2, 'sine', .06), i * 160));
+
+// ---------- helpers ----------
+const $ = id => document.getElementById(id);
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const rnd = a => a[Math.random() * a.length | 0];
+let GEN = 0;
+class Stop extends Error {}
+const sleep = ms => { const g = GEN; return new Promise((r, j) => setTimeout(() => g === GEN ? r() : j(new Stop()), ms * (window.__fast || 1))); };
+function say(text, talk = text) { $('msg').textContent = text; speak(talk); }
+function screen(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); }
+function cardEl(key, o = {}) {
+  const d = document.createElement('div'), ch = CH[key];
+  d.className = 'card' + (o.down ? ' down' : '') + (o.num ? ' num' : '');
+  d.style.setProperty('--c', ch.c);
+  let face = `<img alt="" src="${ch.img}"><b>${ch.n}</b>`;
+  if (o.num) face = `<span class="num">${o.num}</span><span class="num r">${o.num}</span><img alt="" src="${ch.img}"><div class="tf">${Array.from({ length: 10 }, (_, i) => `<i class="${i < o.num ? 'on' : ''}"></i>`).join('')}</div>`;
+  d.innerHTML = `<div class="in"><div class="f">${face}</div><div class="b"></div></div>`;
+  d.dataset.k = key;
+  return d;
+}
+const backEl = () => { const d = cardEl('tank', { down: true }); d.querySelector('.f').innerHTML = ''; return d; };
+// one waiter at a time: resolves with whatever a tap handler passes
+let waiter = null;
+function waitFor() { const g = GEN; return new Promise((r, j) => { waiter = v => { waiter = null; g === GEN ? r(v) : j(new Stop()); }; }); }
+const fire = v => { if (waiter) waiter(v); };
+
+// ---------- players ----------
+let P = [];          // [{name, face, cpu}]
+let cfg = { players: 1, friend: rnd(FRIENDS), size: 8, add: false };
+function makePlayers() {
+  const k = kids();
+  if (cfg.players === 1) {
+    const me = k.length === 1 ? k[0] : null;
+    P = [{ name: me ? me[0].toUpperCase() + me.slice(1) : 'You', face: me ? KIDFACE[me] : 'tank', cpu: false, you: !me },
+         { name: CH[cfg.friend].n, face: cfg.friend, cpu: true }];
+    if (P[1].face === P[0].face) P[0].face = 'mia';
+  } else {
+    const two = k.length === 2;
+    P = [{ name: window.FRIEND || 'Player 1', face: 'tank', cpu: false }, { name: 'Player 2', face: 'mia', cpu: false }];
+  }
+}
+const hasHas = p => p.you ? 'have' : 'has';
+function bar(scores, turn, label) {
+  $('bar').innerHTML = P.map((p, i) => `<div class="who${turn === i ? ' turn' : ''}"><img alt="" src="${CH[p.face].img}">${p.name}<span class="sc">${scores[i]}</span></div>`).join(label ? `<span class="lbl">${label}</span>` : '');
+}
+
+// ---------- menu ----------
+const GAMES = [
+  { id: 'memory', name: 'Memory Match', bg: '#e8453c', tip: 'Find the pairs', mini: ['axo', 'toe', 'axo'], intro: 'Memory Match. Flip two cards. Find the pairs!' },
+  { id: 'higher', name: 'Bigger Number', bg: '#2f8fd8', tip: 'Bigger number wins', mini: ['puppy', 'icy', 'mega'], intro: 'Bigger Number. Flip a card. The bigger number wins!' },
+  { id: 'fish', name: 'Go Fish', bg: '#1aa3b8', tip: 'Collect sets of 4', mini: ['dino', 'dino', 'dino'], intro: 'Go Fish! Ask for cards and collect sets of four.' },
+  { id: 'speedy', name: 'Find the Speedy', bg: '#4f9e35', tip: "Don't keep Speedy!", mini: ['tank', 'speedy', 'tank'], intro: "Find the Speedy! Make pairs. Don't get stuck with Speedy at the end!" },
+];
+let game = null;
+$('games').innerHTML = GAMES.map(g => `<button class="gbtn" data-g="${g.id}" style="background:${g.bg}"><span class="mini">${g.mini.map(k => cardEl(k, g.id === 'higher' ? { num: NUMCH.indexOf(k) + 1 } : {}).outerHTML).join('')}</span>${g.name}<small>${g.tip}</small></button>`).join('');
+$('games').onclick = e => { const b = e.target.closest('.gbtn'); if (!b) return; beep(660); game = GAMES.find(g => g.id === b.dataset.g); showSetup(); };
+function toMenu() { GEN++; waiter = null; $('end').classList.remove('on'); $('pass').classList.remove('on'); screen('menu'); $('title').textContent = 'Card Games'; game = null; if (window.speechSynthesis) speechSynthesis.cancel(); }
+$('back').onclick = () => { beep(440); if (!game) return; if ($('setup').classList.contains('on')) toMenu(); else { GEN++; waiter = null; $('end').classList.remove('on'); $('pass').classList.remove('on'); showSetup(true); } };
+
+function showSetup(quiet) {
+  $('title').textContent = game.name; screen('setup');
+  const extra = game.id === 'memory' ? `<div class="lbl">How many pairs?</div><div class="row">${[[6, 'Easy · 6'], [8, 'Medium · 8'], [10, 'Hard · 10']].map(([n, t]) => `<button class="opt${cfg.size === n ? ' sel' : ''}" data-size="${n}">${t}</button>`).join('')}</div>`
+    : game.id === 'higher' ? `<div class="row"><button class="opt${!cfg.add ? ' sel' : ''}" data-add="0">One card each</button><button class="opt${cfg.add ? ' sel' : ''}" data-add="1">Add two cards ➕</button></div>` : '';
+  $('setup').innerHTML = `<h2>${game.name}</h2>${extra}
+    <div class="lbl">Play with a friend:</div>
+    <div class="row">${FRIENDS.map(k => `<button class="pal${cfg.friend === k ? ' sel' : ''}" data-f="${k}"><img alt="" src="${CH[k].img}">${CH[k].n}</button>`).join('')}</div>
+    <div class="row"><button class="big" data-p="1"><img alt="" src="${CH[cfg.friend].img}">1 player</button><button class="big alt" data-p="2"><span class="two"><img alt="" src="${CH.tank.img}"><img alt="" src="${CH.mia.img}"></span>2 players</button></div>`;
+  if (!quiet) speak(game.intro + ' One player, or two?');
+}
+$('setup').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return; beep(600);
+  if (b.dataset.size) { cfg.size = +b.dataset.size; return showSetup(true); }
+  if (b.dataset.add) { cfg.add = b.dataset.add === '1'; speak(cfg.add ? 'Flip two cards and add them up. The bigger total wins!' : 'One card each. The bigger number wins!'); return showSetup(true); }
+  if (b.dataset.f) { cfg.friend = b.dataset.f; speak(`Play with ${CH[cfg.friend].n}!`); return showSetup(true); }
+  if (b.dataset.p) { cfg.players = +b.dataset.p; start(); }
+};
+function start() {
+  GEN++; waiter = null; makePlayers(); screen('play'); $('board').innerHTML = ''; $('msg').textContent = '';
+  const fn = { memory: playMemory, higher: playHigher, fish: playFish, speedy: playSpeedy }[game.id];
+  fn().catch(e => { if (!(e instanceof Stop)) console.error(e); });
+}
+
+// ---------- pass the iPad (2 players, secret hands) ----------
+function passTo(i) {
+  const o = $('pass'), other = P[1 - i];
+  o.innerHTML = `<img class="face hop" alt="" src="${CH[P[i].face].img}"><h2>${P[i].name}'s turn!</h2><div class="lbl" style="font-size:20px">🙈 ${other.name}, no peeking!</div><button class="go">I'm ready!</button>`;
+  o.classList.add('on'); speak(`Pass to ${P[i].name}! ${other.name}, no peeking.`);
+  const g = GEN;
+  return new Promise((r, j) => { o.querySelector('.go').onclick = () => { beep(700); o.classList.remove('on'); g === GEN ? r() : j(new Stop()); }; });
+}
+
+// ---------- end of a game ----------
+async function finish(scores, what, forceW) {
+  await sleep(900);
+  const [a, b] = scores, tie = forceW == null && a === b, w = forceW != null ? forceW : a > b ? 0 : 1;
+  let stars, head, talk;
+  if (cfg.players === 1) stars = tie ? 2 : w === 0 ? 3 : 1; else stars = 2;
+  if (tie) { head = "It's a tie!"; talk = `It's a tie! ${NUMW[a] || a} ${what} each. Great game!`; }
+  else { head = `${P[w].name} ${P[w].you ? 'win' : 'wins'}!`; talk = forceW != null ? `${head} ${P[w].cpu ? 'Good try! Play again?' : 'Hooray!'}` : `${head} ${NUMW[scores[w]] || scores[w]} ${what}${P[w].cpu ? '. Good try! Play again?' : '. Hooray!'}`; }
+  prStars(stars);
+  SAVE.played = SAVE.played || {}; SAVE.played[game.id] = (SAVE.played[game.id] || 0) + 1;
+  if (cfg.players === 1 && !tie && w === 0) SAVE.wins = (SAVE.wins || 0) + 1;
+  store();
+  (tie || !P[w].cpu) ? yay() : aww();
+  const faces = tie ? P : [P[w]];
+  const o = $('end');
+  o.innerHTML = `<div class="row">${faces.map(p => `<img class="face hop" alt="" src="${CH[p.face].img}">`).join('')}</div><h2>${head}</h2>
+    <div class="lbl" style="font-size:20px">${P.map((p, i) => `${p.name}: ${scores[i]} ${what}`).join(' · ')}</div>
+    <div class="stars">${'⭐'.repeat(stars)}</div>
+    <div class="row"><button class="go" id="again">Play again</button><button class="go" id="other" style="background:#fff;box-shadow:0 5px 0 #aaa">Pick a game</button></div>`;
+  o.classList.add('on'); speak(talk);
+  $('again').onclick = () => { beep(700); o.classList.remove('on'); start(); };
+  $('other').onclick = () => { beep(500); toMenu(); };
+}
+
+// ================= MEMORY MATCH =================
+async function playMemory() {
+  const n = cfg.size, keys = shuffle(ALL).slice(0, n), deck = shuffle([...keys, ...keys]);
+  const cols = n === 6 ? 4 : n === 8 ? 4 : 5, rows = deck.length / cols;
+  const brd = $('board'), grid = document.createElement('div'); grid.className = 'grid'; brd.appendChild(grid);
+  const land = () => innerWidth > innerHeight;
+  const els = deck.map((k, i) => { const c = cardEl(k, { down: true }); c.classList.add('tap'); c.onclick = () => { if (c.classList.contains('down') && !c.classList.contains('gone')) fire(i); }; grid.appendChild(c); return c; });
+  const fit = () => {
+    const c = land() ? Math.max(cols, rows) : Math.min(cols, rows), r = deck.length / c;
+    grid.style.gridTemplateColumns = `repeat(${c},auto)`;
+    const W = brd.clientWidth - 10, H = brd.clientHeight - 10;
+    const cw = Math.floor(Math.min((W - 8 * (c - 1)) / c, (H - 8 * (r - 1)) / r / 1.4, 150));
+    els.forEach(e => e.style.setProperty('--cw', cw + 'px'));
+  };
+  fit(); window.onresize = fit;
+  const score = [0, 0], done = new Set(), mem = new Map();   // mem: what the computer remembers (index -> key)
+  const remember = i => { if (Math.random() < .55) mem.set(i, deck[i]); };
+  let turn = Math.random() < .5 && cfg.players === 2 ? 1 : 0;
+  const hidden = () => deck.map((_, i) => i).filter(i => !done.has(i));
+  async function pick(not) {
+    if (!P[turn].cpu) return waitFor();
+    await sleep(900);
+    const open = hidden().filter(i => i !== not);
+    if (not == null) {
+      const known = open.filter(i => mem.has(i));
+      for (const i of known) for (const j of known) if (i < j && mem.get(i) === mem.get(j) && Math.random() < .75) return i;
+      const unk = open.filter(i => !mem.has(i)); return rnd(unk.length ? unk : open);
+    }
+    const m = open.find(i => mem.get(i) === deck[not]);
+    if (m != null && Math.random() < .8) return m;
+    const unk = open.filter(i => !mem.has(i)); return rnd(unk.length ? unk : open);
+  }
+  bar(score, turn); fit();
+  say(`${P[turn].name} ${P[turn].you ? 'go' : 'goes'} first. Flip two cards!`);
+  while (done.size < deck.length) {
+    bar(score, turn);
+    const a = await pick(); els[a].classList.remove('down'); flipSnd(); speak(CH[deck[a]].n); remember(a);
+    const b = await pick(a); els[b].classList.remove('down'); flipSnd(); remember(b);
+    if (deck[a] === deck[b]) {
+      done.add(a); done.add(b); mem.delete(a); mem.delete(b); score[turn]++; bar(score, turn);
+      yay(); say(`Two ${plural(2, CH[deck[a]].n)}! ${P[turn].name} ${P[turn].you ? 'get' : 'gets'} a pair. Go again!`);
+      els[a].classList.add('glow'); els[b].classList.add('glow');
+      await sleep(1300); els[a].classList.add('gone'); els[b].classList.add('gone');
+    } else {
+      speak(CH[deck[b]].n); say(`${CH[deck[a]].n} and ${CH[deck[b]].n}. Not a pair.`, `${CH[deck[b]].n}. Not a pair.`);
+      await sleep(1700); els[a].classList.add('down'); els[b].classList.add('down');
+      turn = 1 - turn; bar(score, turn); await sleep(300); say(`${P[turn].name}'s turn!`);
+    }
+  }
+  window.onresize = null;
+  await finish(score, 'pairs');
+}
+
+// ================= BIGGER NUMBER (war) =================
+async function playHigher() {
+  const add = cfg.add, k = add ? 2 : 1;
+  const deck = shuffle([...Array(10).keys(), ...Array(10).keys()].map(i => i + 1));
+  const piles = [deck.slice(0, 10), deck.slice(10)], won = [0, 0];
+  const brd = $('board');
+  brd.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;gap:2vmin;width:100%;height:100%;flex-wrap:wrap" id="hz"></div>`;
+  const hz = $('hz');
+  const zone = i => { const z = document.createElement('div'); z.className = 'zone'; z.innerHTML = `<div class="who"><img alt="" src="${CH[P[i].face].img}">${P[i].name}</div><div style="display:flex;align-items:center;gap:12px"><div class="pile" id="pile${i}"></div><div class="slot" id="slot${i}"></div></div><div class="sum" id="sum${i}"></div>`; return z; };
+  const z0 = zone(0), z1 = zone(1), vs = document.createElement('div'); vs.className = 'vs'; vs.id = 'vs';
+  hz.append(z0, vs, z1);
+  const cwOf = () => Math.floor(Math.min(innerWidth / (innerWidth > innerHeight ? (add ? 7.5 : 5.5) : (add ? 4.2 : 3.2)), (brd.clientHeight) / (innerWidth > innerHeight ? 2 : 3.6), 170));
+  let cw = cwOf();
+  const setCw = () => { cw = cwOf(); brd.querySelectorAll('.card').forEach(c => c.style.setProperty('--cw', cw + 'px')); brd.querySelectorAll('.slot').forEach(s => s.style.setProperty('--cw', cw + 'px')); };
+  window.onresize = setCw;
+  const drawPile = i => { const p = $('pile' + i); p.innerHTML = ''; if (piles[i].length) { const b = backEl(); b.style.setProperty('--cw', cw + 'px'); if (!P[i].cpu) b.classList.add('tap'); b.onclick = () => fire(i); p.appendChild(b); p.insertAdjacentHTML('beforeend', `<span class="cnt">${piles[i].length}</span>`); } };
+  const rounds = 10 / k;
+  say(add ? 'Tap your pile to flip two cards. Add them up! The bigger total wins.' : 'Tap your pile to flip a card. The bigger number wins!');
+  for (let r = 0; r < rounds; r++) {
+    bar(won, -1, `Round ${r + 1} of ${rounds}`);
+    [0, 1].forEach(i => { $('slot' + i).innerHTML = ''; $('sum' + i).textContent = ''; drawPile(i); });
+    vs.textContent = '';
+    const flipped = [null, null];
+    const flip = i => {
+      flipped[i] = piles[i].splice(0, k); flipSnd();
+      const s = $('slot' + i);
+      flipped[i].forEach(v => { const c = cardEl(NUMCH[v - 1], { num: v }); c.style.setProperty('--cw', cw + 'px'); c.classList.add('pop'); s.appendChild(c); });
+      $('sum' + i).textContent = add ? `${flipped[i][0]} + ${flipped[i][1]} = ${flipped[i][0] + flipped[i][1]}` : '';
+      drawPile(i);
+    };
+    // humans tap their own pile (any order); the computer flips right after
+    const cpuI = P.findIndex(p => p.cpu);
+    while (!flipped[0] || !flipped[1]) {
+      const i = await waitFor();
+      if (flipped[i] || P[i].cpu) continue;
+      flip(i);
+      if (cpuI >= 0 && !flipped[cpuI]) { await sleep(700); flip(cpuI); }
+    }
+    const t = flipped.map(f => f.reduce((a, b) => a + b, 0));
+    await sleep(700);
+    const words = t.map(v => NUMW[v]);
+    if (t[0] === t[1]) {
+      vs.textContent = '='; won[0] += k; won[1] += k;
+      say(`${t[0]} and ${t[1]}. The same! Everybody keeps their ${plural(k, 'card')}.`, `${words[0]} and ${words[1]}. The same! Everybody keeps their ${plural(k, 'card')}.`);
+      beep(500, .2);
+    } else {
+      const w = t[0] > t[1] ? 0 : 1;
+      vs.textContent = t[0] > t[1] ? '>' : '<'; won[w] += 2 * k;
+      say(`${t[w]} is bigger than ${t[1 - w]}! ${P[w].name} ${P[w].you ? 'win' : 'wins'} the cards.`, `${words[w]} is bigger than ${words[1 - w]}! ${P[w].name} ${P[w].you ? 'win' : 'wins'} the cards.`);
+      document.querySelectorAll('#slot' + w + ' .card').forEach(c => c.classList.add('glow'));
+      P[w].cpu ? beep(300, .2) : yay();
+    }
+    bar(won, -1, `Round ${r + 1} of ${rounds}`);
+    await sleep(2900);
+  }
+  window.onresize = null;
+  await finish(won, 'cards');
+}
+
+// ================= shared table for Go Fish and Find the Speedy =================
+// view = whose hand is shown face up at the bottom; the other hand is shown as card backs at the top.
+function tableLayout() {
+  $('board').innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;justify-content:space-between;width:100%;height:100%;gap:4px">
+    <div class="zone"><div class="hand" id="hTop"></div><div class="books" id="bTop"></div></div>
+    <div class="zone" style="flex-direction:row;gap:18px"><div class="pile" id="pond"></div><div class="slot" id="mid"></div></div>
+    <div class="zone"><div class="books" id="bBot"></div><div class="hand" id="hBot"></div></div></div>`;
+}
+function handCw(count, big) { return Math.floor(Math.min($('board').clientHeight / (big ? 4.4 : 6.5), 130)); }
+function layHand(el, cards, opts) {
+  // cards: array of {key, down, tap, onTap, glow}
+  el.innerHTML = '';
+  const W = $('board').clientWidth - 16, cw = opts.cw;
+  const n = cards.length, need = n * cw, ov = n > 1 && need > W ? Math.ceil((need - W) / (n - 1) / 2) : 0;
+  el.style.setProperty('--ov', ov + 'px');
+  cards.forEach((c, i) => {
+    const e = c.down ? backEl() : cardEl(c.key); e.style.setProperty('--cw', cw + 'px'); e.style.zIndex = i;
+    if (c.tap) { e.classList.add('tap'); e.onclick = () => fire(c.val != null ? c.val : i); }
+    if (c.glow) e.classList.add('glow');
+    if (c.pop) e.classList.add('pop');
+    el.appendChild(e);
+  });
+}
+const sortHand = h => h.sort((a, b) => ALL.indexOf(a) - ALL.indexOf(b));
+
+// ================= GO FISH =================
+async function playFish() {
+  tableLayout();
+  const keys = shuffle(ALL.filter(k => k !== 'speedy')).slice(0, 7);
+  const pond = shuffle(keys.flatMap(k => [k, k, k, k]));
+  const hand = [pond.splice(0, 5), pond.splice(0, 5)], books = [[], []];
+  let view = 0, turn = cfg.players === 2 && Math.random() < .5 ? 1 : 0, glowKey = null, newKey = null;
+  const two = cfg.players === 2;
+  const render = (tapMine) => {
+    const top = 1 - view, cwB = handCw(hand[view].length, true), cwT = handCw(0, false);
+    layHand($('hTop'), hand[top].map(() => ({ down: true })), { cw: cwT });
+    sortHand(hand[view]);
+    layHand($('hBot'), hand[view].map(k => ({ key: k, tap: tapMine, val: k, glow: k === glowKey, pop: k === newKey })), { cw: cwB });
+    $('bTop').innerHTML = books[top].map(k => `<img alt="" src="${CH[k].img}">`).join('');
+    $('bBot').innerHTML = books[view].map(k => `<img alt="" src="${CH[k].img}">`).join('');
+    const p = $('pond'); p.innerHTML = '';
+    if (pond.length) { const b = backEl(); b.style.setProperty('--cw', cwT + 'px'); p.appendChild(b); p.insertAdjacentHTML('beforeend', `<span class="cnt">${pond.length}</span>`); }
+    bar([books[0].length, books[1].length], turn, 'sets');
+  };
+  window.onresize = () => render(false);
+  const checkBooks = async i => {
+    for (const k of keys) if (hand[i].filter(x => x === k).length === 4) {
+      hand[i] = hand[i].filter(x => x !== k); books[i].push(k); render(false);
+      yay(); say(`Four ${plural(2, CH[k].n)}! ${P[i].name} ${P[i].you ? 'make' : 'makes'} a set!`); await sleep(1800);
+    }
+  };
+  const total = () => books[0].length + books[1].length;
+  await checkBooks(0); await checkBooks(1);
+  let shownTo = -1;
+  while (total() < keys.length) {
+    const cur = turn, opp = 1 - turn;
+    if (!hand[cur].length) {
+      if (pond.length) { hand[cur].push(pond.shift()); say(`${P[cur].name} ${P[cur].you ? 'have' : 'has'} no cards, so ${P[cur].you ? 'take' : 'takes'} one from the pond.`); render(false); await sleep(1500); }
+      else { turn = opp; continue; }
+    }
+    if (two && shownTo !== cur) { await passTo(cur); shownTo = cur; }
+    view = two ? cur : 0; glowKey = null; newKey = null;
+    let want;
+    if (P[cur].cpu) {
+      render(false); say(`${P[cur].name} is thinking...`); await sleep(1300);
+      want = rnd(hand[cur]);
+    } else {
+      render(true); say(`${P[cur].name}, tap a card to ask for it.`);
+      want = await waitFor();
+    }
+    beep(600);
+    const nm = CH[want].n;
+    say(`${P[cur].name}: ${P[opp].name}, do you have a ${nm}?`);
+    glowKey = want; render(false);
+    await sleep(1900);
+    const got = hand[opp].filter(x => x === want).length;
+    if (got) {
+      hand[opp] = hand[opp].filter(x => x !== want); for (let j = 0; j < got; j++) hand[cur].push(want);
+      glowKey = want; newKey = cur === view ? want : null; render(false); yay();
+      say(`Yes! ${P[opp].name} ${P[opp].you ? 'give' : 'gives'} ${NUMW[got]} ${plural(got, nm)}. ${P[cur].name} ${P[cur].you ? 'go' : 'goes'} again!`);
+      await sleep(2300); await checkBooks(cur);
+      continue;
+    }
+    say(`${P[opp].name}: No! Go fish!`); beep(300, .2); await sleep(1500);
+    if (pond.length) {
+      const d = pond.shift(); hand[cur].push(d);
+      newKey = cur === view ? d : null; glowKey = null; render(false); flipSnd();
+      if (d === want) { yay(); say(`${P[cur].name} fished a ${nm}! Lucky! Go again!`); await sleep(2200); await checkBooks(cur); continue; }
+      say(cur === view ? `${P[cur].name} fished a ${CH[d].n}.` : `${P[cur].name} took a card from the pond.`); await sleep(1700);
+      await checkBooks(cur);
+    }
+    turn = opp; newKey = null; glowKey = null;
+    if (!two) { render(false); }
+  }
+  window.onresize = null;
+  render(false);
+  await finish([books[0].length, books[1].length], 'sets');
+}
+
+// ================= FIND THE SPEEDY (Old Maid) =================
+async function playSpeedy() {
+  tableLayout();
+  const keys = shuffle(ALL.filter(k => k !== 'speedy')).slice(0, 7);
+  const deck = shuffle([...keys, ...keys, 'speedy']);
+  const hand = [[], []]; deck.forEach((k, i) => hand[i % 2].push(k));
+  const pairs = [0, 0], two = cfg.players === 2;
+  let view = 0, turn = 0;
+  $('mid').innerHTML = '';
+  const render = (tapTop) => {
+    const top = 1 - view;
+    layHand($('hTop'), hand[top].map((k, i) => ({ down: true, tap: tapTop, val: i, })), { cw: handCw(0, true) * .85 | 0 });
+    layHand($('hBot'), hand[view].map((k, i) => ({ key: k })), { cw: handCw(0, true) });
+    $('bTop').innerHTML = ''; $('bBot').innerHTML = '';
+    bar(pairs, turn, 'pairs');
+  };
+  window.onresize = () => render(false);
+  const dropPairs = async i => {
+    let found = 0;
+    for (const k of keys) while (hand[i].filter(x => x === k).length >= 2) {
+      let c = 0; hand[i] = hand[i].filter(x => !(x === k && c++ < 2)); pairs[i]++; found++;
+      const m = $('mid'); m.innerHTML = ''; [0, 1].forEach(() => { const e = cardEl(k); e.style.setProperty('--cw', (handCw(0, true) * .7 | 0) + 'px'); e.classList.add('pop'); m.appendChild(e); });
+    }
+    return found;
+  };
+  // start: everybody puts down their pairs
+  view = 0; render(false);
+  say('Everybody puts down their pairs.'); await sleep(1500);
+  for (const i of [0, 1]) {
+    const f = await dropPairs(i);
+    hand[i] = shuffle(hand[i]); render(false);
+    if (f) { flipSnd(); say(`${P[i].name} ${P[i].you ? 'put' : 'puts'} down ${NUMW[f]} ${plural(f, 'pair')}.`); await sleep(1700); }
+  }
+  turn = hand[0].length <= hand[1].length ? 0 : 1;
+  let shownTo = -1;
+  const left = () => hand[0].length + hand[1].length;
+  while (left() > 1) {
+    const cur = turn, opp = 1 - turn;
+    if (!hand[opp].length) { turn = opp; continue; }
+    if (!hand[cur].length) { turn = opp; continue; }
+    if (two && shownTo !== cur) { await passTo(cur); shownTo = cur; }
+    view = two ? cur : 0;
+    let idx;
+    if (P[cur].cpu) {
+      render(false); say(`${P[cur].name} picks one of your cards...`); await sleep(1100);
+      idx = Math.random() * hand[opp].length | 0;
+      const el = $('hBot').children[idx]; if (el) el.classList.add('lift', 'glow');
+      await sleep(1100);
+    } else {
+      render(true); say(`${P[cur].name}, pick a card from ${P[opp].name}.`);
+      idx = await waitFor();
+    }
+    const k = hand[opp].splice(idx, 1)[0];
+    hand[cur].splice(Math.random() * (hand[cur].length + 1) | 0, 0, k);
+    flipSnd(); render(false);
+    if (k === 'speedy') {
+      aww();
+      if (P[cur].cpu) say(`${P[cur].name} took Speedy! Hee hee!`, `${P[cur].name} took Speedy! Hee hee!`);
+      else say(`Oh no, you got Speedy! Shh, don't tell!`);
+      const b = [...$('hBot').children].find(e => e.dataset.k === 'speedy'); if (b && !P[cur].cpu) b.classList.add('shake');
+      await sleep(2000);
+    } else {
+      const f = await dropPairs(cur);
+      if (f) { yay(); say(`${P[cur].name} got a ${CH[k].n}. A pair!`); }
+      else say(P[cur].cpu ? `${P[cur].name} took a ${CH[k].n}.` : `You got a ${CH[k].n}. No pair yet.`);
+      render(false); await sleep(1900);
+    }
+    hand[cur] = shuffle(hand[cur]);
+    turn = opp;
+  }
+  window.onresize = null;
+  const loser = hand[0].length ? 0 : 1, w = 1 - loser;
+  view = two ? loser : 0; render(false);
+  const s = $('mid'); s.innerHTML = ''; const e = cardEl('speedy'); e.style.setProperty('--cw', handCw(0, true) + 'px'); e.classList.add('pop', 'shake'); s.appendChild(e);
+  say(`${P[loser].name} ${P[loser].you ? 'have' : 'has'} Speedy at the end! Speedy zooms around ${P[loser].you ? 'you' : P[loser].name}! ${P[w].name} ${P[w].you ? 'win' : 'wins'}!`);
+  await sleep(3200);
+  await finish(pairs, 'pairs', w);   // the winner is whoever does NOT hold Speedy
+}
+</script>
+</body>
+</html>

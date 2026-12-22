@@ -1,0 +1,84 @@
+// Extra games for Friend gift games. Built by more/build.py; edit more/games.src.js and more/games.json, not this file.
+(() => {
+  const GAMES = [{"id": "tank", "t": "Gray Tank Adventure", "e": "🚜", "bg": "#5b7186", "age": "5 to 12", "d": "Drive, jump and climb to the flag", "shelf": "zoom", "keys": "Arrow keys drive and jump, Space fires"}, {"id": "bossrush", "t": "Boss Rush", "e": "🤖", "bg": "#b83a28", "age": "6 to 12", "d": "Take on six big bosses, 1 or 2 players", "shelf": "zoom", "keys": "Arrow keys move and jump, hold X to fire"}, {"id": "race", "t": "Fast Bad Guy Race", "e": "💨", "bg": "#24804a", "age": "4 to 9", "d": "Jump, duck and catch Speedy", "shelf": "zoom", "keys": "Up jumps, Down ducks"}, {"id": "brickracer", "t": "Brick Racer", "e": "🏎️", "bg": "#c93432", "age": "5 to 12", "d": "Build a brick car, then race it", "shelf": "zoom", "keys": "Build with the mouse, race with the arrow keys"}, {"id": "drawtrack", "t": "Draw-a-Track", "e": "🛣️", "bg": "#2a6fd6", "age": "5 to 12", "d": "Draw a race track and race on it, 1 or 2 players", "shelf": "zoom", "keys": "Draw with the mouse, hold Space to go"}, {"id": "tactics", "t": "Tank Tactics", "e": "🧩", "bg": "#2468b0", "age": "7 to 12", "d": "Outsmart the bad guys in a few moves", "shelf": "think", "keys": "Arrow keys aim, Space acts, Tab switches"}, {"id": "chess", "t": "Character Chess", "e": "♟️", "bg": "#2f5d46", "age": "6 to 12", "d": "Learn chess with silly characters, 1 or 2 players", "shelf": "think", "keys": "Arrow keys move the hand, Space taps"}, {"id": "robot", "t": "Robot Garden", "e": "🌻", "bg": "#3f7f2b", "age": "5 to 10", "d": "Tell the robot where to go", "shelf": "think", "keys": "Arrow keys move the hand, Space taps"}, {"id": "detective", "t": "Detective Club", "e": "🔍", "bg": "#2f5d8a", "age": "6 to 11", "d": "Find clues and solve the mystery", "shelf": "think", "keys": "Arrow keys move the hand, Space taps"}, {"id": "cards", "t": "Card Games", "e": "🃏", "bg": "#1f6f54", "age": "4 to 10", "d": "Memory, Go Fish and more, 1 or 2 players", "shelf": "think", "keys": "Arrow keys move the hand, Space taps"}, {"id": "science", "t": "Science Lab", "e": "🧪", "bg": "#146b7d", "age": "5 to 10", "d": "Guess, test and see what happens", "shelf": "think", "keys": "Arrow keys move the hand, Space taps"}, {"id": "art", "t": "Art Studio", "e": "🎨", "bg": "#b8620a", "age": "3 to 10", "d": "Color, draw and trace letters", "shelf": "make", "keys": "Arrow keys move the hand, Space taps"}, {"id": "monsters", "t": "Monster Maker", "e": "👾", "bg": "#5f42e0", "age": "4 to 12", "d": "Mix a monster and let it loose", "shelf": "make", "keys": "Arrow keys move the hand, Space taps"}, {"id": "town", "t": "Brick Town", "e": "🏘️", "bg": "#2a72c4", "age": "5 to 11", "d": "Build roads and houses for friends", "shelf": "make", "keys": "Arrow keys move the hand, Space taps"}, {"id": "band", "t": "Melody's Band", "e": "🥁", "bg": "#4a3c8c", "age": "3 to 10", "d": "Make your own music", "shelf": "make", "keys": "Arrow keys move the hand, Space taps"}, {"id": "story", "t": "Storybook", "e": "📖", "bg": "#7a3fb8", "age": "3 to 8", "d": "Eight stories to hear and play", "shelf": "explore", "keys": "Arrow keys move the hand, Space taps"}, {"id": "adventure", "t": "Mia's Adventure", "e": "🌈", "bg": "#9a46b3", "age": "4 to 9", "d": "Explore, meet friends and find crayons", "shelf": "explore", "keys": "Arrow keys walk, Space talks and searches"}, {"id": "ocean", "t": "Ocean Explorer", "e": "🐠", "bg": "#1565c0", "age": "4 to 10", "d": "Swim and meet 27 sea creatures", "shelf": "explore", "keys": "Arrow keys swim"}, {"id": "aquarium", "t": "Axolotl Aquarium", "e": "🫧", "bg": "#0f7d8e", "age": "4 to 10", "d": "Feed, pet and grow baby axolotls", "shelf": "explore", "keys": "Arrow keys move the hand, Space taps"}, {"id": "space", "t": "Space Explorer", "e": "🚀", "bg": "#1b2350", "age": "5 to 11", "d": "Build a rocket and visit planets", "shelf": "explore", "keys": "Build with the mouse, steer with the arrow keys"}, {"id": "farm", "t": "Sunny Farm", "e": "🐔", "bg": "#3f8527", "age": "4 to 9", "d": "Grow food, care for animals, run the market", "shelf": "explore", "keys": "Arrow keys move the hand, Space taps"}, {"id": "dino", "t": "Dino Dig", "e": "🦕", "bg": "#a05820", "age": "4 to 9", "d": "Dig up bones and wake a dinosaur", "shelf": "explore", "keys": "Arrow keys move the hand, Space taps"}, {"id": "bakery", "t": "Hen's Bakery", "e": "🧁", "bg": "#b8541a", "age": "4 to 7", "d": "Count the toppings and bake", "shelf": "explore", "keys": "Arrow keys move the hand, Space taps"}, {"id": "fort", "t": "Fort Friends", "e": "🏰", "bg": "#8a5a2b", "age": "5 to 12", "d": "Build a fort together, 1 or 2 players", "shelf": "together", "keys": "Player 1: W A S D and Space. Player 2: arrow keys and Enter"}, {"id": "party", "t": "Two-Player Party", "e": "🎉", "bg": "#c22a60", "age": "4 to 12", "d": "Eight quick games for 2 on one screen", "shelf": "together", "keys": "Player 1: W A S D and Space. Player 2: arrow keys and Enter"}, {"id": "toybox", "t": "Toy Box", "e": "🧸", "bg": "#a8650f", "age": "2 to 4", "d": "Peekaboo, animal sounds and bubbles", "shelf": "little", "keys": "Arrow keys move the hand, Space taps"}, {"id": "puppy", "t": "Puppy Park", "e": "🐶", "bg": "#c93f72", "age": "2 to 4", "d": "Play fetch, feed and wash the puppies", "shelf": "little", "keys": "Arrow keys move the hand, Space taps"}];
+  const SHELVES = [['little', '🧸 For the littlest'], ['explore', '🌍 Stories and exploring'], ['make', '🎨 Make things'], ['think', '🧠 Thinking games'], ['zoom', '⚡ Race and battle'], ['together', '👫 Play together']];
+  const FG = window.FG, box = document.getElementById('moreGames'), main = document.getElementById('main'), app = document.getElementById('app'), back = document.getElementById('back');
+  if (!FG || !box || !main) return;
+  const css = document.createElement('style');
+  css.textContent = `
+#moreGames{width:min(980px,100%);display:flex;flex-direction:column;gap:12px}
+#moreGames h2{margin:10px 0 0;font-size:clamp(22px,4vmin,30px);font-weight:700;text-align:center}
+#mgAge{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#mgAge button{background:rgba(255,255,255,.16);border-radius:99px;padding:8px 16px;min-height:44px;font-size:17px;font-weight:600}
+#mgAge button.sel{background:var(--gold);color:#1f2a24}
+#moreGames h3{margin:6px 4px 0;font-size:clamp(18px,3vmin,24px);font-weight:600}
+#moreGames .mrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+#moreGames .g{border-radius:22px;padding:12px 8px 14px;font-size:clamp(17px,2.5vmin,21px);line-height:1.15;justify-content:flex-start;box-shadow:0 6px 0 rgba(0,0,0,.28)}
+#moreGames .g .ic{font-size:clamp(40px,7vmin,54px)}
+#moreGames .g .age{font-size:14px;padding:2px 10px}
+#moreGames .g small{font-size:15px;line-height:1.25}
+#mini{padding:0;overflow:hidden;background:#0f3a2b}
+#mini iframe{flex:1;width:100%;border:0;display:block;min-height:0}
+#title .mgKeys{font-size:15px;font-weight:400;margin-left:14px;opacity:.9}
+#back.sure{background:var(--gold);color:#1f2a24}
+#mgToast{position:absolute;left:50%;top:70px;transform:translateX(-50%);z-index:30;background:#fff;color:#1f2a24;border-radius:20px;padding:10px 20px;font-weight:600;font-size:20px;box-shadow:0 6px 0 rgba(0,0,0,.2);display:none;text-align:center;max-width:90%}
+@media (max-width:400px){#moreGames .mrow{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+/* phones held sideways: the game gets the whole screen and Home floats at the top */
+@media (max-height:500px){
+#app.mini #top{position:absolute;top:0;left:50%;transform:translateX(-50%);padding:max(4px,env(safe-area-inset-top)) 0 0;z-index:3}
+#app.mini #top #title,#app.mini #top #spk{display:none}
+#app.mini #top #back{height:44px;min-width:44px;padding:0 10px;font-size:0;opacity:.7}#app.mini #top #back::before{content:'🏠';font-size:20px}#app.mini #top #back.sure{opacity:1;font-size:15px}#app.mini #top #back.sure::before{content:none}}`;
+  document.head.appendChild(css);
+
+  // ---- cards ----
+  let band = 'all';
+  const BANDS = [['all', 'All ages'], ['2-4', '2 to 4'], ['5-7', '5 to 7'], ['8-12', '8 to 12']];
+  const fits = g => { if (band === 'all') return true; const [a, b] = band.split('-').map(Number), [x, y] = g.age.split(' to ').map(Number); return Math.min(b, y) - Math.max(a, x) >= 1; };
+  function draw() {
+    box.innerHTML = '<h2>More games</h2><div id="mgAge" aria-label="Pick an age">' + BANDS.map(b => `<button class="${b[0] === band ? 'sel' : ''}" aria-pressed="${b[0] === band}" data-b="${b[0]}">${b[1]}</button>`).join('') + '</div>' +
+      SHELVES.map(([id, name]) => { const l = GAMES.filter(g => g.shelf === id && fits(g)); return l.length ? `<h3>${name}</h3><div class="mrow">` + l.map(g => `<button class="g" data-mg="${g.id}" style="background:${g.bg}"><span class="ic">${g.e}</span>${g.t}<em class="age">Ages ${g.age}</em><small>${g.d}</small></button>`).join('') + '</div>' : ''; }).join('');
+  }
+  draw();
+  box.addEventListener('click', e => {
+    const a = e.target.closest('[data-b]'); if (a) { band = a.dataset.b; FG.beep(600); draw(); const s = box.querySelector(`[data-b="${band}"]`); if (s) s.focus({ preventScroll: true }); return; }
+    const c = e.target.closest('[data-mg]'); if (c) { FG.beep(660); open(c.dataset.mg); }
+  });
+
+  // ---- the game screen ----
+  const scr = document.createElement('section'); scr.className = 'screen'; scr.id = 'mini'; main.appendChild(scr);
+  const toast = document.createElement('div'); toast.id = 'mgToast'; app.appendChild(toast);
+  let cur = null, frame = null, stars0 = 0, scroll = 0, sureT = 0;
+  let label = back.textContent;
+  const starKey = () => 'friendGames.p.' + (String(FG.nm() || '').trim().toLowerCase() || 'friend') + '.playroomStars';
+  const stars = () => { try { return JSON.parse(localStorage.getItem(starKey())) || {}; } catch (e) { return {}; } };
+  function open(id) {
+    const g = GAMES.find(x => x.id === id); if (!g) return;
+    const home = document.getElementById('home'); scroll = home.scrollTop;
+    FG.stopAll(); cur = g;
+    const s = stars(); s.jar = s.jar || {}; s.now = ['me']; stars0 = s.jar.me || 0; try { localStorage.setItem(starKey(), JSON.stringify(s)); } catch (e) {}
+    frame = document.createElement('iframe'); frame.title = g.t; frame.allow = 'autoplay; fullscreen'; frame.src = 'g/' + id + '.html';
+    frame.onload = () => { try { frame.contentWindow.focus(); } catch (e) {} };
+    scr.replaceChildren(frame); app.classList.add('mini'); FG.show('mini', g.t); label = back.textContent; FG.say(g.t);
+    if (matchMedia('(hover:hover) and (pointer:fine)').matches) { const k = document.createElement('span'); k.className = 'mgKeys'; k.textContent = '⌨️ ' + g.keys; document.getElementById('title').append(k); }
+  }
+  function unsure() { clearTimeout(sureT); back.classList.remove('sure'); back.textContent = label; }
+  function leave() { if (cur) back.click(); }
+  // Home takes two taps inside a game, so a stray tap doesn't end a level.
+  window.addEventListener('click', e => {
+    if (!cur || !back.contains(e.target)) return;
+    if (back.classList.contains('sure')) { unsure(); return; } // let the page go home
+    e.stopImmediatePropagation(); e.preventDefault(); FG.beep(440);
+    back.classList.add('sure'); back.textContent = '🏠 Tap again to leave';
+    clearTimeout(sureT); sureT = setTimeout(() => { unsure(); try { frame.contentWindow.focus(); } catch (e) {} }, 2500);
+  }, true);
+  // Whatever closes the screen (Home, Escape), stop the game and say what was earned.
+  new MutationObserver(() => {
+    if (!cur || scr.classList.contains('on')) return;
+    cur = null; clearTimeout(sureT); back.classList.remove('sure'); scr.replaceChildren(); frame = null; app.classList.remove('mini');
+    document.getElementById('home').scrollTop = scroll;
+    const n = (stars().jar || {}).me - stars0;
+    if (n > 0) { toast.textContent = `⭐ ${FG.nm()} got ${n} star${n > 1 ? 's' : ''}!`; toast.style.display = 'block'; FG.say(`You got ${n} star${n > 1 ? 's' : ''}!`); setTimeout(() => { toast.style.display = 'none'; }, 4000); }
+  }).observe(scr, { attributes: true, attributeFilter: ['class'] });
+  document.getElementById('spk').addEventListener('click', () => { try { frame.contentWindow.__fgSound(); if (!FG.sound) frame.contentWindow.speechSynthesis.cancel(); } catch (e) {} });
+  window.FGmini = { open, leave, games: GAMES };
+})();
