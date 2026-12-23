@@ -300,7 +300,7 @@ input{-webkit-user-select:text;user-select:text}
 @media (orientation:portrait) and (max-width:900px){
 #dwrap{--wh:clamp(112px,36vw,200px);--dash:calc(var(--wh) + 24px + env(safe-area-inset-bottom))}
 #dctl{height:var(--dash);align-items:center;background:linear-gradient(#3a444c,#20282e);border-top:4px solid #12181c}
-#dwheel{margin-left:0}.rcol{flex-direction:row;flex:1;justify-content:space-between;margin-left:8px}.rcol .horn{margin:0 auto}
+#dwheel{margin-left:0}.rcol{flex-direction:row;flex:1;justify-content:space-between;margin-left:8px}.rcol .tools{margin:0 auto;gap:8px}#dctl .tools .dbtn{width:clamp(48px,14vw,78px);height:clamp(48px,14vw,78px)}
 #dctl .ped{width:clamp(56px,17.5vw,104px);height:calc(var(--wh)*.82);font-size:clamp(17px,5.2vw,30px)}}
 .dbtn.horn{width:clamp(56px,11vmin,78px);height:clamp(56px,11vmin,78px);background:var(--gold)}
 .mcards{min-height:52px}
@@ -311,6 +311,13 @@ input{-webkit-user-select:text;user-select:text}
 .gpick{width:100%;background:#f4f8f6;border:3px solid #cfdcd5;border-radius:18px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--ink);min-height:100%}
 .gcar.sel .gpick{border-color:var(--gold);background:#fff8e1}
 .gpick canvas{width:80px;height:120px}
+.gpick canvas.kod{width:100%;max-width:200px;height:auto;aspect-ratio:2;margin:10px 0}.gfsd{display:block;text-align:center;font-size:13px;font-weight:600;color:#0d5fa8}.gpick .plus{flex:none;height:120px}
+.fsd{grid-column:1/-1;display:block;width:100%;box-sizing:border-box;background:#e3f0fc;border:3px solid #2f7fc9;border-radius:18px;padding:10px 12px;color:#0c3c68;font-size:18px;text-align:center}.fsd b,.fsd small{display:block}.fsd small{font-size:14px;margin-top:2px}.fsd.no{background:#eef1f3;border-color:#b5c0c8;color:#4a5660}.fsd.on{font-weight:600}
+#dmap .fsd{width:min(460px,94vw);color:#0c3c68;flex:none}#dmap .fsd.no{color:#4a5660}
+#dctl .dbtn.auto{display:none;flex-direction:column;align-items:center;justify-content:center;width:clamp(56px,11vmin,78px);height:clamp(56px,11vmin,78px);padding:0;font-size:clamp(22px,4.6vmin,32px);line-height:1;background:#dfe5e9;color:#33414b}#dctl.can .auto{display:flex}
+#dctl .auto small{font-size:12px;font-weight:700;margin-top:2px}#dctl .auto.lit{background:#1f6fc0;color:#fff;outline:4px solid #9fd0ff}
+#dctl .horn{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;padding:0}#dctl .horn small{display:none;font-size:11px;font-weight:700;margin-top:3px;color:#33280a}#dctl.keys .horn small{display:block}
+.tools{display:flex;flex-direction:column;gap:12px;align-items:center}
 .gn{font-size:16px}
 .gs{font-size:13px;color:#4a5a52;line-height:1.35;text-align:center}
 .plus{font-size:48px;line-height:120px}
@@ -488,7 +495,7 @@ label.sl input{flex:1;accent-color:var(--pine)}
     <section class="screen" id="drive">
       <div id="dhud"><div id="dseats"></div><div class="bar"><i id="dbar"></i></div><span id="dwx"></span><span id="dstar">⭐ 0</span></div>
       <div id="dwrap"><canvas id="dcv" aria-label="Driving game"></canvas><div id="dmap"></div>
-        <div id="dctl"><div id="dwheel" role="img" aria-label="Steering wheel. Slide it left or right."><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="41" fill="rgba(255,255,255,.14)" stroke="#fff" stroke-width="16"/><g stroke="#3b2a20" stroke-width="11" stroke-linecap="round"><path d="M50 50H11M50 50H89M50 50V89"/></g><circle cx="50" cy="50" r="41" fill="none" stroke="#3b2a20" stroke-width="12"/><path d="M41.500 9.900A41 41 0 0 1 58.500 9.900" fill="none" stroke="#f2b01e" stroke-width="12"/><circle cx="50" cy="50" r="15" fill="#c62828" stroke="#fff" stroke-width="2.500"/><path d="M50 40l2.900 6.300 6.900.8-5.100 4.700 1.400 6.800-6.100-3.400-6.100 3.400 1.400-6.800-5.100-4.700 6.900-.8z" fill="#ffe08a"/></svg></div><div class="rcol"><button class="dbtn horn" id="dhorn" aria-label="Honk the horn">📣</button><div class="peds"><button class="ped" id="dbrake" aria-label="Stop pedal">Stop<i>↓</i></button><button class="ped" id="dgo" aria-label="Go pedal">Go<i>↑</i></button></div></div></div>
+        <div id="dctl"><div id="dwheel" role="img" aria-label="Steering wheel. Slide it left or right."><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="41" fill="rgba(255,255,255,.14)" stroke="#fff" stroke-width="16"/><g stroke="#3b2a20" stroke-width="11" stroke-linecap="round"><path d="M50 50H11M50 50H89M50 50V89"/></g><circle cx="50" cy="50" r="41" fill="none" stroke="#3b2a20" stroke-width="12"/><path d="M41.500 9.900A41 41 0 0 1 58.500 9.900" fill="none" stroke="#f2b01e" stroke-width="12"/><circle cx="50" cy="50" r="15" fill="#c62828" stroke="#fff" stroke-width="2.500"/><path d="M50 40l2.900 6.300 6.900.8-5.100 4.700 1.400 6.800-6.100-3.400-6.100 3.400 1.400-6.800-5.100-4.700 6.900-.8z" fill="#ffe08a"/></svg></div><div class="rcol"><div class="tools"><button class="dbtn auto" id="dauto" aria-label="Self-driving">🤖<small>AUTO</small></button><button class="dbtn horn" id="dhorn" aria-label="Honk the horn">📣<small>SPACE</small></button></div><div class="peds"><button class="ped" id="dbrake" aria-label="Stop pedal">Stop<i>↓</i></button><button class="ped" id="dgo" aria-label="Go pedal">Go<i>↑</i></button></div></div></div>
       </div>
     </section>
 
@@ -530,8 +537,8 @@ const FROM = 'Mia, Theo and Nora';
 const blank = name => ({ name, pic: null, style: 'pixel', likes: [], dislikes: [], mem: ['', '', ''], from: FROM });
 // second value is the level: 4 easy, 6 medium, 9 harder
 const AGES = [['Poppy', 6], ['Finn', 4], ['Hazel', 9], ['Iris', 6], ['Juno', 6], ['Wren', 9], ['Skye', 6], ['Otto', 6], ['Kiki', 4], ['Nina', 9], ['Remy', 6]];
-const RVER = 18;
-const NBASE = 6; // built-in cars come first in the garage; saved carSel numbers count from there
+const RVER = 19;
+const NBASE = 7; // built-in cars come first in the garage; saved carSel numbers count from there
 const HOSTCAR = { name: "Mia, Theo and Nora's van", kind: 'van', color: '#f4f5f2', pic: null };
 const PCAR = {
   a: { name: "Kiki and Otto's silver SUV", kind: 'suv', color: '#d9dcd6', pic: null, ev: true, arches: true, rear: 'ev9' },
@@ -588,6 +595,8 @@ function migrate(r) {
   r.list.forEach(scrub);
   r.list.forEach(f => { if (Array.isArray(f.cards)) f.cards = f.cards.map(n => CARDWAS[n] || n); });
   if (!(r.v >= 16)) r.list.forEach(f => { if ((f.carSel | 0) >= 5) f.carSel = (f.carSel | 0) + 1; });
+  // v19 put a Tesla in slot 6; trips already on the road keep going
+  r.list.forEach(f => { if ((f.carSel | 0) >= 6) f.carSel = (f.carSel | 0) + 1; if (f.trip && f.trip.rv === 18) { f.trip.rv = 19; if (f.trip.carN === 'Self-driving truck') f.trip.carN = 'Kodiak truck'; } });
   if (r.v >= 15) { r.v = RVER; return r; }
   if (r.v >= 2) { applyPresets(r); r.v = RVER; return r; }
   const curF = r.list[r.cur | 0];
@@ -629,7 +638,7 @@ function load() {
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && typeof s === 'object') r.list[0] = Object.assign(clone(DEF), s); } catch (e) {}
   return r;
 }
-const APPV = 13;
+const APPV = 14;
 try { const was = localStorage.getItem('friendGames.app'), raw = localStorage.getItem(RKEY); if (raw && was !== String(APPV)) localStorage.setItem('friendGames.backup', JSON.stringify({ from: was || 'before 8', at: new Date().toISOString(), roster: raw })); localStorage.setItem('friendGames.app', String(APPV)); } catch (e) {}
 function save() { try { localStorage.setItem(RKEY, JSON.stringify(R)); } catch (e) {} }
 // Shared library: photos of the host kids (and Ruby) and the kids' drawn obstacles.
@@ -1440,9 +1449,38 @@ const BASECARS = [
   { name: 'Blue van', kind: 'van', color: '#2f8fd8' },
   { name: 'Green truck', kind: 'truck', color: '#3aa35a' },
   { name: 'Brick Racer', kind: 'brick', color: '#e53935' },
+  { name: 'White Tesla', kind: 'sedan', color: '#eef0f2', rear: 'm3', ev: true },
 ];
 const CCOL = ['#8a9198', '#d93b30', '#f2b01e', '#2f8fd8', '#3aa35a', '#f4f4f4', '#222831', '#8e44c8', '#9aa4ad', '#e86aa6', '#8a5a35'];
-const SEMI = () => ({ name: 'Self-driving truck', kind: 'semi', color: '#c8202e', robo: true, chev: true, unlock: true });
+const SEMI = () => ({ name: 'Kodiak truck', kind: 'semi', color: '#c4153a', robo: true, chev: true, unlock: true });
+// Self-driving: the Kodiak truck always can. A Tesla can on a day its FSD was paid for with jingle bells, and it ends at midnight.
+const FSDCOST = 99, today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+const isTesla = c => !!c && (c.rear === 'm3' || /tesla/i.test(c.name || '')), fsdOn = () => F.fsd === today();
+const canAuto = c => !!c && (!!(c.robo && c.kind === 'semi') || (isTesla(c) && fsdOn()));
+const purse = () => F.bells | 0;
+function buyFsd() { if (fsdOn() || purse() < FSDCOST) { beep(220, 0.1, 'square'); say(`F S D costs ${FSDCOST} jingle bells. You have ${purse()}. Drive over bells to get more!`); return false; } F.bells = purse() - FSDCOST; F.fsd = today(); save(); tune([659, 784, 988, 1319]); say('F S D is on! Your Tesla drives itself until the end of today.'); return true; }
+const fsdHtml = id => fsdOn() ? '<div class="fsd on">🤖 FSD is on. It ends tonight at midnight.</div>' : `<button type="button" class="fsd${purse() < FSDCOST ? ' no' : ''}" id="${id}"><b>🤖 Turn on FSD for today: ${FSDCOST} 🔔</b><small>${purse() < FSDCOST ? `You have ${purse()} 🔔. Get ${FSDCOST - purse()} more on the road!` : `You have ${purse()} 🔔. The car drives itself until midnight tonight.`}</small></button>`;
+// the Kodiak K and name, h tall from the top of the K to the bottom of the name
+function kodiak(x, cx, top, h, col, name) {
+  const s = h / (name === false ? 100 : 140); x.save(); x.translate(cx - 53 * s, top); x.scale(s, s); x.fillStyle = x.strokeStyle = col; x.lineJoin = 'round'; x.lineWidth = 3;
+  [[0, 1, 44, 1, 44, 98, 0, 98, 0, 81, 27, 81, 27, 19, 0, 19], [51, 28, 97, 28, 97, 46, 87, 46, 72, 60, 97, 82, 106, 82, 106, 99, 59, 99, 59, 82, 79, 82, 62, 68, 44, 82, 44, 66, 68, 46, 51, 46]].forEach(p => { x.beginPath(); for (let i = 0; i < p.length; i += 2) i ? x.lineTo(p[i], p[i + 1]) : x.moveTo(p[i], p[i + 1]); x.closePath(); x.fill(); x.stroke(); });
+  if (name !== false) { x.font = '600 40px Fredoka, Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; const w = x.measureText('kodiak').width; x.translate(53, 138); x.scale(106 / w, 1); x.fillText('kodiak', 0, 0); }
+  x.restore();
+}
+// side view for the garage: red cab, white trailer, two red arrows pointing the way it drives
+function kodiakArt(cv) {
+  const x = cv.getContext('2d'), R = '#c4153a'; x.setTransform(cv.width / 300, 0, 0, cv.width / 300, 0, 0); x.clearRect(0, 0, 300, 150);
+  const P = (pts, f) => { x.beginPath(); pts.forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.closePath(); x.fillStyle = f; x.fill(); };
+  x.fillStyle = 'rgba(0,0,0,.18)'; x.beginPath(); x.ellipse(150, 133, 142, 6, 0, 0, 7); x.fill();
+  x.fillStyle = '#23272b'; x.fillRect(66, 108, 226, 8);
+  x.fillStyle = '#fff'; x.strokeStyle = '#b9c2c8'; x.lineWidth = 2; x.fillRect(116, 26, 178, 80); x.strokeRect(116, 26, 178, 80); x.fillStyle = '#dfe4e8'; x.fillRect(116, 100, 178, 6);
+  [[218, 0], [246, 0]].forEach(([a]) => P([[a + 14, 32], [a + 26, 32], [a + 12, 65], [a + 26, 98], [a + 14, 98], [a, 65]], R));
+  x.fillStyle = R; x.font = '600 14px Fredoka, Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('Self-driving', 166, 57); x.fillText('truck', 166, 74);
+  P([[8, 116], [8, 88], [14, 80], [40, 74], [52, 50], [72, 26], [108, 24], [110, 116]], R); P([[45, 74], [55, 53], [68, 53], [68, 74]], '#26323c');
+  x.fillStyle = '#c9d1d6'; x.fillRect(6, 86, 5, 24); x.fillStyle = '#1b1f22'; x.fillRect(38, 58, 6, 20); x.fillStyle = '#ffe9a8'; x.fillRect(12, 94, 9, 7);
+  kodiak(x, 90, 44, 48, '#fff');
+  [30, 122, 146, 262, 284].forEach(a => { x.fillStyle = '#17191b'; x.beginPath(); x.arc(a, 119, 13, 0, 7); x.fill(); x.fillStyle = '#c3cad0'; x.beginPath(); x.arc(a, 119, 6, 0, 7); x.fill(); });
+}
 const allCars = () => BASECARS.concat(Array.isArray(F.cars) ? F.cars : [], LIB.unlocks && LIB.unlocks.semi ? [SEMI()] : []);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const dots5 = n => '●'.repeat(n) + '○'.repeat(5 - n);
@@ -1533,17 +1571,23 @@ function drawCar3D(x, P, u, z0, car, o) {
     box(u - hw * 0.94, u + hw * 0.94, z0 + L * 0.72, z1, lift, S.bh, col);
     box(u - hw * S.cw, u + hw * S.cw, cz0, cz1, S.bh, roofH, col, 'rgba(35,55,75,.92)', shade(col, 0.18));
     if (car.robo) {
+      if (car.chev) box(u - hw * S.cw, u + hw * S.cw, z0 + L * 0.72, cz1 - L * 0.06, roofH, 1.3, col, shade(col, 0.08), shade(col, 0.24));
       [u - hw * 1.22, u + hw * 1.02].forEach(a => box(a, a + hw * 0.2, cz1 - L * 0.04, cz1, S.bh + 0.1, S.bh + 0.45, '#1e2226', '#15181b', '#2b3036', '#22262b'));
       const a = pt(u, roofZ, roofH), r = Wpx * P.K(cz0) * 0.13;
       x.fillStyle = '#2b3440'; x.beginPath(); x.ellipse(a[0], a[1], r, r * 0.6, 0, 0, 7); x.fill(); x.fillStyle = '#5fd0ff'; x.beginPath(); x.ellipse(a[0], a[1] - r * 0.15, r * 0.5, r * 0.3, 0, 0, 7); x.fill();
     }
     box(u - hw, u + hw, z0, z0 + L * 0.7, lift, 1.15, '#e9edf0', '#dde3e7', '#f7f9fa', '#c7cfd5');
-    if (car.chev) { // red chevrons on the trailer's visible side, pointing forward
+    if (car.chev) { // red chevrons on the trailer's visible side, pointing forward, then the words
       const sideU = u + hw < 0.5 ? u + hw : u - hw > 0.5 ? u - hw : null;
       if (sideU != null) [0.1, 0.26].forEach(f => { const zc = z0 + L * f, dz = L * 0.07, w = L * 0.06; poly([pt(sideU, zc, 0.22), pt(sideU, zc + dz, 0.66), pt(sideU, zc, 1.1), pt(sideU, zc - w, 1.1), pt(sideU, zc + dz - w, 0.66), pt(sideU, zc - w, 0.22)], col); });
       poly([pt(u - hw, z0, 0.16), pt(u + hw, z0, 0.16), pt(u + hw, z0, 0.24), pt(u - hw, z0, 0.24)], col);
+      if (sideU != null) { // words laid along the side; they read from the back on one side and from the front on the other
+        const zs = [z0 + L * 0.33, z0 + L * 0.67], [zl, zr] = sideU < 0.5 ? zs : zs.reverse(), a = pt(sideU, zl, 0.86), b = pt(sideU, zr, 0.86), c = pt(sideU, zl, 0.5), wd = Math.abs(b[0] - a[0]);
+        if (wd > 16) { x.save(); x.transform((b[0] - a[0]) / 100, (b[1] - a[1]) / 100, (c[0] - a[0]) / 30, (c[1] - a[1]) / 30, a[0], a[1]); x.fillStyle = col; x.font = '600 17px Fredoka, Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('Self-driving', 50, 7, 96); x.fillText('truck', 50, 24, 96); x.restore(); }
+      }
     }
     poly([pt(u - 0.004, z0, lift + 0.1), pt(u + 0.004, z0, lift + 0.1), pt(u + 0.004, z0, 1.1), pt(u - 0.004, z0, 1.1)], 'rgba(0,0,0,.25)');
+    if (car.chev) { const a = pt(u, z0, 1.07), b = pt(u, z0, 0.34), hh = b[1] - a[1]; if (hh > 6) kodiak(x, a[0], a[1], hh, col, hh > 24 ? undefined : false); }
   } else {
     box(u - hw, u + hw, z0, z1, lift, S.bh, col);
     if (car.arches) { // dark lower trim and wheel arches
@@ -1599,7 +1643,7 @@ function drawCar3D(x, P, u, z0, car, o) {
     q(u - hw * 0.8, u - hw * 0.62, z0 - 1.6, lift + 0.03, lift + 0.05, '#c0262a'); q(u + hw * 0.62, u + hw * 0.8, z0 - 1.6, lift + 0.03, lift + 0.05, '#c0262a');
   } else { tl(u - hw * 0.94, u - hw * 0.62); tl(u + hw * 0.62, u + hw * 0.94); }
   if (o.lit) { x.fillStyle = 'rgba(255,50,50,.22)'; [u - hw * 0.8, u + hw * 0.8].forEach(a => { const q = pt(a, z0, tH * 0.7); x.beginPath(); x.arc(q[0], q[1], Wpx * P.K(z0) * 0.13, 0, 7); x.fill(); }); }
-  poly([pt(u - hw * 0.22, z0, tH * 0.28), pt(u + hw * 0.22, z0, tH * 0.28), pt(u + hw * 0.22, z0, tH * 0.48), pt(u - hw * 0.22, z0, tH * 0.48)], '#f4f4ee');
+  if (!car.chev) poly([pt(u - hw * 0.22, z0, tH * 0.28), pt(u + hw * 0.22, z0, tH * 0.28), pt(u + hw * 0.22, z0, tH * 0.48), pt(u - hw * 0.22, z0, tH * 0.48)], '#f4f4ee');
   poly([pt(u - hw, z0 - 1, lift), pt(u + hw, z0 - 1, lift), pt(u + hw, z0 - 1, lift + 0.09), pt(u - hw, z0 - 1, lift + 0.09)], '#2a2a2a');
   if (car.robo && !S.trailer) {
     const a = pt(u, roofZ, roofH), r = Wpx * P.K(cz0) * 0.13;
@@ -1626,8 +1670,8 @@ function previewCar(cv, car) {
 function openGarage() {
   openPanel('Pick your car');
   const list = allCars(), nb = BASECARS.length;
-  $('tbody').innerHTML = `<div class="garage" id="gar">${list.map((c, i) => `<div class="gcar${i === (F.carSel | 0) ? ' sel' : ''}"><button class="gpick" data-i="${i}" aria-label="Drive this car"><canvas width="100" height="150"></canvas><b class="gn"></b><span class="gs">${STATS.map(([k, l]) => `${l} ${dots5(KINDS[c.kind][k])}`).join('<br>')}</span></button>${i >= nb && i < nb + (F.cars || []).length ? `<button class="gx" data-x="${i - nb}" aria-label="Remove this car">✕</button><button class="gx ge" data-ed="${i - nb}" aria-label="Change this car">✏️</button>` : ''}</div>`).join('')}${LIB.unlocks && LIB.unlocks.semi ? '' : `<div class="gcar locked"><div class="gpick" aria-disabled="true"><span class="plus">🔒</span><b class="gn">Self-driving truck</b><span class="gs">Finish a trip with no tickets, or do every errand, to unlock it</span></div></div>`}<div class="gcar"><button class="gpick add" id="gadd"><span class="plus">➕</span><b class="gn">Add a car</b><span class="gs">Like the car ${esc(nm())}'s family drives</span></button></div></div>`;
-  $('gar').querySelectorAll('.gpick[data-i]').forEach(b => { const c = list[+b.dataset.i]; b.querySelector('.gn').textContent = c.name || 'My car'; previewCar(b.querySelector('canvas'), c); });
+  $('tbody').innerHTML = `<div class="garage" id="gar">${list.map((c, i) => `<div class="gcar${i === (F.carSel | 0) ? ' sel' : ''}"><button class="gpick" data-i="${i}" aria-label="Drive this car"><canvas width="${c.unlock ? 480 : 100}" height="${c.unlock ? 240 : 150}"${c.unlock ? ' class="kod"' : ''}></canvas><b class="gn"></b><span class="gs">${c.unlock ? '🤖 It drives itself!<br>' : isTesla(c) ? `<b class="gfsd">🤖 FSD ${fsdOn() ? 'on today' : FSDCOST + ' 🔔 a day'}</b>` : ''}${STATS.map(([k, l]) => `${l} ${dots5(KINDS[c.kind][k])}`).join('<br>')}</span></button>${i >= nb && i < nb + (F.cars || []).length ? `<button class="gx" data-x="${i - nb}" aria-label="Remove this car">✕</button><button class="gx ge" data-ed="${i - nb}" aria-label="Change this car">✏️</button>` : ''}</div>`).join('')}${LIB.unlocks && LIB.unlocks.semi ? '' : `<div class="gcar locked"><div class="gpick" aria-disabled="true"><canvas width="480" height="240" class="kod" id="kodlock"></canvas><b class="gn">🔒 Kodiak truck</b><span class="gs">Finish a trip with no tickets, or do every errand, to unlock it</span></div></div>`}<div class="gcar"><button class="gpick add" id="gadd"><span class="plus">➕</span><b class="gn">Add a car</b><span class="gs">Like the car ${esc(nm())}'s family drives</span></button></div></div>`;
+  $('gar').querySelectorAll('.gpick[data-i]').forEach(b => { const c = list[+b.dataset.i]; b.querySelector('.gn').textContent = c.name || 'My car'; c.unlock ? kodiakArt(b.querySelector('canvas')) : previewCar(b.querySelector('canvas'), c); }); if ($('kodlock')) kodiakArt($('kodlock'));
   say('Pick your car!');
   $('gar').onclick = e => {
     const x = e.target.closest('.gx');
@@ -1872,14 +1916,15 @@ function askTrip() {
 }
 function askLength(car) {
   openPanel('How long is your trip?'); say('A short trip, or a long trip?');
-  $('tbody').innerHTML = `<div class="tripq"><button type="button" class="tq" id="tshort"><span>🚗🎄</span><b>Short trip</b><small>About 3 roads</small></button><button type="button" class="tq" id="tlong"><span>🚗🏡🎁🎄</span><b>Long trip</b><small>More friends, houses and errands</small></button></div>`;
+  $('tbody').innerHTML = `<div class="tripq"><button type="button" class="tq" id="tshort"><span>🚗🎄</span><b>Short trip</b><small>About 3 roads</small></button><button type="button" class="tq" id="tlong"><span>🚗🏡🎁🎄</span><b>Long trip</b><small>More friends, houses and errands</small></button>${isTesla(car) ? fsdHtml('tfsd') : ''}</div>`;
+  if ($('tfsd')) $('tfsd').onclick = () => { if (buyFsd()) $('tfsd').outerHTML = fsdHtml('tfsd'); };
   $('tshort').onclick = () => { beep(760, 0.15, 'triangle'); closePanel(); startTrip(car, true); };
   $('tlong').onclick = () => { beep(760, 0.15, 'triangle'); closePanel(); startTrip(car, false); };
 }
 function seatsHud() {
   const T = TRIP;
   $('dseats').innerHTML = T.riders.map(k => T.got.includes(k) ? `<img alt="" src="${RSRC(k)}"${k !== 'friend' || isPix() ? ' class="px"' : ''}>` : '<i></i>').join('') + (T.bud ? asCanvas(T.bud) : '');
-  $('dstar').textContent = '⭐ ' + T.stars + (T.bells ? `  🔔 ${T.bells}` : '') + (T.tickets ? `  🚓 ${T.tickets}` : '');
+  $('dstar').textContent = '⭐ ' + T.stars + (purse() ? `  🔔 ${purse()}` : '') + (T.tickets ? `  🚓 ${T.tickets}` : '');
 }
 const dirOf = (A, B) => Math.abs(B.x - A.x) > Math.abs(B.y - A.y) ? (B.x > A.x ? ['➡️', 'Right'] : ['⬅️', 'Left']) : (B.y < A.y ? ['⬆️', 'Up'] : ['⬇️', 'Down']);
 // GTA-style map: dark land, clear roads, round icons and a legend.
@@ -1971,7 +2016,7 @@ function showMap(first) {
   else if (first) msg = greet;
   else msg = waiting.length ? `Pick your next road. ${waiting.length} ${waiting.length > 1 ? 'friends are' : 'friend is'} still waiting.` : 'Everyone is in the car! Now find the road to the Christmas tree.';
   const btns = mine.map(e => { const o = e.a === T.at ? e.b : e.a, ar = dirOf(here, m.nodes[o])[0], r = riderAt(e); return `<button class="btn mgo" data-e="${m.edges.indexOf(e)}">${ar} ${fwName(e)} to ${esc(m.nodes[o].town)} ${WXI[e.wx]}${r ? ' 🙋' : ''}${o === m.party ? ' 🎄' : ''}</button>`; }).join('');
-  $('dmap').innerHTML = `<p class="mmsg"></p>${mis.length ? `<p class="mmis">Errands: ${mis.map(st => `${st.e}${st.got ? '✅' : '⬜'}`).join('  ')}</p>` : ''}${svg}<div class="row">${btns}${atParty ? '<button class="big" id="mparty">Start the party anyway 🎉</button>' : ''}<button class="btn lt mkeyb" id="mkey">❓ Map key</button><button class="btn lt mcards" id="mcards">📮 Postcards ${ALLPLACES.filter(hasCard).length}/${ALLPLACES.length}</button></div>`;
+  $('dmap').innerHTML = `<p class="mmsg"></p>${mis.length ? `<p class="mmis">Errands: ${mis.map(st => `${st.e}${st.got ? '✅' : '⬜'}`).join('  ')}</p>` : ''}${svg}${isTesla(T.car) ? fsdHtml('mfsd') : ''}<div class="row">${btns}${atParty ? '<button class="big" id="mparty">Start the party anyway 🎉</button>' : ''}<button class="btn lt mkeyb" id="mkey">❓ Map key</button><button class="btn lt mcards" id="mcards">📮 Postcards ${ALLPLACES.filter(hasCard).length}/${ALLPLACES.length}</button></div>`;
   msg = stopMsg + msg;
   $('dmap').querySelector('.mmsg').textContent = msg;
   $('dmap').classList.add('on');
@@ -1980,6 +2025,7 @@ function showMap(first) {
   saveTrip();
   $('dmap').onclick = ev => {
     if (ev.target.closest('#mkey')) { beep(600); const k = $('dmap').querySelector('.mleg').innerHTML; openPanel('Map key'); $('tbody').innerHTML = `<div class="mleg two">${k}</div>`; return; }
+    if (ev.target.closest('#mfsd')) { if (buyFsd()) { $('mfsd').outerHTML = fsdHtml('mfsd'); seatsHud(); } return; }
     if (ev.target.closest('#mcards')) { beep(600); openCards(); return; }
     if (ev.target.closest('#mparty')) { beep(700); $('dmap').classList.remove('on'); finishTrip(); return; }
     const t = ev.target.closest('[data-e]'); if (!t) return;
@@ -2020,7 +2066,7 @@ function finishTrip() {
   T.stars += 1 + Math.floor(T.bells / 10); seatsHud();
   tune([523, 659, 784, 1047]);
   say(`You made it to the party in ${T.map.nodes[T.map.party].town}!${mis.length ? (done === mis.length ? ' You finished every errand!' : ` You did ${done} of ${mis.length} errands.`) : ''} ${T.got.length} ${T.got.length === 1 ? 'friend' : 'friends'} rode with you.${T.bells ? ` You collected ${T.bells} jingle bells!` : ''}${T.tickets ? ` You got ${T.tickets} ${T.tickets > 1 ? 'tickets' : 'ticket'} from the police, so remember to stop at red lights.` : ' No tickets. Great job stopping at red lights!'}`);
-  if (unlockNow) later(() => { tune([784, 988, 1175, 1568]); say('You unlocked the self-driving truck! Find it in the garage.'); }, 3000);
+  if (unlockNow) later(() => { tune([784, 988, 1175, 1568]); say('You unlocked the Kodiak self-driving truck! Find it in the garage.'); }, 3000);
   later(() => ending(T.stars), unlockNow ? 6200 : 3200);
 }
 function runSeg(edge) {
@@ -2072,7 +2118,7 @@ function runSeg(edge) {
   }
   const nTraffic = DF.traffic ? Math.max(1, Math.round(DF.traffic / 3)) : 0;
   const traffic = Array.from({ length: nTraffic }, (_, i) => ({ d: 700 + (i + Math.random()) * (LEN - 900) / Math.max(1, nTraffic), u: rnd([1 / 6, 0.5, 5 / 6]), v: 85 + Math.random() * 40, car: rnd(BASECARS.filter(c => c.color !== car.color && c.kind !== 'brick')) || BASECARS[0] }));
-  if (Math.random() < 0.4) traffic.push({ d: 900 + Math.random() * Math.max(200, LEN - 1500), u: 1 / 6, v: 100, car: { name: 'Self-driving truck', kind: 'semi', color: '#c8202e', robo: true, chev: true } });
+  if (Math.random() < 0.4) traffic.push({ d: 900 + Math.random() * Math.max(200, LEN - 1500), u: 1 / 6, v: 100, car: SEMI() });
   const decor = [];
   if (!tunnel) for (let d = 0; d < LEN + 1400; d += 130) decor.push({ d: d + Math.random() * 60, side: Math.random() < 0.5 ? -1 : 1, e: (!place.water && Math.random() < 0.12 && (grab('extra', 'drive', tags) || grab('npc', 'drive', tags))) || rnd(place.dec && Math.random() < 0.75 ? place.dec : ['🌲', '🌲', '🌲', '⛄', '🏠', '🎄']), off: Math.random() });
   // exits, stores, restaurants and landmarks, spread out in their real order
@@ -2103,14 +2149,48 @@ function runSeg(edge) {
   }
   const hint = t => { msg = t; msgT = 2.6; };
   const wf = (0.36 + 0.05 * K.size) / 3, Lz = carLen(car)[1];
-  const step = dir => { if (cop && cop.st !== 'leave') return; tu = Math.max(wf / 2, Math.min(1 - wf / 2, Math.round((tu + dir * STEP) / STEP) * STEP)); beep(500 + dir * 40, 0.04, 'triangle'); };
+  const step = dir => { if (cop && cop.st !== 'leave') return; handT = 1.6; tu = Math.max(wf / 2, Math.min(1 - wf / 2, Math.round((tu + dir * STEP) / STEP) * STEP)); beep(500 + dir * 40, 0.04, 'triangle'); };
   const road = () => { const rw = Math.min(W * 0.78, 560, side ? Math.max(W * 0.45, W - 2 * side - 12) : 1e4); return [(W - rw) / 2, rw]; };
-  function aim(e) { if (cop && cop.st !== 'leave') return; const r = cv.getBoundingClientRect(), [rl, rw] = road(); const u = (e.clientX - r.left - rl) / rw; tu = Math.max(wf / 2, Math.min(1 - wf / 2, Math.round(u / STEP) * STEP)); }
+  function aim(e) { if (cop && cop.st !== 'leave') return; handT = 1.6; const r = cv.getBoundingClientRect(), [rl, rw] = road(); const u = (e.clientX - r.left - rl) / rw; tu = Math.max(wf / 2, Math.min(1 - wf / 2, Math.round(u / STEP) * STEP)); }
   cv.onpointerdown = e => { aim(e); try { cv.setPointerCapture(e.pointerId); } catch (_) {} };
   cv.onpointermove = e => { if (e.buttons) aim(e); };
   const hold = (id, on, off) => { const b = $(id); b.onpointerdown = e => { if (e && e.preventDefault) e.preventDefault(); b.classList.add('on'); on(); }; b.onpointerup = b.onpointerleave = b.onpointercancel = () => { b.classList.remove('on'); off(); }; };
   const steer = d => { if (d === steerHold) return; steerHold = d; if (d) { step(d); steerT = 0.26; } };
   // the wheel works like the left and right keys: slide it a way (or press one side) to steer that way, slide back to go straight
+  // Self-driving. It holds a safe speed, stops for lights, trains and people, moves over for fire trucks and friends, and goes around things.
+  // It never goes looking for bells: steering by hand takes over for a moment, then it carries on.
+  let handT = 0, thinkT = 0, boxT = 0, aGo = false, aStop = false;
+  const can = canAuto(car), auto = () => can && T.auto !== false, ME = car.kind === 'semi' ? 'The truck' : 'The Tesla';
+  const showAuto = () => { $('dctl').classList.toggle('can', can); $('dauto').classList.toggle('lit', auto()); $('dauto').setAttribute('aria-pressed', auto()); };
+  function pilot(dt) {
+    const ease = BRK * brkM * 0.55, stops = lights.filter(L => !L.done).map(L => L.d - dist - Lz - 26);
+    if (EV && EV.kind !== 'fire' && EV.st !== 'done' && EV.d - dist - Lz < 640) stops.push(EV.d - dist - Lz - 40);
+    let max = MAXV * vM; stops.forEach(a => { if (a > -60) max = Math.min(max, a < 4 ? 0 : Math.sqrt(2 * ease * a)); });
+    handT -= dt; thinkT -= dt;
+    // what is in the way of lane position q, and how far off
+    const look = [];
+    for (const o of obs) { const z = o.d - dist; if (o.hit || z < -30 || z > 900) continue; const mv = o.t === 'ducks' || (o.t === 'enemy' && !o.shy), pad = o.t === 'puddle' ? 0.02 : 0.035, t = Math.max(0, z - Lz) / Math.max(60, v), go = mv ? Math.min(0.25, t * (o.a ? 0.2 : 0.12)) : 0; look.push([Math.min(o.u, o.u + o.dir * go), Math.max(o.u, o.u + o.dir * go), (o.dims[0] / 3 + wf) / 2 + pad, z - o.dims[1] * ROADU / 6 - Lz, 0]); }
+    for (const t of traffic) { const [twu, tL] = carLen(t.car), z = t.d - dist; if (t.hit || z + tL < 0 || z > 900) continue; look.push([t.u, t.u, (twu + wf) / 2 + 0.03, z - Lz, t.v]); }
+    const free = q => { let f = 900; for (const [a, b, w, z] of look) if (q > a - w && q < b + w) f = Math.min(f, z); return f; };
+    if (handT <= 0 && thinkT <= 0) {
+      thinkT = 0.09;
+      const pick = picks.some(p => !p.got && !p.gone && p.d - dist < 700), want = (fire && !fire.done) || pick ? 5 / 6 : null;
+      let best = tu, bs = -1e9;
+      for (let i = 0; i <= 18; i++) { const q = Math.max(wf / 2, Math.min(1 - wf / 2, i / 18)); let sc = Math.min(700, free(q)) - Math.abs(q - tu) * 160 - (want == null ? Math.abs(q - 0.5) * 30 : Math.abs(q - want) * 900);
+        const lo = Math.min(q, cu), hi = Math.max(q, cu); for (const [a, b, w, z] of look) if (!(cu > a - w && cu < b + w && z > 0) && z < Math.abs(q - cu) * v * 1.1 + 10 && b + w > lo && a - w < hi) sc -= 1500; // don't cut across something close by
+        if (sc > bs + 1) { bs = sc; best = q; } }
+      tu += Math.max(-0.075, Math.min(0.075, best - tu));
+    }
+    // follow slower cars, and slow down for anything it can't get around in time
+    for (const [a, b, w, z, tv] of look) if (cu > a - w && cu < b + w && z > -Lz * 0.4) { const room = z - 14; max = Math.min(max, Math.sqrt(tv * tv + 2 * ease * Math.max(0, room)) || 0, tv ? 1e4 : Math.max(room < 6 ? 0 : 45, Math.sqrt(2 * ease * Math.max(0, room)))); if (tv && room < 20) max = Math.min(max, tv * 0.92); }
+    // boxed in with no light or crossing ahead: after a moment, creep forward so it never sits there
+    const clear = !stops.some(q => q > -60 && q < 60); boxT = clear && v < 4 && max < 4 ? boxT + dt : v < 28 && boxT > 1.2 ? boxT : 0; if (boxT > 1.2) max = Math.max(max, 32);
+    aStop = v > max + 4 || max < 3; aGo = !aStop && v < max - 2;
+    const fast = MAXV * vM; if (aStop) v = Math.max(Math.min(max, fast), v - BRK * brkM * dt); else if (aGo) v = Math.min(max, v + ACC * dt);
+    if (braking) v = Math.max(0, v - BRK * brkM * dt);
+  }
+  $('dauto').onclick = () => { T.auto = T.auto === false; showAuto(); beep(T.auto ? 880 : 440, 0.12, 'triangle'); hint(T.auto ? '🤖 It drives itself!' : 'You are driving!'); say(T.auto ? `${ME} is driving itself.` : `You are driving now. ${goSay()} to go.`); ped('dgo', false); ped('dbrake', false); };
+  showAuto();
   const wheel = $('dwheel'); let wId = null, wX = 0, wMoved = false, wTap = 0;
   const wEnd = () => { clearTimeout(wTap); wTap = 0; wId = null; steer(0); };
   wheel.onpointerdown = e => {
@@ -2134,7 +2214,7 @@ function runSeg(edge) {
   hold('dbrake', () => { braking = true; }, () => { braking = false; });
   hold('dgo', () => { gas = true; }, () => { gas = false; });
   hold('dhorn', honk, () => {});
-  const kLR = e => /^(ArrowLeft|a|A)$/.test(e.key) ? -1 : /^(ArrowRight|d|D)$/.test(e.key) ? 1 : 0, kStop = e => /^(ArrowDown|s|S| )$/.test(e.key), kGo = e => /^(ArrowUp|w|W)$/.test(e.key);
+  const kLR = e => /^(ArrowLeft|a|A)$/.test(e.key) ? -1 : /^(ArrowRight|d|D)$/.test(e.key) ? 1 : 0, kStop = e => /^(ArrowDown|s|S)$/.test(e.key), kGo = e => /^(ArrowUp|w|W)$/.test(e.key);
   const ped = (id, on) => $(id).classList.toggle('on', on);
   const kd = e => {
     if (paused) return;
@@ -2143,11 +2223,11 @@ function runSeg(edge) {
     if (lr) { e.preventDefault(); if (!e.repeat) { step(lr); steerHold = lr; steerT = 0.26; } }
     else if (kStop(e)) { e.preventDefault(); braking = true; ped('dbrake', true); }
     else if (kGo(e)) { e.preventDefault(); gas = true; ped('dgo', true); }
-    else if (/^[hH]$/.test(e.key)) { e.preventDefault(); if (!e.repeat) honk(); }
+    else if (/^[hH ]$/.test(e.key)) { e.preventDefault(); if (!e.repeat) honk(); }
   };
   const ku = e => { if (kStop(e)) { braking = false; ped('dbrake', false); } else if (kGo(e)) { gas = false; ped('dgo', false); } else if (kLR(e) === steerHold) steerHold = 0; };
   window.addEventListener('keydown', kd); window.addEventListener('keyup', ku);
-  let tipT = T.legs === 1 ? 7 : 0;
+  let tipT = T.legs === 1 ? 7 : auto() ? 4 : 0;
   let bits = []; // loose bricks that fly off the brick car when it bumps
   function bump(t) { T.bumps++;
     if (car.kind === 'brick') for (let i = 0; i < 9; i++) bits.push({ x: 0, y: 0, vx: (Math.random() - 0.5) * 420, vy: -180 - Math.random() * 260, r: Math.random() * 6, t: 1.1, c: rnd([car.color, '#fdd835', '#1e88e5', '#607d8b']) });
@@ -2162,11 +2242,12 @@ function runSeg(edge) {
     if (!paused) {
       const held = cop && (cop.st === 'stop' || cop.st === 'talk');
       if (held) v = Math.max(0, v - 650 * dt);
+      else if (auto()) { pilot(dt); ped('dgo', aGo); ped('dbrake', aStop && v < MAXV * 0.9 || braking); }
       else if (braking) v = Math.max(0, v - BRK * brkM * dt);
       else if (gas) v = Math.min(MAXV * vM, v + ACC * dt);
       else { const roll = tier() ? 0 : MAXV * vM * 0.45; v = v > roll ? Math.max(roll, v - 75 * dt) : Math.min(roll, v + ACC * dt); } // foot off: roll to a stop (the youngest drivers keep rolling slowly)
       // parked with a clear road: remind them about Go
-      if (v < 3 && !gas && !braking && !cop && !evOn() && !lights.some(L => L.st === 'yellow' || L.st === 'red')) idleT += dt; else idleT = 0;
+      if (v < 3 && !auto() && !gas && !braking && !cop && !evOn() && !lights.some(L => L.st === 'yellow' || L.st === 'red')) idleT += dt; else idleT = 0;
       $('dgo').classList.toggle('nudge', idleT > 1.5);
       if (idleT > 3.5 && now - goSaid > 9000) { goSaid = now; hint(KEYS() ? '↑ Go!' : 'Press Go!'); say(goSay() + ' to drive.'); }
       dist += v * dt; honkT -= dt;
@@ -2174,9 +2255,9 @@ function runSeg(edge) {
         const ahead = EV.d - dist - Lz, busy = lights.some(L => L.st === 'yellow' || L.st === 'red');
         if (EV.st === 'wait' && ahead < 620 && !cop && !busy) {
           EV.st = 'go'; EV.t = 0;
-          if (EV.kind === 'walk') { hint('🚸 Stop for them!'); say(`Someone is crossing the road! ${stopSay()} and wait.`); }
-          else if (EV.kind === 'train') { hint('🚂 Train coming!'); say(`Ding ding ding! A train is coming. ${stopSay()} and wait.`); }
-          else { fire = { z: -700, u: 0.5 }; hint('🚒 Move right!'); say('A fire truck is coming! Move over to the right lane to let it pass.'); }
+          if (EV.kind === 'walk') { hint('🚸 Stop for them!'); say(auto() ? `Someone is crossing the road! ${ME} sees them and waits.` : `Someone is crossing the road! ${stopSay()} and wait.`); }
+          else if (EV.kind === 'train') { hint('🚂 Train coming!'); say(auto() ? `Ding ding ding! A train is coming. ${ME} stops by itself.` : `Ding ding ding! A train is coming. ${stopSay()} and wait.`); }
+          else { fire = { z: -700, u: 0.5 }; hint('🚒 Move right!'); say(auto() ? `A fire truck is coming! ${ME} moves over to let it pass.` : 'A fire truck is coming! Move over to the right lane to let it pass.'); }
         }
         if (evOn()) {
           EV.t += dt;
@@ -2200,7 +2281,7 @@ function runSeg(edge) {
         if (fire.z > 2600) { fire = null; EV.st = 'done'; }
       }
       for (const b of bells) if (!b.got && Math.abs(b.d - dist - Lz / 2) < Lz / 2 + 14 && Math.abs(b.u - cu) < wf / 2 + 0.07) {
-        b.got = true; T.bells++; seatsHud(); beep(1568, 0.16, 'triangle'); beep(2093, 0.22, 'sine');
+        b.got = true; T.bells++; F.bells = purse() + 1; seatsHud(); beep(1568, 0.16, 'triangle'); beep(2093, 0.22, 'sine');
       }
       for (const b of goods) if (!b.got && Math.abs(b.d - dist - Lz / 2) < Lz / 2 + 14 && Math.abs(b.u - cu) < wf / 2 + 0.1) { b.got = true; T.stars++; seatsHud(); tune([1047, 1319]); hint(`⭐ ${b.a.n}!`); say(`You got the ${b.a.n}!`); }
       if (!land.seen && land.d - dist < 620 && land.d > dist && !cop && !evOn() && !fire && !lights.some(L => L.st === 'yellow' || L.st === 'red')) { const w = isNew; const t = see(); hint((w ? '📮 ' : '') + place.n + '!'); say(t); }
@@ -2228,7 +2309,7 @@ function runSeg(edge) {
         if (L.done) continue;
         const ahead = L.d - dist - frontU;
         if (L.st === 'green' && ahead < DF.yellow) { L.st = 'yellow'; L.t = 0.9; beep(880, 0.08); }
-        else if (L.st === 'yellow') { L.t -= dt; if (L.t <= 0) { L.st = 'red'; hint('🛑 Red light!'); say(`Red light! ${stopSay()}.`); } }
+        else if (L.st === 'yellow') { L.t -= dt; if (L.t <= 0) { L.st = 'red'; hint('🛑 Red light!'); say(auto() ? `Red light! ${ME} stops by itself.` : `Red light! ${stopSay()}.`); } }
         else if (L.st === 'red') {
           if (ahead < -4) {
             L.st = 'green'; L.done = true; T.tickets++; seatsHud();
@@ -2268,7 +2349,7 @@ function runSeg(edge) {
         const queue = v < t.v && t.d < dist && dist - nose < 45 && Math.abs(t.u - cu) < (twu + wf) / 2; // never run into the back of a slow or parked player
         if (!held2 && !queue) t.d += t.v * dt;
         const tz = t.d - dist;
-        if (t.car.robo && !t.seen && tz > 0 && tz < 1600) { t.seen = true; if (!roboSaid) { roboSaid = true; hint('A self-driving truck!'); say(`Look! A truck that drives itself. Give it lots of space.`); } }
+        if (t.car.robo && !t.seen && tz > 0 && tz < 1600) { t.seen = true; if (!roboSaid) { roboSaid = true; hint('A Kodiak truck!'); say(`Look! A Kodiak truck. It drives itself! Give it lots of space.`); } }
         if (Math.abs(t.u - cu) < (twu + wf) / 2 * 0.94 && tz < Lz && tz + tL > 0) { t.hit = true; bump('Bump! Give other cars space.'); }
       }
       if (cop) {
@@ -2423,7 +2504,7 @@ function runSeg(edge) {
     }
     items.push({ z: 0, me: true, f: () => {
       const sh = shake > 0 ? Math.sin(now / 25) * 6 : 0;
-      drawCar3D(x, P3, (px - rl + sh) / rw, 0, car, { img: cimg, lit: braking && v > 1 });
+      drawCar3D(x, P3, (px - rl + sh) / rw, 0, car, { img: cimg, lit: (braking || (auto() && aStop)) && v > 1 });
     } });
     items.sort((a, b) => b.z - a.z || (a.me ? 1 : -1));
     items.forEach(it => it.f());
@@ -2449,13 +2530,13 @@ function runSeg(edge) {
       const a = Math.PI + Math.min(80, mph) / 80 * Math.PI; x.strokeStyle = '#ff5a3c'; x.lineWidth = 4; x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + Math.cos(a) * R * 0.86, cy + Math.sin(a) * R * 0.86); x.stroke();
       x.fillStyle = '#fff'; x.font = `800 ${Math.round(R * 0.42)}px Fredoka, Arial, sans-serif`; x.fillText(mph, cx, cy - R * 0.32); x.font = `600 ${Math.round(R * 0.18)}px Arial, sans-serif`; x.fillText('mph', cx, cy - R * 0.08); }
     x.textBaseline = 'middle';
-    if (tipT > 0) { const tip = KEYS() ? '↑ go     ↓ stop     ← → steer     H honk' : 'Hold Go. Slide the wheel to steer.', fs = Math.max(15, Math.min(24, W * 0.04)), ty = Math.max(H * 0.25, H * 0.16 + Math.max(24, laneW * 0.34) * 0.6 + fs + 6); x.globalAlpha = Math.min(1, tipT); x.font = `600 ${fs}px Fredoka, sans-serif`; const tw = x.measureText(tip).width; x.fillStyle = 'rgba(20,28,36,.72)'; rr(x, W / 2 - tw / 2 - 16, ty - fs, tw + 32, fs * 2, fs); x.fill(); x.fillStyle = '#fff'; x.fillText(tip, W / 2, ty); x.globalAlpha = 1; }
+    if (tipT > 0) { const tip = KEYS() ? (auto() ? '🤖 It drives itself! ← → grab bells     Space honk' : '↑ go     ↓ stop     ← → steer     Space honk') : auto() ? '🤖 It drives itself! Steer to grab bells.' : 'Hold Go. Slide the wheel to steer.', fs = Math.max(15, Math.min(24, W * 0.04)), ty = Math.max(H * 0.25, H * 0.16 + Math.max(24, laneW * 0.34) * 0.6 + fs + 6); x.globalAlpha = Math.min(1, tipT); x.font = `600 ${fs}px Fredoka, sans-serif`; const tw = x.measureText(tip).width; x.fillStyle = 'rgba(20,28,36,.72)'; rr(x, W / 2 - tw / 2 - 16, ty - fs, tw + 32, fs * 2, fs); x.fill(); x.fillStyle = '#fff'; x.fillText(tip, W / 2, ty); x.globalAlpha = 1; }
     if (msgT > 0) { x.globalAlpha = Math.min(1, msgT); x.font = `700 ${Math.max(24, laneW * 0.34)}px Fredoka, sans-serif`; x.fillStyle = '#fff'; x.strokeStyle = 'rgba(0,0,0,.45)'; x.lineWidth = 6; x.strokeText(msg, W / 2, H * 0.16); x.fillText(msg, W / 2, H * 0.16); x.globalAlpha = 1; }
   }
   // losing the window mid-press must not leave a button stuck down
   const letGo = () => { braking = gas = false; wEnd(); ped('dbrake', false); ped('dgo', false); };
   window.addEventListener('blur', letGo);
-  function cleanup() { running = false; window.removeEventListener('blur', letGo); ro.disconnect(); window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); $('dhorn').onpointerdown = wheel.onpointerdown = null; letGo(); $('dgo').classList.remove('nudge'); }
+  function cleanup() { running = false; window.removeEventListener('blur', letGo); ro.disconnect(); window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); $('dhorn').onpointerdown = wheel.onpointerdown = null; letGo(); $('dgo').classList.remove('nudge'); $('dauto').onclick = null; save(); }
   function arrive() {
     cleanup(); segStop = () => {};
     if (!land.seen) T.late = see();
@@ -2466,7 +2547,7 @@ function runSeg(edge) {
   segStop = cleanup;
   const wsay = tunnel ? 'Into the tunnel! We are driving under the water.' : tod === 2 && wx === 'clear' ? 'It is night time. Your headlights are on!' : wx === 'clear' && tod === 1 ? 'The sun is going down. What a pretty sky!' : WXSAY[wx];
   requestAnimationFrame(t => { last = t; frame(t); });
-  say((T.legs === 1 ? goSay() + (KEYS() ? ' to drive, and press left or right to steer. ' : ' to drive, and slide the wheel to steer. ') : '') + (rider ? `${RNM(rider)} is waiting on this road! ${wsay}` : wsay));
+  say(auto() ? `${T.legs === 1 ? `${ME} drives itself! You can honk, and steer to grab bells. ` : ''}${rider ? `${RNM(rider)} is waiting on this road! ` : ''}${wsay}` : (T.legs === 1 ? goSay() + (KEYS() ? ' to drive, and press left or right to steer. ' : ' to drive, and slide the wheel to steer. ') : '') + (rider ? `${RNM(rider)} is waiting on this road! ${wsay}` : wsay));
 }
 function startDrive() { show('drive', 'Road Trip'); driveOn = false; $('dmap').classList.remove('on'); $('dcv').getContext('2d').clearRect(0, 0, 9999, 9999); askTrip(); }
 
@@ -2893,10 +2974,10 @@ const boot = d => { useR(d && d.R ? d.R : load()); openWho(); };
 if (HOT && HOT.ready) HOT.ready(boot); else boot((HOT && HOT.data) || {});
 })();
 </script>
-<script src="games.js?v=6168bbc6eb" defer></script>
+<script src="games.js?v=9e69d78da0" defer></script>
 <script>
 (function () { // a newer version is out: load it, but never in the middle of a game
-  var V = '6168bbc6eb', busy = false;
+  var V = '9e69d78da0', busy = false;
   function look() {
     var s = document.querySelector('.screen.on'); if (busy || document.hidden || (s && s.id !== 'home' && s.id !== 'who')) return; busy = true;
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
