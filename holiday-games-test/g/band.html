@@ -125,8 +125,23 @@ button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparen
 #bar button{border:0;border-radius:14px;height:clamp(48px,9.5vmin,62px);min-width:clamp(48px,9.5vmin,62px);font-size:clamp(20px,4.5vmin,28px);background:rgba(255,255,255,.16);padding:0 12px;font-weight:bold}
 #play{background:#2fbf4a !important;min-width:120px !important}
 #play.on{background:#ff6b3d !important}
-#songs{display:flex;gap:6px}
-#songs button{font-size:clamp(22px,5vmin,30px) !important}
+#songsBtn{background:#d6409f !important}
+#popBtn.on{background:#8b5cf6 !important}
+#parts{display:flex;gap:6px;justify-content:center;padding:0 0 5px}
+#parts button{border:0;border-radius:12px;min-width:44px;height:38px;padding:0 12px;font-size:17px;font-weight:bold;background:rgba(255,255,255,.14)}
+#parts button.on{background:#ffd23d;color:#3a2a00}
+#parts button.all{background:rgba(255,255,255,.14)}
+#parts button.all.on{background:#2fbf4a;color:#fff}
+#pick{position:fixed;inset:0;z-index:20;background:rgba(20,14,50,.82);display:none;align-items:center;justify-content:center;padding:10px}
+#pick.on{display:flex}
+#pickBox{background:#3a2f78;border-radius:22px;padding:12px 14px 16px;width:min(720px,100%);max-height:100%;overflow:auto;-webkit-overflow-scrolling:touch}
+#pickBox .hd{display:flex;align-items:center;justify-content:space-between;font-size:20px;font-weight:bold}
+#pickBox h3{margin:8px 2px 6px;font-size:16px;opacity:.9}
+#pickBox .row{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px}
+#pickBox .row button{border:0;border-radius:16px;padding:9px 8px;min-height:54px;font-size:16px;font-weight:bold;background:rgba(255,255,255,.15);display:flex;align-items:center;gap:8px;text-align:left}
+#pickBox .row button span{font-size:26px;flex:none}
+#pickBox .row button.k{background:linear-gradient(120deg,#d6409f,#7c4dff)}
+#echoBar #echoPick{background:#d6409f}
 /* ---- copy the song ---- */
 #echoTop{text-align:center;padding:4px 0}
 #bird{font-size:clamp(48px,13vmin,96px);display:inline-block;transition:transform .15s}
@@ -152,22 +167,26 @@ button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparen
   </div>
 
   <div class="screen on" id="sMake">
+    <div id="parts"></div>
     <div id="gridWrap"><div id="grid"></div></div>
     <div id="bar">
       <button id="play">▶ Play</button>
       <button id="speed" aria-label="Speed">🐢</button>
       <button id="dice" aria-label="Surprise song">🎲</button>
       <button id="clear" aria-label="Clear">🗑️</button>
-      <div id="songs"></div>
+      <button id="popBtn" aria-label="Pop band on or off">🎹 Pop</button>
+      <button id="songsBtn">🎵 Songs</button>
     </div>
   </div>
 
   <div class="screen" id="sEcho">
     <div id="echoTop"><span id="bird">🐦</span><div id="echoMsg">Melody sings, then you copy her!</div><div id="dots"></div></div>
     <div id="bells"></div>
-    <div id="echoBar"><button id="echoGo">▶ Start</button><button id="echoAgain" class="alt">👂 Hear it again</button></div>
+    <div id="echoBar"><button id="echoGo">▶ Start</button><button id="echoAgain" class="alt">👂 Hear it again</button><button id="echoPick">🎵 Pick a song</button></div>
     <div id="best"></div>
   </div>
+
+  <div id="pick"><div id="pickBox"></div></div>
 </div>
 <script>
 (() => {
@@ -178,11 +197,12 @@ const store = () => { try { localStorage.setItem(KEY, JSON.stringify(SAVE)); } c
 function prStars(n) { try { n = Math.round(n); if (!(n > 0)) return; var k = 'playroomStars', s = JSON.parse(localStorage.getItem(k) || '{}'); if (!s.now || !s.now.length) return; s.jar = s.jar || {}; s.now.forEach(function (w) { s.jar[w] = (s.jar[w] || 0) + n; }); localStorage.setItem(k, JSON.stringify(s)); } catch (e) {} }
 
 // ---------- audio ----------
-let muted = !!SAVE.muted, AC = null, master = null;
+let muted = !!SAVE.muted, AC = null, master = null, echoBus = null, noise = null;
 const muteBtn = document.getElementById('muteBtn');
 const showMute = () => muteBtn.textContent = muted ? '🔇' : '🔊'; showMute();
 muteBtn.onclick = () => { muted = !muted; SAVE.muted = muted; store(); showMute(); if (muted && window.speechSynthesis) speechSynthesis.cancel(); };
-function ac() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = .5; master.connect(AC.destination); } catch (e) {} } if (AC && AC.state === 'suspended') AC.resume(); return AC; }
+function ac() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = .5; const cp = AC.createDynamicsCompressor(); cp.threshold.value = -14; cp.ratio.value = 6; master.connect(cp); cp.connect(AC.destination);
+  echoBus = AC.createDelay(1); echoBus.delayTime.value = .25; const fb = AC.createGain(), wet = AC.createGain(); fb.gain.value = .28; wet.gain.value = .3; echoBus.connect(fb); fb.connect(echoBus); echoBus.connect(wet); wet.connect(master); } catch (e) {} } if (AC && AC.state === 'suspended') AC.resume(); return AC; }
 // 5 notes of a pentatonic scale: any mix of them sounds nice together
 const NOTES = [880, 784, 659.25, 587.33, 523.25];   // A5 G5 E5 D5 C5 (top row = highest)
 function tone(f, when, kind) {
@@ -206,23 +226,59 @@ function clap(when) {
   const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); f.type = 'highpass'; f.frequency.value = 1200; g.gain.value = .5;
   s.buffer = buf; s.connect(f); f.connect(g); g.connect(master); s.start(t);
 }
+// ---- the pop band: a bright synth for the tune, plus bass, chords and hi-hats that play along by themselves ----
+function synth(f, t, len, vol, type, cut, spread, wet) {
+  const a = ac(); if (!a) return;
+  const g = a.createGain(), lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 1;
+  lp.frequency.setValueAtTime(cut, t); lp.frequency.exponentialRampToValueAtTime(Math.max(200, cut * .35), t + len);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .008); g.gain.setValueAtTime(vol, t + len * .35); g.gain.exponentialRampToValueAtTime(.001, t + len);
+  (spread ? [-spread, spread] : [0]).forEach(c => { const o = a.createOscillator(); o.type = type; o.frequency.value = f; o.detune.value = c; o.connect(lp); o.start(t); o.stop(t + len + .02); });
+  lp.connect(g); g.connect(master); if (wet) g.connect(echoBus);
+}
+function lead(f, when) { if (muted) return; const a = ac(); if (!a) return; const t = when || a.currentTime; synth(f, t, .34, .15, 'sawtooth', 5200, 9, true); synth(f / 2, t, .28, .1, 'square', 2200, 0, false); }
+function hat(t, open) {
+  const a = ac(); if (!a) return;
+  if (!noise) { noise = a.createBuffer(1, Math.floor(a.sampleRate * .2), a.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), len = open ? .12 : .04; f.type = 'highpass'; f.frequency.value = 7500; s.buffer = noise;
+  g.gain.setValueAtTime(open ? .13 : .08, t); g.gain.exponentialRampToValueAtTime(.001, t + len); s.connect(f); f.connect(g); g.connect(master); s.start(t); s.stop(t + len + .01);
+}
+// chords that all fit the five notes: bass note and three chord notes
+const CH = { C: [65.41, 261.63, 329.63, 392], F: [87.31, 261.63, 349.23, 440], G: [98, 246.94, 293.66, 392], Am: [110, 261.63, 329.63, 440] };
+const GROOVES = {   // one letter per step: B = bass, b = bass an octave up; x = chord
+  bright: { bass: 'B--B--B-b--B--b-', chord: '--x---x---x---x-' },
+  bounce: { bass: 'B---b---B---b-B-', chord: '--x--x----x--x--' },
+  night: { bass: 'B-B---B-B-b---B-', chord: 'x-----x-----x---' },
+};
+function backing(x, t) {
+  if (muted) return; const c = CH[pop.chords[Math.floor(x / 16) % pop.chords.length]], gr = GROOVES[pop.groove], s = x % 16, b = gr.bass[s];
+  if (b !== '-') synth(c[0] * (b === 'b' ? 2 : 1), t, .2, .34, 'sawtooth', 700, 0, false);
+  if (gr.chord[s] === 'x') [1, 2, 3].forEach(i => synth(c[i], t, .2, .05, 'sawtooth', 2600, 7, false));
+  if (s % 2 === 0) hat(t, s % 4 === 2);
+}
 let voice = null;
 function pickVoice() { if (!window.speechSynthesis) return; const vs = speechSynthesis.getVoices(); voice = vs.find(v => /en[-_]US/i.test(v.lang) && /female|samantha|google us/i.test(v.name)) || vs.find(v => /^en/i.test(v.lang)) || null; }
 if (window.speechSynthesis) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
 function say(t) { if (muted || !window.speechSynthesis) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); if (voice) u.voice = voice; u.pitch = 1.2; speechSynthesis.speak(u); } catch (e) {} }
 
 // ---------- the band: one row each ----------
+let pop = null;   // the pop band for this song: { chords, groove, sp } or null
+const note = (i, w) => pop ? lead(NOTES[i], w) : tone(NOTES[i], w);
 const ROWS = [
-  { name: 'Melody', pic: '🐦', col: '#ff5c8a', play: (w) => tone(NOTES[0], w) },
-  { name: 'Axolotl', img: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAADpklEQVR4nO2av08bMRTHv1RdOnVAijpCK1Vii1CG/g1JBwbUgQFVGVCHKFMGxswVU5QBdUAoQxUhhixB/RMYEMqGVKnAiBAMnRjdAd7F8dk+352fa8F9ppPv/ON9897zswGoqKioqKioqHihLIWYpFlriCL9Tm7P2NfHOgEZPh0MC/VvdTsAeIVgGbis4SqcQjgPaHJjeVELhn98Zx/w943r1Ak6IVzWZSPzI5rgeONb6t3mZD+ZqFlrCCfDVQoKIc9rWhuQLcRr20sa/E39/UL7w+wy9Z0vd3dhOhii1e0I1Th5ndP6dzzMLrE52U99J2N8kWU8/fpG4xlCQIU8QfYC3XplT1WxegANIOPqWmTg2s5W0nTx42fWdIX6nNyeLW1O9h9DFelwsGH1ANNk8jc211/b2cLF3z+Pz28/AMg2KG8fOR+4rlvG6AEug7pChnD3UXHZCbQfqAbLWZZCALDv87Ibq5h+0SJ9gPn2CJjXCugFSTWo24otCWZlfp1BLiGQt0+r24EtCRK6ZPjKOrJHNj59DtInL2whQITYBbyGgA5ZkFTlFwFqZUjtLknQuAuUzfwx4CKGtRAy1NiCBmx1O2G8YHYO1Ne1r+RqEDCfWUxkVoJqVqVKi4QwLhgwLhp4XDiJJz9rx8kYM6sUtmHcBZ7Ky9QANAFNKCeghPq61Xhf0NxFzwFAhgckNfZE71pleDrRJc9aSERLCMioez6QnQi9XIj8jx1BjX3dulzG8XbFFFIE9QBUBq93bL7vAlU47garS1HfA8q82GtxmTIV5bP4w0jeX99ngnOB7ThcdFeYDoZBzyFsSVD7N4IcN8GhPCHzLBCEEkKVxbvChVzfIEAIL4jDAwL+4irB7gRjhVWAq/4hrvqHqeeYYBPgqn+I1e6X5FlujwleDxgccQ7vBe8CPN0VYrX/Vfve1K4Sqg5g9QDVWFfjiRAVIYsA5AXA3Og8xre6HYzaPYzaPXYRojwMTQdD3M+uk7btgz22cGC9EFExiSHfLI/aPSzXVwAgiAgspfCo3Vtoo8W7uDP1DSVC0FJYXbxJLLltub6yIIJvgoSA6VczCQAA01/HyRmB0wuC3byY0IWF6gHAXATOhBgNzVpD3O2ORbPWEOL8WojxqRDjU3G3O07afc0V9Wlw1O7h/uiUdY4oBTi5PVuiXADM3Z/CwWeBFKUAwKII2wd7+f8H2ZHok4lupwD8JcNoPYBQw8E30XsAoYv5Z78dVlTw8w/xqFm9BauQpwAAAABJRU5ErkJggg==', col: '#ff9a3d', play: (w) => tone(NOTES[1], w) },
-  { name: 'Mia', img: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAADwElEQVR4nO1aP2sbMRR/DkF08HRc3COUDsaTMSXcFDKGUDpmygfoZ8iQKUPmzP0Q+QQZQoYOoZMJxWQKHkIwF9t4MqWYgjo076pT7s76895dTPwDg056J+n99JOepDPAG0ej6gbDIJLLbKazpLJ+VdKQ6rQQYqn9YrFI09xksFaOjps4XQQkg4uIDY5KP+8fyjCIpBAChBDQ68aZcptnIQTEO7sQBpE0mT62IGcVHe91Yxjc9dN8qufFYkGqBlIFoPOcEEIYLaSmICNAd35w189ImfKZkgSWNWCVQEJAkfRXQQVvXgEkqylHeDJFlbvGUoRBJOWfX5lfXh5VfhhEcjv6WBvxGdg4X1Rua495vn0nnQKT8RAAALZa7TSNzwg9fzIeOtkjhBAwSh6c/dh0fVGH3jFT2L6jkuXSng7vKKDKcDIeZkbMBL726snRBV4EhEEkD1qnS+2QGFNnbewPWqdeUciZgDLnTaaDKmVbex0+JLBthMqcynPG1p4KzougEAKuxmdQNgWKnCpyxtYecTU+c750cQ4fuAlRF6HB7Q28345cqzTG0yiB3s5e+qw6bxsSvacA3vrUgeksafi27TQF8rag01nS6O3sySIVuMTsPOnj6FOdAUgWQZ+dGDVszwfWBJQ18KwCeBolL8qKFrJvzSb8aH8wss8bfV/yvRWgd6CMBB2q43kkqLCRvo0KrAkYJQ8N/BXZFJFgsxNUscz52g5DBiTIwe0NAEC6MC47yKjOI4GmI+9CBPvihVtUJALgPxlbrXYq/d3hI0zGw4xqMNZz3vpUQsCX5j5czq/TPJUMdBLz1A0OOh4GkeQigew+wAQXzWPoxN2MkwjMQ5v4+9dc8qjBSgA6oOOieQwAAJ24C/f9uxdphPoulwpW4lo8j0QqsBFQNPq+dZJWCCuiAAA+FbAQgKPf+eB/aanXQa0CVgXcP/rd4lzOrzN1cKiAnAAcITV0UYSxy/l1Wg+lCkjDShhEUv+Q4RPHp7OkoX90wXqpQiIZAbrzCNzzY+y3wdH8HADyD1FUJFQSBU42D9N0//e9VVp9lwOvOgy6qMYWZARMZ0lDP+JutdpwsnkI8bsOAPwbWZd0Xr1UawDpWeCZBJZv9ioJlGcCtuNwGESSYvQRR/NzlnuBV70GVAEWBXD+Z4haBWsFVNmYrgx1NMvKOPHmFbAmoO4O1I01AXV3oG6sCai7A3WjVgLKdoxV/QO9sk9jYRDJTxsv/wPwMwAJAFBUxr0hWk+BujtQN2o9CwBkP4EXla2xBh/+AgQH917xEL7sAAAAAElFTkSuQmCC', col: '#ffd23d', play: (w) => tone(NOTES[2], w) },
-  { name: 'Icy Hot', img: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAD+0lEQVR4nO2bvUsjQRTAn8dhZSUWQZYr9sBiCSJikSJFqhQSUgROLCz9A64MQSxEFkurqyzlOO46CccRrrgixRUiImERkS3CInLIckUqm70izmR29nNmZ2b3zP6q/Zi8mffmvTdvxhWgRA2apnuapnt5j4PmrUzhpMI3e4uwfv4sszsupBgAKX6ztyhDvFAWZAkOMwLyAMexQ/tlCZEoGaxICwE0wPVzNm+wO7XY9+PhLTT+/M04uhlScwBA0BBJjIe3cgdE8UZVR45jL4hyW5EoH5Cm6Z7j2Auil0Re40oPgTiWlpaEyJlMJty/VRYCCBmzn4VcPYBkqzsrki5PwleMNG1YKYQBtrrPsLG5MnvQfQoomKYND8pDAMCfsJBitXd1/H5jc8U322naoL0GHV5RzxG5GEAGnUYNOo1pEUUrjZ6HIS0ESIuzLFGn2w/w8ftqpjZnJ4f4er97FCtL6maIhyTl07Sx7+9T9yfcAEh5ctZpg/QODsE8jp8ZVShZBXoHh757UvnLk0WA7hMADPGz6yt/hk/Txif/7HPqsQkvhaM8gM4DmqZ7ZCWYpQ6gK8Eo7wvLRVL2ArTLh3VMGyALk8mEey8gZRks4q4vCukHInEMfg5gPHYy97W7s8P921dTCPGS616g3/+RZ/cAkMOBCKIoByKFS1aapntk3WAeH0lNqr4cUKSDClXMfRIMVGcA6eIpT28RGRJcq4Cm6V6r1RY1Bmb6/YtAac0LFvLpxvPM7fcAEG9hTdM9w6gCAMDj4wNUKrOtqcp7yxoJ8YSABxi9IYBZ57awZY18967rMt8jA6sgUyFUqaz6ZqVSWQXXdeHLiL803a1+jZVPe0VWQg2Q1Qt+j6f79uurJ3ySm/ZaNXgZ/LCmvO9CgA3w7e5l5hkR6Y5p5IvuL7IQMnrDuagM574SlLIdPt1+wNe/gO1aNb7Dw7AcYJn1wCGjzHUa1RFJfUgrhHydmPW414EB0SAlaKWilLSsEdid2vQ7IGukpCAKGIBUmtXC5CkvOqq2rBHcDaaZe605VZy8p5XM9Rshy6yDYVSVlqJ54/MAw6iCrutg23Zo42az7YW5OiLsUxXDqOKZR4al78m2jZQ5QBTYAC/ujtf9lwHgcrjZbPtqgriYT3pO3rPIkUHiMkhnfcOo4kG3Wm3sLXGekQSrHFErAECCAciBkUR96JTFCCxypJ0IoTBAMx6m/GBwEdv58vIyvnZdN3GwUeU2qxxeAh5A5wKAWUwmKf8/EhoCIdYWdgZXNFJthl6r8gDlbrA0QGmAvAeQN1zJjfWoTMT/CMXJyQL3iRBZqCBc1w08p//wIUsOL3MfAtweEDUjrDMlSk5JSUkJD/8AXgwZBzAxwvAAAAAASUVORK5CYII=', col: '#3dd68c', play: (w) => tone(NOTES[3], w) },
-  { name: 'Gray Tank', img: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAC3UlEQVR4nO2Zv2rjMBjAvxz3AH0CDzlIPeXWUvwIpYQbQulUSudOxni6oVMImW4upVOHDkcIeYQQusaTG0gGDZ37Br4hyKfIki1LiuTG+k2W9Sn59En6/sgADofD4XA4ZPkIguwjCDLbesjyzbYCR0G313c74KviDGBbAds4A9hWwDbOALYVsE3rDdCpO8BU0rNdJ7V1k+G7zKDHp+faY+5ub/bG0m2WrCysReIZtLYBtuukc3d7k4VRLCQ/GY8AAADLp2m618aTFf09UcIozv9rPpty5ZR9AP6TsmeAnSGwMVhtW0gdge066UzGI+FdsHlfwY/Tn8LvAcz5GikDYNI0Bd/3S59lkfEzmDo+RMkAovBWmfceoHiEDoW0AXZedVC5TXnHRLfTk0XaAPfh72w+m4Lvx9ztP/z8hNeTk0pnF0ZxLotp/A4A+O8MLy4HzH5yQpv3FVMGHwNSFqA8dOlE2gB/Jg95YkE6PJbzC6OYe955R0ElE6wTQZSdoGhIbMqZpxGyctMvPendcpBUuKkryHKwdY7PUe6AOhhxNLrRWSorOUGVdFUW1VKZRrkW+OpoqQVoR0Q6zEP06UTbneB0uYLh+K+xPl1oM8DLYmO0TxfayuHX6JfRPl0ohUEbydFkPNIaBlv/XaD1BqjcSk1Ng3UdA64TxBMfXl3D23KRvz87D5rSzgDUDcEc3O31M8/zVH7XGAghvcVQ2eQRQvlzE2RIWVkjFI4AveVJZci7P3xnh5UzKcPSefSQMPuq2IsC3V4/oyePubgcgO/7sLsJ9oF1EWpShuRtuZB21pWZIEIoV4hk1x7kq2NKRrdvEk6FcXX2+PSc1+T0ypiU0UXBAHTYwZCfs+lP3TZkaJ0ReuH2l1HIBOnJe54H89m0oECapvmWNCnDgue3RBAKg02PAiphsPV5QOszQWY1uF0nHYQQIITg7DzY62tKG+t3kFqA5NirQYfD4XC0mX+CEyVoWHZuvwAAAABJRU5ErkJggg==', col: '#3d9cff', play: (w) => tone(NOTES[4], w) },
+  { name: 'Melody', pic: '🐦', col: '#ff5c8a', play: (w) => note(0, w) },
+  { name: 'Axolotl', img: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAADpklEQVR4nO2av08bMRTHv1RdOnVAijpCK1Vii1CG/g1JBwbUgQFVGVCHKFMGxswVU5QBdUAoQxUhhixB/RMYEMqGVKnAiBAMnRjdAd7F8dk+352fa8F9ppPv/ON9897zswGoqKioqKioqHihLIWYpFlriCL9Tm7P2NfHOgEZPh0MC/VvdTsAeIVgGbis4SqcQjgPaHJjeVELhn98Zx/w943r1Ak6IVzWZSPzI5rgeONb6t3mZD+ZqFlrCCfDVQoKIc9rWhuQLcRr20sa/E39/UL7w+wy9Z0vd3dhOhii1e0I1Th5ndP6dzzMLrE52U99J2N8kWU8/fpG4xlCQIU8QfYC3XplT1WxegANIOPqWmTg2s5W0nTx42fWdIX6nNyeLW1O9h9DFelwsGH1ANNk8jc211/b2cLF3z+Pz28/AMg2KG8fOR+4rlvG6AEug7pChnD3UXHZCbQfqAbLWZZCALDv87Ibq5h+0SJ9gPn2CJjXCugFSTWo24otCWZlfp1BLiGQt0+r24EtCRK6ZPjKOrJHNj59DtInL2whQITYBbyGgA5ZkFTlFwFqZUjtLknQuAuUzfwx4CKGtRAy1NiCBmx1O2G8YHYO1Ne1r+RqEDCfWUxkVoJqVqVKi4QwLhgwLhp4XDiJJz9rx8kYM6sUtmHcBZ7Ky9QANAFNKCeghPq61Xhf0NxFzwFAhgckNfZE71pleDrRJc9aSERLCMioez6QnQi9XIj8jx1BjX3dulzG8XbFFFIE9QBUBq93bL7vAlU47garS1HfA8q82GtxmTIV5bP4w0jeX99ngnOB7ThcdFeYDoZBzyFsSVD7N4IcN8GhPCHzLBCEEkKVxbvChVzfIEAIL4jDAwL+4irB7gRjhVWAq/4hrvqHqeeYYBPgqn+I1e6X5FlujwleDxgccQ7vBe8CPN0VYrX/Vfve1K4Sqg5g9QDVWFfjiRAVIYsA5AXA3Og8xre6HYzaPYzaPXYRojwMTQdD3M+uk7btgz22cGC9EFExiSHfLI/aPSzXVwAgiAgspfCo3Vtoo8W7uDP1DSVC0FJYXbxJLLltub6yIIJvgoSA6VczCQAA01/HyRmB0wuC3byY0IWF6gHAXATOhBgNzVpD3O2ORbPWEOL8WojxqRDjU3G3O07afc0V9Wlw1O7h/uiUdY4oBTi5PVuiXADM3Z/CwWeBFKUAwKII2wd7+f8H2ZHok4lupwD8JcNoPYBQw8E30XsAoYv5Z78dVlTw8w/xqFm9BauQpwAAAABJRU5ErkJggg==', col: '#ff9a3d', play: (w) => note(1, w) },
+  { name: 'Mia', img: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAADwElEQVR4nO1aP2sbMRR/DkF08HRc3COUDsaTMSXcFDKGUDpmygfoZ8iQKUPmzP0Q+QQZQoYOoZMJxWQKHkIwF9t4MqWYgjo076pT7s76895dTPwDg056J+n99JOepDPAG0ej6gbDIJLLbKazpLJ+VdKQ6rQQYqn9YrFI09xksFaOjps4XQQkg4uIDY5KP+8fyjCIpBAChBDQ68aZcptnIQTEO7sQBpE0mT62IGcVHe91Yxjc9dN8qufFYkGqBlIFoPOcEEIYLaSmICNAd35w189ImfKZkgSWNWCVQEJAkfRXQQVvXgEkqylHeDJFlbvGUoRBJOWfX5lfXh5VfhhEcjv6WBvxGdg4X1Rua495vn0nnQKT8RAAALZa7TSNzwg9fzIeOtkjhBAwSh6c/dh0fVGH3jFT2L6jkuXSng7vKKDKcDIeZkbMBL726snRBV4EhEEkD1qnS+2QGFNnbewPWqdeUciZgDLnTaaDKmVbex0+JLBthMqcynPG1p4KzougEAKuxmdQNgWKnCpyxtYecTU+c750cQ4fuAlRF6HB7Q28345cqzTG0yiB3s5e+qw6bxsSvacA3vrUgeksafi27TQF8rag01nS6O3sySIVuMTsPOnj6FOdAUgWQZ+dGDVszwfWBJQ18KwCeBolL8qKFrJvzSb8aH8wss8bfV/yvRWgd6CMBB2q43kkqLCRvo0KrAkYJQ8N/BXZFJFgsxNUscz52g5DBiTIwe0NAEC6MC47yKjOI4GmI+9CBPvihVtUJALgPxlbrXYq/d3hI0zGw4xqMNZz3vpUQsCX5j5czq/TPJUMdBLz1A0OOh4GkeQigew+wAQXzWPoxN2MkwjMQ5v4+9dc8qjBSgA6oOOieQwAAJ24C/f9uxdphPoulwpW4lo8j0QqsBFQNPq+dZJWCCuiAAA+FbAQgKPf+eB/aanXQa0CVgXcP/rd4lzOrzN1cKiAnAAcITV0UYSxy/l1Wg+lCkjDShhEUv+Q4RPHp7OkoX90wXqpQiIZAbrzCNzzY+y3wdH8HADyD1FUJFQSBU42D9N0//e9VVp9lwOvOgy6qMYWZARMZ0lDP+JutdpwsnkI8bsOAPwbWZd0Xr1UawDpWeCZBJZv9ioJlGcCtuNwGESSYvQRR/NzlnuBV70GVAEWBXD+Z4haBWsFVNmYrgx1NMvKOPHmFbAmoO4O1I01AXV3oG6sCai7A3WjVgLKdoxV/QO9sk9jYRDJTxsv/wPwMwAJAFBUxr0hWk+BujtQN2o9CwBkP4EXla2xBh/+AgQH917xEL7sAAAAAElFTkSuQmCC', col: '#ffd23d', play: (w) => note(2, w) },
+  { name: 'Icy Hot', img: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAD+0lEQVR4nO2bvUsjQRTAn8dhZSUWQZYr9sBiCSJikSJFqhQSUgROLCz9A64MQSxEFkurqyzlOO46CccRrrgixRUiImERkS3CInLIckUqm70izmR29nNmZ2b3zP6q/Zi8mffmvTdvxhWgRA2apnuapnt5j4PmrUzhpMI3e4uwfv4sszsupBgAKX6ztyhDvFAWZAkOMwLyAMexQ/tlCZEoGaxICwE0wPVzNm+wO7XY9+PhLTT+/M04uhlScwBA0BBJjIe3cgdE8UZVR45jL4hyW5EoH5Cm6Z7j2Auil0Re40oPgTiWlpaEyJlMJty/VRYCCBmzn4VcPYBkqzsrki5PwleMNG1YKYQBtrrPsLG5MnvQfQoomKYND8pDAMCfsJBitXd1/H5jc8U322naoL0GHV5RzxG5GEAGnUYNOo1pEUUrjZ6HIS0ESIuzLFGn2w/w8ftqpjZnJ4f4er97FCtL6maIhyTl07Sx7+9T9yfcAEh5ctZpg/QODsE8jp8ZVShZBXoHh757UvnLk0WA7hMADPGz6yt/hk/Txif/7HPqsQkvhaM8gM4DmqZ7ZCWYpQ6gK8Eo7wvLRVL2ArTLh3VMGyALk8mEey8gZRks4q4vCukHInEMfg5gPHYy97W7s8P921dTCPGS616g3/+RZ/cAkMOBCKIoByKFS1aapntk3WAeH0lNqr4cUKSDClXMfRIMVGcA6eIpT28RGRJcq4Cm6V6r1RY1Bmb6/YtAac0LFvLpxvPM7fcAEG9hTdM9w6gCAMDj4wNUKrOtqcp7yxoJ8YSABxi9IYBZ57awZY18967rMt8jA6sgUyFUqaz6ZqVSWQXXdeHLiL803a1+jZVPe0VWQg2Q1Qt+j6f79uurJ3ySm/ZaNXgZ/LCmvO9CgA3w7e5l5hkR6Y5p5IvuL7IQMnrDuagM574SlLIdPt1+wNe/gO1aNb7Dw7AcYJn1wCGjzHUa1RFJfUgrhHydmPW414EB0SAlaKWilLSsEdid2vQ7IGukpCAKGIBUmtXC5CkvOqq2rBHcDaaZe605VZy8p5XM9Rshy6yDYVSVlqJ54/MAw6iCrutg23Zo42az7YW5OiLsUxXDqOKZR4al78m2jZQ5QBTYAC/ujtf9lwHgcrjZbPtqgriYT3pO3rPIkUHiMkhnfcOo4kG3Wm3sLXGekQSrHFErAECCAciBkUR96JTFCCxypJ0IoTBAMx6m/GBwEdv58vIyvnZdN3GwUeU2qxxeAh5A5wKAWUwmKf8/EhoCIdYWdgZXNFJthl6r8gDlbrA0QGmAvAeQN1zJjfWoTMT/CMXJyQL3iRBZqCBc1w08p//wIUsOL3MfAtweEDUjrDMlSk5JSUkJD/8AXgwZBzAxwvAAAAAASUVORK5CYII=', col: '#3dd68c', play: (w) => note(3, w) },
+  { name: 'Gray Tank', img: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAC3UlEQVR4nO2Zv2rjMBjAvxz3AH0CDzlIPeXWUvwIpYQbQulUSudOxni6oVMImW4upVOHDkcIeYQQusaTG0gGDZ37Br4hyKfIki1LiuTG+k2W9Sn59En6/sgADofD4XA4ZPkIguwjCDLbesjyzbYCR0G313c74KviDGBbAds4A9hWwDbOALYVsE3rDdCpO8BU0rNdJ7V1k+G7zKDHp+faY+5ub/bG0m2WrCysReIZtLYBtuukc3d7k4VRLCQ/GY8AAADLp2m618aTFf09UcIozv9rPpty5ZR9AP6TsmeAnSGwMVhtW0gdge066UzGI+FdsHlfwY/Tn8LvAcz5GikDYNI0Bd/3S59lkfEzmDo+RMkAovBWmfceoHiEDoW0AXZedVC5TXnHRLfTk0XaAPfh72w+m4Lvx9ztP/z8hNeTk0pnF0ZxLotp/A4A+O8MLy4HzH5yQpv3FVMGHwNSFqA8dOlE2gB/Jg95YkE6PJbzC6OYe955R0ElE6wTQZSdoGhIbMqZpxGyctMvPendcpBUuKkryHKwdY7PUe6AOhhxNLrRWSorOUGVdFUW1VKZRrkW+OpoqQVoR0Q6zEP06UTbneB0uYLh+K+xPl1oM8DLYmO0TxfayuHX6JfRPl0ohUEbydFkPNIaBlv/XaD1BqjcSk1Ng3UdA64TxBMfXl3D23KRvz87D5rSzgDUDcEc3O31M8/zVH7XGAghvcVQ2eQRQvlzE2RIWVkjFI4AveVJZci7P3xnh5UzKcPSefSQMPuq2IsC3V4/oyePubgcgO/7sLsJ9oF1EWpShuRtuZB21pWZIEIoV4hk1x7kq2NKRrdvEk6FcXX2+PSc1+T0ypiU0UXBAHTYwZCfs+lP3TZkaJ0ReuH2l1HIBOnJe54H89m0oECapvmWNCnDgue3RBAKg02PAiphsPV5QOszQWY1uF0nHYQQIITg7DzY62tKG+t3kFqA5NirQYfD4XC0mX+CEyVoWHZuvwAAAABJRU5ErkJggg==', col: '#3d9cff', play: (w) => note(4, w) },
   { name: 'Speedy clap', img: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAADbElEQVR4nO1bu27iQBQ9rPYLViA5jSOkFKZxsaJMEVFSb0XNJ2ztgno/IXWqrSkRBSXaggYKpCgUiaWgVZQf8Ba7F40nY+x53Bmk9aliG8+cc+bOnTsDAVq0aPE/oxOagIwoiQv5Xr47sPH8zNVwFVQCRfzc/Chdf0u/s/JhNUAlNltOkH75WvnO5vcvTkofwB4BKsGyyNndw+mzvsGaA6IkLnREkRFA2YzZ3QNbHvjE0agJRPF0Ld/jwMUYAAAv26fStY8pcVEGhEBrAGfj+e7Q0ZnHV4NrRjZqXEwEZMtJ5ZzPlpPaAsoU3ivBKoSqBS7GgBBFEHBBBsjwUQMAgQxoIo5zByiCvZO67S099yVYRtDzANGcUAYEWwajJC5u7m9L1yF4eHedhIriCfvpCoDfaPDWkTjCJD7f5IjSqPS5t+d3HLPN3+cejPCyCkRJXHRnKQCcxKnw9vwOAKDPIkPBbYKXI7GToDMg8SK6sxTIwLpKsBkgjjrhmG2Uc5+eAR/N4o4G5wbojLoIMmY/XSnf5YoGpwaoRp1wbu6LuLm/Pa0GPqLBSR0QJXFRJ16XcL47dKpM687SU5/6bMtwYsA54SbiCWTCOSNs4cSAY7bBYr4uESXhtqFKbchty/2ZwioHUAgu5uvTPa4iJt8dOpQECYv5GqPx0CoxGkdAlMTFYr4uiae/udZsalfuczFfG+8ljAwg8SJG4yFG4yF7+ZrvDh3qS4SpCcZkoyQuXrZP2D6+agkXd4GqvcB+utJqazFfY9Dv4WpwbWS+VRLcPr7avO4MNjycTAHT8JNHPwQH7ZCRO6a5qBN+8mEIYHYWoFqFdPOQlgEq8aZJT64cbQomG16Np4Br8Tr360ArA0FnOjQ2gDoZ9HsGFNUQKzkXZS0ADPo9ngggUMa1KT4Ad4KBcnTqrghGpbBJ4iPUmRYlsfZW9190fkiITaCdAyi8bCo+Ofmp7uuCOI3GQ/c5QBZvSlImVSXYZmrpmtC45KTGTYlRO01G32ZJFPsC6jnXRgDNSe4dHke7+e7QqYuCWgNcEdQNa1dflVlHgEtUhb987XKJrEPQ3wjR6IT6Zhi4oB9JhUJrgI9Omuz85JNfOvvn5tZGQGgCodEaEJpAaLAboHP0FSIRsv/LjOr+ucLH5B0btFMgNIEWLcLiD19dJAWW1MUzAAAAAElFTkSuQmCC', col: '#b28cff', play: (w) => clap(w) },
   { name: 'Dino drum', img: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAE1UlEQVR4nO1bPWgbMRh9Z0LxkCFThuOGIkII5chQOhSPHTqVDiF0CqYUk9F06BA8dOgQOnQIHo0pwWQqIZSSqUPH0KFkCKYEE44Ox1EyZcgQMuQ6pLJ1OulOdyfJ7s+b5DtZ0vf0fXr6ZBn4x+FMo1PPJbHoeRgF1sdjvUPPJXHw40T4jtxdTT0zTcpc1QZks6kKcncVLCHzm8vJ9nuITZJQmQAgPegsXPZGANKGTwtaCCgDajxPAiXIFrQQoDJo6iV53sK/N01IrWoDYRQ4Gzd3xp9l5VmF1hDYuLmDvdq1sPxRsY0/MgQAfbNtOwS0EUBnW/R5r3aNeV0daUaCAFbTy2ivihxe9kZAp2jL5iD1gCIbnD1c51diINrxAcB28widXiPxTNcmSGRPGAWOw1cKo8BhK9ef+0odXO0OCw1ofXmA4PwEZPGWjOD8BMcX7wq1URUJAqjRlHHPJTFrPFl2EYyiymXglqz15UFqQPujJnT3yU4M602eS+Lho2fZyRAlQafxr296WV0CAN7UNrWTIAulOWookGYI+O3a227uoFXxprY59gBRCKiGXBHUn/vwdidJFWtvymBbEIUAkA4DHeDDgK51AHMeYIuA7eZRbp3OoJFbRweUVKDV1Tsb/fZkAeRDgCyuYn/U1NpfFsIocOYuNrZiAPC/fEi88FwSs8b7hGAYBJXLLKjxfJn2q6PPfluuAp5L4lwVaHV9rcaTb/kqEDyYqIAuEkqrQL89xM4hyR20KjqDRm4ItB7oDbtW10e/PUMqIFMA4FYFTKw7FIVUQPdh5GDrpzLJNpRAqALGewVmSwVED8skQ4Da9pTdlMhUgPZpOhdIqEDVZEhlUCp5AAXNB0zmAhcbW/HYA/gKYRQ43i6UkyEVsAoAiEMA0L8dluUCC3tvnZQs0C+xYXBv+zG+dz5nllWRpQAUugmolAvoVIKZVoGqMqiqIKohYANaZbBdl8/Y6tIKWsP3Su5PsT9qou+/wMnZ6biNMuXu1ST7FIV4bjYoMqzIANiBqKTCFJ1BA+16o7ThPAmZuQDLCDBZKFjjeYNUB8Hi+OtZ4rMsBHSjXW+g64pzgUwZ7LqI+VnIAnW3PlYmrjeUz7psI8SC7bdsmY6FXf3HKsCeB8hksO+/QGv4XmoI26AMnkvioiFgGkrZYBkZlLXFL4JZIWBDCYS5AF9B9i5LMfh01icEL598StXLC4Gdw6d2T4SKyKAoZxcNgB1I0RDQdRqVeyLEQuVQNMtQ/j0LVRXQfSgiOxFK/DIkygZFh6KqzItcHlDPBXQSoHQiJILKoajMUJHLzVIukCAgLxvcOXwqNLSoQnguiVVzARN3A0X3H6xmgzwBMlAJtHF1trQMFkWRjdD9h0fWfh6zdldY5GH3F16NL0WwZQobHmCVgM7S5A7RaRjh4OoyIbuy9ybHZeWqrOeSeK0+j9NQfH5ISZC9N4nKN0XL4uDqclpdJ2DtsvSKN7llQmead29RHdMwTkCe+7P4Z0JA5v7887X6vPGf66yEgIr704XQdhgYJaCI+1PYDgPrITArqz+F8RBQcf+8+iZhbJdF3Z9H1u6OLnj890zuCK2GQJ77T+OPk8ZCIIwCp/u7zHrDNIycGahouu0ru0ZmI8uIskftf8Ua8B8ziF8v/p8T5cdREQAAAABJRU5ErkJggg==', col: '#c8845a', play: (w) => drum(w) },
 ];
 const STEPS = 16;
-let grid = ROWS.map(() => Array(STEPS).fill(0));
+const MAXPARTS = 4;
+const blank = n => ROWS.map(() => Array(STEPS * (n || 1)).fill(0));
+let grid = blank(), page = 0, loopPart = false, edited = false;   // page = the part on screen; loopPart = play only that part
+const parts = () => grid[0].length / STEPS;
+const goodGrid = g => Array.isArray(g) && g.length === ROWS.length && g.every(row => Array.isArray(row) && row.length === g[0].length) && g[0].length >= STEPS && g[0].length <= STEPS * MAXPARTS && g[0].length % STEPS === 0;
+const goodPop = q => q && Array.isArray(q.chords) && q.chords.length && q.chords.every(c => CH[c]) && GROOVES[q.groove] && q.sp > .08 && q.sp < .5 ? q : null;
 const gridEl = document.getElementById('grid'), wrap = document.getElementById('gridWrap');
 let cellsEl = [], whoEl = [];
 function build() {
@@ -233,14 +289,32 @@ function build() {
     for (let x = 0; x < STEPS; x++) {
       const b = document.createElement('button'); b.className = 'st' + (Math.floor(x / 4) % 2 ? ' beat' : '');
       b.setAttribute('aria-label', r.name + ' step ' + (x + 1));
-      b.onclick = () => { ac(); grid[y][x] ^= 1; paint(y, x); if (grid[y][x]) { r.play(); sing(y); } autosave(); };
+      b.onclick = () => { ac(); const i = page * STEPS + x; grid[y][i] ^= 1; edited = true; if (playing && parts() > 1 && !loopPart) { loopPart = true; drawParts(); } paint(y, x); if (grid[y][i]) { r.play(); sing(y); } autosave(); };
       gridEl.appendChild(b); cellsEl[y][x] = b;
     }
   });
   fit(); paintAll();
 }
-function paint(y, x) { const b = cellsEl[y][x]; b.classList.toggle('on', !!grid[y][x]); b.style.background = grid[y][x] ? ROWS[y].col : ''; }
+function paint(y, x) { const b = cellsEl[y][x]; const v = grid[y][page * STEPS + x]; b.classList.toggle('on', !!v); b.style.background = v ? ROWS[y].col : ''; }
 function paintAll() { ROWS.forEach((r, y) => { for (let x = 0; x < STEPS; x++) paint(y, x); }); }
+const partsEl = document.getElementById('parts');
+function drawParts() {
+  const n = parts(); let h = '';
+  for (let i = 0; i < n; i++) h += `<button data-i="${i}" class="${i === page ? 'on' : ''}" aria-label="Part ${i + 1}">${i + 1}</button>`;
+  if (n < MAXPARTS) h += '<button data-i="add" aria-label="Add a part">＋</button>';
+  if (n > 1) h += `<button data-i="all" class="all ${loopPart ? '' : 'on'}" aria-label="Play the whole song">🔁 All</button>`;
+  partsEl.innerHTML = h;
+}
+function showPage(i) { if (i === page) return; page = i; paintAll(); partsEl.querySelectorAll('button:not(.all)').forEach(b => b.classList.toggle('on', +b.dataset.i === page)); }
+partsEl.onclick = e => {
+  const b = e.target.closest('button'); if (!b) return; const i = b.dataset.i;
+  if (i === 'all') loopPart = false;
+  else if (i === 'add') {   // a new part keeps the same drum beat, so it already grooves
+    const last = (parts() - 1) * STEPS; grid.forEach((row, y) => { const add = y > 4 ? row.slice(last, last + STEPS) : Array(STEPS).fill(0); row.push(...add); });
+    page = parts() - 1; loopPart = playing; edited = true; paintAll(); autosave(); say('Part ' + parts());
+  } else { page = +i; loopPart = true; paintAll(); }
+  drawParts();
+};
 function fit() {
   const W = wrap.clientWidth, H = wrap.clientHeight, cols = STEPS + 1.3, rows = ROWS.length;
   const s = Math.floor(Math.max(18, Math.min((W - 4 * STEPS) / cols, (H - 4 * rows) / rows, 64)));
@@ -250,31 +324,40 @@ addEventListener('resize', fit);
 function sing(y) { const w = whoEl[y]; w.classList.add('sing'); setTimeout(() => w.classList.remove('sing'), 140); }
 
 // ---------- player loop (scheduled ahead with the audio clock so it keeps time) ----------
-let playing = false, step = 0, nextT = 0, timer = 0, slow = true;
+let playing = false, step = 0, nextT = 0, timer = 0, startT = 0, slow = true;
 const playBtn = document.getElementById('play');
-const stepLen = () => slow ? .3 : .19;
+const stepLen = () => pop ? pop.sp * (slow ? 1.18 : 1) : slow ? .3 : .19;
 function tick() {
   const a = ac(); if (!a) return;
   while (nextT < a.currentTime + .12) {
-    const x = step;
-    ROWS.forEach((r, y) => { if (grid[y][x]) r.play(nextT); });
+    const len = parts() * STEPS; if (step >= len) step = 0;
+    if (loopPart && Math.floor(step / STEPS) !== page) step = page * STEPS + step % STEPS;
+    const x = step, song = grid;
+    ROWS.forEach((r, y) => { if (grid[y][x]) r.play(nextT); }); if (pop) backing(x, nextT);
     const delay = Math.max(0, (nextT - a.currentTime) * 1000);
-    setTimeout(() => { if (!playing) return; cellsEl.forEach(row => row.forEach((b, i) => b.classList.toggle('col', i === x))); ROWS.forEach((r, y) => { if (grid[y][x]) sing(y); }); }, delay);
-    nextT += stepLen(); step = (step + 1) % STEPS;
+    setTimeout(() => { if (!playing || song !== grid) return; if (!loopPart) showPage(Math.floor(x / STEPS)); cellsEl.forEach(row => row.forEach((b, i) => b.classList.toggle('col', i === x % STEPS))); ROWS.forEach((r, y) => { if (grid[y][x]) sing(y); }); }, delay);
+    nextT += stepLen(); step = loopPart ? page * STEPS + (step + 1) % STEPS : (step + 1) % len;
   }
 }
-function start() { const a = ac(); if (!a) return; playing = true; step = 0; nextT = a.currentTime + .05; timer = setInterval(tick, 25); tick(); playBtn.textContent = '■ Stop'; playBtn.classList.add('on'); }
-function stop() { playing = false; clearInterval(timer); cellsEl.forEach(row => row.forEach(b => b.classList.remove('col'))); playBtn.textContent = '▶ Play'; playBtn.classList.remove('on'); }
+function start() { const a = ac(); if (!a) return; clearTimeout(startT); clearInterval(timer); playing = true; step = loopPart ? page * STEPS : 0; echoBus.delayTime.value = Math.min(.9, stepLen() * 3); nextT = a.currentTime + .05; timer = setInterval(tick, 25); tick(); playBtn.textContent = '■ Stop'; playBtn.classList.add('on'); }
+function stop() { clearTimeout(startT); playing = false; clearInterval(timer); cellsEl.forEach(row => row.forEach(b => b.classList.remove('col'))); playBtn.textContent = '▶ Play'; playBtn.classList.remove('on'); }
 playBtn.onclick = () => playing ? stop() : start();
 const speedBtn = document.getElementById('speed');
 speedBtn.onclick = () => { slow = !slow; speedBtn.textContent = slow ? '🐢' : '🐇'; say(slow ? 'Slow' : 'Fast'); };
-document.getElementById('clear').onclick = () => { grid = ROWS.map(() => Array(STEPS).fill(0)); paintAll(); autosave(); };
+const popBtn = document.getElementById('popBtn'), showPop = () => popBtn.classList.toggle('on', !!pop);
+popBtn.onclick = () => { pop = pop ? null : { chords: ['Am', 'F', 'C', 'G'], groove: 'bright', sp: .13 }; edited = true; showPop(); autosave(); say(pop ? 'Pop band on!' : 'Pop band off'); };
+// put a song on the grid; a song the child made or changed goes to My songs first, so it is never lost
+function load(g, q, isMine) {
+  if (edited && grid.some(row => row.some(Boolean))) { SAVE.songs = [{ g: grid, q: pop }, ...SAVE.songs.filter(s => s && goodGrid(s.g))].slice(0, 3); }
+  grid = g.map(row => row.slice()); pop = q ? Object.assign({}, q) : null; page = 0; loopPart = false; step = 0; edited = !!isMine; paintAll(); drawParts(); showPop(); autosave();
+}
+document.getElementById('clear').onclick = () => { stop(); load(blank(), null); };
 
 // songs to start from: rows 0-4 = A G E D C, 5 = clap, 6 = drum
 function fromNotes(str, beat) {   // str like 'E D C D E E E - ...' (16 tokens)
-  const g = ROWS.map(() => Array(STEPS).fill(0)), idx = { A: 0, G: 1, E: 2, D: 3, C: 4 };
-  str.split(' ').forEach((n, x) => { if (idx[n] !== undefined) g[idx[n]][x] = 1; });
-  (beat || '').split('').forEach((c, x) => { if (c === 'd') g[6][x] = 1; if (c === 'c') g[5][x] = 1; });
+  const toks = str.trim().split(/\s+/), g = blank(toks.length / STEPS), idx = { A: 0, G: 1, E: 2, D: 3, C: 4 };
+  toks.forEach((n, x) => { if (idx[n] !== undefined) g[idx[n]][x] = 1; });
+  (beat || '').split('').forEach((c, x) => { if (c === 'd' || c === 'b') g[6][x] = 1; if (c === 'c' || c === 'b') g[5][x] = 1; });
   return g;
 }
 const PRESETS = [
@@ -282,20 +365,58 @@ const PRESETS = [
   ['🍞', 'Hot cross buns', fromNotes('E D C - E D C - C C C C D D D D', 'd---d---d-c-d-c-')],
   ['🦖', 'Dino stomp', fromNotes('C - - - E - G - A - G - E - D -', 'd-d-c-d-d-d-c-dd')],
 ];
+// original pop tunes in a K-pop style, written for this game: 4 parts of 16 quick steps, one chord each
+const DANCE = 'd---b---d---b---';
+const POP = [
+  ['👟', 'Sparkle Sneakers', fromNotes(`A - A - G - E G - E - D E - - -
+    D - D - E - G D - - E - D - - -
+    A - A - G - E G - E - D E - - -
+    G - E - D - C - - C D E C - - -`, DANCE + DANCE + DANCE + 'd---b---d-d-b-cc'), { chords: ['F', 'G', 'Am', 'C'], groove: 'bright', sp: .122 }],
+  ['🍮', 'Jelly Jump', fromNotes(`C - C E - E G - - - E G - E - -
+    C - C E - E A - - - G A - G - -
+    A - A G - G A - - - G E - D - -
+    D - E D - E G - - G - G - - - -`, 'd--dc-d-d--dc---'.repeat(3) + 'd--dc-d-c-c-cccc'), { chords: ['C', 'Am', 'F', 'G'], groove: 'bounce', sp: .132 }],
+  ['🚀', 'Rainbow Rocket', fromNotes(`E - - E - - G - A - - - G - E -
+    D - - D - - E - G - - - - - - -
+    E - - E - - G - A - - - G - A -
+    G - - E - - D - C - - - D - E -`, DANCE.repeat(3) + 'd---b---d-c-cccc'), { chords: ['F', 'G', 'Am', 'C'], groove: 'bright', sp: .116 }],
+  ['🌙', 'Midnight Axolotl', fromNotes(`A - - A - G A - - - E - G - E -
+    D - - D - E D - - - C - D E - -
+    A - - A - G A - - - E - G - E -
+    G - - G - E D - - - E - G - A -`, 'd-----d-c-d-----'.repeat(3) + 'd-----d-c-d-c-cc'), { chords: ['Am', 'G', 'F', 'G'], groove: 'night', sp: .14 }],
+];
 document.getElementById('dice').onclick = () => {   // a surprise tune: walk up and down the scale, with a beat
-  grid = ROWS.map(() => Array(STEPS).fill(0)); let y = 2 + Math.floor(Math.random() * 3);
+  load(blank(), pop && { chords: ['F'], groove: pop.groove, sp: pop.sp }); let y = 2 + Math.floor(Math.random() * 3);
   for (let x = 0; x < STEPS; x++) { if (Math.random() < .78) grid[y][x] = 1; y = Math.max(0, Math.min(4, y + [-1, -1, 0, 1, 1, 2, -2][Math.floor(Math.random() * 7)])); if (x % 4 === 0) grid[6][x] = 1; if (x % 8 === 4) grid[5][x] = 1; }
-  paintAll(); autosave(); if (!playing) start();
+  edited = true; paintAll(); autosave(); if (!playing) start();
 };
-// three song slots + starter songs
-const songsEl = document.getElementById('songs');
-function drawSongs() {
-  songsEl.innerHTML = PRESETS.map((p, i) => `<button data-p="${i}" aria-label="${p[1]}">${p[0]}</button>`).join('');
+// ---------- the song picker, for both games ----------
+const pickEl = document.getElementById('pick'), pickBox = document.getElementById('pickBox'); let pickFor = 'make';
+function openPick(which) {
+  pickFor = which; const mine = SAVE.songs.filter(s => s && goodGrid(s.g));
+  const btn = (k, i, e, n, cls) => `<button data-k="${k}" data-i="${i}" class="${cls || ''}"><span>${e}</span>${n}</button>`;
+  pickBox.innerHTML = '<div class="hd">Pick a song<button class="round" data-k="x" aria-label="Close">✕</button></div>'
+    + '<h3>✨ K-pop party</h3><div class="row">' + POP.map((p, i) => btn('pop', i, p[0], p[1], 'k')).join('') + '</div>'
+    + '<h3>Easy songs</h3><div class="row">' + PRESETS.map((p, i) => btn('easy', i, p[0], p[1])).join('') + (which === 'echo' ? btn('random', 0, '🎲', 'Surprise tune') : '') + '</div>'
+    + (which === 'make' && mine.length ? '<h3>My songs</h3><div class="row">' + mine.map((s, i) => btn('mine', i, '💛', 'My song ' + (i + 1))).join('') + '</div>' : '');
+  pickEl.classList.add('on');
 }
-songsEl.onclick = e => { const b = e.target.closest('button'); if (!b) return; const p = PRESETS[+b.dataset.p]; grid = p[2].map(r => r.slice()); paintAll(); say(p[1]); autosave(); if (!playing) setTimeout(start, 900); };
-function autosave() { SAVE.grid = grid; store(); }
-if (SAVE.grid && SAVE.grid.length === ROWS.length) grid = SAVE.grid; else grid = PRESETS[0][2].map(r => r.slice());
-drawSongs(); build();
+document.getElementById('songsBtn').onclick = () => openPick('make');
+document.getElementById('echoPick').onclick = () => { eid++; turn = 'idle'; openPick('echo'); };
+pickEl.onclick = e => {
+  if (e.target === pickEl) return closePick();
+  const b = e.target.closest('button'); if (!b) return; ac(); const k = b.dataset.k, i = +b.dataset.i; if (k === 'x') return closePick();
+  pickEl.classList.remove('on'); const p = k === 'pop' ? POP[i] : k === 'easy' ? PRESETS[i] : null;
+  if (pickFor === 'echo') return startEcho(p);
+  stop();
+  if (k === 'mine') { const s = SAVE.songs.filter(s => s && goodGrid(s.g))[i]; SAVE.songs = SAVE.songs.filter(q => q !== s); load(s.g, goodPop(s.q), true); say('Your song!'); }
+  else { load(p[2], p[3]); say(p[1]); }
+  startT = setTimeout(start, 900);
+};
+function closePick() { pickEl.classList.remove('on'); if (pickFor === 'echo' && tune.length) birdSings(); }
+function autosave() { SAVE.grid = grid; SAVE.pop = pop; SAVE.edited = edited; store(); }
+if (goodGrid(SAVE.grid)) { grid = SAVE.grid; pop = goodPop(SAVE.pop); const same = JSON.stringify(grid); edited = SAVE.edited !== undefined ? !!SAVE.edited : !PRESETS.some(p => JSON.stringify(p[2]) === same); } else grid = PRESETS[0][2].map(r => r.slice());
+drawParts(); showPop(); build();
 
 // ---------- copy the song (echo game) ----------
 const BELLS = [['#ff5c8a', '🔔'], ['#ff9a3d', '🔔'], ['#ffd23d', '🔔'], ['#3dd68c', '🔔'], ['#3d9cff', '🔔']];
@@ -303,22 +424,36 @@ const bellsEl = document.getElementById('bells'), msg = document.getElementById(
 // low notes on the left like a real xylophone
 const BORDER = [4, 3, 2, 1, 0];
 bellsEl.innerHTML = BORDER.map(n => `<button class="bell" data-n="${n}" style="background:${BELLS[n][0]}">${BELLS[n][1]}</button>`).join('');
+let song = null;   // the chosen tune as [note, steps until the next note], or null for a surprise tune
 let tune = [], pos = 0, turn = 'idle', eid = 0;
 const bellOf = n => bellsEl.querySelector(`[data-n="${n}"]`);
-function ring(n, ms = 300) { tone(NOTES[n]); const b = bellOf(n); b.classList.add('lit'); setTimeout(() => b.classList.remove('lit'), ms); }
+function ring(n, ms = 300) { if (song && song.pop) lead(NOTES[n]); else tone(NOTES[n]); const b = bellOf(n); b.classList.add('lit'); setTimeout(() => b.classList.remove('lit'), ms); }
 const wait = ms => new Promise(r => setTimeout(r, ms));
 function showBest() { document.getElementById('best').textContent = SAVE.best ? `Longest song copied: ${SAVE.best} notes  ${'⭐'.repeat(starsFor(SAVE.best))}` : 'Copy 3 notes for a star, 5 for two, 7 for three!'; }
 const starsFor = n => n >= 7 ? 3 : n >= 5 ? 2 : n >= 3 ? 1 : 0;
 showBest();
-async function birdSings() {
+async function birdSings(pause) {
   const id = ++eid; turn = 'bird'; msg.textContent = 'Listen...'; dots.textContent = '';
-  await wait(700);
-  for (const n of tune) { if (id !== eid) return; bird.classList.add('sing'); ring(n, 380); await wait(200); bird.classList.remove('sing'); await wait(Math.max(260, 520 - tune.length * 20)); }
+  await wait(700 + (pause || 0)); if (id !== eid) return;
+  for (let i = 0; i < tune.length; i++) {
+    if (id !== eid) return; const n = tune[i], gap = song ? Math.min(900, Math.max(290, song.gaps[i] * song.ms)) : 200 + Math.max(260, 520 - tune.length * 20);
+    bird.classList.add('sing'); ring(n, Math.min(380, gap * .65)); await wait(gap * .5); bird.classList.remove('sing'); await wait(gap * .5);
+  }
   if (id !== eid) return;
   turn = 'kid'; pos = 0; msg.textContent = 'Your turn!'; dots.textContent = '○'.repeat(tune.length);
 }
-function addNote() { let n; do { n = Math.floor(Math.random() * 5); } while (tune.length && n === tune[tune.length - 1] && Math.random() < .6); tune.push(n); }
-document.getElementById('echoGo').onclick = () => { ac(); tune = []; addNote(); addNote(); document.getElementById('echoGo').textContent = '↺ New song'; birdSings(); };
+function addNote() { if (song) { tune.push(song.notes[tune.length]); return; } let n; do { n = Math.floor(Math.random() * 5); } while (tune.length && n === tune[tune.length - 1] && Math.random() < .6); tune.push(n); }
+const echoGo = document.getElementById('echoGo');
+function startEcho(p) {   // p = a song from the picker (its first two parts), or nothing for a surprise tune
+  song = null; tune = []; let extra = '';
+  if (p) {
+    const notes = [], at = [], n = Math.min(p[2][0].length, STEPS * 2);
+    for (let x = 0; x < n; x++) for (let y = 0; y < 5; y++) if (p[2][y][x]) { notes.push(y); at.push(x); break; }
+    song = { name: p[1], pop: !!p[3], ms: p[3] ? 165 : 330, notes, gaps: at.map((x, i) => (at[i + 1] === undefined ? x + 2 : at[i + 1]) - x) }; extra = p[1];
+  }
+  addNote(); addNote(); echoGo.textContent = song ? '↺ Start over' : '↺ New song'; if (extra) say(extra); birdSings(extra ? 900 : 0);
+}
+echoGo.onclick = () => { ac(); startEcho(song && POP.concat(PRESETS).find(p => p[1] === song.name)); };
 document.getElementById('echoAgain').onclick = () => { ac(); if (tune.length) birdSings(); };
 bellsEl.onclick = async e => {
   const b = e.target.closest('.bell'); if (!b) return; ac(); const n = +b.dataset.n; ring(n);
@@ -328,14 +463,19 @@ bellsEl.onclick = async e => {
     if (pos === tune.length) {
       turn = 'bird'; const len = tune.length;
       if (len > SAVE.best) { const add = starsFor(len) - starsFor(SAVE.best); SAVE.best = len; store(); if (add > 0) prStars(add); showBest(); }
-      const cheer = ['Yes!', 'Beautiful!', 'You got it!', 'Tweet tweet! Perfect!'][Math.floor(Math.random() * 4)];
+      if (song && len === song.notes.length) {   // the whole tune: a little show
+        const id = ++eid; msg.textContent = `🎉 You know ${song.name}!`; say(`Wow! You know ${song.name}!`); dots.textContent = '⭐'.repeat(5);
+        await wait(1900); for (let i = 0; i < tune.length; i++) { if (id !== eid) return; const gap = Math.max(130, song.gaps[i] * (song.pop ? 125 : 210)); ring(tune[i], gap * .6); await wait(gap); }
+        if (id === eid) { turn = 'idle'; msg.textContent = 'Pick another song!'; } return;
+      }
+      const id = eid, cheer = ['Yes!', 'Beautiful!', 'You got it!', 'Tweet tweet! Perfect!'][Math.floor(Math.random() * 4)];
       msg.textContent = `${cheer} ${len} notes!`; say(cheer);
       [0, 2, 4].forEach((k, i) => setTimeout(() => tone(NOTES[k] * 1, null), 300 + i * 110));
-      await wait(1300); addNote(); birdSings();
+      await wait(1300); if (id !== eid) return; addNote(); birdSings();
     }
   } else {
     turn = 'bird'; msg.textContent = 'Oops! Listen again...'; say('Oops! Listen again.');
-    await wait(1100); birdSings();   // same song again: no losing, just another try
+    const id = eid; await wait(1100); if (id === eid) birdSings();   // same song again: no losing, just another try
   }
 };
 
@@ -343,11 +483,11 @@ bellsEl.onclick = async e => {
 function tab(which) {
   document.getElementById('tMake').classList.toggle('on', which === 'make'); document.getElementById('tEcho').classList.toggle('on', which === 'echo');
   document.getElementById('sMake').classList.toggle('on', which === 'make'); document.getElementById('sEcho').classList.toggle('on', which === 'echo');
-  if (which === 'echo') { stop(); eid++; turn = 'idle'; } else fit();
+  stop(); eid++; turn = 'idle'; if (which === 'make') fit();
 }
 document.getElementById('tMake').onclick = () => { tab('make'); say('Make music'); };
 document.getElementById('tEcho').onclick = () => { tab('echo'); say('Copy the song. Melody sings, then you copy her!'); };
-window.__mb = { tab, start, stop };
+window.__mb = { tab, start, stop, state: () => ({ grid, pop, page, step, playing, tune, turn, song, parts: parts(), loopPart, edited }), POP };
 })();
 </script>
 </body>

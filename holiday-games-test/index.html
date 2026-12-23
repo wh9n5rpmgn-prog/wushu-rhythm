@@ -335,6 +335,22 @@ label.sl input{flex:1;accent-color:var(--pine)}
 .memrow span{flex:none;font-size:15px;color:#4a5a52}
 #picnote{font-size:14px;color:#6b4a14;min-height:1em}
 @media (prefers-reduced-motion:reduce){.fl{display:none}#hpic,#epic,.spot.hint .cov{animation:none}*{transition:none!important}}
+/* avatars: eight poses in one strip, stepped through by CSS */
+img.av{object-fit:cover!important;object-position:0 50%;aspect-ratio:1;image-rendering:auto}
+@keyframes avb{0%{object-position:0 50%}12%{object-position:14.286% 50%}14%{object-position:0 50%}34%{object-position:28.571% 50%}46%{object-position:0 50%}58%{object-position:14.286% 50%}60%{object-position:0 50%}74%{object-position:42.857% 50%}78%{object-position:57.143% 50%}82%{object-position:42.857% 50%}86%{object-position:57.143% 50%}90%{object-position:0 50%}}
+@keyframes avj{0%{object-position:71.429% 50%}20%{object-position:100% 50%}35%{object-position:85.714% 50%}65%{object-position:100% 50%}80%{object-position:71.429% 50%}}
+@keyframes avf{0%{object-position:0 50%}46%{object-position:50% 50%}49%{object-position:0 50%}78%{object-position:100% 50%}90%{object-position:0 50%}}
+.avb,#hpic.avb{animation:avb 6s step-end infinite}.avf{animation:avf 5s step-end infinite}.wc:nth-child(3n) .avf{animation-delay:-1.7s}.wc:nth-child(3n+1) .avf{animation-delay:-3.4s}
+#epic.avb,#hpic.avb.joy,.spot.found .avb{animation:avj .65s step-end infinite}#qfr.avb.hop{animation:hop .6s,avj .6s step-end}
+#hpic.avb{width:clamp(130px,31vmin,240px);height:clamp(130px,31vmin,240px);cursor:pointer}#hero.avb{width:clamp(78px,15vmin,132px);height:clamp(78px,15vmin,132px)}#qfr.avb{width:clamp(80px,17vmin,140px)}.spot .fr.avb{width:calc(var(--cv)*1.4)}
+.avm{align-self:flex-start;min-height:min(74vh,660px);display:grid;grid-template-columns:minmax(200px,300px) 1fr;gap:14px;width:100%;align-items:start}.avp{position:sticky;top:0;z-index:2;background:#fff;display:flex;flex-direction:column;align-items:center;gap:10px}
+#avc{width:100%;max-width:280px;aspect-ratio:1;background:radial-gradient(#dff1fb,#fff 72%);border-radius:24px}.avb1{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}.avb1 .big{grid-column:1/-1}.avb1 button{padding-left:6px;padding-right:6px}.avb1 button[disabled]{opacity:.4}#avno{grid-column:auto}
+.avt{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:6px;margin-bottom:12px}.avt button{background:#eef5f1;color:var(--ink);border:3px solid transparent;border-radius:14px;padding:4px 2px;font-size:13px;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}.avt span{font-size:24px}.avt .sel{border-color:var(--gold);background:#fff6dc}
+.avg{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:8px;margin-bottom:12px}.avx{background:#eef5f1;border:4px solid transparent;border-radius:18px;padding:3px;overflow:hidden}.avx canvas{width:100%;height:auto;display:block;border-radius:12px}.avx.sel{border-color:var(--gold);background:#fff6dc}
+.avw{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.avw[hidden]{display:none}.avd{width:46px;height:46px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #cfdcd5;padding:0;flex:none}.avd.sel{box-shadow:0 0 0 5px var(--gold)}
+@media (max-width:640px){.avt{grid-template-columns:repeat(7,1fr);gap:4px}.avt button{font-size:11px;min-height:50px;padding:3px 0;border-width:2px;border-radius:12px;overflow:hidden}.avt span{font-size:21px}#avr{grid-column:1/-1}.avm{grid-template-columns:1fr;gap:8px}.avp{flex-direction:row;top:-14px;padding:6px 0}#avc{width:44%;flex:none}.avb1{gap:7px}.avb1 .btn{min-height:44px;padding-top:6px;padding-bottom:6px;font-size:15px}}
+@media (max-height:480px) and (min-width:641px){.avm{grid-template-columns:200px 1fr}#avc{max-width:112px}.avp{gap:7px}.avb1 .big{min-height:44px;padding:8px;font-size:18px}.avb1 .btn{font-size:14px;padding:6px 2px;min-height:40px;white-space:nowrap}}
+@media (prefers-reduced-motion:reduce){img.av{animation:none!important}}
 </style>
 <meta name="robots" content="noindex,nofollow">
 </head>
@@ -353,7 +369,7 @@ label.sl input{flex:1;accent-color:var(--pine)}
           <img id="hpic" alt="">
           <div><h1 id="hname">Christmas games</h1><div class="sub" id="hfrom"></div></div>
         </div>
-        <div id="hbtns"><button type="button" id="bwho">👋 Switch player</button><button type="button" id="bas">🎭 Play as</button><button type="button" id="bpw">🔒 My password</button><button type="button" id="bart" hidden>🎨 Add my pictures</button></div>
+        <div id="hbtns"><button type="button" id="bav">🙂 My character</button><button type="button" id="bwho">👋 Switch player</button><button type="button" id="bas">🎭 Play as</button><button type="button" id="bpw">🔒 My password</button><button type="button" id="bart" hidden>🎨 Add my pictures</button></div>
         <div id="games">
           <button class="g wide" data-g="story" style="background:#6b3fb8"><span class="ic">🐰🦔🦉</span>Story: Animal Rescue<em class="age">Ages 4 to 9</em><small id="t-story">Chapter 1 Snowy Meadow, Chapter 2 Frozen Pond</small></button>
           <button class="g wide" data-g="drive" style="background:#2b7a4b"><span class="ic">🚗🚦</span>Road Trip to the Party<em class="age">Ages 5 to 12</em><small>Drive safely, pick up friends and beat the weather</small></button>
@@ -446,6 +462,8 @@ label.sl input{flex:1;accent-color:var(--pine)}
               <label class="sl">Up/down <input type="range" id="my" min="-1" max="1" step="0.02" value="0"></label>
               <div id="picnote"></div>
               <button type="button" class="btn lt" id="sample">Use the sample picture</button>
+              <button type="button" class="btn lt" id="mkav">🙂 Make a character for them</button>
+              <p>A character they made shows instead of this picture. They can switch back under Play as.</p>
             </div>
           </div>
         </div>
@@ -537,7 +555,7 @@ const FROM = 'Mia, Theo and Nora';
 const blank = name => ({ name, pic: null, style: 'pixel', likes: [], dislikes: [], mem: ['', '', ''], from: FROM });
 // second value is the level: 4 easy, 6 medium, 9 harder
 const AGES = [['Poppy', 6], ['Finn', 4], ['Hazel', 9], ['Iris', 6], ['Juno', 6], ['Wren', 9], ['Skye', 6], ['Otto', 6], ['Kiki', 4], ['Nina', 9], ['Ruby', 6], ['Remy', 6]];
-const RVER = 20;
+const RVER = 21;
 const NBASE = 7; // built-in cars come first in the garage; saved carSel numbers count from there
 const HOSTCAR = { name: "Mia, Theo and Nora's van", kind: 'van', color: '#f4f5f2', pic: null };
 const PCAR = {
@@ -552,6 +570,7 @@ const PRESETS = {
   otto: { likes: ['🍕', '🚀', '🐶', '🌈'], car: PCAR.a, more: [PCAR.b] },
   iris: { car: PCAR.c },
   hazel: { car: PCAR.c },
+  ruby: { likes: ['🍕', '🚀', '🐶', '🌈'] },
   nina: { likes: ['🍕', '🚀', '🐶', '🌈'], car: PCAR.d },
   poppy: { likes: ['🍕', '🚀', '🐶', '🌈'], car: PCAR.e },
   finn: { likes: ['🍕', '🚀', '🐶', '🌈'], car: PCAR.e },
@@ -597,12 +616,14 @@ function migrate(r) {
   if (!(r.v >= 16)) r.list.forEach(f => { if ((f.carSel | 0) >= 5) f.carSel = (f.carSel | 0) + 1; });
   // v19 put a Tesla in slot 6; trips already on the road keep going
   if (!(r.v >= 19)) r.list.forEach(f => { if ((f.carSel | 0) >= 6) f.carSel = (f.carSel | 0) + 1; if (f.trip && f.trip.rv === 18 && f.trip.carN === 'Self-driving truck') f.trip.carN = 'Kodiak truck'; });
-  r.list.forEach(f => { if (f.trip && (f.trip.rv === 18 || f.trip.rv === 19)) f.trip.rv = RVER; });
+  r.list.forEach(f => { if (f.trip && f.trip.rv >= 18) f.trip.rv = RVER; });
   // v20 added Ruby to the friends
   if (r.v >= 2 && !r.list.some(f => (f.name || '').trim().toLowerCase() === 'ruby')) {
     const at = r.list.findIndex(f => (f.name || '').trim().toLowerCase() === 'remy'), i = at < 0 ? r.list.length : at;
     r.list.splice(i, 0, Object.assign(blank('Ruby'), { age: 6 })); if ((r.cur | 0) >= i) r.cur = (r.cur | 0) + 1;
   }
+  // v21 filled in Ruby's favorites, only where nobody has picked any
+  if (r.v >= 2) r.list.forEach(f => { if ((f.name || '').trim().toLowerCase() === 'ruby' && !(f.likes || []).length) f.likes = PRESETS.ruby.likes.slice(); });
   if (r.v >= 15) { r.v = RVER; return r; }
   if (r.v >= 2) { applyPresets(r); r.v = RVER; return r; }
   const curF = r.list[r.cur | 0];
@@ -644,7 +665,7 @@ function load() {
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && typeof s === 'object') r.list[0] = Object.assign(clone(DEF), s); } catch (e) {}
   return r;
 }
-const APPV = 15;
+const APPV = 16;
 try { const was = localStorage.getItem('friendGames.app'), raw = localStorage.getItem(RKEY); if (raw && was !== String(APPV)) localStorage.setItem('friendGames.backup', JSON.stringify({ from: was || 'before 8', at: new Date().toISOString(), roster: raw })); localStorage.setItem('friendGames.app', String(APPV)); } catch (e) {}
 function save() { try { localStorage.setItem(RKEY, JSON.stringify(R)); } catch (e) {} }
 // Shared library: photos of the host kids and the kids' drawn obstacles.
@@ -656,7 +677,7 @@ function kidSrc(name) {
   const k = name.toLowerCase();
   if (LIB.kids[k]) return LIB.kids[k];
   const f = R.list.find(x => (x.name || '').trim().toLowerCase() === k);
-  return f && f.pic ? f.pic : null;
+  return f && (avOf(f) || f.pic) ? faceOf(f) : null;
 }
 
 /* ---------- sound ---------- */
@@ -709,8 +730,272 @@ function drawKid(over) {
   rows.forEach((r, y) => { for (let i = 0; i < 16; i++) { const k = r[i]; if (col[k]) { x.fillStyle = col[k]; x.fillRect(i * 2, y * 2, 2, 2); } } });
   return c.toDataURL('image/png');
 }
+/* ---------- avatars ---------- */
+// F.avatar = { v: 1, size: 'kid', skin: 'tan', ... }: only option ids, never a picture, so better art improves every saved avatar.
+// Ids are for keeps: add new ones, never rename one. A missing or unknown id draws the first in its list.
+const AVO = {
+  size: [['kid', 'Kid'], ['toddler', 'Little kid'], ['baby', 'Baby'], ['teen', 'Big kid']],
+  skin: [['tan', 'Tan', '#e6b288'], ['fair', 'Fair', '#fbe0cb'], ['light', 'Light', '#f6d0ad'], ['warm', 'Warm', '#f0c39b'], ['golden', 'Golden', '#dda273'], ['honey', 'Honey', '#cf9468'], ['caramel', 'Caramel', '#b87a4e'], ['brown', 'Brown', '#94592f'], ['deep', 'Deep brown', '#6f4024'], ['dark', 'Dark brown', '#4d2c1b']],
+  hair: [['short', 'Short hair'], ['bob', 'Short bob'], ['mid', 'Shoulder hair'], ['bangs', 'Long with bangs'], ['long', 'Long hair'], ['verylong', 'Very long hair'], ['wavy', 'Wavy hair'], ['wispy', 'Baby hair'], ['spiky', 'Spiky hair'], ['curly', 'Curly hair'], ['buzz', 'Buzz cut'], ['pony', 'Ponytail'], ['pigtails', 'Pigtails'], ['buns', 'Two buns'], ['braids', 'Braids'], ['locs', 'Locs'], ['afro', 'Afro'], ['puffs', 'Puffs'], ['none', 'No hair']],
+  hairColor: [['black', 'Black', '#231c20'], ['darkbrown', 'Dark brown', '#3a2620'], ['streaks', 'Dark with light streaks', '#33231f'], ['brown', 'Brown', '#6b4128'], ['lightbrown', 'Light brown', '#a06d3f'], ['red', 'Red', '#b8492a'], ['blonde', 'Blonde', '#e6bd62'], ['pink', 'Pink', '#ef7fb4'], ['purple', 'Purple', '#8a5cc9'], ['blue', 'Blue', '#3f86d8'], ['green', 'Green', '#3fa56b'], ['silver', 'Silver', '#b9bfc9']],
+  eyes: [['round', 'Round eyes'], ['lashes', 'Eyelashes'], ['sparkle', 'Sparkly eyes'], ['happy', 'Happy eyes']],
+  eyeColor: [['dark', 'Dark', '#2b2027'], ['brown', 'Brown', '#7b4a26'], ['hazel', 'Hazel', '#9a7a2e'], ['green', 'Green', '#3f8f57'], ['blue', 'Blue', '#3b83c9'], ['grey', 'Gray', '#7d8894']],
+  mouth: [['smile', 'Smile'], ['grin', 'Big smile'], ['gap', 'Lost a tooth'], ['laugh', 'Laughing'], ['small', 'Little mouth'], ['tongue', 'Silly tongue']],
+  glasses: [['none', 'No glasses'], ['pink', 'Pink glasses', '#e0596b'], ['clear', 'Clear glasses', '#c9d3da'], ['purple', 'Purple glasses', '#a566b5'], ['blue', 'Blue glasses', '#3b7fd0'], ['black', 'Black glasses', '#33303a'], ['round', 'Round gold glasses', '#d1a035'], ['sun', 'Sunglasses', '#2b2027'], ['star', 'Star glasses', '#f2b822']],
+  top: [['tee', 'T-shirt'], ['stripes', 'Stripes'], ['star', 'Star shirt'], ['rocket', 'Rocket shirt'], ['rainbow', 'Rainbow shirt'], ['heart', 'Heart shirt'], ['berry', 'Strawberry shirt'], ['dots', 'Dotty shirt'], ['pj', 'Button pajamas'], ['hearts', 'Heart pajamas'], ['longtee', 'Long sleeves'], ['hoodie', 'Hoodie'], ['sweater', 'Christmas sweater'], ['overalls', 'Overalls'], ['dress', 'Dress'], ['tutu', 'Tutu'], ['cape', 'Super cape']],
+  jacket: [['none', 'No jacket'], ['denim', 'Denim jacket', '#4a6f9f'], ['leather', 'Black jacket', '#2d2d34'], ['fluffy', 'Fluffy coat', '#f5ead6'], ['puffer', 'Puffy red coat', '#d8403a'], ['rain', 'Yellow raincoat', '#f6cb45']],
+  topColor: [['blue', 'Blue', '#3f86d8'], ['navy', 'Navy', '#2b4a73'], ['red', 'Red', '#d8403a'], ['orange', 'Orange', '#f08a34'], ['yellow', 'Yellow', '#f6cb45'], ['green', 'Green', '#46a45c'], ['mint', 'Mint', '#9fd8c4'], ['purple', 'Purple', '#8a63c4'], ['lilac', 'Lilac', '#c3a9e2'], ['pink', 'Pink', '#eda3cf'], ['peach', 'Peach', '#f5ab8b'], ['white', 'White', '#f7f4ee'], ['grey', 'Gray', '#9aa3ad'], ['black', 'Black', '#2f2f37'], ['babypink', 'Baby pink', '#fbd3e2'], ['gold', 'Gold', '#dcab3a']],
+  legs: [['pants', 'Pants'], ['plaid', 'Plaid pants'], ['shorts', 'Shorts'], ['leggings', 'Stripy leggings'], ['hearts', 'Heart pants'], ['stars', 'Star pants'], ['pj', 'Pajama pants'], ['skirt', 'Skirt'], ['checks', 'Checked skirt'], ['tights', 'Leggings'], ['flares', 'Flared pants']],
+  legsColor: null,
+  shoes: [['sneakers', 'Blue sneakers', '#3f86d8'], ['redsneakers', 'Red sneakers', '#d8403a'], ['clogs', 'Pink clogs', '#f0a9cf'], ['greenclogs', 'Green clogs', '#7cc576'], ['boots', 'Rain boots', '#f6cb45'], ['snowboots', 'Snow boots', '#8a5a35'], ['socks', 'Socks', '#fbfaf5'], ['greysocks', 'Gray socks', '#9aa0a8'], ['bare', 'Bare feet']],
+  hat: [['none', 'No hat'], ['santa', 'Santa hat'], ['beanie', 'Beanie'], ['cap', 'Cap'], ['bow', 'Bow'], ['flower', 'Flower'], ['crown', 'Crown'], ['party', 'Party hat'], ['reindeer', 'Reindeer antlers'], ['headphones', 'Headphones'], ['scarf', 'Headscarf'], ['bunny', 'Bunny ears'], ['cat', 'Cat ears'], ['fox', 'Fox ears'], ['penguin', 'Penguin hat'], ['stingray', 'Stingray hat'], ['frog', 'Frog hat'], ['dino', 'Dinosaur hat']],
+  face: [['none', 'Nothing'], ['sticker', 'Nose sticker'], ['freckles', 'Freckles'], ['rosy', 'Rosy cheeks'], ['starcheek', 'Star on the cheek'], ['bandage', 'Bandage']],
+  jewel: [['none', 'Nothing'], ['earrings', 'Earrings'], ['necklace', 'Necklace'], ['both', 'Earrings and necklace']],
+  hold: [['none', 'Empty hands'], ['shield', 'Clear shield'], ['sword', 'Cardboard sword'], ['wand', 'Magic wand'], ['axolotl', 'Pink axolotl'], ['oneeye', 'One-eyed plush'], ['blocks', 'Big blocks'], ['teddy', 'Teddy bear'], ['balloon', 'Balloon'], ['candy', 'Candy cane']],
+  holdColor: [['white', 'White', '#fbf9f3'], ['purple', 'Purple', '#8a4fc0'], ['red', 'Red', '#dc3b36'], ['yellow', 'Yellow', '#f8cf3a'], ['green', 'Green', '#35a853'], ['blue', 'Blue', '#3f7fd0'], ['pink', 'Pink', '#f08fc0'], ['orange', 'Orange', '#f28a30']],
+};
+AVO.legsColor = AVO.topColor;
+const AVK = Object.keys(AVO), avOpt = (a, k) => AVO[k].find(o => o[0] === (a && a[k])) || AVO[k][0], avCol = (a, k) => avOpt(a, k)[2];
+const avKey = a => AVK.map(k => avOpt(a, k)[0]).join();
+const avClean = a => AVK.reduce((o, k) => { o[k] = avOpt(a, k)[0]; return o; }, { v: 1 });
+const AVINK = '#2b2027';
+const avDark = (h, k = 0.82) => '#' + [1, 3, 5].map(i => Math.round(Math.min(255, parseInt(h.slice(i, i + 2), 16) * k)).toString(16).padStart(2, '0')).join('');
+// small repeating prints for clothes
+const AVPAT = {}, avPat = (x, kind, dark) => {
+  const id = kind + (dark ? 1 : 0); if (!AVPAT[id]) {
+    const w = { pj: 26, stripes: 18, plaid: 22, hearts: 24, dots: 15, stars: 26, berry: 30, leggings: 9, checks: 14 }[kind], c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = w * 2; g.scale(2, 2);
+    const dot = (a, b, r, f) => { g.fillStyle = f; g.beginPath(); g.arc(a, b, r, 0, 7); g.fill(); }, at = (a, b, s, d, f) => { g.save(); g.translate(a, b); g.scale(s, s); g.fillStyle = f; g.fill(new Path2D(d)); g.restore(); };
+    const soft = dark ? 'rgba(255,255,255,.8)' : 'rgba(255,255,255,.9)';
+    if (kind === 'pj') { dot(6, 7, 4, soft); dot(19, 20, 4.5, '#6f8fd6'); dot(6, 20, 2.5, '#8a63c4'); at(20, 7, 1, 'M-3.500 0L0 3.500L3.500 0L0-3.500Z', '#e9628f'); }
+    if (kind === 'stripes') { g.fillStyle = soft; g.fillRect(0, 0, w, 7); }
+    if (kind === 'leggings') { g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(0, 0, w, 3.5); }
+    if (kind === 'checks') { g.fillStyle = 'rgba(255,255,255,.6)'; g.fillRect(0, 0, 7, w); g.fillRect(0, 0, w, 7); }
+    if (kind === 'plaid') { g.fillStyle = 'rgba(255,255,255,.62)'; g.fillRect(4, 0, 3, w); g.fillRect(0, 4, w, 3); g.fillStyle = 'rgba(15,18,40,.32)'; g.fillRect(13, 0, 6, w); g.fillRect(0, 13, w, 6); }
+    if (kind === 'hearts') [[6, 9], [18, 21]].forEach(q => at(q[0], q[1], 1.15, AVHEART, soft));
+    if (kind === 'dots') { dot(4, 4, 2.2, soft); dot(11.5, 11.5, 2.2, soft); }
+    if (kind === 'stars') [[7, 7], [20, 20]].forEach(q => at(q[0], q[1], 0.55, AVSTAR, '#ffe27a'));
+    if (kind === 'berry') [[8, 8], [23, 22]].forEach(q => { at(q[0], q[1], 1, 'M-6-2Q0-8 6-2Q4 6 0 8Q-4 6-6-2Z', '#e0405a'); g.fillStyle = '#4e9a52'; g.fillRect(q[0] - 4, q[1] - 7, 8, 2.6); });
+    AVPAT[id] = c;
+  }
+  const p = x.createPattern(AVPAT[id], 'repeat'); try { p.setTransform(new DOMMatrix([0.5, 0, 0, 0.5, 0, 0])); } catch (e) {} return p;
+};
+const AVHEART = 'M0 4C-8-2-4-8 0-4C4-8 8-2 0 4Z', AVSTAR = 'M0-11L3.200-3.600L11-3.400L4.800 1.400L7 9.200L0 4.700L-7 9.200L-4.800 1.400L-11-3.400L-3.200-3.600Z';
+// Draws one avatar in a 440 wide space, feet near y 395. p: { wave, up, dy, sq, tilt, blink, laugh, sway }. head: shoulders and up, for small round pictures.
+function avDraw(x, a0, p, head) {
+  p = p || {}; const a = avClean(a0), skin = avCol(a, 'skin'), hair = avCol(a, 'hairColor'), streak = a.hairColor === 'streaks' ? '#8a5a3c' : null;
+  const baby = a.size === 'baby' && !head, teen = a.size === 'teen' && !head, z = head ? 1 : { toddler: 0.86, baby: 0.92 }[a.size] || 1;
+  const dy = p.dy || 0, sq = p.sq || 1, tilt = p.tilt || 0, sway = p.sway || 0, up = p.up || 0, X = 220;
+  const fill = (d, f, w = 5, ink = AVINK) => { const q = typeof d === 'string' ? new Path2D(d) : d; if (f) { x.fillStyle = f; x.fill(q); } if (w) { x.lineWidth = w; x.strokeStyle = ink; x.stroke(q); } };
+  const lin = (d, c, w) => fill(d, null, w, c), el = (cx, cy, rx, ry, f, w, ink) => { const q = new Path2D(); q.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); fill(q, f, w, ink); };
+  const limb = (A, B, H, c, w, pt) => { const d = `M${A}Q${B} ${H}`; lin(d, AVINK, w + 9); lin(d, c, w); if (pt) lin(d, pt, w - 1); };
+  const by = 236, hipY = teen ? 322 : 316, foot = teen ? 408 : 384, bw = teen ? 40 : 44, hy = teen ? 142 : 150, hs = teen ? 0.88 : 1, low = baby ? 384 : foot + 10;
+  const topC = avCol(a, 'topColor'), over = a.top === 'overalls', legC = over ? '#4f78b0' : avCol(a, 'legsColor'), bodyC = topC, longS = ['longtee', 'hoodie', 'sweater', 'pj'].includes(a.top) && a.top !== 'pj';
+  const pr = { stripes: 'stripes', dots: 'dots', pj: 'pj', hearts: 'hearts', berry: 'berry' }[a.top], pt = pr ? avPat(x, pr) : null, lpk = over ? null : { plaid: 'plaid', leggings: 'leggings', hearts: 'hearts', stars: 'stars', pj: 'pj' }[a.legs], lp = lpk ? avPat(x, lpk) : null;
+  const shorts = !over && ['shorts', 'skirt', 'checks'].includes(a.legs), jk = a.jacket !== 'none', jkC = avCol(a, 'jacket'), sleeveC = jk ? jkC : bodyC, shoe = avCol(a, 'shoes');
+  x.save(); x.lineJoin = x.lineCap = 'round';
+  if (teen) x.translate(0, -22); x.translate(X, low); x.scale(z * (2 - sq), z * sq); x.translate(-X, -low + dy);
+  const inHead = f => { x.save(); x.translate(sway + X, hy + 66); x.rotate(tilt * Math.PI / 180); x.scale(hs, hs); x.translate(0, -66); f(); x.restore(); }; // head centre is 0, 0
+  const L = { bob: 58, mid: 78, wavy: 100, bangs: 118, long: 118, verylong: 156 }[a.hair], W = { bob: 86, mid: 84, wavy: 90 }[a.hair] || 81, sw = sway * 0.7;
+  const tail = s => { // one bunch of hair hanging from the side
+    fill(`M${s * 60}-34Q${s * 118}-50 ${s * 116} 20Q${s * 114} 66 ${s * 92} 78Q${s * 88} 40 ${s * 74} 16Z`, hair); el(s * 68, -22, 8, 11, '#f2b822', 4); };
+  const braid = s => { for (let i = 0; i < 5; i++) el(s * (78 + (i > 2 ? 0 : 2)), 40 + i * 19, 13 - i, 12, hair, 4); el(s * 78, 128, 7, 6, '#ef6f9f', 4); };
+  const puff = (cx, cy, r) => { const q = new Path2D(); for (let i = 0; i < 10; i++) { const t = i / 10 * Math.PI * 2, ex = cx + Math.cos(t) * r * 0.78, ey = cy + Math.sin(t) * r * 0.78; q.moveTo(ex + r * 0.34, ey); q.arc(ex, ey, r * 0.34, 0, 7); } fill(q, AVINK, 9); q.moveTo(cx + r * 0.8, cy); q.arc(cx, cy, r * 0.8, 0, 7); fill(q, hair, 0); };
+  if (a.top === 'cape' && !baby) fill(`M${X - 30} ${by - 2}Q${X - 90 - up * 14} ${by + 70} ${X - 74 - up * 20} ${hipY + 44}Q${X} ${hipY + 62} ${X + 74 + up * 20} ${hipY + 44}Q${X + 90 + up * 14} ${by + 70} ${X + 30} ${by - 2}Z`, topC === '#d8403a' ? '#f2b822' : '#d8403a');
+  // hair behind
+  inHead(() => {
+    if (a.hat === 'scarf') { fill('M-74 0Q-92 60-70 104Q0 128 70 104Q92 60 74 0Z', '#e28bb5'); return; }
+    if (L && a.hair === 'wavy') fill(`M-70-20Q-98 6-84 28Q-104 50-84 70Q-92 ${L}-52 ${L}Q0 ${L - 12} 52 ${L}Q92 ${L} 84 70Q104 50 84 28Q98 6 70-20Z`, hair);
+    else if (L) fill(`M-70-20Q${-W - 6} 40 ${-W + 6 + sw} ${L}Q-50 ${L + 10} ${-34 + sw} ${L - 6}L${34 + sw} ${L - 6}Q50 ${L + 10} ${W - 6 + sw} ${L}Q${W + 6} 40 70-20Z`, hair);
+    if (L > 70 && streak) [-60, -50, 52, 62].forEach(q => lin(`M${q} 40Q${q + 3} ${L - 50} ${q + sw} ${L - 12}`, streak, 4));
+    if (a.hair === 'pony') { fill('M40-60Q120-84 112 10Q108 62 84 72Q86 20 58-20Z', hair); }
+    if (a.hair === 'pigtails') { tail(-1); tail(1); }
+    if (a.hair === 'buns') { el(-52, -76, 27, 25, hair, 5); el(52, -76, 27, 25, hair, 5); }
+    if (a.hair === 'puffs') { puff(-66, -62, 42); puff(66, -62, 42); }
+    if (a.hair === 'afro') puff(0, -26, 108);
+    if (a.hair === 'braids') { braid(-1); braid(1); }
+    if (a.hair === 'locs') for (let i = 0; i < 9; i++) { const q = -76 + i * 19, e = 86 - Math.abs(i - 4) * 3; lin(`M${q * 0.8} -20Q${q * 1.06} 30 ${q + sw} ${e}`, AVINK, 21); lin(`M${q * 0.8} -20Q${q * 1.06} 30 ${q + sw} ${e}`, hair, 13); }
+    if (a.hair === 'curly') puff(0, -30, 84);
+  });
+  // legs
+  const footAt = (fx, fy, s) => {
+    if (a.shoes === 'bare') el(fx + s * 4, fy, 19, 11, skin, 5);
+    else if (/socks$/.test(a.shoes)) { limb([fx, fy - 26], [fx, fy - 18], [fx, fy - 8], shoe, 21); el(fx + s * 4, fy, 19, 11, shoe, 5); lin(`M${fx - 8} ${fy - 28}h16`, avDark(shoe, 0.86), 4); }
+    else {
+      const tall = /boots$/.test(a.shoes) ? 24 : 0; fill(`M${fx - 20} ${fy + 9}Q${fx - 23} ${fy - 14 - tall} ${fx - 14} ${fy - 14 - tall}L${fx + 14} ${fy - 14 - tall}Q${fx + 25} ${fy - 14} ${fx + 22} ${fy + 9}Z`, shoe);
+      if (/clogs$/.test(a.shoes)) [-7, 1, 9].forEach((q, i) => el(fx + q, fy - (i === 1 ? 8 : 4), 2.4, 2.4, AVINK, 0));
+      if (/sneakers$/.test(a.shoes)) { lin(`M${fx - 18} ${fy + 7}h38`, '#fff', 5); lin(`M${fx - 7} ${fy - 7}h14`, '#fff', 3); }
+      if (a.shoes === 'snowboots') lin(`M${fx - 13} ${fy - 14 - tall}h26`, '#fff', 9);
+    }
+  };
+  const skirtLen = a.top === 'dress' ? 34 : 26, hasSkirt = a.top === 'dress' || a.top === 'tutu' || (['skirt', 'checks'].includes(a.legs) && !over);
+  if (baby) {
+    [-1, 1].forEach(s => { const q = up * -10 * s, fx = X + s * 74, fy = 366 + (up ? -10 : 0) + q * 0.4; limb([X + s * 26, 338], [X + s * 62, 330], [fx, fy], shorts ? skin : legC, 36, lp); footAt(fx + s * 4, fy + 6, s); if (shorts) limb([X + s * 26, 338], [X + s * 36, 334], [X + s * 48, 338], legC, 36); });
+    fill(`M${X - 42} 246Q${X} 226 ${X + 42} 246Q${X + 62} 306 ${X + 46} 350Q${X} 368 ${X - 46} 350Q${X - 62} 306 ${X - 42} 246Z`, bodyC, 5); if (pt) fill(`M${X - 42} 246Q${X} 226 ${X + 42} 246Q${X + 62} 306 ${X + 46} 350Q${X} 368 ${X - 46} 350Q${X - 62} 306 ${X - 42} 246Z`, pt, 5);
+  } else {
+    [-1, 1].forEach(s => {
+      const lx = X + s * 22, fx = lx + s * (2 + up * 7) - sway * 0.4, fy = foot, knee = hipY + 34;
+      limb([lx, hipY - 8], [lx + s * 3, (hipY + fy) / 2], [fx, fy - 8], shorts ? skin : legC, 25, lp);
+      if (a.legs === 'shorts' && !over) fill(`M${lx - 20} ${hipY - 12}L${lx - 21} ${knee}Q${lx} ${knee + 8} ${lx + 21} ${knee}L${lx + 20} ${hipY - 12}Z`, legC);
+      if (a.legs === 'flares' && !over) fill(`M${lx - 13} ${hipY + 24}L${fx - 23} ${fy - 6}Q${fx} ${fy + 1} ${fx + 23} ${fy - 6}L${lx + 13} ${hipY + 24}Z`, legC);
+      footAt(fx, fy, s);
+    });
+  }
+  // the thing in the other hand
+  const held = (hx, hy1) => {
+    const h = a.hold, c = avCol(a, 'holdColor'), cd = avDark(c, 0.8); if (h === 'none' || head) return;
+    x.save(); x.translate(hx, hy1); const grip = () => el(0, 0, 12, 12, skin, 5);
+    if (h === 'sword') { x.rotate(-0.42); fill('M-7 34V-12H7V34Z', '#e9a154', 4); fill('M-15-12V-98L0-122L15-98V-12Z', c); lin('M0-20V-98', cd, 3.5); fill('M-24-18H24V-8H-24Z', c, 4); grip(); }
+    if (h === 'wand') { x.rotate(-0.36); lin('M0 44V-70', AVINK, 14); lin('M0 44V-70', '#c39a5b', 6); [[-12, 0.5, '#6b4a2a'], [12, -0.5, '#d9a93c'], [0, 0, '#8a6a34']].forEach(([q, t, f]) => { x.save(); x.translate(q * 0.4, 44); x.rotate(t); fill('M0 0Q-11 16 0 34Q11 16 0 0Z', f, 3.5); x.restore(); }); [-1, 1].forEach(s => fill(`M0-66Q${s * 30}-62 ${s * 34}-88Q${s * 8}-88 0-66Z`, '#f3ead0', 4)); fill('M0-72Q-24-78-20-96Q-14-110-4-112L0-122L4-112Q14-110 20-96Q24-78 0-72Z', '#a0592f'); lin('M-9-84Q-12-94-6-102', '#e8b77d', 4); grip(); }
+    if (h === 'shield') { x.translate(-4, 0); const q = 'M-34-62H34Q46-62 46-50V50Q46 62 34 62H-34Q-46 62-46 50V-50Q-46-62-34-62Z'; fill(q, 'rgba(214,238,250,.5)', 5); lin('M-34-50H34V50H-34Z', 'rgba(255,255,255,.8)', 3); lin('M-28 20L6-40M-16 34L18-24', 'rgba(255,255,255,.65)', 5); lin('M-5-24Q22 0-5 24', AVINK, 15); lin('M-5-24Q22 0-5 24', '#f47c2c', 8); }
+    if (h === 'axolotl') { x.scale(1.25, 1.25); x.translate(-4, -8); [-1, 1].forEach(s => [-26, -14, -2].forEach(q => { lin(`M${s * 18}-20L${s * 34} ${q - 14}`, AVINK, 11); lin(`M${s * 18}-20L${s * 34} ${q - 14}`, '#ee5a78', 5); })); fill('M-13 0Q-20 34-10 40Q0 45 10 40Q20 34 13 0Z', '#ffc9d6', 4.5); el(0, -18, 25, 20, '#ffc9d6', 4.5); [-1, 1].forEach(s => { el(s * 11, -18, 3.2, 3.8, AVINK, 0); el(s * 15, 18, 6, 5, '#ffc9d6', 4); }); lin('M-5-10Q0-6 5-10', AVINK, 3); }
+    if (h === 'oneeye') { x.scale(1.15, 1.15); x.translate(-6, -6); el(0, 0, 32, 38, '#c23bb4', 5); el(2, -10, 13, 13, '#fff', 4); el(4, -9, 6, 6.5, AVINK, 0); el(6, -12, 2, 2, '#fff', 0); lin('M-9 14Q2 22 12 13', AVINK, 4); }
+    if (h === 'blocks') { x.translate(-8, 6); const b = (px, py, f) => { fill(`M${px} ${py}h28v28h-28Z`, f, 4.5); lin(`M${px + 7} ${py + 7}h14v14h-14Z`, 'rgba(255,255,255,.55)', 3); }; b(-30, 0, c); b(-2, 0, c); b(-2, -28, c); b(-30, -28, { '#f8cf3a': '#dc3b36' }[c] || '#f8cf3a'); }
+    if (h === 'teddy') { x.scale(1.2, 1.2); x.translate(-4, -6); [-1, 1].forEach(s => { el(s * 15, -34, 8, 8, '#b9783f', 4.5); el(s * 14, 26, 9, 8, '#b9783f', 4.5); }); el(0, 10, 19, 21, '#b9783f', 4.5); el(0, -18, 21, 19, '#c98a50', 4.5); el(0, -11, 9, 7, '#f0d2a6', 0); el(0, -14, 3, 2.4, AVINK, 0); [-1, 1].forEach(s => el(s * 9, -21, 2.8, 3.2, AVINK, 0)); }
+    if (h === 'balloon') { lin('M0 0Q-18-50-22-92', AVINK, 3); fill('M-22-92L-29-84H-15Z', c, 4); el(-22, -124, 28, 33, c, 5); lin('M-36-134Q-34-146-26-149', 'rgba(255,255,255,.85)', 5); grip(); }
+    if (h === 'candy') { x.rotate(-0.3); const d = 'M0 36V-56Q0-82-20-82Q-38-82-38-62'; lin(d, AVINK, 22); lin(d, '#fff', 13); x.setLineDash([10, 15]); lin(d, '#e23b3b', 13); x.setLineDash([]); grip(); }
+    x.restore();
+  };
+  // arms: rest, wave (right hand up) or both up
+  const arm = s => {
+    const w1 = p.wave ? (s > 0 ? 1 : 0) : 0, A = [X + s * (bw - 4), by + 14], u = up;
+    let E = [66 + 14 * u, 276 - 26 * u], H = [60 + 40 * u, 312 - 122 * u]; if (w1) { E = [92, 268]; H = [104 + (p.wave > 1 ? 14 : -12), 186]; } if (baby && !u && !w1) { E = [72, 286]; H = [66, 304]; }
+    if (s < 0 && a.hold !== 'none' && !u) { E = [baby ? 82 : 86, baby ? 292 : 282]; H = [baby ? 78 : 74, baby ? 290 : 282]; }
+    E = [X + s * E[0], E[1]]; H = [X + s * H[0], H[1]]; const w = 21, l = longS || jk ? 0.86 : 0.42, m = (q, i) => (1 - q) ** 2 * A[i] + 2 * q * (1 - q) * E[i] + q * q * H[i];
+    el(H[0], H[1], 13, 13, skin, 5); limb(A, E, H, skin, w - 2); el(H[0], H[1], 11.5, 11.5, skin, 0);
+    limb(A, [A[0] + (E[0] - A[0]) * l, A[1] + (E[1] - A[1]) * l], [m(l, 0), m(l, 1)], sleeveC, w + (a.jacket === 'fluffy' || a.jacket === 'puffer' ? 9 : 4), jk ? null : pt);
+    if (jk && a.jacket === 'fluffy') el(m(l, 0), m(l, 1), 17, 13, '#fffaf0', 4);
+    if (s < 0) held(H[0], H[1]);
+  };
+  const front = up > 0 && !baby; const lefty = !head && a.hold !== 'none'; if (!front) { if (!lefty) arm(-1); arm(1); }
+  // body
+  x.save(); x.translate(sway * 0.5, 0);
+  fill(`M${X - 12} ${hy + 50}h24V${by + 10}h-24Z`, avDark(skin, 0.9));
+  if (!baby) {
+    const T = `M${X - bw + 6} ${by}Q${X} ${by - 14} ${X + bw - 6} ${by}Q${X + bw + 4} ${hipY - 40} ${X + bw} ${hipY + 4}Q${X} ${hipY + 14} ${X - bw} ${hipY + 4}Q${X - bw - 4} ${hipY - 40} ${X - bw + 6} ${by}Z`;
+    fill(T, bodyC); if (pt) fill(T, pt);
+    if (hasSkirt) {
+      const y0 = a.top === 'dress' ? hipY - 34 : hipY - 12, y1 = hipY + skirtLen, c = a.top === 'dress' ? topC : a.top === 'tutu' ? '#f9b9dc' : legC, w = bw + (a.top === 'tutu' ? 34 : 24);
+      if (a.top === 'tutu') { [[0, 8], [8, -2]].forEach(([d, e], i) => fill(`M${X - bw + 2} ${y0 + d}Q${X - w} ${y1 - 14 + e} ${X - w - 4 + i * 10} ${y1 + e - 4}Q${X - w / 2} ${y1 + 10 + e} ${X} ${y1 + e}Q${X + w / 2} ${y1 + 10 + e} ${X + w + 4 - i * 10} ${y1 + e - 4}Q${X + w} ${y1 - 14 + e} ${X + bw - 2} ${y0 + d}Z`, i ? c : '#ffd9ee', 4)); }
+      else { fill(`M${X - bw + 1} ${y0}Q${X} ${y0 + 10} ${X + bw - 1} ${y0}L${X + w} ${y1}Q${X} ${y1 + 16} ${X - w} ${y1}Z`, c); if (a.legs === 'checks' && a.top !== 'dress') fill(`M${X - bw + 1} ${y0}Q${X} ${y0 + 10} ${X + bw - 1} ${y0}L${X + w} ${y1}Q${X} ${y1 + 16} ${X - w} ${y1}Z`, avPat(x, 'checks')); else lin(`M${X - w + 8} ${y1 - 8}Q${X} ${y1 + 7} ${X + w - 8} ${y1 - 8}`, 'rgba(255,255,255,.75)', 5); }
+    }
+    if (over) { fill(`M${X - 27} ${by + 32}H${X + 27}V${by + 62}Q${X + bw + 2} ${by + 66} ${X + bw} ${hipY + 4}Q${X} ${hipY + 14} ${X - bw} ${hipY + 4}Q${X - bw - 2} ${by + 66} ${X - 27} ${by + 62}Z`, legC); [-1, 1].forEach(s => { lin(`M${X + s * 22} ${by + 34}L${X + s * 28} ${by}`, AVINK, 14); lin(`M${X + s * 22} ${by + 34}L${X + s * 28} ${by}`, legC, 6); el(X + s * 21, by + 38, 4, 4, '#f2b822', 2); }); fill(`M${X - 13} ${by + 46}h26v16q-13 8-26 0Z`, avDark(legC, 1.12), 3); }
+  }
+  // things on the shirt
+  const cy = baby ? 300 : by + 46, at = (px, py, s, d, f, w = 4) => { x.save(); x.translate(px, py); x.scale(s, s); fill(d, f, w / s); x.restore(); };
+  if (a.top === 'star') at(X, cy, 2, AVSTAR, topC === '#f6cb45' ? '#fff' : '#ffd84d');
+  if (a.top === 'heart') at(X, cy + 4, 3.4, AVHEART, topC === '#d8403a' || topC === '#eda3cf' ? '#fff' : '#ee4f7c');
+  if (a.top === 'cape') { at(X, cy + 2, 2, AVSTAR, '#ffd84d'); }
+  if (a.top === 'rocket') { at(X, cy, 1, 'M-14 12L-7 0V12ZM14 12L7 0V12Z', '#ee5a4f', 3); at(X, cy, 1, 'M0-26Q14-10 9 14H-9Q-14-10 0-26Z', '#fff', 3.5); el(X, cy - 5, 4.5, 4.5, '#5bb6d8', 3); at(X, cy, 1, 'M-6 17Q0 34 6 17Z', '#f6a821', 2.5); }
+  if (a.top === 'rainbow') ['#e8504a', '#f6a821', '#f9dc4a', '#53b86a', '#4d93e0'].forEach((c, i) => { const r = 27 - i * 5; lin(`M${X - r} ${cy + 10}A${r} ${r} 0 0 1 ${X + r} ${cy + 10}`, c, 5.4); });
+  if (a.top === 'pj') { [-1, 1].forEach(s => fill(`M${X} ${by + 12}L${X + s * 22} ${by - 5}L${X + s * 30} ${by + 15}Z`, avDark(topC, 1.12), 4)); lin(`M${X} ${by + 14}V${baby ? 356 : hipY + 6}`, avDark(topC, 0.7), 3); [30, 50, 70].forEach(q => el(X + 5, by + q, 3.2, 3.2, '#fff', 1.5)); }
+  if (a.top === 'hoodie') { fill(`M${X - 34} ${by - 4}Q${X} ${by + 32} ${X + 34} ${by - 4}Q${X + 20} ${by + 10} ${X} ${by + 11}Q${X - 20} ${by + 10} ${X - 34} ${by - 4}Z`, avDark(topC, 0.86), 4); [-8, 8].forEach(q => lin(`M${X + q} ${by + 14}v22`, '#fff', 3.5)); fill(`M${X - 22} ${cy + 14}H${X + 22}L${X + 29} ${cy + 34}H${X - 29}Z`, avDark(topC, 0.9), 4); }
+  if (a.top === 'sweater') { let d = `M${X - 42} ${cy - 12}`; for (let i = 0; i < 6; i++) d += `l7-8l7 8`; lin(d, '#fff', 4); at(X, cy + 8, 1, 'M0-14L15 12H5V19H-5V12H-15Z', '#3f9a56', 3); el(X, cy - 8, 3.5, 3.5, '#ffd84d', 0); }
+  if (jk) {
+    const y1 = baby ? 344 : hipY + (a.jacket === 'leather' || a.jacket === 'denim' ? 0 : 14), b = baby ? 58 : bw + 5, top = baby ? 240 : by - 2, puffy = a.jacket === 'fluffy' || a.jacket === 'puffer', edge = avDark(jkC, a.jacket === 'leather' ? 1.9 : 0.72);
+    [-1, 1].forEach(s => {
+      fill(`M${X + s * 15} ${top - 5}Q${X + s * 34} ${top - 6} ${X + s * (baby ? 42 : 40)} ${top + 4}Q${X + s * (b + (puffy ? 9 : 3))} ${(top + y1) / 2} ${X + s * b} ${y1}Q${X + s * 34} ${y1 + 7} ${X + s * 13} ${y1 + 6}Q${X + s * 24} ${top + 40} ${X + s * 15} ${top - 5}Z`, jkC);
+      if (a.jacket === 'leather' || a.jacket === 'denim') fill(`M${X + s * 15} ${top - 5}L${X + s * 36} ${top - 2}L${X + s * 37} ${top + 24}L${X + s * 20} ${top + 34}Z`, avDark(jkC, a.jacket === 'leather' ? 1.35 : 1.18), 4);
+      if (a.jacket === 'leather') lin(`M${X + s * 28} ${y1 - 22}l${s * 12}-8`, '#cfd3da', 3.5);
+      if (a.jacket === 'denim') { lin(`M${X + s * 27} ${top + 46}h${s * 16}`, '#e6b566', 3); [top + 58, top + 76].forEach(q => el(X + s * 23, q, 2.6, 2.6, '#e6b566', 0)); }
+      if (a.jacket === 'fluffy') { [[31, 14], [40, 34], [30, 50], [42, 64], [28, 78]].forEach(q => lin(`M${X + s * q[0] - 5} ${top + q[1]}q5 6 10 0`, edge, 3)); el(X + s * 25, top + 1, 15, 12, '#fffaf0', 4.5); }
+      if (a.jacket === 'puffer') [26, 48, 70].forEach(q => lin(`M${X + s * 23} ${top + q}Q${X + s * 34} ${top + q + 7} ${X + s * (b - 1)} ${top + q}`, edge, 3.5));
+      if (a.jacket === 'rain') { [30, 52].forEach(q => el(X + s * 26, top + q, 3.4, 3.4, '#fff', 2.5)); lin(`M${X + s * 28} ${y1 - 20}h${s * 15}`, edge, 4); }
+    });
+  }
+  if (a.jewel === 'necklace' || a.jewel === 'both') { lin(`M${X - 22} ${by - 4}Q${X} ${by + 28} ${X + 22} ${by - 4}`, '#c99a3a', 3); el(X, by + 14, 4.6, 4.6, '#fff', 2.4, '#c99a3a'); }
+  x.restore();
+  // head
+  inHead(() => {
+    const scarf = a.hat === 'scarf', bare = scarf || L === undefined;
+    if (bare && !scarf && a.hair !== 'afro') [-1, 1].forEach(s => { el(s * 69, 14, 12, 15, skin, 5); });
+    fill('M-68-4Q-70 66 0 72Q70 66 68-4Q62-72 0-72Q-62-72-68-4Z', skin);
+    const ey = 14, shut = p.blink || a.eyes === 'happy' || p.laugh === 2, ec = avCol(a, 'eyeColor'), brow = a.hair === 'none' ? avDark(skin, 0.6) : hair;
+    [-1, 1].forEach(s => {
+      const cx = s * 27, big = a.eyes === 'sparkle' ? 1.25 : 1;
+      if (shut) lin(`M${cx - 9} ${ey + 2}q9-9 18 0`, AVINK, 5);
+      else { el(cx, ey, 8 * big, 10.5 * big, ec === '#2b2027' ? AVINK : ec, ec === '#2b2027' ? 0 : 3); if (ec !== '#2b2027') el(cx, ey + 1, 4.2 * big, 5.6 * big, AVINK, 0); el(cx + 3, ey - 4, 3.2 * big, 3.2 * big, '#fff', 0); if (big > 1) el(cx - 4, ey + 5, 2.2, 2.2, '#fff', 0); }
+      if (a.eyes === 'lashes' || a.eyes === 'sparkle') lin(shut ? `M${cx + s * 8} ${ey + 1}l${s * 6}-3` : `M${cx + s * 7} ${ey - 7}l${s * 7}-5M${cx + s * 9} ${ey - 1}l${s * 7}-2`, AVINK, 3.5);
+      lin(`M${cx - 9} ${ey - 20}q9-5 18 0`, brow, 4);
+      x.globalAlpha = a.face === 'rosy' ? 0.75 : 0.4; el(s * 43, 34, a.face === 'rosy' ? 12 : 10, a.face === 'rosy' ? 8 : 6.5, '#ef7f7f', 0); x.globalAlpha = 1;
+      if (a.face === 'freckles') [[36, 27], [44, 31], [50, 25], [40, 36]].forEach(q => el(s * q[0], q[1], 1.9, 1.9, avDark(skin, 0.62), 0));
+    });
+    lin('M-4 28q4 4 8 0', avDark(skin, 0.68), 3.5);
+    const m = p.laugh ? 'laugh' : a.mouth, my = 41;
+    if (m === 'smile') lin(`M-16 ${my + 1}Q0 ${my + 17} 16 ${my + 1}`, AVINK, 5);
+    else if (m === 'small') lin(`M-7 ${my + 5}Q0 ${my + 10} 7 ${my + 5}`, AVINK, 5);
+    else { fill(`M-18 ${my - 2}Q0 ${my + (m === 'laugh' ? 34 : 23)} 18 ${my - 2}Z`, '#a83e48'); if (m === 'tongue') { fill(`M-8 ${my + 9}V${my + 18}Q0 ${my + 30} 8 ${my + 18}V${my + 9}Z`, '#f58a9b', 3.5); } fill(`M-13 ${my + 1}h26q-3 6-13 6t-13-6z`, '#fff', 0); if (m === 'gap') fill(`M-3 ${my}h8v7.500h-8Z`, '#a83e48', 0); }
+    if (a.face === 'sticker') { x.save(); x.translate(0, 25); [['#f6cb45', -13], ['#e8504a', 13], ['#4d93e0', 0]].forEach(([c, q]) => at(q, 0, 0.78, AVSTAR, c, 2)); x.restore(); }
+    if (a.face === 'starcheek') at(46, 34, 0.95, AVSTAR, '#ffd84d', 3);
+    if (a.face === 'bandage') { x.save(); x.translate(45, 36); x.rotate(-0.4); fill('M-13-5h26q5 5 0 10h-26q-5-5 0-10Z', '#f6c98f', 3); el(0, 0, 3, 3, '#e8a45c', 0); x.restore(); }
+    // hair in front
+    const cap = 'M-73 14Q-86-80 0-85Q86-80 73 14';
+    if (!scarf) {
+      if (a.hair === 'short') fill(`${cap}Q66-8 58-26L42-20L30-34L12-21L-4-35L-22-21L-38-34L-56-22Q-66-8-73 14Z`, hair);
+      else if (a.hair === 'spiky') fill('M-73 14Q-84-16-78-40L-92-58L-66-66L-66-92L-38-82L-22-106L0-86L22-106L38-82L66-92L66-66L92-58L78-40Q84-16 73 14Q66-8 58-26L42-16L28-34L10-18L-6-34L-24-18L-40-34L-56-22Q-66-8-73 14Z', hair);
+      else if (a.hair === 'buzz') { x.globalAlpha = 0.82; fill('M-70 0Q-78-74 0-78Q78-74 70 0Q62-34 40-42Q0-52-40-42Q-62-34-70 0Z', hair, 0); x.globalAlpha = 1; lin('M-70 0Q-78-74 0-78Q78-74 70 0', AVINK, 5); }
+      else if (a.hair === 'wispy') { fill('M-72 2Q-84-76 0-82Q84-76 72 2Q62-16 54-34Q34-18 22-38Q4-16-14-36Q-32-14-48-32Q-62-14-72 2Z', hair); lin('M-6-80q-6-16 6-20M6-80q8-10 16-10', hair, 5); }
+      else if (a.hair === 'curly' || a.hair === 'afro') { const q = new Path2D(); [[-58, -22], [-44, -44], [-22, -54], [0, -46], [22, -54], [44, -44], [58, -22]].forEach(([u, v]) => { q.moveTo(u + 19, v); q.arc(u, v, 19, 0, 7); }); fill(q, null, 9); fill(q, hair, 0); fill('M-66-30Q-50-84 0-86Q50-84 66-30Q30-60 0-58Q-30-60-66-30Z', hair, 0); }
+      else if (a.hair === 'bangs') fill(`${cap}Q66 6 56-14Q40 6 30-14Q14 4-2-14Q-26-2-40-22Q-50 2-73 14Z`, hair);
+      else if (a.hair === 'puffs' || a.hair === 'locs' || a.hair === 'braids' || a.hair === 'buns') { fill(`${cap}Q64-18 0-54Q-64-18-73 14Z`, hair); lin('M0-54V-80', avDark(hair, a.hairColor === 'black' ? 2.4 : 1.4), 3); }
+      else if (a.hair !== 'none') { const q = a.hair === 'bob' ? 26 : a.hair === 'mid' ? 20 : a.hair === 'verylong' ? 0 : -16; fill(`${cap}Q66-14 ${q}-56Q-66-14-73 14Z`, hair); lin(`M${q}-56Q${q + 2}-70 ${q + 3}-80`, avDark(hair, a.hairColor === 'black' ? 2.4 : 1.4), 3); }
+      if (L) { const e = Math.min(L - 14, 112); [-1, 1].forEach(s => { fill(`M${s * 72}-8Q${s * 58} 30 ${s * 60 + sw * 0.5} ${e}Q${s * 74 + sw * 0.5} ${e + 12} ${s * (W - 2) + sw * 0.6} ${e - 6}Q${s * (W + 4)} 30 ${s * 72}-8Z`, hair); if (streak) lin(`M${s * 67} 30Q${s * 66} ${e / 2 + 14} ${s * 69} ${e - 10}`, streak, 4); }); }
+    } else { fill('M-80 34Q-96-88 0-92Q96-88 80 34Q74 74 0 92Q-74 74-80 34ZM-61 4Q-64 58 0 65Q64 58 61 4Q52-52 0-52Q-52-52-61 4Z', null, 0); const q = new Path2D('M-80 34Q-96-88 0-92Q96-88 80 34Q74 78 0 94Q-74 78-80 34ZM-61 4Q-64 60 0 67Q64 60 61 4Q52-52 0-52Q-52-52-61 4Z'); x.fillStyle = '#f2a3c6'; x.fill(q, 'evenodd'); x.lineWidth = 5; x.strokeStyle = AVINK; x.stroke(q); }
+    if ((a.jewel === 'earrings' || a.jewel === 'both') && !scarf) [-1, 1].forEach(s => { el(s * 66, 44, 6.5, 6.5, null, 7, AVINK); el(s * 66, 44, 6.5, 6.5, null, 3.6, '#f0b93a'); });
+    if (a.glasses !== 'none') {
+      const c = avCol(a, 'glasses'), g = a.glasses;
+      [-1, 1].forEach(s => {
+        const cx = s * 28; if (g === 'star') { at(cx, ey + 2, 2.35, AVSTAR, 'rgba(255,255,255,.22)', 11); at(cx, ey + 2, 2.35, AVSTAR, null, 6.5); x.save(); x.translate(cx, ey + 2); x.scale(2.35, 2.35); fill(AVSTAR, null, 2.6, c); x.restore(); return; }
+        const q = new Path2D(); if (g === 'round') q.arc(cx, ey, 20, 0, 7); else { const l = cx - 21, t = ey - 17; q.moveTo(l + 12, t); q.arcTo(l + 42, t, l + 42, t + 34, 12); q.arcTo(l + 42, t + 34, l, t + 34, 12); q.arcTo(l, t + 34, l, t, 12); q.arcTo(l, t, l + 42, t, 12); q.closePath(); }
+        if (g === 'clear') { fill(q, 'rgba(255,255,255,.3)', 8, '#8896a1'); fill(q, null, 5, '#eaf2f7'); } else fill(q, g === 'sun' ? 'rgba(30,24,44,.88)' : 'rgba(255,255,255,.22)', 6, c);
+        if (g === 'sun') lin(`M${cx - 10} ${ey - 3}l8-8`, 'rgba(255,255,255,.7)', 4);
+      });
+      lin(`M-7 ${ey - 2}h14M-49 ${ey - 5}l-17-4M49 ${ey - 5}l17-4`, g === 'clear' ? '#8896a1' : c, g === 'round' ? 4 : 6);
+    }
+    // hats
+    const h = a.hat;
+    if (h === 'santa') { fill('M-74-34Q-66-112 8-116Q70-112 98-54Q74-74 62-34Z', '#d8322f'); fill('M-78-46Q0-74 78-46Q86-24 74-22Q0-48-74-22Q-86-24-78-46Z', '#fff'); el(98, -48, 15, 15, '#fff', 5); }
+    if (h === 'beanie') { fill('M-76-30Q-74-108 0-110Q74-108 76-30Z', '#3f86d8'); lin('M-34-100Q-46-70-44-50M34-100Q46-70 44-50M0-106V-56', 'rgba(255,255,255,.4)', 4); fill('M-80-46Q0-68 80-46V-20Q0-44-80-20Z', '#f6cb45'); el(0, -114, 14, 13, '#fff', 5); }
+    if (h === 'cap') { fill('M-76-30Q-78-104 0-106Q78-104 76-30Q0-56-76-30Z', '#46a45c'); fill('M-56-42Q0-66 56-42Q72-12 60-10Q0-34-60-10Q-72-12-56-42Z', '#2f7f45'); el(0, -106, 6, 5, '#2f7f45', 4); at(0, -72, 1.3, AVSTAR, '#ffd84d', 3); }
+    if (h === 'bow') { x.save(); x.translate(38, -76); x.rotate(0.3); fill('M0 0Q-34-30-36-4Q-34 24 0 0Q34 24 36-4Q34-30 0 0Z', '#ee4f8c'); el(0, -1, 8, 8, '#f98bb6', 4); x.restore(); }
+    if (h === 'flower') { x.save(); x.translate(46, -62); for (let i = 0; i < 5; i++) { x.rotate(Math.PI * 0.4); el(0, -13, 9, 10, '#fff', 4); } el(0, 0, 8, 8, '#f6cb45', 4); x.restore(); }
+    if (h === 'crown') { fill('M-52-60L-60-106L-30-86L0-116L30-86L60-106L52-60Q0-78-52-60Z', '#f6c93f'); [-28, 0, 28].forEach((q, i) => el(q, -78 + Math.abs(q) / 7, 5, 5, ['#e8504a', '#4d93e0', '#53b86a'][i], 3)); }
+    if (h === 'party') { fill('M-38-70L2-128L40-70Q0-86-38-70Z', '#8a63c4'); el(-8, -84, 4, 4, '#f6cb45', 0); el(12, -88, 4, 4, '#7fe0c0', 0); el(3, -104, 4, 4, '#ff9cc4', 0); el(2, -126, 9, 9, '#f6cb45', 4); }
+    if (h === 'reindeer') { [-1, 1].forEach(s => { const d = `M${s * 34}-74L${s * 50}-122M${s * 41}-96L${s * 70}-108`; lin(d, AVINK, 15); lin(d, '#9a6238', 7); fill(`M${s * 56}-62Q${s * 96}-88 ${s * 100}-62Q${s * 84}-42 ${s * 56}-62Z`, '#b9783f'); }); lin('M-70-40Q0-108 70-40', AVINK, 13); lin('M-70-40Q0-108 70-40', '#d8322f', 6); }
+    const band = c => { lin('M-70-40Q0-108 70-40', AVINK, 13); lin('M-70-40Q0-108 70-40', c, 6); }, dome = c => fill('M-77-24Q-80-106 0-108Q80-106 77-24Q0-58-77-24Z', c);
+    if (h === 'bunny') { [-1, 1].forEach(s => { fill(`M${s * 14}-72Q${s * 6}-128 ${s * 32}-130Q${s * 56}-126 ${s * 46}-62Z`, '#fff'); fill(`M${s * 24}-78Q${s * 20}-116 ${s * 33}-118Q${s * 44}-114 ${s * 38}-74Z`, '#f8a9c4', 0); }); band('#f8a9c4'); }
+    if (h === 'cat' || h === 'fox') { const c = h === 'cat' ? '#3a3440' : '#ee8435', c2 = h === 'cat' ? '#f8a9c4' : '#fff'; [-1, 1].forEach(s => { fill(`M${s * 66}-48L${s * 62}-114Q${s * 34}-104 ${s * 18}-78Z`, c); fill(`M${s * 57}-60L${s * 55}-97Q${s * 40}-90 ${s * 32}-76Z`, c2, 0); }); band(c); }
+    if (h === 'penguin') { dome('#2f3440'); fill('M-52-42Q-58-84-26-86Q-8-86 0-70Q8-86 26-86Q58-84 52-42Q0-62-52-42Z', '#fff', 0); [-1, 1].forEach(s => el(s * 22, -68, 4.5, 5.5, AVINK, 0)); fill('M-11-60Q0-68 11-60L0-46Z', '#f6a821', 4); }
+    if (h === 'stingray') { fill('M0-122Q34-118 66-88Q100-66 104-44Q52-44 0-52Q-52-44-104-44Q-100-66-66-88Q-34-118 0-122Z', '#6f9fd8'); [-1, 1].forEach(s => { el(s * 20, -90, 5, 6, AVINK, 0); el(s * 21, -92, 1.8, 1.8, '#fff', 0); el(s * 58, -66, 5, 4, '#a9c9ee', 0); }); lin('M-10-74Q0-66 10-74', AVINK, 4); lin('M60-54Q86-40 92-10', AVINK, 11); lin('M60-54Q86-40 92-10', '#6f9fd8', 5); }
+    if (h === 'frog') { dome('#6cc24a'); [-1, 1].forEach(s => { el(s * 34, -102, 18, 18, '#6cc24a', 5); el(s * 34, -102, 10, 10, '#fff', 3); el(s * 34, -101, 5, 5, AVINK, 0); }); lin('M-30-68Q0-54 30-68', AVINK, 4); }
+    if (h === 'dino') { fill('M-60-84L-52-112L-30-98L-18-126L4-106L22-126L32-98L54-110L60-84Z', '#f6cb45'); dome('#4fb07a'); [-1, 1].forEach(s => { el(s * 30, -74, 5, 6, AVINK, 0); el(s * 31, -76, 1.8, 1.8, '#fff', 0); el(s * 9, -60, 2, 2, AVINK, 0); }); }
+    if (h === 'headphones') { lin('M-76 6Q-84-98 0-100Q84-98 76 6', AVINK, 17); lin('M-76 6Q-84-98 0-100Q84-98 76 6', '#8a63c4', 9); [-1, 1].forEach(s => el(s * 77, 14, 15, 22, '#f6cb45', 5)); }
+  });
+  if (front || lefty) arm(-1); if (front) arm(1);
+  x.restore();
+}
+// The pictures: eight little poses side by side. A still <img> shows one, and CSS steps through them.
+const AVPOSE = [{}, { blink: 1 }, { sq: 0.985, tilt: 1 }, { wave: 1, tilt: 3 }, { wave: 2, tilt: 4 }, { sq: 0.92, laugh: 1 }, { up: 1, dy: -17, laugh: 2, sq: 1.02 }, { up: 0.8, dy: -8, laugh: 1 }];
+const AVHEADP = [{}, { blink: 1 }, { tilt: 5, laugh: 2 }], AVC = new Map();
+function avMemo(k, make) { let v = AVC.get(k); if (v) { AVC.delete(k); AVC.set(k, v); return v; } v = make(); AVC.set(k, v); if (AVC.size > 90) AVC.delete(AVC.keys().next().value); return v; }
+const avCanvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+function avFull(x, a, i, s) { x.save(); x.scale(s / 400, s / 400); x.translate(-20, -4); avDraw(x, a, AVPOSE[i] || {}); x.restore(); }
+function avFace(x, a, i, s, bare) {
+  const bg = { blue: '#ffe3ad', navy: '#ffe3ad' }[avOpt(a, 'topColor')[0]] || '#bfe3f7'; x.save(); x.scale(s / 260, s / 260);
+  if (!bare) { x.beginPath(); x.arc(130, 130, 128, 0, 7); x.fillStyle = bg; x.fill(); x.clip(); }
+  x.save(); x.translate(-90, -8); avDraw(x, a, AVHEADP[i] || {}, true); x.restore();
+  if (!bare) { x.lineWidth = 9; x.strokeStyle = '#fff'; x.beginPath(); x.arc(130, 130, 124, 0, 7); x.stroke(); }
+  x.restore();
+}
+const avStrip = (a, face, s) => avMemo(`${face ? 'f' : 'b'}${s}${avKey(a)}`, () => { const n = (face ? AVHEADP : AVPOSE).length, c = avCanvas(s * n, s), x = c.getContext('2d'); for (let i = 0; i < n; i++) { x.save(); x.beginPath(); x.rect(i * s, 0, s, s); x.clip(); x.translate(i * s, 0); (face ? avFace : avFull)(x, a, i, s); x.restore(); } return c.toDataURL('image/png'); });
+const avStill = (a, bare) => avMemo((bare ? 'h' : 's') + avKey(a), () => { const c = avCanvas(160, 160); avFace(c.getContext('2d'), a, 0, 160, bare); return c.toDataURL('image/png'); });
+const avFrame = (a, i) => avMemo(`c${i}${avKey(a)}`, () => { const c = avCanvas(300, 300); avFull(c.getContext('2d'), a, i, 300); return c; });
+// The child made the avatar, so it wins over an added photo unless they pick the photo under Play as.
+const avOf = f => f && f.avatar && typeof f.avatar === 'object' && !(f.usePic && f.pic) ? f.avatar : null;
+const faceOf = f => { const a = avOf(f); return a ? avStill(a) : f.pic || standIn(f); };
+const facePix = f => !avOf(f) && !!f.pic && f.style !== 'cartoon';
+
 const PLACE = drawKid();
-const pic = () => { const h = heroOf(F); return h ? heroSrc(h) : F.pic || standIn(F); };
+const pic = () => { const h = heroOf(F); return h ? heroSrc(h) : faceOf(F); };
 // until there is a real picture, each friend gets a different animal
 const SHIRT = ['#d93b30', '#2f8fd8', '#8e44c8', '#e08a1e', '#2b9a5b', '#e25d9c', '#1aa5a5', '#c9a300', '#5b6fd8', '#8a5a35', '#66757f'], STAND = new Map();
 const ANIMAL = ['🐥', '🐼', '🦊', '🐸', '🦁', '🐙', '🐯', '🐨', '🦄', '🐢', '🐬', '🐞', '🦋', '🦕', '🐳', '🦀', '🐝'];
@@ -722,8 +1007,10 @@ function standIn(f) {
   x.fillStyle = '#222'; x.font = '96px ' + EMO; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(ANIMAL[i % ANIMAL.length], 80, 87);
   const u = c.toDataURL('image/png'); STAND.set(i, u); return u;
 }
-const isPix = () => !heroOf(F) && !!F.pic && F.style !== 'cartoon';
-function setPic(el) { el.src = pic(); el.classList.toggle('px', isPix()); }
+const isPix = () => !heroOf(F) && facePix(F);
+const avOff = el => el.classList.remove('av', 'avb', 'avf');
+function setFace(el, f, big) { const a = avOf(f); avOff(el); el.classList.toggle('px', facePix(f)); if (a) { el.src = avStrip(a, !big, big ? 300 : 150); el.classList.add('av', big ? 'avb' : 'avf'); } else el.src = faceOf(f); }
+function setPic(el) { if (heroOf(F)) { avOff(el); el.src = pic(); el.classList.remove('px'); } else setFace(el, F, /^(hpic|epic|hero|qfr)$/.test(el.id) || el.classList.contains('fr')); }
 
 function makePic(im, o) {
   const S = { pixel: 32, chunky: 20, cartoon: 112 }[o.style] || 32;
@@ -866,7 +1153,7 @@ function startCatch() {
   function size() { W = cv.clientWidth || 300; H = cv.clientHeight || 300; const dpr = sharp(W, H); cv.width = W * dpr; cv.height = H * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0); }
   size();
   const ro = new ResizeObserver(size); ro.observe(cv);
-  const img = new Image(); img.src = pic();
+  const img = new Image(); img.src = pic(); const av = !heroOf(F) && avOf(F); let lastGot = 0, joyT = 0; if (av) [0, 1, 5, 6].forEach(i => avFrame(av, i));
   const hero = heroOf(F), bud = grab('side', 'catch'), foe = tier() ? grab('enemy', 'catch') : null, fan = grab('npc', 'catch'), deco = grab('extra', 'catch');
   let bx = W * 0.2, bcool = 4, fx = -1, fcool = 5, fdir = 1, fdrop = 0;
   const GOAL = D().catchGoal, SPD = D().catchSpd, BADP = D().badP;
@@ -928,6 +1215,7 @@ function startCatch() {
     x.imageSmoothingEnabled = !isPix();
     if (bud) drawA(x, bud, bx, H - 4, ps * 0.62, performance.now(), { flip: bx < px });
     if (hero) drawA(x, hero, px + sh, H - 6, ps, performance.now(), { mw: 1.2, move: Math.abs(tx - px) > 4 ? hero.move : 'still' });
+    else if (av) { const n = performance.now(), z = ps * 1.35; if (got !== lastGot) { lastGot = got; joyT = n + 420; } x.imageSmoothingQuality = 'high'; x.drawImage(avFrame(av, n < joyT ? 6 : shake > 0 ? 5 : n % 3200 < 140 ? 1 : 0), px - z / 2 + sh, H - z - 2, z, z); }
     else if (img.complete) x.drawImage(img, px - ps / 2 + sh, H - ps - 6, ps, ps);
     x.font = `600 ${Math.max(22, ps * 0.3)}px Fredoka, sans-serif`;
     for (const p of pops) { x.globalAlpha = Math.max(0, p.t); x.fillStyle = p.txt === 'Yuck!' ? '#ffb3ac' : '#ffcf5a'; x.fillText(p.txt, p.x, p.y); p.y -= dt * 70; p.t -= dt * 1.1; }
@@ -987,7 +1275,7 @@ function toyArt(t) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -6 100 126" width="200" height="252">${ears}${wing}<ellipse cx="50" cy="88" rx="29" ry="27" fill="${c}" ${st}/><ellipse cx="50" cy="91" rx="18" ry="19" fill="${t.b}"/><path d="M50 74 V108" stroke="${d}" stroke-width="1.6" stroke-dasharray="4 3"/><ellipse cx="35" cy="112" rx="10" ry="6" fill="${k === 'owl' || k === 'penguin' ? '#f2a01e' : d}"/><ellipse cx="65" cy="112" rx="10" ry="6" fill="${k === 'owl' || k === 'penguin' ? '#f2a01e' : d}"/><circle cx="50" cy="42" r="34" fill="${c}" ${st}/>${over}${face}<circle cx="24" cy="53" r="4.5" fill="#f58c8c" opacity=".55"/><circle cx="76" cy="53" r="4.5" fill="#f58c8c" opacity=".55"/><path d="M34 71 L50 77 L66 71 L66 83 L50 77 L34 83Z" fill="#d93b30" stroke="#9c241b" stroke-width="1.5"/></svg>`;
   return 'data:image/svg+xml,' + encodeURIComponent(svg);
 }
-function setToy(el, t) { const p = toySaved(t).pic; el.src = p || toyArt(t); el.classList.toggle('photo', !!p); }
+function setToy(el, t) { avOff(el); const p = toySaved(t).pic; el.src = p || toyArt(t); el.classList.toggle('photo', !!p); }
 const SCENES = [
   { bg: 'linear-gradient(#a9d8ff,#e3f3ff 40%,#fff 41%,#e6f0fa)', w: 'in the snow', c: null },
   { bg: 'linear-gradient(#f9dcb4,#f6cf9d 52%,#b97a4a 53%,#a4683b)', w: 'in the playroom', c: [['🎁', 'present'], ['🧺', 'basket'], ['📦', 'box'], ['🎄', 'Christmas tree'], ['🛋️', 'couch'], ['🪴', 'plant'], ['🥁', 'drum'], ['🧳', 'suitcase']] },
@@ -1069,8 +1357,8 @@ function buildQ(N) {
   const out = [], bag = new Map();
   const special = [];
   if (!HOSTCAR.name.toLowerCase().includes(me)) special.push({ text: `Which car do ${HOSTS.who} ride in?`, a: 'van', opts: shuffle([{ k: 'van', car: HOSTCAR }].concat(shuffle([['suv', '#b3122a'], ['sedan', '#2f8fd8'], ['racer', '#2b9a5b'], ['truck', '#e08a1e']].filter(c => KINDS[c[0]])).slice(0, nw).map(([k, color]) => ({ k, car: { name: '', kind: k, color, pic: null } })))), yes: `Yes! ${HOSTS.who} ride in the white van!`, no: 'Good guess! Look for a big car with room for everybody.' });
-  const faces = HOSTKIDS.map(n => ({ n, pic: LIB.kids[n.toLowerCase()] })).concat(R.list.filter(f => f.pic && low(f)).map(f => ({ n: f.name.trim(), pic: f.pic }))).filter(f => f.pic && f.n.toLowerCase() !== me);
-  if (faces.length > nw) shuffle(faces.slice()).slice(0, 2).forEach(f => special.push({ text: `Which one is ${f.n}?`, a: f.n, opts: shuffle([f].concat(shuffle(faces.filter(q => q !== f)).slice(0, nw)).map(q => ({ k: q.n, img: q.pic }))), yes: `Yes! That's ${f.n}!`, no: `Good guess! Look again for ${f.n}.` }));
+  const faces = HOSTKIDS.map(n => ({ n, pic: LIB.kids[n.toLowerCase()] })).concat(R.list.filter(f => (f.pic || avOf(f)) && low(f)).map(f => ({ n: f.name.trim(), pic: faceOf(f), av: !!avOf(f) }))).filter(f => f.pic && f.n.toLowerCase() !== me);
+  if (faces.length > nw) shuffle(faces.slice()).slice(0, 2).forEach(f => special.push({ text: `Which one is ${f.n}?`, a: f.n, opts: shuffle([f].concat(shuffle(faces.filter(q => q !== f)).slice(0, nw)).map(q => ({ k: q.n, img: q.pic, av: q.av }))), yes: `Yes! That's ${f.n}!`, no: `Good guess! Look again for ${f.n}.` }));
   shuffle(special);
   for (let k = 0; k < N; k++) {
     if (special.length && (k % 3 === 1 || !pals.length)) { out.push(special.pop()); continue; }
@@ -1092,8 +1380,8 @@ function startQuiz() {
   const read = q => say(q.opts[0].e ? `${q.text} ${q.opts.map(o => o.t).join(', or ')}?` : q.text);
   function ask() {
     const q = Q[i], w = $('qwho');
-    $('qtext').textContent = q.text; w.hidden = !q.who; if (q.who) { w.src = q.who.pic || standIn(q.who); w.classList.toggle('px', !!q.who.pic && q.who.style !== 'cartoon'); }
-    $('choices').innerHTML = q.opts.map((o, n) => `<button class="ch" data-n="${n}" aria-label="${o.e ? esc(o.t) : `Picture ${n + 1}`}">${o.e ? `<b>${o.e}</b>${esc(o.t)}` : o.car ? '<canvas width="110" height="150"></canvas>' : `<img alt="" class="px" src="${o.img}">`}</button>`).join('');
+    $('qtext').textContent = q.text; w.hidden = !q.who; if (q.who) setFace(w, q.who);
+    $('choices').innerHTML = q.opts.map((o, n) => `<button class="ch" data-n="${n}" aria-label="${o.e ? esc(o.t) : `Picture ${n + 1}`}">${o.e ? `<b>${o.e}</b>${esc(o.t)}` : o.car ? '<canvas width="110" height="150"></canvas>' : `<img alt=""${o.av ? '' : ' class="px"'} src="${o.img}">`}</button>`).join('');
     $('choices').querySelectorAll('canvas').forEach(c => previewCar(c, q.opts[+c.parentNode.dataset.n].car));
     read(q);
   }
@@ -1235,7 +1523,7 @@ const offerBuild = () => dlg([{ who: 'theo', t: `All ${ANIMALS.length} animals a
 function openPanel(title) { $('ttitle').textContent = title; $('tbody').innerHTML = ''; $('task').classList.add('on'); }
 function closePanel() { $('task').classList.remove('on'); }
 $('tclose').onclick = () => {
-  GEN++; beep(440); closePanel(); say(''); draft = null; if ($('lib').classList.contains('on')) libGrid();
+  GEN++; beep(440); closePanel(); say(''); draft = null; if ($('home').classList.contains('on')) goHome(); else if ($('who').classList.contains('on')) openWho(); if ($('lib').classList.contains('on')) libGrid();
   if (($('story').classList.contains('on') && !$('map').children.length) || ($('drive').classList.contains('on') && !driveOn)) goHome();
   else if ($('story').classList.contains('on')) { renderMap(); if (readyToBuild()) say(`Tap the map to build the ${CHAPS[CHI].home}!`); }
 };
@@ -1663,7 +1951,7 @@ function drawCar3D(x, P, u, z0, car, o) {
   return L;
 }
 const FIMG = {};
-function friendImg() { const k = pic(); if (FIMG.k !== k) { FIMG.k = k; FIMG.i = new Image(); FIMG.i.src = k; } return FIMG.i; }
+function friendImg() { const a = !heroOf(F) && avOf(F), k = a ? avStill(a, true) : pic(); if (FIMG.k !== k) { FIMG.k = k; FIMG.i = new Image(); FIMG.i.src = k; } return FIMG.i; }
 function carImg(car) { if (!car.pic) return null; const i = new Image(); i.src = car.pic; return i; }
 function previewCar(cv, car) {
   const x = cv.getContext('2d'); x.clearRect(0, 0, cv.width, cv.height);
@@ -2789,17 +3077,18 @@ function askAdmin(then) {
 }
 
 /* ---------- who's playing ---------- */
-const isSample = f => (f.name || '') === 'Sam' && !f.pic && !f.played && JSON.stringify(f.likes) === JSON.stringify(DEF.likes);
+const isSample = f => (f.name || '') === 'Sam' && !f.pic && !f.avatar && !f.played && JSON.stringify(f.likes) === JSON.stringify(DEF.likes);
 function openWho() {
   stopAll(); $('end').classList.remove('on'); current = null; show('who', "Who's playing?");
   $('wgrid').innerHTML = R.list.map((f, i) => isSample(f) || !(f.name || '').trim() ? '' : `<button type="button" class="wc" data-i="${i}"><img alt=""><b></b>${f.lock ? '<span class="lk">🔒</span>' : ''}</button>`).join('') + '<button type="button" class="wc" data-new="1"><span class="plus">➕</span><b>Someone new</b></button>';
-  $('wgrid').querySelectorAll('[data-i]').forEach(b => { const f = R.list[+b.dataset.i], im = b.querySelector('img'); b.querySelector('b').textContent = f.name.trim(); const h = f.hero && assetOf(f.hero); im.src = h ? heroSrc(h) : f.pic || standIn(f); im.classList.toggle('px', !h && !!f.pic && f.style !== 'cartoon'); });
+  $('wgrid').querySelectorAll('[data-i]').forEach(b => { const f = R.list[+b.dataset.i], im = b.querySelector('img'); b.querySelector('b').textContent = f.name.trim(); const h = f.hero && assetOf(f.hero); if (h) im.src = heroSrc(h); else setFace(im, f); });
   say("Who's playing? Tap your picture.");
 }
 $('wgrid').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; beep(600);
   if (b.dataset.new) { newPlayer(); return; }
-  const i = +b.dataset.i, f = R.list[i], go = () => { pick(i); F.played = 1; save(); goHome(); say(`Hi ${nm()}! Pick a game.`); };
+  const i = +b.dataset.i, f = R.list[i], go = () => { pick(i); F.played = 1; save(); goHome();
+    if (!F.avatar && !F.avAsk) { F.avAsk = 1; save(); openAvatar(goHome, true); } else say(`Hi ${nm()}! Pick a game.`); };
   if (f.lock) askPw({ title: `Hi ${f.name.trim()}!`, text: 'Type your password.', say: `Hi ${f.name.trim()}! Type your password.`, lock: f.lock, wrong: "That's not it. Try again, or ask a grown-up to reset it.", ok: go }); else go();
 };
 function newPlayer() {
@@ -2809,7 +3098,7 @@ function newPlayer() {
   const go = () => {
     const n = $('nname').value.trim().replace(/\s+/g, ' '); if (!n) { $('pwnote').textContent = 'Type your name first.'; beep(220); return; }
     if (R.list.some(f => (f.name || '').trim().toLowerCase() === n.toLowerCase())) { $('pwnote').textContent = `There is already a ${n}. If that's you, close this and tap your picture. If not, add a letter, like ${n} B.`; beep(220); return; }
-    R.list.push(Object.assign(blank(n), { age: lv, played: 1 })); pick(R.list.length - 1); closePanel(); askLikes(() => makeMyPw(goHome));
+    R.list.push(Object.assign(blank(n), { age: lv, played: 1, avAsk: 1 })); pick(R.list.length - 1); closePanel(); openAvatar(() => askLikes(() => makeMyPw(goHome)), true);
   };
   $('nok').onclick = go; $('tbody').onkeydown = e => { if (e.key === 'Enter' && e.target.id === 'nname') { e.preventDefault(); go(); } }; $('nname').focus();
 }
@@ -2834,10 +3123,78 @@ function heroSrc(a) {
 const heroOf = f => { const a = f.hero && assetOf(f.hero); return a && a.cat === 'hero' && !a.off ? a : null; };
 function playAs() {
   openPanel('Who do you want to be?'); say('Who do you want to be? Be yourself, or pick a character.');
-  $('tbody').innerHTML = `<div class="agrid" id="pas"><button type="button" class="acard${heroOf(F) ? '' : ' sel'}" data-h=""><img class="me${F.pic && F.style !== 'cartoon' ? ' px' : ''}" alt="" src="${F.pic || standIn(F)}"><b>Me!</b></button>${allA().filter(a => a.cat === 'hero' && !a.off).map(a => `<button type="button" class="acard${F.hero === a.id ? ' sel' : ''}" data-h="${esc(a.id)}">${asCanvas(a)}<b>${esc(a.n)}</b></button>`).join('')}</div>`;
-  $('pas').onclick = e => { const b = e.target.closest('[data-h]'); if (!b) return; F.hero = b.dataset.h || null; save(); tune([659, 880]); closePanel(); goHome(); };
+  $('tbody').innerHTML = `<div class="agrid" id="pas">${F.avatar ? `<button type="button" class="acard${heroOf(F) || (F.usePic && F.pic) ? '' : ' sel'}" data-h="" data-p="0"><img class="me" alt="" src="${avStill(F.avatar)}"><b>Me!</b></button>` : ''}${F.pic || !F.avatar ? `<button type="button" class="acard${heroOf(F) || avOf(F) ? '' : ' sel'}" data-h="" data-p="1"><img class="me${F.pic && F.style !== 'cartoon' ? ' px' : ''}" alt="" src="${F.pic || standIn(F)}"><b>${F.avatar ? 'My picture' : 'Me!'}</b></button>` : ''}${allA().filter(a => a.cat === 'hero' && !a.off).map(a => `<button type="button" class="acard${F.hero === a.id ? ' sel' : ''}" data-h="${esc(a.id)}">${asCanvas(a)}<b>${esc(a.n)}</b></button>`).join('')}</div>`;
+  $('pas').onclick = e => { const b = e.target.closest('[data-h]'); if (!b) return; F.hero = b.dataset.h || null; if (b.dataset.p) F.usePic = +b.dataset.p; save(); tune([659, 880]); closePanel(); goHome(); };
 }
-$('hbtns').onclick = e => { const b = e.target.closest('button'); if (!b) return; beep(560); if (b.id === 'bwho') openWho(); else if (b.id === 'bas') playAs(); else if (b.id === 'bpw') makeMyPw(goHome); else if (b.id === 'bart') openLib(true); };
+$('hpic').onclick = () => { if (!avOf(F) || heroOf(F)) return; tune([659, 784, 988]); $('hpic').classList.add('joy'); setTimeout(() => $('hpic').classList.remove('joy'), 1300); };
+$('hbtns').onclick = e => { const b = e.target.closest('button'); if (!b) return; beep(560); if (b.id === 'bwho') openWho(); else if (b.id === 'bas') playAs(); else if (b.id === 'bav') openAvatar(goHome); else if (b.id === 'bpw') makeMyPw(goHome); else if (b.id === 'bart') openLib(true); };
+
+/* ---------- avatar maker ---------- */
+const AVSTART = [
+  { skin: 'warm', hair: 'short', hairColor: 'black', top: 'rocket', topColor: 'navy', legs: 'shorts', legsColor: 'mint', mouth: 'grin' },
+  { skin: 'deep', hair: 'puffs', hairColor: 'black', eyes: 'lashes', top: 'rainbow', topColor: 'yellow', legs: 'pants', legsColor: 'purple', shoes: 'clogs', mouth: 'grin' },
+  { skin: 'tan', hair: 'bangs', hairColor: 'black', top: 'pj', topColor: 'lilac', legs: 'pj', legsColor: 'lilac', shoes: 'socks' },
+  { skin: 'fair', hair: 'curly', hairColor: 'red', face: 'freckles', eyeColor: 'green', top: 'stripes', topColor: 'green', legs: 'pants', legsColor: 'navy', shoes: 'redsneakers', mouth: 'gap' },
+  { skin: 'honey', hair: 'verylong', hairColor: 'darkbrown', eyes: 'lashes', top: 'heart', topColor: 'white', legs: 'checks', legsColor: 'black', jacket: 'denim' },
+  { skin: 'brown', hair: 'buzz', hairColor: 'black', top: 'cape', topColor: 'blue', legs: 'pants', legsColor: 'red', shoes: 'redsneakers', mouth: 'laugh' },
+  { skin: 'light', hair: 'pigtails', hairColor: 'blonde', eyeColor: 'blue', top: 'overalls', topColor: 'pink', legs: 'pants', shoes: 'boots', mouth: 'smile' },
+  { skin: 'caramel', hair: 'bob', hairColor: 'black', glasses: 'purple', top: 'hoodie', topColor: 'mint', legs: 'plaid', legsColor: 'navy', mouth: 'grin' },
+];
+const AVTABS = [['start', '⭐', 'Start', []], ['size', '📏', 'Size', ['size']], ['skin', '✋', 'Skin', ['skin']], ['hair', '💇', 'Hair', ['hair', 'hairColor']], ['face', '😀', 'Face', ['eyes', 'eyeColor', 'mouth', 'face']], ['glasses', '👓', 'Glasses', ['glasses']], ['top', '👕', 'Shirt', ['top', 'topColor']], ['jacket', '🧥', 'Jacket', ['jacket']], ['legs', '👖', 'Pants', ['legs', 'legsColor']], ['shoes', '👟', 'Shoes', ['shoes']], ['hat', '🎩', 'Hats', ['hat']], ['hold', '🧸', 'Hold', ['hold', 'holdColor']], ['jewel', '💍', 'Jewelry', ['jewel']]];
+const AVBOX = { top: [130, 214, 180], jacket: [130, 206, 180], legs: [135, 276, 170], shoes: [160, 326, 120], hold: [66, 150, 200] }; // which part of the figure a choice shows
+const AVSWATCH = /Color$|^skin$/, AVNONE = { hat: 0.5, jacket: 0.55, glasses: 0.6, hold: 0.45, face: 0.6, jewel: 0.7 };
+const avAge = () => ['toddler', 'kid', 'teen'][tier()];
+function avRandom(was) {
+  const a = { v: 1 }; AVK.forEach(k => { const l = AVO[k]; a[k] = AVNONE[k] && Math.random() < AVNONE[k] ? 'none' : rnd(k === 'hairColor' && Math.random() < 0.7 ? l.slice(0, 7) : l)[0]; });
+  a.size = was.size; a.skin = was.skin; if (a.hair === 'none' && Math.random() < 0.8) a.hair = 'short'; return a;
+}
+let avLoop = 0;
+function openAvatar(then, first) {
+  const size = avAge(), starts = AVSTART.map(q => avClean(Object.assign({}, q, { size: F.avatar ? avOpt(F.avatar, 'size')[0] : size })));
+  let a = F.avatar ? avClean(F.avatar) : rnd(starts), tab = F.avatar ? 'hair' : 'start', undo = [], hop = 0, me = F;
+  openPanel(first ? `Make your character, ${nm()}!` : 'My character'); say(first ? `Let's make your character, ${nm()}! Tap one you like, then change anything.` : 'Change anything you like!');
+  $('tbody').innerHTML = `<div class="avm"><div class="avp"><canvas id="avc" width="400" height="400" role="img" aria-label="Your character"></canvas><div class="avb1"><button type="button" class="big" id="avok">${first ? "That's me!" : 'Done'}</button><button type="button" class="btn" id="avr">🎲 Surprise me</button><button type="button" class="btn lt" id="avu" disabled>↶ Undo</button>${first ? '<button type="button" class="btn lt" id="avno">Not now</button>' : ''}</div></div><div class="avo"><div class="avt" id="avt">${AVTABS.map(t => `<button type="button" data-t="${t[0]}"><span>${t[1]}</span>${t[2]}</button>`).join('')}</div><div id="avs"></div></div></div>`;
+  const keep = () => { me.avatar = a; me.usePic = 0; save(); }; // saved with every tap, so closing never loses it
+  const paint = () => {
+    $('avs').querySelectorAll('canvas').forEach(c => {
+      const x = c.getContext('2d'), b = c.parentNode, k = b.dataset.k, o = b.dataset.s != null ? starts[+b.dataset.s] : Object.assign({}, a, { [k]: b.dataset.o }); x.clearRect(0, 0, 150, 200);
+      if (b.dataset.s != null || k === 'size') { x.save(); x.scale(0.5, 0.5); x.translate(-70, -4); avDraw(x, o, {}); x.restore(); return; }
+      const q = AVBOX[k]; if (!q) { if (k === 'eyes' || k === 'face' || k === 'mouth') { o.glasses = 'none'; if (k !== 'face') o.face = 'none'; } if (k === 'hair') o.hat = 'none'; avFace(x, o, 0, 150); return; }
+      o.size = 'kid'; if (k === 'top') { o.jacket = o.hold = 'none'; o.hair = 'short'; } if (k === 'jacket' || k === 'legs' || k === 'shoes') { o.hold = 'none'; o.hair = 'short'; } if (k === 'legs') { o.jacket = 'none'; if (a.top !== 'overalls') o.top = 'tee'; } if (k === 'hold') o.hair = 'short';
+      x.save(); x.scale(150 / q[2], 150 / q[2]); x.translate(-q[0], -q[1]); avDraw(x, o, {}); x.restore();
+    });
+    $('avs').querySelectorAll('[data-o]').forEach(b => { const on = a[b.dataset.k] === b.dataset.o; b.classList.toggle('sel', on); b.setAttribute('aria-pressed', on); });
+    const hc = $('avs').querySelector('[data-row=holdColor]'); if (hc) hc.hidden = !['sword', 'blocks', 'balloon'].includes(a.hold);
+    $('avu').disabled = !undo.length;
+  };
+  const fill = () => {
+    $('avt').querySelectorAll('button').forEach(b => b.classList.toggle('sel', b.dataset.t === tab));
+    $('avs').innerHTML = tab === 'start' ? `<div class="avg">${starts.map((_, i) => `<button type="button" class="avx" data-s="${i}" aria-label="Character ${i + 1}"><canvas width="150" height="200"></canvas></button>`).join('')}</div>`
+      : AVTABS.find(t => t[0] === tab)[3].map(k => `<div class="${AVSWATCH.test(k) ? 'avw' : 'avg'}" data-row="${k}">${AVO[k].map(o => `<button type="button" class="${AVSWATCH.test(k) ? 'avd' : 'avx'}" data-k="${k}" data-o="${o[0]}" aria-label="${esc(o[1])}"${AVSWATCH.test(k) ? ` style="background:${o[0] === 'streaks' ? 'linear-gradient(110deg,#33231f 45%,#8a5a3c 45% 58%,#33231f 58%)' : o[2]}"` : ''}>${AVSWATCH.test(k) ? '' : `<canvas width="150" height="${k === 'size' ? 200 : 150}"></canvas>`}</button>`).join('')}</div>`).join('');
+    paint();
+  };
+  const change = b => { undo.push(a); if (undo.length > 30) undo.shift(); a = b; hop = performance.now(); keep(); };
+  $('avt').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; tab = b.dataset.t; beep(560); say(b.textContent.replace(/^\W+/, '')); fill(); };
+  $('avs').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return; beep(700, 0.1, 'triangle');
+    if (b.dataset.s != null) { change(Object.assign({}, starts[+b.dataset.s])); paint(); return; }
+    if (a[b.dataset.k] !== b.dataset.o) change(Object.assign({}, a, { [b.dataset.k]: b.dataset.o })); say(avOpt(a, b.dataset.k)[1]); paint();
+  };
+  $('avr').onclick = () => { tune([523, 659, 784]); change(avRandom(a)); if (tab === 'start') { tab = 'hair'; fill(); } else paint(); };
+  $('avu').onclick = () => { if (!undo.length) return; beep(440); a = undo.pop(); keep(); paint(); };
+  $('avok').onclick = () => { me.hero = null; keep(); tune([659, 880]); closePanel(); then(); say(`Looking good, ${nm()}!`); };
+  if ($('avno')) $('avno').onclick = () => { beep(440); if (!undo.length) { delete me.avatar; save(); } closePanel(); then(); };
+  const run = ++avLoop, cv = $('avc'), x = cv.getContext('2d');
+  const tick = now => {
+    if (run !== avLoop || !cv.isConnected || !$('task').classList.contains('on')) return;
+    const h = (now - hop) / 650, t = now / 1000; let p;
+    if (CALM) p = {}; else if (h < 1) { const u = Math.sin(h * Math.PI); p = { up: u, dy: -17 * u, laugh: h < 0.8 ? 2 : 1, sq: 1 + 0.03 * u }; }
+    else { const w = t % 7; p = { tilt: 2.5 * Math.sin(t * 1.6), sway: 2 * Math.sin(t * 1.6), sq: 1 + 0.008 * Math.sin(t * 3), blink: t % 3.4 < 0.13, wave: w > 4.6 && w < 6.2 ? (Math.sin(t * 11) > 0 ? 1 : 2) : 0 }; }
+    x.clearRect(0, 0, 400, 400); x.save(); x.translate(-20, -4); avDraw(x, a, p); x.restore();
+    if (CALM) setTimeout(() => tick(performance.now()), 150); else requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick); fill();
+}
 
 /* ---------- setup ---------- */
 let srcImg = null, opt = { style: 'pixel', zoom: 1, mx: 0, my: 0 };
@@ -2944,12 +3301,13 @@ function ages() {
 $('ages').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; F.age = +b.dataset.a; save(); beep(600); ages(); };
 $('ffrom').oninput = () => { F.from = $('ffrom').value; save(); };
 [1, 2, 3].forEach(n => { $('m' + n).oninput = () => { F.mem[n - 1] = $('m' + n).value; save(); }; });
+$('mkav').onclick = () => { beep(600); openAvatar(openSetup); };
 $('done').onclick = () => { beep(660); save(); openWho(); };
 // Only these fields leave the browser: no passwords, stars, cars, trips or backups.
 function setupFile() {
   const only = (o, ks) => ks.reduce((n, k) => { if (o[k] !== undefined) n[k] = o[k]; return n; }, {});
   const toys = {}; Object.keys(LIB.toys || {}).forEach(k => { toys[k] = only(LIB.toys[k] || {}, ['name', 'pic']); });
-  return JSON.stringify({ v: 1, friends: R.list.filter(f => !isSample(f) && (f.name || '').trim()).map(f => only(f, ['name', 'age', 'pic', 'style', 'likes', 'dislikes', 'mem', 'from'])),
+  return JSON.stringify({ v: 1, friends: R.list.filter(f => !isSample(f) && (f.name || '').trim()).map(f => only(f, ['name', 'age', 'pic', 'style', 'avatar', 'likes', 'dislikes', 'mem', 'from'])),
     kids: Object.assign({}, LIB.kids), toys, assets: LIB.assets.map(a => only(a, ['id', 'cat', 'n', 'e', 'pic', 'move', 'at', 'size', 'off'])) });
 }
 const saver = () => window.claude && window.claude.use ? window.claude.use('downloads') : null; // inside Claude, files are saved through Claude
@@ -2970,7 +3328,7 @@ $('newadm').onclick = () => askPw({ title: 'New admin password', text: 'Write it
 $('fpw').onclick = () => { delete F.lock; save(); beep(880); $('fpw').hidden = true; $('fpwnote').textContent = `${nm()}'s password is gone and all their progress is still here. They can make a new one from the game page.`; };
 
 /* ---------- for games.js, which adds more games beside this page ---------- */
-window.FG = { get F() { return F; }, get R() { return R; }, grab, drawA, asCanvas, get sound() { return sound; }, nm, say, beep, show, goHome, stopAll, spoken, voice: () => VOICE || pickVoice() };
+window.FG = { avatar: { of: f => heroOf(f || F) ? null : avOf(f || F), options: AVO, poses: AVPOSE, draw: avDraw, face: avFace, full: avFull, frame: avFrame, still: avStill, clean: avClean }, get F() { return F; }, get R() { return R; }, grab, drawA, asCanvas, get sound() { return sound; }, nm, say, beep, show, goHome, stopAll, spoken, voice: () => VOICE || pickVoice() };
 window.bestVoice = window.FG.voice;
 
 /* ---------- boot ---------- */
@@ -2988,10 +3346,10 @@ const boot = d => { useR(d && d.R ? d.R : load()); moveRubyPic(); openWho(); };
 if (HOT && HOT.ready) HOT.ready(boot); else boot((HOT && HOT.data) || {});
 })();
 </script>
-<script src="games.js?v=65bf82f6a0" defer></script>
+<script src="games.js?v=5b32234a42" defer></script>
 <script>
 (function () { // a newer version is out: load it, but never in the middle of a game
-  var V = '65bf82f6a0', busy = false;
+  var V = '5b32234a42', busy = false;
   function look() {
     var s = document.querySelector('.screen.on'); if (busy || document.hidden || (s && s.id !== 'home' && s.id !== 'who')) return; busy = true;
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
