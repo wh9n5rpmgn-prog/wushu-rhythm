@@ -1589,7 +1589,7 @@ function miniSpeedy(d) {
 
 // ---------- input ----------
 const keys = {};
-addEventListener('keydown', e => { audio(); keys[e.code] = true; if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault(); onKey(e.code); });
+addEventListener('keydown', e => { audio(); keys[e.code] = true; if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault(); onKey(e.code, e.repeat); });
 addEventListener('keyup', e => keys[e.code] = false);
 let touchMode = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
 const PAD1 = [{ pid: 0, k: 'left', x: 80, y: 478, r: 52 }, { pid: 0, k: 'right', x: 200, y: 478, r: 52 }, { pid: 0, k: 'fire', x: 760, y: 478, r: 54 }, { pid: 0, k: 'jump', x: 884, y: 440, r: 62 }];
@@ -1605,7 +1605,7 @@ cv.addEventListener('pointerdown', e => { audio(); e.preventDefault(); if (e.poi
 cv.addEventListener('pointermove', e => { const o = ptr.get(e.pointerId); if (o) { const b = padAt(lp(e)); if (b && b.pid === o.pid && b.k !== 'jump' && o.k !== 'jump') ptr.set(e.pointerId, b); } });
 ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => cv.addEventListener(n, e => ptr.delete(e.pointerId)));
 function held(pid, k) { for (const v of ptr.values()) if (v.pid === pid && v.k === k) return true; return false; }
-const KEYS1 = { left: ['ArrowLeft', 'KeyA'], right: ['ArrowRight', 'KeyD'], fire: ['KeyX', 'KeyF', 'KeyJ', 'Enter'], jump: ['Space', 'ArrowUp', 'KeyW'] };
+const KEYS1 = { left: ['ArrowLeft', 'KeyA'], right: ['ArrowRight', 'KeyD'], fire: ['Space', 'KeyX', 'KeyF', 'KeyJ', 'Enter'], jump: ['ArrowUp', 'KeyW'] };
 const KEYS2 = [{ left: ['KeyA'], right: ['KeyD'], fire: ['KeyF', 'KeyG', 'Space'], jump: ['KeyW'] },
                { left: ['ArrowLeft'], right: ['ArrowRight'], fire: ['Enter', 'Slash', 'KeyL', 'ArrowDown', 'ShiftRight'], jump: ['ArrowUp'] }];
 const km = pid => SAVE.two ? KEYS2[pid] : KEYS1;
@@ -1621,13 +1621,16 @@ function button(id, x, y, w, h, label, col = '#ffcf3f', fs = 28) {
 }
 function rr(x, y, w, h, r) { cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); }
 function click(p) { for (const b of BTNS) if (p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h) { act(b.id); return; } act('tap'); }
-function onKey(c) {
+function onKey(c, repeat) {
+  // Space and Enter also fire, so a held or still-tapping key must not skip a screen: it takes a fresh press, a second after the screen appears
+  const fresh = !repeat && (scene === 'title' || sceneT > 1);
+  if (scene === 'fight') for (const pl of PL) if (km(pl.pid).jump.includes(c)) pl.jumpPress = true;
+  if (repeat || (!fresh && scene !== 'fight')) return;
   if (scene === 'title' && (c === 'Enter' || c === 'Space')) act('rush');
   else if (scene === 'intro' && (c === 'Enter' || c === 'Space' || c === 'KeyX')) act('tap');
   else if (scene === 'fight' && (c === 'KeyP' || c === 'Escape')) act('pause');
   else if (scene === 'oops' && (c === 'Enter' || c === 'Space')) act('retry');
   else if ((scene === 'done') && (c === 'Enter' || c === 'Space')) act('menu');
-  if (scene === 'fight') for (const pl of PL) if (km(pl.pid).jump.includes(c)) pl.jumpPress = true;
 }
 function act(id) {
   audio();
@@ -1901,8 +1904,9 @@ function drawIntro() {
   spr(IMG[def.img], def.f[Math.floor(T * 7) % def.f.length], 200, 420, def.sc * s, false, def.foot);
   def.tips.forEach(([ic, tx], i) => { const y = 230 + i * 70; cx.fillStyle = 'rgba(255,255,255,0.12)'; rr(380, y - 40, 540, 60, 14); cx.fill();
     cx.font = '36px system-ui'; cx.textAlign = 'center'; cx.fillText(ic, 420, y + 2); cx.font = 'bold 20px system-ui'; cx.textAlign = 'left'; cx.fillStyle = '#fff'; wrap(tx, 455, y - 12, 450, 24); });
-  if (SAVE.two) outlined(touchMode ? 'Tank: left buttons    Icy Hot: right buttons' : 'Tank: A D W + F to fire    Icy Hot: arrows + Enter to fire', W / 2 + 120, 437, 16, '#9dff9d');
-  BTNS = []; if (sceneT > 0.6) button('go', W / 2 + 10, 455, 300, 64, touchMode ? 'Tap to fight!' : 'Fight! (Enter)', '#ffcf3f', 26);
+  const how = SAVE.two ? (touchMode ? 'Tank: left buttons    Icy Hot: right buttons' : 'Tank: A D, W jumps, SPACE fires    Icy Hot: ◀ ▶, ▲ jumps, ENTER fires') : touchMode ? '' : '◀ ▶ move    ▲ jumps    hold SPACE to fire';
+  if (how) outlined(how, W / 2 + (SAVE.two && !touchMode ? 170 : 160), 437, SAVE.two ? 16 : 20, '#9dff9d');
+  BTNS = []; if (sceneT > 0.6) button('go', W / 2 + 10, 455, 300, 64, touchMode ? 'Tap to fight!' : 'Fight! (Space)', '#ffcf3f', 26);
 }
 function wrap(text, x, y, maxW, lh) { const words = text.split(' '); let line = ''; for (const w of words) { const t = line ? line + ' ' + w : w; if (cx.measureText(t).width > maxW && line) { cx.fillText(line, x, y); y += lh; line = w; } else line = t; } cx.fillText(line, x, y); }
 function drawOops() {
