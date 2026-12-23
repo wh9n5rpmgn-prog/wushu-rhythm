@@ -134,7 +134,7 @@ h1{margin:0;font-size:clamp(30px,6vmin,52px);line-height:1.05;font-weight:700}
 #fpick .chip{font-weight:600}
 #who .wrap,.lwrap{width:min(1000px,100%)}#wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(96px,17vw,150px),1fr));gap:12px;width:100%}
 .wc{position:relative;background:rgba(255,255,255,.95);color:var(--pine);border-radius:22px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:clamp(17px,2.8vmin,22px);box-shadow:0 6px 0 rgba(0,0,0,.25)}
-.wc img{width:clamp(64px,12vmin,96px);height:clamp(64px,12vmin,96px);object-fit:contain}.wc b{overflow-wrap:anywhere}.wc .lk{position:absolute;top:6px;right:8px;font-size:18px}.plus{height:clamp(64px,12vmin,96px);display:grid;place-items:center;font-size:40px}
+.wc img{width:clamp(64px,12vmin,96px);height:clamp(64px,12vmin,96px);object-fit:contain}.wc b{overflow-wrap:anywhere}.wc .lk{position:absolute;top:6px;right:8px;font-size:18px}.plus{height:clamp(64px,12vmin,96px);display:grid;place-items:center;font-size:40px}.wc .plus{font-size:36px;line-height:1}.wc .plus+b{line-height:1.05}
 #hbtns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}#hbtns button,.gearb{background:rgba(255,255,255,.16);border-radius:16px;padding:10px 16px;font-size:16px;min-height:44px}[hidden]{display:none!important}
 .lwrap{margin:0 auto;display:flex;flex-direction:column;gap:12px;align-items:center;background:#fff;color:var(--ink);border-radius:24px;padding:14px}#lcats{justify-content:center}#ldesc{margin:0;font-size:17px;text-align:center}
 .agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;width:100%}.acard{background:#eef5f1;color:var(--ink);border:3px solid transparent;border-radius:18px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:17px}.acard.sel{border-color:var(--gold);background:#fff6dc}.acard.off canvas{opacity:.35}.acard small{font-size:13px;color:#4a5a52}.acard .plus{height:110px}.acard .me{width:96px;height:96px;margin:7px}
@@ -536,8 +536,8 @@ const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.f
 const FROM = 'Mia, Theo and Nora';
 const blank = name => ({ name, pic: null, style: 'pixel', likes: [], dislikes: [], mem: ['', '', ''], from: FROM });
 // second value is the level: 4 easy, 6 medium, 9 harder
-const AGES = [['Poppy', 6], ['Finn', 4], ['Hazel', 9], ['Iris', 6], ['Juno', 6], ['Wren', 9], ['Skye', 6], ['Otto', 6], ['Kiki', 4], ['Nina', 9], ['Remy', 6]];
-const RVER = 19;
+const AGES = [['Poppy', 6], ['Finn', 4], ['Hazel', 9], ['Iris', 6], ['Juno', 6], ['Wren', 9], ['Skye', 6], ['Otto', 6], ['Kiki', 4], ['Nina', 9], ['Ruby', 6], ['Remy', 6]];
+const RVER = 20;
 const NBASE = 7; // built-in cars come first in the garage; saved carSel numbers count from there
 const HOSTCAR = { name: "Mia, Theo and Nora's van", kind: 'van', color: '#f4f5f2', pic: null };
 const PCAR = {
@@ -596,7 +596,13 @@ function migrate(r) {
   r.list.forEach(f => { if (Array.isArray(f.cards)) f.cards = f.cards.map(n => CARDWAS[n] || n); });
   if (!(r.v >= 16)) r.list.forEach(f => { if ((f.carSel | 0) >= 5) f.carSel = (f.carSel | 0) + 1; });
   // v19 put a Tesla in slot 6; trips already on the road keep going
-  r.list.forEach(f => { if ((f.carSel | 0) >= 6) f.carSel = (f.carSel | 0) + 1; if (f.trip && f.trip.rv === 18) { f.trip.rv = 19; if (f.trip.carN === 'Self-driving truck') f.trip.carN = 'Kodiak truck'; } });
+  if (!(r.v >= 19)) r.list.forEach(f => { if ((f.carSel | 0) >= 6) f.carSel = (f.carSel | 0) + 1; if (f.trip && f.trip.rv === 18 && f.trip.carN === 'Self-driving truck') f.trip.carN = 'Kodiak truck'; });
+  r.list.forEach(f => { if (f.trip && (f.trip.rv === 18 || f.trip.rv === 19)) f.trip.rv = RVER; });
+  // v20 added Ruby to the friends
+  if (r.v >= 2 && !r.list.some(f => (f.name || '').trim().toLowerCase() === 'ruby')) {
+    const at = r.list.findIndex(f => (f.name || '').trim().toLowerCase() === 'remy'), i = at < 0 ? r.list.length : at;
+    r.list.splice(i, 0, Object.assign(blank('Ruby'), { age: 6 })); if ((r.cur | 0) >= i) r.cur = (r.cur | 0) + 1;
+  }
   if (r.v >= 15) { r.v = RVER; return r; }
   if (r.v >= 2) { applyPresets(r); r.v = RVER; return r; }
   const curF = r.list[r.cur | 0];
@@ -638,14 +644,14 @@ function load() {
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && typeof s === 'object') r.list[0] = Object.assign(clone(DEF), s); } catch (e) {}
   return r;
 }
-const APPV = 14;
+const APPV = 15;
 try { const was = localStorage.getItem('friendGames.app'), raw = localStorage.getItem(RKEY); if (raw && was !== String(APPV)) localStorage.setItem('friendGames.backup', JSON.stringify({ from: was || 'before 8', at: new Date().toISOString(), roster: raw })); localStorage.setItem('friendGames.app', String(APPV)); } catch (e) {}
 function save() { try { localStorage.setItem(RKEY, JSON.stringify(R)); } catch (e) {} }
-// Shared library: photos of the host kids (and Ruby) and the kids' drawn obstacles.
+// Shared library: photos of the host kids and the kids' drawn obstacles.
 const LKEY = 'friendGames.lib';
 let LIB = (() => { try { const l = JSON.parse(localStorage.getItem(LKEY)); if (l && typeof l === 'object') return Object.assign({ kids: {}, obs: [] }, l); } catch (e) {} return { kids: {}, obs: [] }; })();
 function saveLib() { try { localStorage.setItem(LKEY, JSON.stringify(LIB)); return true; } catch (e) { return false; } }
-const HOSTKIDS = ['Mia', 'Theo', 'Nora', 'Ruby'];
+const HOSTKIDS = ['Mia', 'Theo', 'Nora'];
 function kidSrc(name) {
   const k = name.toLowerCase();
   if (LIB.kids[k]) return LIB.kids[k];
@@ -2970,14 +2976,22 @@ window.bestVoice = window.FG.voice;
 /* ---------- boot ---------- */
 const HOT = window.claude && window.claude.hot;
 if (HOT && HOT.snapshot) HOT.snapshot(() => ({ R }));
-const boot = d => { useR(d && d.R ? d.R : load()); openWho(); };
+// Ruby's photo used to live in the map photos; now it belongs to the friend. Runs only after the saved friends are loaded,
+// and the old copy goes only once the new one is really saved.
+function moveRubyPic() {
+  const src = LIB.kids.ruby, f = R.list.find(q => (q.name || '').trim().toLowerCase() === 'ruby');
+  if (!src || !f) return;
+  if (!f.pic) { f.pic = src; f.style = 'pixel'; save(); }
+  try { const r = JSON.parse(localStorage.getItem(RKEY)); if (r.list.some(q => q.name === f.name && q.pic)) { delete LIB.kids.ruby; saveLib(); } } catch (e) {}
+}
+const boot = d => { useR(d && d.R ? d.R : load()); moveRubyPic(); openWho(); };
 if (HOT && HOT.ready) HOT.ready(boot); else boot((HOT && HOT.data) || {});
 })();
 </script>
-<script src="games.js?v=9e69d78da0" defer></script>
+<script src="games.js?v=65bf82f6a0" defer></script>
 <script>
 (function () { // a newer version is out: load it, but never in the middle of a game
-  var V = '9e69d78da0', busy = false;
+  var V = '65bf82f6a0', busy = false;
   function look() {
     var s = document.querySelector('.screen.on'); if (busy || document.hidden || (s && s.id !== 'home' && s.id !== 'who')) return; busy = true;
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
