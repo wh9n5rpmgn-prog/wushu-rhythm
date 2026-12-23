@@ -351,6 +351,9 @@ img.av{object-fit:cover!important;object-position:0 50%;aspect-ratio:1;image-ren
 @media (max-width:640px){.avt{grid-template-columns:repeat(8,1fr);gap:3px}.avt button{font-size:10.5px;min-height:50px;padding:3px 0;border-width:2px;border-radius:12px;overflow:hidden}.avt span{font-size:21px}#avr{grid-column:1/-1}.avm{grid-template-columns:1fr;gap:8px}.avp{flex-direction:row;top:-14px;padding:6px 0}#avc{width:44%;flex:none}.avb1{gap:7px}.avb1 .btn{min-height:44px;padding-top:6px;padding-bottom:6px;font-size:15px}}
 @media (max-height:480px) and (min-width:641px){.avm{grid-template-columns:200px 1fr}#avc{max-width:112px}.avp{gap:7px}.avb1 .big{min-height:44px;padding:8px;font-size:18px}.avb1 .btn{font-size:14px;padding:6px 2px;min-height:40px;white-space:nowrap}}
 @media (prefers-reduced-motion:reduce){img.av{animation:none!important}}
+.fb{width:min(560px,100%);display:flex;flex-direction:column;gap:12px;align-self:center}.fb p{margin:0;font-size:16px}.fb .fbs{font-size:15px;color:#4a5a52}.fb textarea{font:inherit;font-weight:400;font-size:17px;width:100%;padding:10px;border:2px solid #cfdcd5;border-radius:12px;color:var(--ink);background:#fff;resize:vertical}.fb textarea[hidden]{display:none}.fb h3{margin:4px 0 0}
+.fbf{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.fbf button{background:#eef5f1;color:var(--ink);border:3px solid transparent;border-radius:16px;padding:6px 2px;font-size:14px;line-height:1.15;display:flex;flex-direction:column;align-items:center}.fbf span{font-size:clamp(32px,8vmin,46px);line-height:1.2}.fbf .sel{border-color:var(--gold);background:#fff6dc}
+#fbn{font-weight:600;color:var(--pine);min-height:1.3em;text-align:center}#fbl{display:flex;flex-direction:column;gap:8px}.fbx{display:flex;gap:8px;align-items:center;justify-content:space-between;background:#f4f8f6;border-radius:14px;padding:8px 8px 8px 12px;font-size:16px}.fbx span{overflow-wrap:anywhere;min-width:0}.fbx i{font-style:normal;color:#2f7f45;font-weight:600}.fbx .btn{flex:none;padding:6px 10px;min-height:44px}
 </style>
 <meta name="robots" content="noindex,nofollow">
 </head>
@@ -369,7 +372,7 @@ img.av{object-fit:cover!important;object-position:0 50%;aspect-ratio:1;image-ren
           <img id="hpic" alt="">
           <div><h1 id="hname">Christmas games</h1><div class="sub" id="hfrom"></div></div>
         </div>
-        <div id="hbtns"><button type="button" id="bav">🙂 My character</button><button type="button" id="bwho">👋 Switch player</button><button type="button" id="bas">🎭 Play as</button><button type="button" id="bpw">🔒 My password</button><button type="button" id="bart" hidden>🎨 Add my pictures</button></div>
+        <div id="hbtns"><button type="button" id="bav">🙂 My character</button><button type="button" id="bwho">👋 Switch player</button><button type="button" id="bas">🎭 Play as</button><button type="button" id="bpw">🔒 My password</button><button type="button" id="bart" hidden>🎨 Add my pictures</button><button type="button" id="bfb">💬 Tell us</button></div>
         <div id="games">
           <button class="g wide" data-g="story" style="background:#6b3fb8"><span class="ic">🐰🦔🦉</span>Story: Animal Rescue<em class="age">Ages 4 to 9</em><small id="t-story">Chapter 1 Snowy Meadow, Chapter 2 Frozen Pond</small></button>
           <button class="g wide" data-g="drive" style="background:#2b7a4b"><span class="ic">🚗🚦</span>Road Trip to the Party<em class="age">Ages 5 to 12</em><small>Drive safely, pick up friends and beat the weather</small></button>
@@ -497,6 +500,11 @@ img.av{object-fit:cover!important;object-position:0 50%;aspect-ratio:1;image-ren
         <div class="box">
           <h3>Who it's from</h3>
           <input type="text" id="ffrom" autocomplete="off" placeholder="Mia, Theo and Nora">
+        </div>
+        <div class="box">
+          <h3>Comments and requests</h3>
+          <p>What players wrote with the Tell us button. It stays on this device until someone sends it.</p>
+          <button type="button" class="btn" id="allfb">💬 See everyone's notes</button>
         </div>
         <div class="box">
           <h3>Save my setup</h3>
@@ -665,7 +673,7 @@ function load() {
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && typeof s === 'object') r.list[0] = Object.assign(clone(DEF), s); } catch (e) {}
   return r;
 }
-const APPV = 17;
+const APPV = 18;
 try { const was = localStorage.getItem('friendGames.app'), raw = localStorage.getItem(RKEY); if (raw && was !== String(APPV)) localStorage.setItem('friendGames.backup', JSON.stringify({ from: was || 'before 8', at: new Date().toISOString(), roster: raw })); localStorage.setItem('friendGames.app', String(APPV)); } catch (e) {}
 function save() { try { localStorage.setItem(RKEY, JSON.stringify(R)); } catch (e) {} }
 // Shared library: photos of the host kids and the kids' drawn obstacles.
@@ -1167,7 +1175,7 @@ function keyLayer() {
 document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (/^Arrow|^Enter$|^ $/.test(e.key)) keyed = true;
-  const typing = e.target.matches && e.target.matches('input,select');
+  const typing = e.target.matches && e.target.matches('input,select,textarea');
   if (e.key === 'Escape') {
     if ($('dlg').classList.contains('on')) return;
     if ($('task').classList.contains('on')) $('tclose').click(); else if (!$('home').classList.contains('on') && !$('who').classList.contains('on')) $('back').click();
@@ -3198,7 +3206,7 @@ function playAs() {
   $('pas').onclick = e => { const b = e.target.closest('[data-h]'); if (!b) return; F.hero = b.dataset.h || null; if (b.dataset.p) F.usePic = +b.dataset.p; save(); tune([659, 880]); closePanel(); goHome(); };
 }
 $('hpic').onclick = () => { if (!avOf(F) || heroOf(F)) return; tune([659, 784, 988]); $('hpic').classList.add('joy'); setTimeout(() => $('hpic').classList.remove('joy'), 1300); };
-$('hbtns').onclick = e => { const b = e.target.closest('button'); if (!b) return; beep(560); if (b.id === 'bwho') openWho(); else if (b.id === 'bas') playAs(); else if (b.id === 'bav') openAvatar(goHome); else if (b.id === 'bpw') makeMyPw(goHome); else if (b.id === 'bart') openLib(true); };
+$('hbtns').onclick = e => { const b = e.target.closest('button'); if (!b) return; beep(560); if (b.id === 'bwho') openWho(); else if (b.id === 'bas') playAs(); else if (b.id === 'bfb') openNotes(); else if (b.id === 'bav') openAvatar(goHome); else if (b.id === 'bpw') makeMyPw(goHome); else if (b.id === 'bart') openLib(true); };
 
 /* ---------- avatar maker ---------- */
 const AVSTART = [
@@ -3266,6 +3274,60 @@ function openAvatar(then, first) {
     if (CALM) setTimeout(() => tick(performance.now()), 150); else requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick); fill();
+}
+
+/* ---------- comments and requests ---------- */
+// Notes stay on this device. A grown-up sends them with the device's own share menu, or copies them.
+const NKEY = 'friendGames.notes', NFACE = [['love', '😍', 'I love it'], ['good', '🙂', "It's good"], ['okay', '😐', "It's okay"], ['no', '🙁', 'Not fun'], ['broke', '🐞', 'Something broke']];
+const NIDEA = ['More levels', 'Too hard', 'Too easy', 'More animals', 'More cars', 'A new game'];
+let NOTES = (() => { try { const l = JSON.parse(localStorage.getItem(NKEY)); return Array.isArray(l) ? l.filter(n => n && typeof n === 'object') : []; } catch (e) { return []; } })(), lastPlayed = '';
+const saveNotes = () => { try { localStorage.setItem(NKEY, JSON.stringify(NOTES)); return true; } catch (e) { return false; } };
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-g],[data-mg]'); if (b) lastPlayed = b.dataset.g || b.dataset.mg; }, true);
+const gameNames = () => { const m = new Map(); document.querySelectorAll('#games [data-g],#moreGames [data-mg]').forEach(b => { const c = b.cloneNode(true); c.querySelectorAll('.ic,.age,small,em').forEach(q => q.remove()); m.set(b.dataset.g || b.dataset.mg, c.textContent.trim()); }); return m; };
+const noteLine = n => { const f = NFACE.find(q => q[0] === n.f); return `${n.g || 'Everything'}: ${[f ? `${f[1]} ${f[2]}` : '', (n.i || []).join(', '), n.t || ''].filter(Boolean).join('. ')}`; };
+function openNotes(all) {
+  const names = gameNames(), who = nm(), mine = () => NOTES.filter(n => all || n.by === who); let face = '', ideas = [];
+  openPanel(all ? 'Comments and requests' : 'Tell us!'); if (!all) say('Tell us what you think! Pick a game, then tap a face.');
+  $('tbody').innerHTML = `<div class="fb">${all ? '' : `<label class="lb">Which game?<select id="fbg"><option value="">⭐ Everything</option>${[...names].map(([k, t]) => `<option value="${esc(k)}"${k === lastPlayed ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
+    <div class="fbf" id="fbf">${NFACE.map(f => `<button type="button" data-f="${f[0]}" aria-pressed="false"><span>${f[1]}</span>${f[2]}</button>`).join('')}</div>
+    <div class="chips lkc" id="fbi">${NIDEA.map(t => `<button type="button" class="chip" aria-pressed="false">${t}</button>`).join('')}</div>
+    <label class="lb">Comment or request<textarea id="fbt" rows="3" maxlength="500" placeholder="I wish the game had..."></textarea></label>
+    <p class="fbs">Don't write your last name, address or phone number.</p>
+    <button type="button" class="big" id="fbok">Save my note</button>`}<p id="fbn" role="status"></p><div id="fbl"></div></div>`;
+  const note = t => { $('fbn').textContent = t; };
+  const list = () => {
+    const l = mine(); $('fbl').innerHTML = l.length ? `<h3>${all ? "Everyone's notes" : 'My notes'}</h3>${l.slice().reverse().map(n => `<div class="fbx"><span>${all ? `<b>${esc(n.by)}</b> · ` : ''}${esc(noteLine(n))}${n.sent ? ' <i>✓ Sent</i>' : ''}</span><button type="button" class="btn lt" data-n="${esc(n.id)}" aria-label="Delete this note">🗑️</button></div>`).join('')}<p>Ask a grown-up to send your notes to the family who gave you this game.</p><div class="row">${navigator.share ? '<button type="button" class="btn" id="fbsend">📤 Send</button>' : ''}<button type="button" class="btn${navigator.share ? ' lt' : ''}" id="fbcopy">📋 Copy</button></div><textarea id="fbraw" rows="5" readonly hidden aria-label="Your notes to copy"></textarea>` : all ? '<p>No notes yet.</p>' : '';
+    if (all && l.length) $('fbl').querySelector('p').textContent = 'Send these to the family who gave you this game.';
+    if ($('fbsend')) $('fbsend').onclick = send; if ($('fbcopy')) $('fbcopy').onclick = () => copy();
+  };
+  const batch = () => { const l = mine(), fresh = l.filter(n => !n.sent); return fresh.length ? fresh : l; };
+  const words = l => 'Notes about the Christmas games\n\n' + l.map(n => `${n.by}, ${n.at}\n${noteLine(n)}`).join('\n\n');
+  const done = (l, t) => { l.forEach(n => { n.sent = 1; }); saveNotes(); if (!$('fbl')) return; list(); note(t); beep(880); };
+  async function send() {
+    const l = batch();
+    try { await navigator.share({ title: 'Notes about the Christmas games', text: words(l) }); done(l, 'Thank you! Your notes are on their way.'); }
+    catch (e) { if (e && e.name === 'AbortError') return; copy("Sharing isn't available here, so your notes are copied. Paste them into a message."); }
+  }
+  async function copy(t) {
+    const l = batch(), w = words(l), raw = $('fbraw'); let ok = false;
+    try { await navigator.clipboard.writeText(w); ok = true; } catch (e) { raw.hidden = false; raw.value = w; raw.focus(); raw.select(); try { ok = document.execCommand('copy'); } catch (_) {} }
+    if (!ok) { note('Press and hold the words below to copy them.'); return; }
+    raw.hidden = true; note(t || 'Copied! Paste it into a message to send it.'); beep(880);
+  }
+  $('fbl').onclick = e => { const b = e.target.closest('[data-n]'); if (!b) return; if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = 'Delete?'; beep(330); return; } NOTES = NOTES.filter(n => n.id !== b.dataset.n); saveNotes(); beep(330); list(); };
+  if (!all) {
+    $('fbf').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; face = face === b.dataset.f ? '' : b.dataset.f; beep(660); if (face) say(NFACE.find(f => f[0] === face)[2]); $('fbf').querySelectorAll('button').forEach(q => { const on = q.dataset.f === face; q.classList.toggle('sel', on); q.setAttribute('aria-pressed', on); }); };
+    $('fbi').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; const t = b.textContent, on = !ideas.includes(t); ideas = on ? ideas.concat(t) : ideas.filter(q => q !== t); b.classList.toggle('sel', on); b.setAttribute('aria-pressed', on); beep(600); if (on) say(t); };
+    $('fbok').onclick = () => {
+      const t = $('fbt').value.trim(); if (!t && !face && !ideas.length) { note('Tap a face or write something first.'); say('Tap a face first.'); beep(220); return; }
+      const d = new Date(), was = NOTES.slice();
+      NOTES.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), by: who, g: names.get($('fbg').value) || '', f: face, i: ideas, t, at: d.toLocaleDateString() }); NOTES = NOTES.slice(-100);
+      if (!saveNotes()) { NOTES = was; note('This browser is out of room, so the note was not saved.'); return; }
+      face = ''; ideas = []; $('fbt').value = ''; $('fbf').querySelectorAll('.sel').forEach(q => { q.classList.remove('sel'); q.setAttribute('aria-pressed', false); }); $('fbi').querySelectorAll('.sel').forEach(q => { q.classList.remove('sel'); q.setAttribute('aria-pressed', false); });
+      list(); note('Saved! Now ask a grown-up to send it.'); say('Thank you! Now ask a grown-up to send it.'); tune([659, 880]); $('fbn').scrollIntoView({ block: 'nearest' });
+    };
+  }
+  list();
 }
 
 /* ---------- setup ---------- */
@@ -3373,6 +3435,7 @@ function ages() {
 $('ages').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; F.age = +b.dataset.a; save(); beep(600); ages(); };
 $('ffrom').oninput = () => { F.from = $('ffrom').value; save(); };
 [1, 2, 3].forEach(n => { $('m' + n).oninput = () => { F.mem[n - 1] = $('m' + n).value; save(); }; });
+$('allfb').onclick = () => { beep(600); openNotes(true); };
 $('mkav').onclick = () => { beep(600); openAvatar(openSetup); };
 $('done').onclick = () => { beep(660); save(); openWho(); };
 // Only these fields leave the browser: no passwords, stars, cars, trips or backups.
@@ -3418,10 +3481,10 @@ const boot = d => { useR(d && d.R ? d.R : load()); moveRubyPic(); openWho(); };
 if (HOT && HOT.ready) HOT.ready(boot); else boot((HOT && HOT.data) || {});
 })();
 </script>
-<script src="games.js?v=ab777fdff7" defer></script>
+<script src="games.js?v=7384c45b81" defer></script>
 <script>
 (function () { // a newer version is out: load it, but never in the middle of a game
-  var V = 'ab777fdff7', busy = false;
+  var V = '7384c45b81', busy = false;
   function look() {
     var s = document.querySelector('.screen.on'); if (busy || document.hidden || (s && s.id !== 'home' && s.id !== 'who')) return; busy = true;
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
