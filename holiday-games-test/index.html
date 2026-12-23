@@ -374,6 +374,7 @@ img.av{object-fit:cover!important;object-position:0 50%;aspect-ratio:1;image-ren
         </div>
         <div id="hbtns"><button type="button" id="bav">🙂 My character</button><button type="button" id="bwho">👋 Switch player</button><button type="button" id="bas">🎭 Play as</button><button type="button" id="bpw">🔒 My password</button><button type="button" id="bart" hidden>🎨 Add my pictures</button><button type="button" id="bfb">💬 Tell us</button></div>
         <div id="games">
+          <button class="g wide" id="bplace" style="background:#c2562b"><span class="ic">🏡🛋️🚗</span>My Place<em class="age">Ages 3 to 12</em><small id="t-place">Decorate your house and garage</small></button>
           <button class="g wide" data-g="story" style="background:#6b3fb8"><span class="ic">🐰🦔🦉</span>Story: Animal Rescue<em class="age">Ages 4 to 9</em><small id="t-story">Chapter 1 Snowy Meadow, Chapter 2 Frozen Pond</small></button>
           <button class="g wide" data-g="drive" style="background:#2b7a4b"><span class="ic">🚗🚦</span>Road Trip to the Party<em class="age">Ages 5 to 12</em><small>Drive safely, pick up friends and beat the weather</small></button>
           <button class="g" data-g="catch" style="background:#d93b30"><span class="ic">🧺</span>Catch!<em class="age">Ages 3 to 8</em><small id="t-catch">Catch the things they love</small></button>
@@ -673,7 +674,7 @@ function load() {
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && typeof s === 'object') r.list[0] = Object.assign(clone(DEF), s); } catch (e) {}
   return r;
 }
-const APPV = 19;
+const APPV = 20;
 try { const was = localStorage.getItem('friendGames.app'), raw = localStorage.getItem(RKEY); if (raw && was !== String(APPV)) localStorage.setItem('friendGames.backup', JSON.stringify({ from: was || 'before 8', at: new Date().toISOString(), roster: raw })); localStorage.setItem('friendGames.app', String(APPV)); } catch (e) {}
 function save() { try { localStorage.setItem(RKEY, JSON.stringify(R)); } catch (e) {} }
 // Shared library: photos of the host kids and the kids' drawn obstacles.
@@ -1147,6 +1148,7 @@ function goHome() {
   setPic($('hpic'));
   $('hname').textContent = `${nm()}'s Christmas games`;
   $('hfrom').textContent = F.from.trim() ? `From ${F.from.trim()}` : '';
+  settle();
   $('t-catch').textContent = `Catch the things ${nm()} loves`;
   $('t-seek').textContent = `Find ${toyName(TOYS[0])}, the stuffed animals and ${nm()}`;
   $('t-quiz').textContent = 'How well do you know your friends?';
@@ -1200,11 +1202,13 @@ document.addEventListener('keydown', e => {
   if (best) { best.focus(); if (best.scrollIntoView) best.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
 });
 const GAMES = { drive: startDrive, story: startStory, catch: startCatch, seek: startSeek, quiz: startQuiz };
+$('bplace').onclick = e => { e.stopPropagation(); beep(660); window.FGmini && FGmini.open('place'); };
 $('games').onclick = e => { const b = e.target.closest('.g'); if (!b) return; beep(660); start(b.dataset.g); };
 function start(g) { if (g === 'catch' && F.likes.length < 3) { askLikes(() => start(g)); return; } stopAll(); $('end').classList.remove('on'); current = g; GAMES[g](); }
 $('gear').onclick = $('wgear').onclick = () => { beep(520); askAdmin(openSetup); };
 
 function ending(st) {
+  if (current !== 'drive') earn(Math.min(15, st * 2)); // Road Trip already pays by the bell
   const m = mems();
   setPic($('epic'));
   $('eh').textContent = `Merry Christmas, ${nm()}!`;
@@ -1827,13 +1831,14 @@ const isTesla = c => !!c && (c.rear === 'm3' || /tesla/i.test(c.name || '')), fs
 const canAuto = c => !!c && (!!(c.robo && c.kind === 'semi') || (isTesla(c) && fsdOn()));
 const purse = () => F.bells | 0;
 // One play money for every game: jingle bells. Stars and studs also pay bells, once each (F.paid remembers).
-const earn = n => { n = Math.floor(+n) || 0; if (n > 0) { F.bells = purse() + n; save(); } return purse(); };
-const spend = n => { n = Math.floor(+n) || 0; if (n < 0 || purse() < n) return false; F.bells = purse() - n; save(); return true; };
+const placeText = () => { $('t-place').textContent = `Decorate your house and garage. You have ${purse()} 🔔`; };
+const earn = n => { n = Math.floor(+n) || 0; if (n > 0) { F.bells = purse() + n; save(); placeText(); } return purse(); };
+const spend = n => { n = Math.floor(+n) || 0; if (n < 0 || purse() < n) return false; F.bells = purse() - n; save(); placeText(); return true; };
 function settle() {
   const pre = `friendGames.p.${(F.name || '').trim().toLowerCase() || 'friend'}.`, rd = k => { try { return JSON.parse(localStorage.getItem(pre + k)) || {}; } catch (e) { return {}; } };
   const paid = F.paid = F.paid || {}; let n = 0;
   [['stars', (rd('playroomStars').jar || {}).me, 1, 5], ['studs', rd('brickRacerSave').studs, 5, 1]].forEach(([k, v, per, pay]) => { const was = paid[k] | 0, q = Math.floor((Math.floor(+v) - was) / per); if (!(q > 0)) return; n += q * pay; paid[k] = was + q * per; }); // never goes down, so a missing save can't pay twice
-  if (n) { F.bells = purse() + n; save(); } return n;
+  if (n) { F.bells = purse() + n; save(); } placeText(); return n;
 }
 function buyFsd() { if (fsdOn() || purse() < FSDCOST) { beep(220, 0.1, 'square'); say(`F S D costs ${FSDCOST} jingle bells. You have ${purse()}. Drive over bells to get more!`); return false; } F.bells = purse() - FSDCOST; F.fsd = today(); save(); tune([659, 784, 988, 1319]); say('F S D is on! Your Tesla drives itself until the end of today.'); return true; }
 const fsdHtml = id => fsdOn() ? '<div class="fsd on">🤖 FSD is on. It ends tonight at midnight.</div>' : `<button type="button" class="fsd${purse() < FSDCOST ? ' no' : ''}" id="${id}"><b>🤖 Turn on FSD for today: ${FSDCOST} 🔔</b><small>${purse() < FSDCOST ? `You have ${purse()} 🔔. Get ${FSDCOST - purse()} more on the road!` : `You have ${purse()} 🔔. The car drives itself until midnight tonight.`}</small></button>`;
@@ -1875,8 +1880,8 @@ const BODY = {
   racer: { s: [[1, .8, .3, .66, .33], [.94, .95, .36, .8, .4], [.7, 1, .42, .84, .44], [.56, 1, .44, .62, .62], [.44, 1, .45, .64, .645], [.4, 1, .45, .63, .635], [.13, 1, .47, .74, .49], [0, .97, .46, .84, .49]], g: [6, 5] },
   truck: { s: [[1, .86, .52, .78, .56], [.95, .97, .58, .88, .62], [.78, 1, .6, .9, .64], [.7, 1, .61, .8, .93], [.56, 1, .61, .82, .96], [.49, 1, .61, .81, .95], [.47, 1, .6, .93, .61], [0, .99, .59, .93, .6]], g: [6, 5], bed: true },
 };
-const CAMRY = { ody: 'van', pac: 'van', ev9: 'suv', rav4: 'suv', cx50: 'suv', m3: 'sedan' }; // which body a real model sits on
-const modelOf = c => c.rear || (c.kind === 'van' && { '#f4f5f2': 'ody', '#d9dde1': 'pac' }[c.color]) || (BODY[c.kind] ? c.kind : 'sedan');
+const modelOf = c => c.rear || (c.kind === 'van' && (c.name && c.name === HOSTCAR.name ? 'ody' : c.name && c.name === (PCAR.c || {}).name ? 'pac' : { '#f4f5f2': 'ody', '#d9dde1': 'pac' }[c.color])) // by name too, so a repainted van keeps its shape
+  || (BODY[c.kind] ? c.kind : 'sedan');
 // The backs. a = art helpers: p(path, fill, line, width) draws a shape, m() draws it on both sides, light() a tail light, sig() the turn signal shape.
 // low: on the bumper plane. up: on the back window plane. win: the glass.
 const HANDLE = 'M-9-35h18v2.4h-18z';
@@ -3342,8 +3347,8 @@ const NKEY = 'friendGames.notes', NFACE = [['love', '😍', 'I love it'], ['good
 const NIDEA = ['More levels', 'Too hard', 'Too easy', 'More animals', 'More cars', 'A new game'];
 let NOTES = (() => { try { const l = JSON.parse(localStorage.getItem(NKEY)); return Array.isArray(l) ? l.filter(n => n && typeof n === 'object') : []; } catch (e) { return []; } })(), lastPlayed = '';
 const saveNotes = () => { try { localStorage.setItem(NKEY, JSON.stringify(NOTES)); return true; } catch (e) { return false; } };
-document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-g],[data-mg]'); if (b) lastPlayed = b.dataset.g || b.dataset.mg; }, true);
-const gameNames = () => { const m = new Map(); document.querySelectorAll('#games [data-g],#moreGames [data-mg]').forEach(b => { const c = b.cloneNode(true); c.querySelectorAll('.ic,.age,small,em').forEach(q => q.remove()); m.set(b.dataset.g || b.dataset.mg, c.textContent.trim()); }); return m; };
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#bplace,[data-g],[data-mg]'); if (b) lastPlayed = b.dataset.g || b.dataset.mg || 'place'; }, true);
+const gameNames = () => { const m = new Map(); document.querySelectorAll('#bplace,#games [data-g],#moreGames [data-mg]').forEach(b => { const c = b.cloneNode(true); c.querySelectorAll('.ic,.age,small,em').forEach(q => q.remove()); m.set(b.dataset.g || b.dataset.mg || 'place', c.textContent.trim()); }); return m; };
 const noteLine = n => { const f = NFACE.find(q => q[0] === n.f); return `${n.g || 'Everything'}: ${[f ? `${f[1]} ${f[2]}` : '', (n.i || []).join(', '), n.t || ''].filter(Boolean).join('. ')}`; };
 function openNotes(all) {
   const names = gameNames(), who = nm(), mine = () => NOTES.filter(n => all || n.by === who); let face = '', ideas = [];
@@ -3541,10 +3546,10 @@ const boot = d => { useR(d && d.R ? d.R : load()); moveRubyPic(); openWho(); };
 if (HOT && HOT.ready) HOT.ready(boot); else boot((HOT && HOT.data) || {});
 })();
 </script>
-<script src="games.js?v=859e422e37" defer></script>
+<script src="games.js?v=88f46fe297" defer></script>
 <script>
 (function () { // a newer version is out: load it, but never in the middle of a game
-  var V = '859e422e37', busy = false;
+  var V = '88f46fe297', busy = false;
   function look() {
     var s = document.querySelector('.screen.on'); if (busy || document.hidden || (s && s.id !== 'home' && s.id !== 'who')) return; busy = true;
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
