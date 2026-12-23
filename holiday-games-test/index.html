@@ -320,7 +320,7 @@ input{-webkit-user-select:text;user-select:text}
 .obslib{display:flex;flex-wrap:wrap;gap:10px}.ob{display:flex;flex-direction:column;align-items:center;font-size:14px;gap:2px}.ob img{width:70px;height:70px;object-fit:contain;background:#f3f6f4;border-radius:10px}.ob button{font-size:13px;padding:4px 8px;min-height:0}
 .mmis{font-weight:700;font-size:17px;margin:0}
 .mkid{fill:none;stroke:#fff;stroke-width:.6}.mkid0{fill:#f7d9a8}.mkidt{font-size:3.2px;font-weight:800;text-anchor:middle;fill:#6b4a1c}
-.gcar.locked .gpick{opacity:.6;cursor:default}
+.gcar.locked .gpick{cursor:default}.gcar.locked canvas{filter:grayscale(.55);opacity:.7}.gwon{display:block;text-align:center;font-size:13px;color:#0d5fa8}.wbar{display:block;width:100%;height:9px;border-radius:6px;background:#dbe5df;overflow:hidden}.wbar i{display:block;height:100%;background:var(--gold)}#ecar:empty{display:none}#ecar{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:17px}#ecar canvas{width:190px;height:auto}#ecar .wbar{max-width:220px}
 .mgo.sel{outline:4px solid #f2b01e;outline-offset:2px;transform:scale(1.05)}
 .mroad.pick{stroke:#ff7a1a;stroke-width:7.5}
 #dctl{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:flex-end;padding:10px max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));pointer-events:none}
@@ -378,7 +378,7 @@ input{-webkit-user-select:text;user-select:text}
 .gx.ge{top:44px}
 .gx{position:absolute;right:4px;top:4px;width:36px;height:36px;border-radius:50%;background:#fff;border:2px solid #cfdcd5;color:var(--ink)}
 .carform{display:flex;gap:16px;flex-wrap:wrap;align-items:center;justify-content:center;width:100%}
-.carform canvas{width:110px;height:174px;flex:none}
+.carform canvas{width:200px;height:175px;flex:none}
 .cf{flex:1;min-width:240px;display:flex;flex-direction:column;gap:10px}
 .cf .row{justify-content:flex-start}
 .sw{width:40px;height:40px;border-radius:50%;border:3px solid #cfdcd5}
@@ -587,7 +587,7 @@ img.av{object-fit:cover!important;object-position:0 50%;aspect-ratio:1;image-ren
       <h2 id="eh"></h2>
       <p id="emem"></p>
       <p id="efrom"></p>
-      <div id="estars"></div>
+      <div id="estars"></div><div id="ecar"></div>
       <div class="row"><button class="big" id="again">Play again</button><button class="big alt" id="ehome">Home</button></div>
     </div>
   </div>
@@ -721,7 +721,7 @@ function load() {
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && typeof s === 'object') r.list[0] = Object.assign(clone(DEF), s); } catch (e) {}
   return r;
 }
-const APPV = 25;
+const APPV = 26;
 try { const was = localStorage.getItem('friendGames.app'), raw = localStorage.getItem(RKEY); if (raw && was !== String(APPV)) localStorage.setItem('friendGames.backup', JSON.stringify({ from: was || 'before 8', at: new Date().toISOString(), roster: raw })); localStorage.setItem('friendGames.app', String(APPV)); } catch (e) {}
 function save() { try { localStorage.setItem(RKEY, JSON.stringify(R)); } catch (e) {} }
 // Shared library: photos of the host kids and the kids' drawn obstacles.
@@ -1329,7 +1329,14 @@ $('games').onclick = e => { const b = e.target.closest('.g'); if (!b) return; be
 function start(g) { if (g === 'catch' && F.likes.length < 3) { askLikes(() => start(g)); return; } stopAll(); $('end').classList.remove('on'); current = g; GAMES[g](); }
 $('gear').onclick = $('wgear').onclick = () => { beep(520); askAdmin(openSetup); };
 
-function ending(st) {
+// what the end of a drive says about cars: the new ones, or how far the next one is
+const nextWin = () => WINCARS.find(w => !hasWon(w)), carNews = got => { const n = nextWin(); return got.length ? `New car: ${got.map(w => w.name).join(' and ')}! Find it in the garage.` : n ? `Next car: ${n.name}. Get ${n.need} stars to drive it. You have ${F.rts | 0}.` : ''; };
+function newCars(got) {
+  const n = nextWin(); $('ecar').innerHTML = got.map(() => '<canvas width="300" height="230"></canvas>').join('') + `<b>${esc(carNews(got))}</b>${got.length || !n ? '' : `<span class="wbar"><i style="width:${Math.min(100, (F.rts | 0) / n.need * 100)}%"></i></span>`}`;
+  $('ecar').querySelectorAll('canvas').forEach((cv, i) => previewCar(cv, winCar(got[i])));
+}
+function ending(st, news) {
+  $('ecar').innerHTML = '';
   if (current !== 'drive') earn(Math.min(15, st * 2)); // Road Trip already pays by the bell
   const m = mems();
   setPic($('epic'));
@@ -1340,7 +1347,7 @@ function ending(st) {
   $('estars').textContent = '⭐'.repeat(Math.max(1, Math.min(10, st)));
   $('end').classList.add('on');
   tune([523, 659, 784, 1047]);
-  later(() => say(`Merry Christmas, ${nm()}! ${line} ${$('efrom').textContent}`), 500);
+  later(() => say(`Merry Christmas, ${nm()}! ${line} ${$('efrom').textContent} ${news || ''}`), 500);
 }
 $('again').onclick = () => { beep(660); start(current); };
 $('ehome').onclick = () => { beep(440); goHome(); };
@@ -1378,6 +1385,8 @@ function startCatch() {
   function hud() { $('cbar').style.width = (got / GOAL * 100) + '%'; $('cstar').textContent = '⭐ ' + stars; }
   hud();
   function grab1(it) {
+    // quick combo (cheer.js): good catches close together light the string, a yuck breaks it. No rain, since favorites are what falls in this game
+    it.kind === 'like' || it.kind === 'gift' || it.kind === 'item' ? FT.quick([cv.getBoundingClientRect().left + it.x, cv.getBoundingClientRect().top + it.y], { rain: false }) : FT.slip();
     if (it.kind === 'like') {
       got++; stars++; beep(700 + got * 25);
       pops.push({ t: 1, x: it.x, y: it.y, txt: '+1 ⭐' });
@@ -1880,14 +1889,35 @@ const KINDS = {
 const ROADU = 300; // the road is 300 world units wide
 const STATS = [['speed', 'Speed'], ['brakes', 'Brakes'], ['grip', 'Grip'], ['weight', 'Heavy']];
 const BASECARS = [
-  { name: 'Red racer', kind: 'racer', color: '#d93b30' },
-  { name: 'Yellow mini', kind: 'mini', color: '#f2b01e' },
-  { name: 'White SUV', kind: 'suv', color: '#f4f4f4' },
-  { name: 'Blue van', kind: 'van', color: '#2f8fd8' },
-  { name: 'Green truck', kind: 'truck', color: '#3aa35a' },
+  { name: 'Red racer', kind: 'racer', color: '#d93b30', rear: 'f40' },
+  { name: 'Yellow mini', kind: 'mini', color: '#f2b01e', rear: 'coop' },
+  { name: 'White SUV', kind: 'suv', color: '#f4f4f4', rear: 'esc' },
+  { name: 'Blue van', kind: 'van', color: '#2f8fd8', rear: 'transit' },
+  { name: 'Green truck', kind: 'truck', color: '#3aa35a', rear: 'f150' },
   { name: 'Brick Racer', kind: 'brick', color: '#e53935' },
   { name: 'White Tesla', kind: 'sedan', color: '#eef0f2', rear: 'm3', ev: true },
 ];
+// Cars to win. Every star from Road Trip counts for good (F.rts); at `need` stars the car joins the friend's own cars, marked `won`.
+// It lives in F.cars, so saved car numbers never move and it can be painted in the garage like any other.
+const WINCARS = [
+  { id: 'bug', name: 'Volkswagen Beetle', kind: 'mini', color: '#7fb7d6', need: 10 },
+  { id: 'jeep', name: 'Jeep Wrangler', kind: 'suv', color: '#e8731c', need: 20 },
+  { id: 'stang', name: 'Ford Mustang GT', kind: 'racer', color: '#1f56b8', need: 35 },
+  { id: 'bus', name: 'Volkswagen camper bus', kind: 'van', color: '#d8573c', need: 50 },
+  { id: 'ae86', name: 'Toyota AE86', kind: 'sedan', color: '#f3f3ef', need: 70 },
+  { id: 'dmc', name: 'DeLorean', kind: 'racer', color: '#b4babd', need: 90 },
+  { id: 'supra', name: 'Toyota Supra', kind: 'racer', color: '#f07818', need: 115 },
+  { id: 'sbus', name: 'School bus', kind: 'truck', color: '#f5b417', need: 140 },
+];
+const winCar = w => ({ name: w.name, kind: w.kind, color: w.color, pic: null, rear: w.id, won: w.id });
+const hasWon = w => (F.cars || []).some(c => c.won === w.id);
+// adds a trip's stars and hands over every car they reach; the Kodiak truck sits after F.cars, so its number moves along
+function winStars(n) {
+  F.rts = (F.rts | 0) + Math.max(0, n | 0); if (!Array.isArray(F.cars)) F.cars = [];
+  const got = WINCARS.filter(w => F.rts >= w.need && !hasWon(w));
+  got.forEach(w => { if ((F.carSel | 0) >= BASECARS.length + F.cars.length) F.carSel = (F.carSel | 0) + 1; F.cars.push(winCar(w)); });
+  save(); return got;
+}
 const CCOL = ['#8a9198', '#d93b30', '#f2b01e', '#2f8fd8', '#3aa35a', '#f4f4f4', '#222831', '#8e44c8', '#9aa4ad', '#e86aa6', '#8a5a35'];
 const SEMI = () => ({ name: 'Kodiak truck', kind: 'semi', color: '#c4153a', robo: true, chev: true, unlock: true });
 // Self-driving: the Kodiak truck always can. A Tesla can on a day its FSD was paid for with jingle bells, and it ends at midnight.
@@ -1943,6 +1973,26 @@ const BODY = {
   sedan: { s: [[1, .82, .4, .72, .43], [.95, .94, .45, .84, .48], [.74, 1, .5, .88, .52], [.58, 1, .52, .7, .74], [.42, 1, .53, .71, .765], [.36, 1, .53, .71, .755], [.1, .99, .53, .8, .56], [0, .95, .52, .84, .55]], g: [6, 5] },
   mini: { s: [[1, .8, .44, .7, .48], [.94, .93, .5, .82, .54], [.76, 1, .55, .86, .58], [.62, 1, .56, .78, .84], [.3, 1, .56, .8, .87], [.09, 1, .56, .78, .85], [.015, .98, .55, .84, .57], [0, .95, .52, .84, .55]], g: [6, 5] },
   racer: { s: [[1, .8, .3, .66, .33], [.94, .95, .36, .8, .4], [.7, 1, .42, .84, .44], [.56, 1, .44, .62, .62], [.44, 1, .45, .64, .645], [.4, 1, .45, .63, .635], [.13, 1, .47, .74, .49], [0, .97, .46, .84, .49]], g: [6, 5] },
+  // real models: h is their true height against their width. top: other colour above the windows' foot. posts: window posts from the back (0) to the front (1).
+  // low: dark lower body, r: wheel size, ax: axles, rails: roof rails, stripes: two racing stripes, fend: round wings over the wheels, solid: metal round the back window, glass: side windows only ahead of this t
+  f40: { s: [[1, .78, .24, .62, .27], [.94, .95, .31, .8, .34], [.7, 1, .37, .88, .39], [.55, 1, .4, .58, .55], [.46, 1, .41, .6, .575], [.4, 1, .42, .6, .57], [.09, 1, .45, .74, .475], [0, .99, .45, .92, .465]], g: [6, 5], lift: .09, r: .165, posts: [.5], ax: [.8, .18], w5: true },
+  coop: { s: [[1, .82, .46, .72, .5], [.96, .94, .53, .84, .57], [.8, 1, .57, .86, .6], [.68, 1, .58, .76, .91], [.34, 1, .58, .79, .96], [.13, 1, .58, .77, .94], [.05, .97, .56, .84, .6], [0, .93, .53, .82, .57]], g: [6, 5], roof: '#f7f5ee', posts: [.52], r: .15, ax: [.84, .14] },
+  esc: { s: [[1, .9, .52, .84, .56], [.97, .98, .59, .92, .63], [.78, 1, .62, .92, .65], [.69, 1, .62, .82, .93], [.3, 1, .62, .85, .97], [.045, 1, .62, .85, .955], [.012, 1, .61, .9, .635], [0, .99, .6, .9, .62]], g: [6, 5], rails: '#c9ced3', r: .19, posts: [.04, .36, .68] },
+  transit: { s: [[1, .86, .5, .78, .54], [.95, .97, .56, .9, .62], [.86, 1, .62, .9, .68], [.72, 1, .64, .82, 1.1], [.6, 1, .64, .85, 1.17], [.03, 1, .64, .85, 1.17], [.012, 1, .63, .88, .66], [0, 1, .62, .88, .645]], g: [6, 5], solid: true, glass: .62, posts: [], r: .15, low: '#2a2e32', ax: [.84, .2] },
+  ev9: { s: [[1, .9, .5, .84, .55], [.97, .98, .57, .92, .61], [.8, 1, .6, .92, .64], [.67, 1, .6, .8, .87], [.5, 1, .6, .84, .905], [.035, 1, .6, .84, .885], [.012, 1, .59, .9, .615], [0, .99, .58, .9, .6]], g: [6, 5], rails: '#23272b', low: '#25282c', r: .19, posts: [.04, .34, .68] },
+  rav4: { s: [[1, .82, .48, .72, .52], [.95, .95, .55, .86, .59], [.76, 1, .59, .88, .63], [.62, 1, .6, .76, .89], [.34, 1, .6, .78, .925], [.08, 1, .61, .76, .9], [.02, .99, .59, .88, .615], [0, .97, .56, .88, .59]], g: [6, 5], rails: '#9aa2a8', low: '#2a2d30', r: .185, posts: [.02, .34, .7] },
+  cx50: { s: [[1, .84, .42, .74, .46], [.95, .97, .49, .88, .53], [.72, 1, .53, .9, .57], [.58, 1, .55, .73, .8], [.36, 1, .55, .75, .84], [.1, 1, .56, .73, .81], [.02, .99, .55, .88, .575], [0, .97, .53, .88, .555]], g: [6, 5], rails: '#1d2023', low: '#232629', r: .185, posts: [.04, .38, .72] },
+  ody: { s: [[1, .82, .42, .72, .46], [.95, .95, .49, .88, .53], [.84, 1, .53, .9, .58], [.66, 1, .54, .8, .85], [.34, 1, .54, .83, .895], [.06, 1, .57, .81, .875], [.015, .99, .56, .9, .58], [0, .98, .54, .9, .56]], g: [6, 5], posts: [.04, .3, .66], track: .5 },
+  pac: { s: [[1, .8, .4, .7, .44], [.95, .95, .48, .87, .52], [.82, 1, .53, .9, .57], [.64, 1, .55, .78, .835], [.36, 1, .56, .81, .88], [.08, 1, .57, .78, .85], [.018, .99, .56, .9, .58], [0, .97, .54, .9, .56]], g: [6, 5], posts: [.04, .33, .68], track: .5, rails: '#c9ced3' },
+  m3: { s: [[1, .8, .37, .7, .4], [.95, .94, .43, .84, .46], [.76, 1, .49, .88, .51], [.6, 1, .51, .7, .71], [.46, 1, .52, .72, .765], [.34, 1, .525, .7, .745], [.1, .99, .53, .8, .565], [0, .95, .51, .84, .55]], g: [6, 5], r: .175, posts: [.02, .46] },
+  bug: { s: [[1, .5, .4, .4, .44], [.93, .66, .5, .54, .55], [.74, .78, .56, .66, .62], [.66, .8, .58, .56, .87], [.56, .82, .58, .58, .95], [.44, .82, .58, .58, .985], [.31, .82, .58, .57, .94], [.09, .8, .58, .54, .69], [0, .74, .54, .52, .6]], g: [7, 6], solid: true, fend: true, lift: .14, r: .18, posts: [.04, .55], ax: [.83, .15] },
+  jeep: { s: [[1, .74, .56, .7, .59], [.97, .8, .6, .76, .63], [.7, .86, .62, .8, .65], [.65, .88, .63, .8, .98], [.4, .88, .63, .82, 1.02], [.02, .88, .63, .82, 1.02], [.01, .88, .62, .82, .66], [0, .88, .61, .82, .65]], g: [6, 5], top: '#212427', flare: true, lift: .22, r: .22, posts: [.03, .4, .7], ax: [.82, .17] },
+  stang: { s: [[1, .84, .36, .74, .39], [.95, .96, .42, .86, .45], [.68, 1, .47, .88, .49], [.54, 1, .48, .64, .69], [.42, 1, .49, .66, .72], [.34, 1, .5, .64, .705], [.07, 1, .54, .78, .575], [0, .98, .54, .88, .57]], g: [6, 5], stripes: '#f6f6f2', r: .18, posts: [.3], ax: [.81, .17] },
+  bus: { s: [[1, .9, .6, .84, .64], [.985, .96, .64, .86, .78], [.97, .98, .66, .85, .82], [.95, 1, .66, .8, 1.02], [.8, 1, .66, .82, 1.12], [.05, 1, .66, .82, 1.12], [.02, .99, .65, .84, .68], [0, .97, .64, .84, .67]], g: [6, 5], top: '#f7f3e6', solid: true, r: .15, posts: [.02, .2, .38, .56, .74, .9], ax: [.8, .2] },
+  ae86: { s: [[1, .84, .38, .76, .41], [.96, .95, .45, .86, .48], [.7, 1, .5, .88, .53], [.57, 1, .51, .72, .78], [.44, 1, .52, .74, .815], [.32, 1, .52, .72, .8], [.05, .99, .54, .82, .58], [0, .97, .53, .88, .56]], g: [6, 5], low: '#1d1f22', r: .16, posts: [.42] },
+  dmc: { s: [[1, .86, .28, .8, .3], [.97, .95, .33, .88, .36], [.66, 1, .41, .9, .43], [.5, 1, .43, .64, .6], [.42, 1, .43, .66, .62], [.36, 1, .44, .66, .615], [.05, 1, .46, .74, .5], [0, .98, .46, .88, .49]], g: [6, 5], r: .165, posts: [.45], low: '#2b2f33' },
+  supra: { s: [[1, .72, .32, .6, .35], [.94, .93, .39, .82, .42], [.66, 1, .46, .88, .48], [.52, 1, .47, .62, .67], [.42, 1, .48, .64, .7], [.34, 1, .48, .62, .685], [.08, 1, .52, .74, .56], [0, .96, .51, .82, .55]], g: [6, 5], r: .175, posts: [.4] },
+  sbus: { s: [[1, .7, .5, .62, .54], [.96, .8, .58, .7, .62], [.84, .84, .6, .74, .66], [.8, 1, .7, .88, 1.16], [.74, 1, .7, .9, 1.22], [.03, 1, .7, .9, 1.22], [.012, 1, .69, .9, .73], [0, 1, .68, .9, .72]], g: [6, 5], solid: true, r: .16, posts: [.02, .17, .32, .47, .62, .77, .92], lines: [.24, .4, .56], ax: [.85, .22] },
   truck: { s: [[1, .86, .52, .78, .56], [.95, .97, .58, .88, .62], [.78, 1, .6, .9, .64], [.7, 1, .61, .8, .93], [.56, 1, .61, .82, .96], [.49, 1, .61, .81, .95], [.47, 1, .6, .93, .61], [0, .99, .59, .93, .6]], g: [6, 5], bed: true },
 };
 const modelOf = c => c.rear || (c.kind === 'van' && (c.name && c.name === HOSTCAR.name ? 'ody' : c.name && c.name === (PCAR.c || {}).name ? 'pac' : { '#f4f5f2': 'ody', '#d9dde1': 'pac' }[c.color])) // by name too, so a repainted van keeps its shape
@@ -1951,6 +2001,54 @@ const modelOf = c => c.rear || (c.kind === 'van' && (c.name && c.name === HOSTCA
 // low: on the bumper plane. up: on the back window plane. win: the glass.
 const HANDLE = 'M-9-35h18v2.4h-18z';
 const REAR = {
+  // Ferrari F40: a wing as wide as the car, two round lights each side in a black panel, a slatted engine window, three pipes in the middle
+  f40: { win: 'M-28-49L-24-55.500Q-23-57-21-57H21Q23-57 24-55.500L28-49Q28-48 26-48H-26Q-28-48-28-49Z', plate: -28, wrap: 0, slats: '#c9362c', wing: { x: .93, a: .43, b: .56, c: .595, t: .1 },
+    low: a => { a.p('M-47-43H47L46-28H-46Z', '#131518'); [-39, -28.500].forEach(c => a.round(c, -36, 4.400)); a.p('M-46-19H46L44-9H-44Z', '#17191c'); [-36, -28, -20].forEach(c => a.line(`M${c}-10V-18`, 1.2, '#33383d')); a.sig('M-34-39H-32.500V-33H-34Z'); }, over: a => { [-5.500, 0, 5.500].forEach(c => a.pipe1(c, -14, 2.900)); }, up: () => 0 },
+  // classic Mini: small upright lights at the very corners, a boot lid that drops, thin chrome bumper, white roof
+  coop: { win: 'M-31-64L-28-86Q-27-89-24-89H24Q27-89 28-86L31-64Q31-62 29-62H-29Q-31-62-31-64Z', plate: -44, wrap: 0,
+    low: a => { a.line('M-28-25Q-29-50-27-55M-28-25H0', 1.1); a.p('M-9-47.500H9V-45H-9Z', '#dfe3e6', '#7c858c'); a.p('M-45-50Q-45-53-42-53Q-38.500-53-38.500-50V-31Q-38.500-28-42-28Q-45-28-45-31Z', '#e6e9eb', '#868e95', .7, 1); a.light('M-44-49Q-44-52-42-52Q-39.500-52-39.500-49V-39H-44Z', 'M-42-50V-41'); a.p('M-44-38H-39.500V-32Q-40-29.500-42-29.500Q-44-29.500-44-32Z', '#f09a2a', null, 0, 1); a.sig('M-44.500-38.500H-39V-31H-44.500Z'); },
+    over: a => { a.p('M-46-24Q-46-25.500-44-25.500H44Q46-25.500 46-24V-20Q46-18.500 44-18.500H-44Q-46-18.500-46-20Z', '#e3e7ea', '#7c858c', .8); a.line('M-43-23.500H43', .9, '#fff'); a.p('M-33-28H-30V-18H-33Z', '#cfd5d9', '#7c858c', .6, 1); a.pipe1(-14, -12, 2.500); }, up: () => 0 },
+  // Cadillac Escalade: thin red blades that run the whole height of the car
+  esc: { win: 'M-37-65L-35-88Q-34-91-31-91H31Q34-91 35-88L37-65Q37-63 35-63H-35Q-37-63-37-65Z', plate: -48, wrap: 0,
+    low: a => { a.trim(-17); a.line('M-39-27Q-40-50-39-58', 1); a.p('M-40-30H40V-27.500H-40Z', '#d6dbdf', '#8b949b', .5); a.light('M-49.500-60H-43.500V-29L-46-26H-49.500Z', 'M-46.800-59V-29'); a.sig('M-49-41H-44V-31H-49Z'); a.p('M-41-21H-23L-25-13H-39Z', '#d6dbdf', '#6f777e', .8, 1); a.p('M-38.500-19H-25.500L-27-14.500H-37Z', '#15171a', null, 0, 1); a.text('ESCALADE', -26, -34, 4.600, '#7e868d'); },
+    up: a => { a.spoiler(-95.500); a.light('M-49-62H-43.500L-40.500-91L-43.500-91Z', 'M-46.500-63L-42.300-88'); } },
+  // Ford Transit: tall, two back doors with a window each, long lights up the corners
+  transit: { win: 'M-35-103Q-35-105-33-105H-5Q-3-105-3-103V-75Q-3-73-5-73H-35Q-37-73-37-75ZM35-103Q35-105 33-105H5Q3-105 3-103V-75Q3-73 5-73H35Q37-73 37-75Z', plate: -34, px: -20, wrap: 0,
+    low: a => { a.p('M-50-20H50V-9H-50Z', '#2a2e32'); a.p('M-0.700-64H0.700V-20H-0.700Z', 'rgba(0,0,0,.55)'); a.line('M-41-20V-64', 1); a.line('M-41-26H0', .8); a.p('M3-46H7V-36H3Z', '#1f2327'); a.light('M-49.500-62H-43.500V-30H-49.500Z', 'M-47-60V-44'); a.p('M-49-42H-44V-37H-49Z', '#f1f2f3', null, 0, 1); a.sig('M-49-49H-44V-43H-49Z'); a.p('M-45-50H-41.500V-46H-45Z', '#1f2327', null, 0, 1); a.refl(-15); a.text('TRANSIT', 22, -28, 4.600, '#dfe4e8'); },
+    up: a => { a.line('M0-66V-112', 1.300, 'rgba(0,0,0,.5)'); a.line('M-41-66L-38-112', 1); a.p('M-45-70H-41V-66H-45Z', '#1f2327', null, 0, 1); a.p('M-43-104H-39V-100H-43Z', '#1f2327', null, 0, 1); a.stop(-113); } },
+  // Ford F-150: tall square lights, the name pressed into a big flat tailgate
+  f150: { win: 'M-33-68L-31-89Q-30-91-28-91H28Q30-91 31-89L33-68Q33-66 31-66H-31Q-33-66-33-68Z', plate: -20, wrap: 0,
+    low: a => { a.p('M-40-59H40V-28H-40Z', a.c(.05), 'rgba(0,0,0,.45)', 1.1); a.p('M-36-48H36V-34H-36Z', a.c(-.14), 'rgba(0,0,0,.2)', .6); a.text('F-150', 0, -37, 12, a.c(.35)); a.p('M-9-56H9V-52H-9Z', '#1d2125'); a.light('M-49.500-59H-41V-31H-49Z', 'M-47-57V-33H-43'); a.p('M-46.500-49H-42.500V-39H-46.500Z', '#eef0f1', '#7a0f13', .6, 1); a.sig('M-46.500-38H-42.500V-33H-46.500Z'); a.p('M-50-26H50L49-10H-49Z', '#cfd5d9', '#6f787f', .9); a.p('M-16-26H16V-10H-16Z', '#3a4046'); a.p('M-48-26.500H48V-24H-48Z', '#4a5157'); }, over: a => a.pipe1(33, -9, 3), up: a => a.stop(-93.500) },
+  // Volkswagen Beetle: round all over, wheels under big round wings, small oval window with air slots below, little round lights
+  bug: { win: 'M-20-78Q-20-90 0-90Q20-90 20-78Q20-73 0-73Q-20-73-20-78Z', plate: -41, wrap: 0, cap: 'M-34-16Q-39-40-33-58Q-29-71 0-71Q29-71 33-58Q39-40 34-16Z',
+    low: a => { a.p('M-23-20Q-27-46-17-60Q0-66 17-60Q27-46 23-20Q0-17-23-20Z', a.c(.1), 'rgba(0,0,0,.45)', 1.1); [-12, -8, -4].forEach(c => a.line(`M${c}-53V-59`, 1.300, 'rgba(0,0,0,.6)')); a.p('M-6-49Q-6-52 0-52Q6-52 6-49V-44H-6Z', '#e3e7ea', '#7c858c', .6); },
+    over: a => { a.p('M-51-14Q-54-48-41-50Q-29-50-28-14Z', a.c(-.02), 'rgba(0,0,0,.4)', 1, 1); a.p('M-41.500-50Q-49-50-49-41Q-49-32-41.500-32Q-35-32-35-41Q-35-50-41.500-50Z', '#dfe3e6', '#868e95', .7, 1); a.light('M-41.500-48.500Q-47.500-48-47.500-40H-36.500Q-36.500-48-41.500-48.500Z', 'M-44-45H-40'); a.p('M-47.500-39H-36.500Q-37-33.500-41.500-33.500Q-47-33.500-47.500-39Z', '#f09a2a', null, 0, 1); a.sig('M-47.500-39H-36.500Q-37-33.500-41.500-33.500Q-47-33.500-47.500-39Z'); a.p('M-48-24Q-48-26-46-26H46Q48-26 48-24V-20Q48-18.500 46-18.500H-46Q-48-18.500-48-20Z', '#e6eaec', '#7c858c', .8); a.line('M-45-24H45', .9, '#fff'); a.pipe1(-14, -14, 2.700); a.pipe1(14, -14, 2.700); }, up: () => 0 },
+  // Jeep Wrangler: a flat back with the spare wheel on it, square lights standing out, black top and wide black wings
+  jeep: { win: 'M-33-70L-32-93Q-32-96-29-96H29Q32-96 32-93L33-70Q33-68 31-68H-31Q-33-68-33-70Z', plate: -39, px: -27, small: true, wrap: 0,
+    low: a => { a.line('M-34-28V-63', 1); a.p('M-50-28H50V-10H-50Z', '#25282b'); a.p('M34-50H42V-46H34Z', '#1d2023'); },
+    over: a => { a.p('M-57-34Q-57-41-51-41H-42V-20H-57Z', '#1e2124', null, 0, 1); a.p('M-50-60H-37.500V-42H-50Z', '#1b1d20', null, 0, 1); a.light('M-48.500-58.500H-39V-43.500H-48.500Z', 'M-47-57H-40.500V-45H-47Z'); a.p('M-46-53H-41.500V-49H-46Z', '#f1f2f3', null, 0, 1); a.sig('M-46-48.500H-41.500V-44.500H-46Z'); a.p('M-48-26H48V-15H-48Z', '#2b2f33', '#111315', .9); a.refl(-20); a.wheel(8, -47, 20.500); }, up: a => a.stop(-99.500) },
+  // Ford Mustang GT: three upright bars each side in a black panel, four pipes, stripes over the top
+  stang: { win: 'M-33-58L-26-68.500Q-25-70-23-70H23Q25-70 26-68.500L33-58Q33-57 31-57H-31Q-33-57-33-58Z', plate: -26, wrap: 0,
+    low: a => { a.p('M-13.500-57H-4.500V-49H-13.500Z', '#f6f6f2', null, 0, 1); a.p('M-48.500-50H48.500L46-33H-46Z', '#131518', '#000', .6); [-45.500, -38.500, -31.500].forEach(c => a.light(`M${c}-48.500H${c + 4.800}L${c + 5.300}-35H${c + 1}Z`, `M${c + 2.300}-47L${c + 2.900}-37`)); a.sig('M-45-48.500H-26.500L-27-35H-44Z'); a.text('GT', 0, -38, 9, '#d6dbdf'); a.p('M-47-22H47L44-9H-44Z', '#17191c'); a.refl(-24); },
+    over: a => { a.p('M-48-58Q0-61 48-58L47-55.500Q0-58-47-55.500Z', '#17191c'); a.pipe(-36, -13.500, 3.600); a.pipe(-27.500, -13.500, 3.600); }, up: () => 0 },
+  // Volkswagen camper bus: two colours, tall small-windowed back, small round lights low down
+  bus: { win: 'M-27-101Q-27-104-24-104H24Q27-104 27-101V-81Q27-78 24-78H-24Q-27-78-27-81Z', plate: -47, wrap: 0,
+    low: a => { a.p('M-50-70H50V-60Q0-55-50-60Z', '#f7f3e6'); a.line('M-50-60Q0-55 0-57.500', 1.200, '#d6dbdf'); a.p('M-26-24V-50Q-26-53-23-53H23Q26-53 26-50V-24Z', a.c(.06), 'rgba(0,0,0,.45)', 1); a.p('M-5-33H5V-30.500H-5Z', '#e3e7ea', '#7c858c', .5); a.p('M-40-46.500a5.600 7.200 0 1 0 .01 0Z', '#e3e7ea', '#7c858c', .8, 1); a.light('M-40-45a4.200 5.600 0 1 0 .01 0Z', 'M-42-41H-39'); a.sig('M-44-39H-36Q-36.500-34-40-34Q-43.500-34-44-39Z'); },
+    over: a => { a.p('M-50-23Q-50-25-48-25H48Q50-25 50-23V-17Q50-15 48-15H-48Q-50-15-50-17Z', '#f4f1e6', '#8b949b', .9); a.pipe1(-24, -11, 2.400); }, up: a => { [-38, -34.500].forEach(c => a.line(`M${c}-78V-90`, 1.400, 'rgba(0,0,0,.4)')); } },
+  // Toyota AE86: black below, white above; wide square lights with an orange block, joined by a dark strip
+  ae86: { win: 'M-37-60L-31-78Q-30-80-28-80H28Q30-80 31-78L37-60Q37-58 35-58H-35Q-37-58-37-60Z', plate: -30, wrap: 0,
+    low: a => { a.p('M-50-33H50V-9H-50Z', '#1d1f22'); a.p('M-48-51H48V-36H-48Z', '#17191c', '#000', .6); a.light('M-47-49.500H-22V-37.500H-47Z', 'M-45-47H-24'); a.p('M-47-49.500H-39V-37.500H-47Z', '#f09a2a', '#5d2f06', .5, 1); a.p('M-27-43H-22V-37.500H-27Z', '#eef0f1', null, 0, 1); a.sig('M-47-49.500H-39V-37.500H-47Z'); a.text('AE86', 0, -41, 7, '#c9ced2'); a.line('M-48-24H48', 1, '#40464b'); },
+    over: a => { a.p('M-47-59.500Q0-62 47-59.500L46-55.500H-46Z', '#1d1f22'); a.pipe1(-31, -11, 3.200); }, up: a => a.line('M-24-60L-20-79', .001) },
+  // DeLorean: plain steel, black slats over the back window, lights like a box of squares
+  dmc: { win: 'M-33-51L-28-61Q-27-62.500-25-62.500H25Q27-62.500 28-61L33-51Q33-49.500 31-49.500H-31Q-33-49.500-33-51Z', plate: -39, wrap: 0, slats: '#17191c', solidSlats: true,
+    low: a => { a.p('M-50-45H50V-24H-50Z', '#202428'); a.light('M-47-43H-17V-27H-47Z'); a.p('M-47-43H-40V-27H-47Z', '#f09a2a', null, 0, 1); a.p('M-24-35H-17V-27H-24Z', '#eef0f1', null, 0, 1); ['M-40-43V-27M-32-43V-27M-24-43V-27M-47-35H-17'].forEach(d => a.line(d, 1.500, '#17191c')); a.sig('M-47-43H-40V-27H-47Z'); a.p('M-50-23H50V-9H-50Z', '#3a4046'); a.line('M-48-16H48', 1, '#565d63'); }, over: a => a.pipe(-33, -9.500, 2.600), up: () => 0 },
+  // Toyota Supra: tall hoop wing, dark oval lamps with round lights inside
+  supra: { win: 'M-31-56L-25-66.500Q-24-68-22-68H22Q24-68 25-66.500L31-56Q31-55 29-55H-29Q-31-55-31-56Z', plate: -33, wrap: 0, wing: { x: .8, a: .52, b: .72, c: .755, t: .13 },
+    low: a => { a.line('M-20-54L-18-38H0', .9); a.p('M-48-47Q-47-50.500-42-50.500H-26Q-21-50-21-45.500Q-21-38-28-37.500L-42-37Q-48-39-48-47Z', '#2a0d0f', '#0c0c0d', .8, 1); a.round(-41.500, -43.800, 4.900); a.round(-31.500, -44, 4.900); a.round(-24.300, -44.500, 2.300); a.sig('M-46.500-46H-43V-40H-45.500Z'); a.text('SUPRA', 0, -46, 5.500, 'rgba(0,0,0,.55)'); a.p('M-46-20H46L43-10H-43Z', '#1d2023'); a.refl(-23); }, over: a => a.pipe1(31, -13, 5), up: () => 0 },
+  // School bus: yellow and tall, a door in the middle of the back, black lines all round, red and orange lamps up high
+  sbus: { win: 'M-13-103H13V-76H-13ZM-37-103Q-37-105-35-105H-20Q-18-105-18-103V-79Q-18-77-20-77H-37ZM37-103Q37-105 35-105H20Q18-105 18-103V-79Q18-77 20-77H37Z', plate: -31, px: -33, small: true, wrap: 0,
+    low: a => { a.p('M-16-70H16V-20H-16Z', a.c(.07), 'rgba(0,0,0,.7)', 1.500); a.p('M-13-66H13V-46H-13Z', '#1f2b36', '#111', .8); a.p('M9-42H13V-34H9Z', '#1d2023'); a.p('M-50-62H-17V-59.500H-50Z', '#1a1c1f', null, 0, 1); a.p('M-50-36H-17V-33.500H-50Z', '#1a1c1f', null, 0, 1); a.p('M-41-55a5.200 5.200 0 1 0 .01 0Z', '#1a1c1f', null, 0, 1); a.round(-41, -49.800, 4.200); a.p('M-29-54a4.200 4.200 0 1 0 .01 0Z', '#f09a2a', '#1a1c1f', .9, 1); a.sig('M-29-54a4.200 4.200 0 1 0 .01 0Z'); a.p('M-50-20H50V-8H-50Z', '#1f2225'); },
+    up: a => { a.p('M-30-118H30V-109H-30Z', '#f5b417', '#1a1c1f', .8); a.text('SCHOOL BUS', 0, -111, 8, '#1a1c1f'); a.round(-39, -112.500, 3.400); } },
   suv: { win: 'M-37-62L-33-82Q-32-84-30-84H30Q32-84 33-82L37-62Q37-60 35-60H-35Q-37-60-37-62Z', plate: -39,
     low: a => { a.trim(-24); a.line('M-38-25Q-39-50-37-55', 1); a.light('M-49-50Q-48-54-44-54L-34-52V-44L-47-41Q-49-44-49-50Z', 'M-47-50L-36-49'); a.sig('M-47-46L-36-47.500V-45L-46.500-42.500Z'); a.refl(-19); a.skid(-13, 26); }, up: a => a.spoiler() },
   van: { win: 'M-40-60L-36-83Q-35-85-33-85H33Q35-85 36-83L40-60Q40-58 38-58H-38Q-40-58-40-60Z', plate: -38,
@@ -1979,7 +2077,7 @@ const REAR = {
     low: a => { a.trim(-15); a.line('M-32-52L-31-32H31L32-52', 1); a.light('M-48-51L-28-50V-41L-46-39Q-49-44-48-51Z', 'M-46-48L-30-47.500'); a.sig('M-47-44L-37-44.500V-41L-45.500-40Z'); a.refl(-21); a.pipe(-34, -13, 3); }, up: () => 0 },
   mini: { win: 'M-34-60L-31-78Q-30-81-27-81H27Q30-81 31-78L34-60Q34-58 32-58H-32Q-34-58-34-60Z', plate: -30,
     low: a => { a.trim(-17); a.line('M-33-21L-36-52', 1); a.p('M-14-43H14V-40.500H-14Z', '#d6dbdf', '#8b949b'); a.p('M-41-53a5.500 9.500 0 1 0 .01 0Z', '#d6dbdf', '#8b949b', .7, 1); a.light('M-41-51.500a4.200 8 0 1 0 .01 0Z', 'M-41-49V-39'); a.sig('M-44.500-41H-37.500Q-38-36-41-35.700Q-44-36-44.500-41Z'); a.pipe(-6, -13, 3); a.refl(-20); }, up: a => a.spoiler() },
-  racer: { win: 'M-30-51L-24-61Q-23-63-21-63H21Q23-63 24-61L30-51Q30-49 28-49H-28Q-30-49-30-51Z', plate: -29, wing: true,
+  racer: { win: 'M-30-51L-24-61Q-23-63-21-63H21Q23-63 24-61L30-51Q30-49 28-49H-28Q-30-49-30-51Z', plate: -29, wing: { x: .62, a: .48, b: .57, c: .6, t: .08 },
     low: a => { a.trim(-19, 1); a.p('M-47-46H47L45-37H-45Z', '#17191c'); [-39, -28].forEach(c => a.round(c, -41.500, 3.700)); a.p('M-14-13L-12-19H12L14-13Z', '#0f1113'); a.sig('M-46.500-45H-43.500V-38H-45.500Z'); [-20, -9].forEach(c => a.line(`M${c}-12V-18`, 1, '#000')); a.pipe(-29, -14, 4.200); a.pipe(-20, -14, 4.200); }, up: () => 0 },
   truck: { win: 'M-33-68L-31-88Q-30-90-28-90H28Q30-90 31-88L33-68Q33-66 31-66H-31Q-33-66-33-68Z', plate: -18, chrome: true,
     low: a => { a.p('M-39-58H39V-27H-39Z', a.c(.05), 'rgba(0,0,0,.4)', 1); a.p('M-34-51H34V-46H-34Z', a.c(-.12)); a.p('M-8-54H8V-50.500H-8Z', '#22262a'); a.light('M-49-58H-41V-32H-48.500Q-49.500-45-49-58Z', 'M-45-56V-36'); a.p('M-48-43H-41.500V-38.500H-48Z', '#eef0f1', null, 0, 1); a.sig('M-48-37.500H-41.500V-33H-48Z'); a.p('M-50-26H50L49-10H-49Z', '#c8ced3', '#7d868d', .8); a.p('M-48-26H48V-23.500H-48Z', '#565d63'); }, up: a => a.stop(-92.500) },
@@ -2007,7 +2105,7 @@ function drawCar3D(x, P, u, z0, car, o) {
   const lay = (A, B, C, f) => { x.save(); x.transform((B[0] - A[0]) / 50, (B[1] - A[1]) / 50, (A[0] - C[0]) / 50, (A[1] - C[1]) / 50, A[0], A[1]); x.lineJoin = 'round'; f(); x.restore(); };
   const plane = (T, t0, h0, t1, h1, f) => { const k = (t1 - t0) / (h1 - h0), at = h => t0 + (h - h0) * k, A = T(0, h0, t0), B = T(1, h0, t0), C = T(0, h0 + 0.5, at(h0 + 0.5)); x.save(); lay(A, B, C, () => { x.translate(0, h0 * 100); f(); }); x.restore(); };
   const tire = (T, X, t, st, vis) => { // a wheel standing at side X; st turns it
-    const r = 0.17, w = vis ? 0.03 : 0.11, s = Math.sin(st || 0), c = Math.cos(st || 0), n = tiny ? 8 : 14, sg = Math.sign(X), ring = (off, rr) => Array.from({ length: n }, (_, i) => { const a = i / n * 6.2832, d = Math.cos(a) * rr * W; return T(X + sg * off * c + d * s / (W / 2), Math.max(0, r + Math.sin(a) * rr), t + (d * c - sg * off * W / 2 * s) / L); });
+    const r = RAD, w = vis ? 0.03 : 0.11, s = Math.sin(st || 0), c = Math.cos(st || 0), n = tiny ? 8 : 14, sg = Math.sign(X), ring = (off, rr) => Array.from({ length: n }, (_, i) => { const a = i / n * 6.2832, d = Math.cos(a) * rr * W; return T(X + sg * off * c + d * s / (W / 2), Math.max(0, r + Math.sin(a) * rr), t + (d * c - sg * off * W / 2 * s) / L); });
     const back = -r * W, q = (off, h) => T(X + sg * off * c + back * s / (W / 2), h, t + (back * c - sg * off * W / 2 * s) / L);
     poly(ring(-w * 2, r), '#141516'); poly([q(-w * 2, 0.015), q(0, 0.015), q(0, r * 1.5), q(-w * 2, r * 1.5)], '#1c1e20', '#1c1e20'); poly(ring(0, r), '#202326');
     if (vis && !tiny) { poly(ring(0.01, r * 0.66), '#b9c0c6', '#6f777e'); poly(ring(0.015, r * 0.2), '#5a6168'); const hub = T(X + sg * 0.02, r, t), rm = ring(0.015, r * 0.6); x.strokeStyle = '#5f676e'; x.lineWidth = Math.max(1, near * 0.012); x.beginPath(); for (let i = 0; i < n; i += 2) { x.moveTo(hub[0], hub[1]); x.lineTo(rm[i][0], rm[i][1]); } x.stroke(); }
@@ -2029,29 +2127,34 @@ function drawCar3D(x, P, u, z0, car, o) {
     refl: y => { if (!tiny) both(() => { x.fillStyle = '#c0262a'; x.fillRect(-45, y - 1, 9, 2); }); },
     skid: (y, w) => { if (tiny) return; x.fillStyle = '#b9bec3'; x.beginPath(); x.moveTo(-w, y - 5); x.lineTo(w, y - 5); x.lineTo(w - 4, y); x.lineTo(4 - w, y); x.fill(); },
     pipe: (cx, cy, r) => both(() => { x.fillStyle = '#cdd2d6'; x.beginPath(); x.ellipse(cx, cy, r, r * 0.8, 0, 0, 7); x.fill(); x.fillStyle = '#17181a'; x.beginPath(); x.ellipse(cx, cy, r * 0.66, r * 0.5, 0, 0, 7); x.fill(); }),
+    pipe1: (cx, cy, r) => { x.fillStyle = '#cdd2d6'; x.beginPath(); x.ellipse(cx, cy, r, r, 0, 0, 7); x.fill(); x.fillStyle = '#17181a'; x.beginPath(); x.ellipse(cx, cy, r * 0.68, r * 0.68, 0, 0, 7); x.fill(); },
+    text: (t, cx, y, h, c) => { if (near < 70) return; x.fillStyle = c; x.font = `700 ${h}px Arial, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.fillText(t, cx, y); },
+    wheel: (cx, cy, r) => { [[1, '#17191b'], [.86, '#26292c'], [.6, '#aab1b7'], [.5, '#3a4046'], [.2, '#aab1b7']].forEach(([k, c]) => { x.fillStyle = c; x.beginPath(); x.arc(cx, cy, r * k, 0, 7); x.fill(); }); if (!tiny) { x.strokeStyle = '#aab1b7'; x.lineWidth = r * .1; x.beginPath(); for (let i = 0; i < 5; i++) { const q = i * 1.2566 - 1.57; x.moveTo(cx, cy); x.lineTo(cx + Math.cos(q) * r * .55, cy + Math.sin(q) * r * .55); } x.stroke(); } },
     stop: y => { x.fillStyle = o.lit ? '#ff3b3b' : '#8d1a1d'; x.fillRect(-9, y, 18, 1.8); },
-    spoiler: () => { x.fillStyle = shade(col, -0.16); x.strokeStyle = 'rgba(0,0,0,.35)'; x.lineWidth = 0.7; x.beginPath(); x.moveTo(-39, -89); x.lineTo(39, -89); x.lineTo(37, -84.500); x.quadraticCurveTo(0, -82.500, -37, -84.500); x.closePath(); x.fill(); x.stroke(); art.stop(-87.500); } };
+    spoiler: y => { x.save(); x.translate(0, y ? y + 88 : 0); x.fillStyle = shade(col, -0.16); x.strokeStyle = 'rgba(0,0,0,.35)'; x.lineWidth = 0.7; x.beginPath(); x.moveTo(-39, -89); x.lineTo(39, -89); x.lineTo(37, -84.500); x.quadraticCurveTo(0, -82.500, -37, -84.500); x.closePath(); x.fill(); x.stroke(); art.stop(-87.500); x.restore(); } };
+  const RAD = car.kind === 'brick' || car.kind === 'semi' ? .17 : (BODY[modelOf(car)] || {}).r || .17;
   const K0 = car.kind, S0 = frame(o.yaw, 0, 0.3, 0);
   if (K0 === 'semi') return drawSemi();
   const T = frame(o.yaw, o.roll, 0.3, 0, o.pitch);
   const right = seen([T(1, 0.5, 0.1), T(1, 0.5, 0.8), T(1, 0.2, 0.8), T(1, 0.2, 0.1)]) > 0, left = seen([T(-1, 0.5, 0.8), T(-1, 0.5, 0.1), T(-1, 0.2, 0.1), T(-1, 0.2, 0.8)]) > 0;
   shadow(S0);
-  const AX = [0.8, 0.17];
-  AX.forEach((t, i) => [-0.93, 0.93].forEach(X => tire(S0, X, t, i ? 0 : o.steer)));
+  const MB = K0 === 'brick' ? {} : BODY[modelOf(car)] || {}, AX = MB.ax || [0.8, 0.17], WX = MB.fend ? .84 : .93;
+  AX.forEach((t, i) => [-WX, WX].forEach(X => tire(S0, X, t, i ? 0 : o.steer)));
   if (K0 === 'brick') return drawBrick();
-  const mk = modelOf(car), B = BODY[K0] || BODY.sedan, R = REAR[mk] || REAR.sedan, lift = 0.12, S = B.s, gi = B.g;
+  const mk = modelOf(car), B = BODY[mk] || BODY[K0] || BODY.sedan, R = REAR[mk] || REAR.sedan, lift = B.lift || 0.12, LS = B.s.length - 1, S = B.s, gi = B.g;
   const prof = s => { const [, w, b, rw, rh] = s, cab = rh - b > 0.12; return [[w * 0.94, lift], [w, b * 0.62], [w * (cab ? 0.97 : 0.965), b], [w * (cab ? 0.945 : 0.94), b + (cab ? 0.02 : 0.012)], [cab ? rw : rw * 1.03, cab ? rh - 0.045 : rh - 0.008], [rw * 0.88, rh], [0, rh + 0.012]]; };
-  const PR = S.map(prof), cols = [-0.34, -0.2, -0.02, 0.04, 0.02, 0.16].map(k => shade(col, k)), roofC = shade(col, 0.24), GL = '#26333f', GL2 = '#31424f';
+  const PR = S.map(prof), cols = [-0.34, -0.2, -0.02, 0.04, 0.02, 0.16].map(k => shade(col, k)), topC = B.top || col, roofC = shade(B.roof || topC, 0.24), GL = '#26333f', GL2 = B.solid ? shade(topC, .05) : '#31424f'; if (B.top) [3, 4].forEach((k, i) => { cols[k] = shade(B.top, [-.04, .06][i]); }); else if (B.roof) cols[4] = shade(B.roof, -.04);
   for (let i = 0; i < S.length - 1; i++) {
     const A = PR[i], C = PR[i + 1], ta = S[i][0], tb = S[i + 1][0], ca = S[i][4] - S[i][2] > 0.12, cb = S[i + 1][4] - S[i + 1][2] > 0.12, back = ca && !cb, bed = B.bed && i === S.length - 2;
     for (let k = 0; k < 6; k++) for (const sd of [-1, 1]) {
       if (!A[k] || (k === 5 && sd < 0)) continue;
       const a = A[k], b = A[k + 1], c = C[k + 1], d = C[k];
-      let f = cols[k]; if (k === 3 && ca && cb) f = GL; else if (back && k === 5) f = GL2; else if (k === 5) f = R.glassRoof && ca && cb ? '#1d262e' : roofC;
+      let f = cols[k]; if (k === 3 && ca && cb) f = B.glass && ta <= B.glass ? cols[3] : GL; else if (back && k === 5) f = GL2; else if (k === 5) f = R.glassRoof && ca && cb ? '#1d262e' : roofC;
       if (k === 5) { const q = [T(-b[0] || -a[0], b[0] ? b[1] : a[1], ta), T(a[0], a[1], ta), T(d[0], d[1], tb), T(-d[0], d[1], tb)]; q[0] = T(-a[0], a[1], ta); face(q, f, tiny ? null : 'rgba(0,0,0,.12)'); continue; }
       const q = sd > 0 ? [T(b[0], b[1], ta), T(a[0], a[1], ta), T(d[0], d[1], tb), T(c[0], c[1], tb)] : [T(-a[0], a[1], ta), T(-b[0], b[1], ta), T(-c[0], c[1], tb), T(-d[0], d[1], tb)];
       face(q, f);
     }
+    if (B.stripes && !tiny && ca === cb) [-1, 1].forEach(sd => { const h = A[6][1], j = C[6][1], q = sd > 0 ? [.09, .27] : [-.27, -.09]; face([T(q[0], h, ta), T(q[1], h, ta), T(q[1], j, tb), T(q[0], j, tb)], B.stripes); });
     if (bed) { // the open bed: dark floor with the front and side walls showing
       const e = 0.8, y = S[i][4], f0 = 0.3, tA = ta - 0.01, tB = 0.05;
       poly([T(-e, y, tA), T(e, y, tA), T(e, y, tB), T(-e, y, tB)], shade(col, -0.55)); x.save(); x.beginPath(); [T(-e, y, tA), T(e, y, tA), T(e, y, tB), T(-e, y, tB)].forEach((p, n) => n ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.clip();
@@ -2061,21 +2164,24 @@ function drawCar3D(x, P, u, z0, car, o) {
   // the side you can see: window posts, dark sill, arches and wheels
   for (const sd of [right && 1, left && -1]) if (sd) {
     const at = (k, t) => { let i = 0; while (i < S.length - 2 && S[i + 1][0] > t) i++; const f = (S[i][0] - t) / (S[i][0] - S[i + 1][0]), a = PR[i][k], b = PR[i + 1][k]; return T(sd * (a[0] + (b[0] - a[0]) * f) * 1.004, a[1] + (b[1] - a[1]) * f, t); };
-    if (!tiny) { const c0 = S[gi[1]][0], c1 = S[3][0]; [c0 + 0.025, (c0 + c1) / 2, c1 - 0.02].forEach((t, n) => poly([at(3, t - 0.018), at(3, t + 0.018), at(4, t + 0.014), at(4, t - 0.014)], n === 1 ? '#15191c' : cols[2])); [at(1, (c0 + c1) / 2)].forEach(() => { x.strokeStyle = 'rgba(0,0,0,.3)'; x.lineWidth = 1; x.beginPath(); [c0 + 0.06, (c0 + c1) / 2, c1 + 0.03].forEach(t => { const a = at(3, t), b = at(1, t), c = at(0, t); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); x.lineTo(c[0], c[1]); }); x.stroke(); }); }
-    const clad = car.arches || mk === 'cx50' || mk === 'ev9';
-    if (clad) poly([at(0, 0.02), at(0, 0.97), T(sd * 0.985, 0.2, 0.97), T(sd * 0.985, 0.2, 0.02)], '#25282c');
-    AX.forEach((t, i) => { const r = 0.205 + (clad ? 0.02 : 0); poly(Array.from({ length: 15 }, (_, n) => { const a = n / 14 * 3.1416; return T(sd * 1.006, Math.max(lift, 0.17 + Math.sin(a) * r), t + Math.cos(a) * r * W / L); }), clad ? '#25282c' : '#101214'); tire(T, sd * (i ? 0.955 : 0.9), t, i ? 0 : o.steer, true); });
-    const m = S[2][0] - 0.06, mh = S[2][2] + 0.05; if (!tiny) { box(T, sd > 0 ? 0.98 : -1.17, sd > 0 ? 1.17 : -0.98, m, m + 0.03, mh, mh + 0.085, col, '#1d2226'); }
-    const wr = mk === 'racer' ? 0 : 0.05; if (wr) poly([T(sd * 0.985, S[7][2] - 0.02, 0.002), T(sd * 1.004, S[6][2] - 0.02, wr), T(sd * 1.004, S[6][2] - 0.1, wr), T(sd * 0.985, S[7][2] - 0.12, 0.002)], o.sig === sd ? AMB : RED);
+    if (!tiny) { const c0 = S[gi[1]][0], c1 = S[3][0]; [c0 + 0.025, (c0 + c1) / 2, c1 - 0.02].forEach((t, n) => 0); (B.posts || [.05, .5, .96]).concat(.985).forEach((q, n, l) => { const t = c0 + .012 + (c1 - c0 - .02) * q; if (B.glass && t < B.glass - .02) return; poly([at(3, t - 0.016), at(3, t + 0.016), at(4, t + 0.012), at(4, t - 0.012)], B.posts ? (B.top || (n ? shade(col, -.12) : cols[2])) : n === 1 ? '#15191c' : cols[2]); }); [at(1, (c0 + c1) / 2)].forEach(() => { x.strokeStyle = 'rgba(0,0,0,.3)'; x.lineWidth = 1; x.beginPath(); [c0 + 0.06, (c0 + c1) / 2, c1 + 0.03].forEach(t => { const a = at(3, t), b = at(1, t), c = at(0, t); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); x.lineTo(c[0], c[1]); }); x.stroke(); }); }
+    const clad = car.arches || B.low, lowC = B.low || '#25282c', arch = clad && mk !== 'ae86' && mk !== 'dmc' && mk !== 'transit';
+    if (clad) { const h = mk === 'ae86' ? .33 : .21; poly([at(0, 0.02), at(0, 0.93), T(sd * 0.96, h, 0.93), T(sd * 0.985, h, 0.75), T(sd * 0.985, h, 0.02)], lowC); }
+    if (!tiny) { (B.lines || []).forEach(h => poly([T(sd * 1.005, h, .01), T(sd * 1.005, h, .8), T(sd * 1.005, h + .025, .8), T(sd * 1.005, h + .025, .01)], '#1a1c1f')); if (B.track) poly([T(sd * 1.004, B.track, .04), T(sd * 1.004, B.track, .38), T(sd * 1.004, B.track + .012, .38), T(sd * 1.004, B.track + .012, .04)], 'rgba(0,0,0,.45)'); }
+    AX.forEach((t, i) => { const r = RAD + .035 + (arch ? 0.02 : 0); if (B.fend || B.flare) return; poly(Array.from({ length: 15 }, (_, n) => { const a = n / 14 * 3.1416; return T(sd * 1.006, Math.max(lift, RAD + Math.sin(a) * r), t + Math.cos(a) * r * W / L); }), arch ? lowC : '#101214'); tire(T, sd * (i ? 0.955 : 0.9), t, i ? 0 : o.steer, true); });
+    if (B.fend || B.flare) AX.forEach((t, i) => wing(sd, t, i));
+    const m = S[2][0] - 0.06, mh = S[2][2] + 0.05; if (!tiny) { const mw = S[3][1]; box(T, sd > 0 ? mw - .02 : -mw - .17, sd > 0 ? mw + .17 : .02 - mw, m, m + 0.03, mh, mh + 0.085, col, '#1d2226'); }
+    const wr = R.wrap != null ? R.wrap : mk === 'racer' ? 0 : 0.05; if (wr) poly([T(sd * 0.985, S[LS][2] - 0.02, 0.002), T(sd * 1.004, S[LS - 1][2] - 0.02, wr), T(sd * 1.004, S[LS - 1][2] - 0.1, wr), T(sd * 0.985, S[LS][2] - 0.12, 0.002)], o.sig === sd ? AMB : RED);
   }
   // back panel
+  if (B.rails && !tiny) { const h = S[4][4], X = S[4][3] * .84; [-X, X].forEach(a => box(T, a - .03, a + .03, .2, S[3][0] - .1, h - .02, h + .008, B.rails)); }
   const cap = PR[S.length - 1], cp = []; cap.forEach(q => cp.push([q[0], q[1]])); for (let i = cap.length - 2; i >= 0; i--) cp.push([-cap[i][0], cap[i][1]]);
   plane(T, 0, 0.1, 0, 0.5, () => {
     const pw = cap[1][0] * 50, tw = cap[4][0] * 50, th = cap[5][1] * 100, bh = cap[2][1] * 100;
-    x.beginPath(); x.moveTo(-pw + 5, -10.500); x.lineTo(pw - 5, -10.500); x.quadraticCurveTo(pw - 1, -11, pw, -17); x.lineTo(pw + 0.4, -bh * 0.6); x.quadraticCurveTo(pw, -bh, pw - 3, -bh - 1); x.quadraticCurveTo(tw, -th, tw - 5, -th - 0.5); x.lineTo(5 - tw, -th - 0.5); x.quadraticCurveTo(-tw, -th, 3 - pw, -bh - 1); x.quadraticCurveTo(-pw, -bh, -pw - 0.4, -bh * 0.6); x.lineTo(-pw, -17); x.quadraticCurveTo(1 - pw, -11, 5 - pw, -10.500); x.closePath();
-    const g = x.createLinearGradient(0, -th, 0, -10); g.addColorStop(0, shade(col, 0.12)); g.addColorStop(0.35, shade(col, -0.04)); g.addColorStop(1, shade(col, -0.3)); x.fillStyle = g; x.fill(); x.strokeStyle = 'rgba(0,0,0,.4)'; x.lineWidth = 0.9; x.stroke();
-    x.save(); x.clip(); R.low(art); x.restore();
-    if (!tiny) { const y = R.plate; x.fillStyle = 'rgba(0,0,0,.28)'; rr(x, -13, y - 1.500, 26, 12, 2); x.fill(); x.fillStyle = '#f6f6f1'; rr(x, -11, y, 22, 9, 1.4); x.fill(); x.strokeStyle = '#8d949a'; x.lineWidth = 0.6; x.stroke(); }
+    const cd = 100 * lift - 12; if (R.cap) { x.beginPath(); } else { x.beginPath(); x.moveTo(-pw + 5, -10.500 - cd); x.lineTo(pw - 5, -10.500 - cd); x.quadraticCurveTo(pw - 1, -11 - cd, pw, -17 - cd); x.lineTo(pw + 0.4, -bh * 0.6); x.quadraticCurveTo(pw, -bh, pw - 3, -bh - 1); x.quadraticCurveTo(tw, -th, tw - 5, -th - 0.5); x.lineTo(5 - tw, -th - 0.5); x.quadraticCurveTo(-tw, -th, 3 - pw, -bh - 1); x.quadraticCurveTo(-pw, -bh, -pw - 0.4, -bh * 0.6); x.lineTo(-pw, -17 - cd); x.quadraticCurveTo(1 - pw, -11 - cd, 5 - pw, -10.500 - cd); x.closePath(); }
+    const g = x.createLinearGradient(0, -th, 0, -10); g.addColorStop(0, shade(col, 0.12)); g.addColorStop(0.35, shade(col, -0.04)); g.addColorStop(1, shade(col, -0.3)); x.fillStyle = g; x.strokeStyle = 'rgba(0,0,0,.4)'; x.lineWidth = 0.9; if (R.cap) { x.fill(pth(R.cap)); x.stroke(pth(R.cap)); } else { x.fill(); x.stroke(); }
+    x.save(); R.cap ? x.clip(pth(R.cap)) : x.clip(); R.low(art); x.restore(); if (R.over) R.over(art);
+    if (!tiny) { const y = R.plate; x.save(); x.translate(R.px || 0, 0); if (R.small) { x.translate(0, y); x.scale(.72, .72); x.translate(0, -y); } x.fillStyle = 'rgba(0,0,0,.28)'; rr(x, -13, y - 1.500, 26, 12, 2); x.fill(); x.fillStyle = '#f6f6f1'; rr(x, -11, y, 22, 9, 1.4); x.fill(); x.strokeStyle = '#8d949a'; x.lineWidth = 0.6; x.stroke(); x.restore(); }
   });
   // back window, with the player looking out
   const ga = S[gi[0]], gb = S[gi[1]];
@@ -2084,16 +2190,24 @@ function drawCar3D(x, P, u, z0, car, o) {
     x.save(); x.clip(pth(R.win));
     if (o.me && o.me.complete && o.me.naturalWidth) { const h = (gb[4] - ga[4]) * 100, a = T(0, ga[4], ga[0]), b = T(0, gb[4], gb[0]), flat = Math.hypot(b[0] - a[0], b[1] - a[1]) / (h / 100 * near), sz = h * 1.16, ih = sz * Math.min(1.6, 0.94 / Math.max(0.45, flat)) * Math.max(0.8, flat), iw = ih * flat; x.imageSmoothingEnabled = !isPix(); x.drawImage(o.me, -iw / 2, -ga[4] * 100 + ih * 0.03 - ih, iw, ih); }
     if (!tiny) { x.fillStyle = 'rgba(190,225,245,.16)'; x.beginPath(); x.moveTo(-34, -100); x.lineTo(-14, -100); x.lineTo(-30, -50); x.lineTo(-50, -50); x.fill(); x.beginPath(); x.moveTo(-9, -100); x.lineTo(-4, -100); x.lineTo(-20, -50); x.lineTo(-25, -50); x.fill(); }
+    if (R.slats && !tiny) { x.fillStyle = R.slats; const a = -gb[4] * 100, b = -ga[4] * 100; for (let i = 0; i < 5; i++) x.fillRect(-40, a + (b - a) * (i + .3) / 5, 80, (b - a) * (R.solidSlats ? .11 : .05)); }
     x.restore(); x.strokeStyle = 'rgba(0,0,0,.55)'; x.lineWidth = 1.2; x.stroke(pth(R.win));
     R.up(art); if (mk === 'sedan' || mk === 'm3') { x.fillStyle = o.lit ? '#ff3b3b' : '#7a1d1d'; x.fillRect(-8, -ga[4] * 100 - 4, 16, 1.6); }
   });
   if (o.img && o.img.complete && o.img.naturalWidth && !B.bed) { const n = S.findIndex(s => s[4] - s[2] > 0.12), t0 = gb[0] + 0.03, t1 = S[n][0] - 0.02, h = gb[4] + 0.01, a = T(-0.5, h, t1), b = T(0.5, h, t1), c = T(-0.5, h, t0), ih = Math.min(c[1] - a[1], b[0] - a[0]); x.save(); x.imageSmoothingEnabled = false; x.drawImage(o.img, (a[0] + b[0]) / 2 - ih / 2, a[1], ih, ih); x.restore(); }
-  if (R.wing) { [-0.62, 0.62].forEach(a => box(T, a - 0.04, a + 0.04, 0.03, 0.07, 0.48, 0.57, '#22262a')); box(T, -0.98, 0.98, 0.0, 0.08, 0.57, 0.6, col); }
+  if (R.wing) { const w = R.wing, e = mk === 'supra' ? .84 : .98; [-w.x, w.x].forEach(a => box(T, a - 0.045, a + 0.045, 0.015, w.t - .01, w.a, w.b, mk === 'racer' ? '#22262a' : shade(col, -.12))); box(T, -e, e, 0.0, w.t, w.b, w.c, col); }
   const top = Math.max(...S.map(s => s[4]));
   if (car.robo) { const a = T(0, top, 0.35), r = near * 0.13; x.fillStyle = '#2b3440'; x.beginPath(); x.ellipse(a[0], a[1], r, r * 0.6, 0, 0, 7); x.fill(); x.fillStyle = '#5fd0ff'; x.beginPath(); x.ellipse(a[0], a[1] - r * 0.15, r * 0.5, r * 0.3, 0, 0, 7); x.fill(); }
   if (o.cop) { const A = o.flip ? '#ff2d2d' : '#2d6bff', C = o.flip ? '#2d6bff' : '#ff2d2d'; box(T, -0.68, -0.01, 0.3, 0.38, top, top + 0.09, A, A, A); box(T, 0.01, 0.68, 0.3, 0.38, top, top + 0.09, C, C, C); }
-  ends(T, (S[7][2] + 0.4) / 2);
+  ends(T, mk === 'bus' || mk === 'jeep' ? .45 : (S[LS][2] + 0.4) / 2);
   return L;
+  // a wing over one wheel: round and in the car's colour (Beetle), or flat and black (Jeep)
+  function wing(sd, t, i) {
+    const f = B.fend, r = RAD + (f ? .1 : .06), xa = f ? (i ? .62 : .4) : .84, xb = f ? 1 : 1.1, N = tiny ? 6 : 12, pt = (X, k, rr) => { const a = k / N * Math.PI, b = f ? a : Math.max(.5, Math.min(2.64, a)); return T(sd * X, Math.max(f ? .13 : .2, RAD * .9 + Math.sin(b) * rr), t + Math.cos(b) * rr * (f ? 1.15 : 1.1) * W / L); };
+    tire(T, sd * (f ? .86 : .93), t, i ? 0 : o.steer, true);
+    for (let k = 0; k < N; k++) { const c = f ? shade(col, -.12 + .3 * Math.sin((k + .5) / N * Math.PI)) : '#2b2f32'; const q = [pt(xa, k, r), pt(xb, k, r * (f ? .9 : 1)), pt(xb, k + 1, r * (f ? .9 : 1)), pt(xa, k + 1, r)]; poly(q, c, c); }
+    const out = []; for (let k = 0; k <= N; k++) out.push(pt(xb, k, r * (f ? .9 : 1))); for (let k = N; k >= 0; k--) out.push(pt(xb + (f ? .015 : 0), k, RAD + .012)); poly(out, f ? shade(col, -.2) : '#1b1e20', 'rgba(0,0,0,.3)');
+  }
   function ends(F, h) { if (o.lit) [-0.82, 0.82].forEach(a => glow(F, a, h, 0, 'rgba(255,50,40,.5)', 0.24)); if (o.sig) glow(F, o.sig * 0.9, h - 0.02, 0, 'rgba(255,175,40,.75)', 0.3); }
   function drawBrick() {
     // the Zoomer from Brick Racer, brick by brick: 8 studs long, 4 wide, drawn front to back
@@ -2153,23 +2267,28 @@ function friendImg() { const a = !heroOf(F) && avOf(F), k = a ? avStill(a, true)
 function carImg(car) { if (!car.pic) return null; const i = new Image(); i.src = car.pic; return i; }
 function previewCar(cv, car) {
   const x = cv.getContext('2d'); x.clearRect(0, 0, cv.width, cv.height);
-  const img = carImg(car), [wu] = carLen(car), Z0 = 620, rw = Math.min(cv.width * 0.6, cv.height * 0.74) / wu, BY = cv.height * 0.9, HY = BY - rw * 0.4;
-  const Kf = z => Z0 / (z + Z0), P = { rw, K: Kf, PX: (u, z) => cv.width / 2 + (u - 0.5) * rw * Kf(z), PY: z => HY + (BY - HY) * Kf(z) };
-  const go = () => { x.clearRect(0, 0, cv.width, cv.height); drawCar3D(x, P, 0.5, 0, car, { img, yaw: 0.3, steer: 0.2 }); };
+  const img = carImg(car), [wu] = carLen(car), Z0 = 620, rw = Math.min(cv.width * 0.54, cv.height * 0.68) / wu, BY = cv.height * 0.9, HY = BY - rw * 0.4;
+  const Kf = z => Z0 / (z + Z0), P = { rw, K: Kf, PX: (u, z) => cv.width * 0.45 + (u - 0.5) * rw * Kf(z), PY: z => HY + (BY - HY) * Kf(z) };
+  const go = () => { x.clearRect(0, 0, cv.width, cv.height); drawCar3D(x, P, 0.5, 0, car, { img, yaw: 0.42, steer: 0.2 }); };
   go(); if (img) img.onload = go;
   if (car.kind === 'brick') { const d = friendImg(); if (!d.complete) d.addEventListener('load', go); }
 }
+// models a family can pick for its own car, by kind
+const LIKE = { f40: 'Ferrari F40', coop: 'classic Mini', esc: 'Cadillac Escalade', transit: 'Ford Transit', f150: 'Ford F-150', ev9: 'Kia EV9', rav4: 'Toyota RAV4', cx50: 'Mazda CX-50', ody: 'Honda Odyssey', pac: 'Chrysler Pacifica', m3: 'Tesla Model 3' };
+const MODELS = { suv: ['rav4', 'cx50', 'ev9', 'esc'], van: ['ody', 'pac', 'transit'], sedan: ['m3'], mini: ['coop'], truck: ['f150'], racer: ['f40'] };
 function openGarage() {
   openPanel('Pick your car');
   const list = allCars(), nb = BASECARS.length;
-  $('tbody').innerHTML = `<div class="garage" id="gar">${list.map((c, i) => `<div class="gcar${i === (F.carSel | 0) ? ' sel' : ''}"><button class="gpick" data-i="${i}" aria-label="Drive this car"><canvas width="${c.unlock ? 480 : 240}" height="${c.unlock ? 240 : 210}"${c.unlock ? ' class="kod"' : ''}></canvas><b class="gn"></b><span class="gs">${c.unlock ? '🤖 It drives itself!<br>' : isTesla(c) ? `<b class="gfsd">🤖 FSD ${fsdOn() ? 'on today' : FSDCOST + ' 🔔 a day'}</b>` : ''}${STATS.map(([k, l]) => `${l} ${dots5(KINDS[c.kind][k])}`).join('<br>')}</span></button>${i >= nb && i < nb + (F.cars || []).length ? `<button class="gx" data-x="${i - nb}" aria-label="Remove this car">✕</button><button class="gx ge" data-ed="${i - nb}" aria-label="Change this car">✏️</button>` : ''}</div>`).join('')}${LIB.unlocks && LIB.unlocks.semi ? '' : `<div class="gcar locked"><div class="gpick" aria-disabled="true"><canvas width="480" height="240" class="kod" id="kodlock"></canvas><b class="gn">🔒 Kodiak truck</b><span class="gs">Finish a trip with no tickets, or do every errand, to unlock it</span></div></div>`}<div class="gcar"><button class="gpick add" id="gadd"><span class="plus">➕</span><b class="gn">Add a car</b><span class="gs">Like the car ${esc(nm())}'s family drives</span></button></div></div>`;
+  $('tbody').innerHTML = `<div class="garage" id="gar">${list.map((c, i) => `<div class="gcar${i === (F.carSel | 0) ? ' sel' : ''}"><button class="gpick" data-i="${i}" aria-label="Drive this car"><canvas width="${c.unlock ? 480 : 240}" height="${c.unlock ? 240 : 210}"${c.unlock ? ' class="kod"' : ''}></canvas><b class="gn"></b><span class="gs">${c.won ? '<b class="gwon">⭐ You won it!</b>' : LIKE[c.rear] && i < nb ? `<b class="gwon">Like a ${LIKE[c.rear]}</b>` : ''}${c.unlock ? '🤖 It drives itself!<br>' : isTesla(c) ? `<b class="gfsd">🤖 FSD ${fsdOn() ? 'on today' : FSDCOST + ' 🔔 a day'}</b>` : ''}${STATS.map(([k, l]) => `${l} ${dots5(KINDS[c.kind][k])}`).join('<br>')}</span></button>${i >= nb && i < nb + (F.cars || []).length && !c.won ? `<button class="gx" data-x="${i - nb}" aria-label="Remove this car">✕</button><button class="gx ge" data-ed="${i - nb}" aria-label="Change this car">✏️</button>` : ''}</div>`).join('')}${LIB.unlocks && LIB.unlocks.semi ? '' : `<div class="gcar locked"><div class="gpick" aria-disabled="true"><canvas width="480" height="240" class="kod" id="kodlock"></canvas><b class="gn">🔒 Kodiak truck</b><span class="gs">Finish a trip with no tickets, or do every errand, to unlock it</span></div></div>`}${WINCARS.filter(w => !hasWon(w)).map(w => `<div class="gcar locked"><button type="button" class="gpick" data-w="${w.id}"><canvas width="240" height="210"></canvas><b class="gn">🔒 ${w.name}</b><span class="gs">Get ${w.need} ⭐ to drive it.<br>You have ${F.rts | 0}.</span><span class="wbar"><i style="width:${Math.min(100, (F.rts | 0) / w.need * 100)}%"></i></span></button></div>`).join('')}<div class="gcar"><button class="gpick add" id="gadd"><span class="plus">➕</span><b class="gn">Add a car</b><span class="gs">Like the car ${esc(nm())}'s family drives</span></button></div></div>`;
   $('gar').querySelectorAll('.gpick[data-i]').forEach(b => { const c = list[+b.dataset.i]; b.querySelector('.gn').textContent = c.name || 'My car'; c.unlock ? kodiakArt(b.querySelector('canvas')) : previewCar(b.querySelector('canvas'), c); }); if ($('kodlock')) kodiakArt($('kodlock'));
+  $('gar').querySelectorAll('[data-w]').forEach(b => previewCar(b.querySelector('canvas'), winCar(WINCARS.find(w => w.id === b.dataset.w))));
   say('Pick your car!');
   $('gar').onclick = e => {
     const x = e.target.closest('.gx');
     const ed = e.target.closest('.ge');
     if (ed) { beep(600); addCarForm(+ed.dataset.ed); return; }
     if (x) { const gone = nb + +x.dataset.x, sel = F.carSel | 0; F.cars.splice(+x.dataset.x, 1); F.carSel = sel === gone ? 0 : sel > gone ? sel - 1 : sel; if ((F.carSel | 0) >= allCars().length) F.carSel = 0; save(); beep(330); openGarage(); return; }
+    const lk = e.target.closest('[data-w]'); if (lk) { const w = WINCARS.find(q => q.id === lk.dataset.w); beep(330); say(`Get ${w.need} stars on road trips to drive the ${w.name}. You have ${F.rts | 0}.`); return; }
     if (e.target.closest('#gadd')) { beep(600); addCarForm(); return; }
     const b = e.target.closest('.gpick[data-i]'); if (!b) return;
     F.carSel = +b.dataset.i; save(); beep(760, 0.15, 'triangle'); askLength(allCars()[F.carSel]);
@@ -2179,9 +2298,10 @@ function addCarForm(edit) {
   const old = edit != null ? F.cars[edit] : null;
   openPanel(old ? 'Change this car' : 'Add a car');
   const nc = old ? Object.assign({}, old) : { name: '', kind: 'van', color: '#2f8fd8', pic: null };
-  $('tbody').innerHTML = `<div class="carform"><canvas id="cprev" width="120" height="190"></canvas><div class="cf">
+  $('tbody').innerHTML = `<div class="carform"><canvas id="cprev" width="320" height="280"></canvas><div class="cf">
     <input type="text" id="cname" autocomplete="off" placeholder="Mom's van">
     <div class="row" id="ckind">${Object.entries(KINDS).map(([k, v]) => `<button type="button" class="btn lt" data-k="${k}">${v.lab}</button>`).join('')}</div>
+    <div class="row" id="cmod"></div>
     <div class="row" id="ccol">${CCOL.map(c => `<button type="button" class="sw" data-c="${c}" style="background:${c}" aria-label="Color"></button>`).join('')}</div>
     <label class="btn" for="cfile">📷 Add a photo of the car</label><input type="file" id="cfile" accept="image/*" class="hidefile">
     <div id="cstats" class="gs"></div>
@@ -2189,12 +2309,14 @@ function addCarForm(edit) {
   function refresh() {
     previewCar($('cprev'), nc);
     $('ckind').querySelectorAll('.btn').forEach(b => b.classList.toggle('sel', b.dataset.k === nc.kind));
+    $('cmod').innerHTML = MODELS[nc.kind] ? [''].concat(MODELS[nc.kind]).map(m => `<button type="button" class="btn lt${(nc.rear || '') === m ? ' sel' : ''}" data-m="${m}">${m ? LIKE[m] : 'Any'}</button>`).join('') : '';
     $('ccol').querySelectorAll('.sw').forEach(b => b.classList.toggle('sel', b.dataset.c === nc.color));
     $('cstats').innerHTML = STATS.map(([k, l]) => `${l} ${dots5(KINDS[nc.kind][k])}`).join(' · ');
   }
   $('cname').value = nc.name || '';
   $('cname').oninput = () => { nc.name = $('cname').value; };
-  $('ckind').onclick = e => { const b = e.target.closest('.btn'); if (!b) return; nc.kind = b.dataset.k; beep(600); refresh(); };
+  $('ckind').onclick = e => { const b = e.target.closest('.btn'); if (!b) return; if (nc.kind !== b.dataset.k) delete nc.rear; nc.kind = b.dataset.k; beep(600); refresh(); };
+  $('cmod').onclick = e => { const b = e.target.closest('.btn'); if (!b) return; if (b.dataset.m) nc.rear = b.dataset.m; else delete nc.rear; beep(620); refresh(); };
   $('ccol').onclick = e => { const b = e.target.closest('.sw'); if (!b) return; nc.color = b.dataset.c; beep(650); refresh(); };
   $('cfile').onchange = e => {
     const f = e.target.files && e.target.files[0]; if (!f) return;
@@ -2604,7 +2726,7 @@ window.addEventListener('keydown', ev => {
 });
 function finishTrip() {
   // at a friend's house: straight to the door. The bells from the road are already paid; the truck is only won on trips to the party.
-  if (TRIP.to) { const T = TRIP; segStop(); segStop = () => {}; T.over = true; tune([523, 659, 784, 1047]); $('dwx').textContent = `🏡 ${T.to}'s house!`; say(`You made it to ${T.to}'s house!`); later(() => { HOUSE.visit = T.to; goHouse(); }, 1800); return; }
+  if (TRIP.to) { const T = TRIP; segStop(); segStop = () => {}; T.over = true; tune([523, 659, 784, 1047]); $('dwx').textContent = `🏡 ${T.to}'s house!`; const won = winStars(T.stars); say(`You made it to ${T.to}'s house! ${won.length ? carNews(won) : ''}`); if (won.length) $('dwx').textContent = `🎉 New car: ${won[0].name}!`; later(() => { HOUSE.visit = T.to; goHouse(); }, won.length ? 4800 : 1800); return; }
   const T = TRIP; segStop(); segStop = () => {}; T.over = true; delete F.trip; save();
   if (T.bumps === 0) T.stars += 2;
   const mis = (T.map.stops || []).filter(st => st.mission), done = mis.filter(st => st.got).length;
@@ -2612,11 +2734,11 @@ function finishTrip() {
   LIB.unlocks = LIB.unlocks || {};
   const unlockNow = !LIB.unlocks.semi && (T.tickets === 0 || (mis.length && done === mis.length));
   if (unlockNow) { LIB.unlocks.semi = true; saveLib(); }
-  T.stars += 1 + Math.floor(T.bells / 10); seatsHud();
+  T.stars += 1 + Math.floor(T.bells / 10); seatsHud(); const won = winStars(T.stars), had = T.stars;
   tune([523, 659, 784, 1047]);
   say(`You made it to the party in ${T.map.nodes[T.map.party].town}!${mis.length ? (done === mis.length ? ' You finished every errand!' : ` You did ${done} of ${mis.length} errands.`) : ''} ${T.got.length} ${T.got.length === 1 ? 'friend' : 'friends'} rode with you.${T.bells ? ` You collected ${T.bells} jingle bells!` : ''}${T.tickets ? ` You got ${T.tickets} ${T.tickets > 1 ? 'tickets' : 'ticket'} from the police, so remember to stop at red lights.` : ' No tickets. Great job stopping at red lights!'}`);
   if (unlockNow) later(() => { tune([784, 988, 1175, 1568]); say('You unlocked the Kodiak self-driving truck! Find it in the garage.'); }, 3000);
-  later(() => mapQuiz(T, () => ending(T.stars)), unlockNow ? 6200 : 3200);
+  later(() => mapQuiz(T, () => { won.push(...winStars(T.stars - had)); ending(T.stars, carNews(won)); newCars(won); }), unlockNow ? 6200 : 3200);
 }
 // The question on a road: [left sign, right sign], and which one is right. The youngest get pictures; words are always read aloud.
 function askGate(A, B, place) {
@@ -2744,7 +2866,7 @@ function runSeg(edge) {
     for (let i = 0; i < 4; i++) { const bd = d + i * 60; if (near(bd, lights, 90) || near(bd, evs, 120) || obs.some(o => Math.abs(o.d - bd) < 90 && Math.abs(o.u - u) < 0.3)) continue; bells.push({ d: bd, u }); }
   }
   const nTraffic = DF.traffic ? Math.max(1, Math.round(DF.traffic / 3)) : 0;
-  const traffic = Array.from({ length: nTraffic }, (_, i) => ({ d: 700 + (i + Math.random()) * (LEN - 900) / Math.max(1, nTraffic), u: rnd([1 / 6, 0.5, 5 / 6]), v: 85 + Math.random() * 40, car: rnd(BASECARS.filter(c => c.color !== car.color && c.kind !== 'brick')) || BASECARS[0] }));
+  const traffic = Array.from({ length: nTraffic }, (_, i) => ({ d: 700 + (i + Math.random()) * (LEN - 900) / Math.max(1, nTraffic), u: rnd([1 / 6, 0.5, 5 / 6]), v: 85 + Math.random() * 40, car: rnd(BASECARS.concat(WINCARS).filter(c => c.color !== car.color && c.kind !== 'brick')) || BASECARS[0] }));
   if (Math.random() < 0.4) traffic.push({ d: 900 + Math.random() * Math.max(200, LEN - 1500), u: 1 / 6, v: 100, car: SEMI() });
   const LEAD = !T.jl || T.legs - T.jl > 1 ? 2300 : 0;
   const decor = [];
@@ -3838,6 +3960,9 @@ $('fpw').onclick = () => { delete F.lock; save(); beep(880); $('fpw').hidden = t
 //   FT.right(at, {p, of}) the right tap. at = the button, or [x, y] on the screen. p = which player, of = how many share the screen
 //   FT.wrong(at, {p, box}) a wrong tap. box = the choices, which rest for a moment so tapping everything doesn't work. Gives back the rest in ms
 //   FT.resting(p)         true while the choices rest (for games drawn on a canvas)
+//   FT.quick(at, {id, ms, rain}) one good catch or word in a fast game: only a small string of lights, so nothing is covered. id = pays 1 bell once a day (leave it out for none),
+//                         ms = how long the combo waits for the next one (left out: by age, 0: no clock), rain = false where falling favorites would look like part of the game
+//   FT.slip()             a mistake in a fast game: the combo drops the same way as after a wrong answer
 // First try: a light on the string, the next note up, favorites falling, 2 bells (1 for a question missed earlier today). After a miss: a small "you found it" and no bells.
 window.makeCheer = function (o) {
   const NOTES = [523, 587, 659, 784, 880, 1047, 1175, 1319, 1568, 1760], STEPS = { 3: 2, 5: 3, 10: 5 }, CAP = 40;
@@ -3909,8 +4034,29 @@ window.makeCheer = function (o) {
     go();
   }
 
+  // ---- fast games: the small string and the bar that runs down ----
+  const lose = (s, lv) => { s.combo = lv === 0 ? s.combo : lv === 2 ? 0 : s.combo > 5 ? 5 : s.combo > 3 ? 3 : 0; };
+  let mini = null;
+  function strip(k, words, ms) {
+    const w = Math.min(230, innerWidth * 0.5); if (!mini) mini = { t: 0, el: el('position:fixed;left:50%;z-index:99990;pointer-events:none;text-align:center;opacity:0;transition:opacity .25s;transform:translateX(-50%);top:calc(2px + env(safe-area-inset-top,0px))') };
+    mini.el.style.width = w + 'px';
+    mini.el.innerHTML = '<svg viewBox="0 0 400 46" style="display:block;width:100%;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))">' + bulbs.map((q, i) => '<g transform="translate(' + q[0] + ' ' + q[1] + ')"><path d="M-7 1Q-17 15 0 28Q17 15 7 1Z" stroke="#173b2c" stroke-width="2" fill="' + (i < k ? COL[i % 5] : '#5d6f67') + '"/></g>').join('') + '</svg>' +
+      '<div style="height:6px;border-radius:3px;background:rgba(14,53,39,.55);overflow:hidden;margin-top:1px;visibility:' + (ms ? 'visible' : 'hidden') + '"><i style="display:block;height:100%;background:#ffcf5a;transform-origin:0 0"></i></div>' +
+      (words ? '<span style="display:inline-block;white-space:nowrap;margin:2px -60px 0;background:#0e3527;color:#ffcf5a;border-radius:16px;padding:3px 13px 4px;font:700 18px/1.15 Fredoka,\'Trebuchet MS\',system-ui,sans-serif">' + words + '</span>' : '');
+    mini.el.style.opacity = 1; const bar = mini.el.querySelector('i'); if (ms && bar.animate) bar.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: ms, fill: 'forwards' });
+    clearTimeout(mini.t); mini.t = setTimeout(() => { mini.el.style.opacity = 0; }, ms || 2000);
+  }
+
   return {
     state: of,
+    quick(at, a) {
+      a = a || {}; const s = of(0), lv = o.level(), now = performance.now(), ms = a.ms === undefined ? [5000, 3500, 2500][lv] : a.ms; if (s.till && now > s.till) s.combo = 0;
+      s.till = ms ? now + ms : 0; s.combo++; s.best = Math.max(s.best, s.combo); const step = STEPS[s.combo], big = step || (s.combo > 10 && s.combo % 5 === 0);
+      const bells = a.id || step ? note(g => (a.id ? pay(g, a.id, 1) : 0) + (step ? pay(g, '#' + s.combo, step) : 0)) : 0; if (bells) o.earn(bells);
+      ring(s.combo); sparks(at, big ? 34 : 8); if (big) { fanfare(s.combo); if (a.rain !== false) drop(12, 0, 1); }
+      strip(s.combo, step ? LINES[s.combo] + (bells ? '  +' + bells + ' 🔔' : '') : big ? s.combo + ' in a row!' : '', ms); return { bells: bells, combo: s.combo };
+    },
+    slip() { lose(of(0), o.level()); if (mini) mini.el.style.opacity = 0; },
     ask(id, a) { const s = of(a && a.p || 0); s.q = { id: String(id), wrong: 0, t: performance.now(), back: note(g => !!g.miss[id]) }; s.rest = 0; },
     right(at, a) {
       a = a || {}; const p = a.p || 0, n = a.of || 1, s = of(p), q = s.q || { id: 'x', wrong: 0 }, lv = o.level(), first = !q.wrong; let bells = 0, words; s.q = null; s.rest = 0;
@@ -3924,7 +4070,7 @@ window.makeCheer = function (o) {
     },
     wrong(at, a) {
       a = a || {}; const p = a.p || 0, s = of(p), q = s.q || (s.q = { id: 'x', wrong: 0, t: 0 }), lv = o.level(), now = performance.now(), rest = now - q.t < 1000 ? 2600 : 1300;
-      if (!q.wrong++) { s.combo = lv === 0 ? s.combo : lv === 2 ? 0 : s.combo > 5 ? 5 : s.combo > 3 ? 3 : 0; note(g => { g.miss[q.id] = 1; }); }
+      if (!q.wrong++) { lose(s, lv); note(g => { g.miss[q.id] = 1; }); }
       q.t = now + rest; s.rest = now + rest; const b = a.box; if (b) { b.style.pointerEvents = 'none'; b.style.opacity = 0.55; clearTimeout(b.ftT); b.ftT = setTimeout(() => { b.style.pointerEvents = ''; b.style.opacity = ''; }, rest); }
       return rest;
     },
@@ -3951,10 +4097,10 @@ const boot = d => { useR(d && d.R ? d.R : load()); moveRubyPic(); openWho(); };
 if (HOT && HOT.ready) HOT.ready(boot); else boot((HOT && HOT.data) || {});
 })();
 </script>
-<script src="games.js?v=348f78dabd" defer></script>
+<script src="games.js?v=4db45920be" defer></script>
 <script>
 (function () { // a newer version is out: load it, but never in the middle of a game
-  var V = '348f78dabd', busy = false;
+  var V = '4db45920be', busy = false;
   function look() {
     var s = document.querySelector('.screen.on'); if (busy || document.hidden || (s && s.id !== 'home' && s.id !== 'who')) return; busy = true;
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {

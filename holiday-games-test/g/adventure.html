@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <script>/* loud.js */
-// Lets the games be heard on an iPhone or iPad in silent mode. Goes first in <head> of the page and of every mini game (loud-put.py).
+// Lets the games be heard on an iPhone or iPad in silent mode. Goes first in <head> of the page and of every mini game (loud_put.py).
 // iOS files sound made by code (Web Audio) under "ambient", which silent mode mutes. Asking for "playback" puts it with music and video, which play anyway.
 // iOS 17 and up: navigator.audioSession. Older ones, or where the frame isn't allowed to ask: a silent looping <audio> does the same.
 // Only while our own sound switch is on and the page is showing, so 🔇 still means quiet and nothing plays on in the background.
@@ -140,6 +140,140 @@
     addEventListener('keyup', e => { for (const h of H) { const a = h.m[e.code]; if (!a) continue; e.preventDefault(); if (a === 'p') lift(h); else h.k[a] = 0; } }, true);
     addEventListener('blur', () => H.forEach(h => { h.k = {}; lift(h); }));
     addEventListener('pointerdown', e => { if (e.isTrusted) { H.forEach(h => { h.on = false; }); kick(); } }, true);
+  });
+})();
+</script><script>// First-try rewards, the same in every game, with a combo you can see and hear.
+// kit.js carries this into each mini game and index.html has its own copy; both make one window.FT. On its own a game has no FT, so games call it as window.FT && FT.right(...).
+//   FT.ask(id, {p})       a question appears. id = the same question gives the same id, because each one pays bells once a day
+//   FT.right(at, {p, of}) the right tap. at = the button, or [x, y] on the screen. p = which player, of = how many share the screen
+//   FT.wrong(at, {p, box}) a wrong tap. box = the choices, which rest for a moment so tapping everything doesn't work. Gives back the rest in ms
+//   FT.resting(p)         true while the choices rest (for games drawn on a canvas)
+//   FT.quick(at, {id, ms, rain}) one good catch or word in a fast game: only a small string of lights, so nothing is covered. id = pays 1 bell once a day (leave it out for none),
+//                         ms = how long the combo waits for the next one (left out: by age, 0: no clock), rain = false where falling favorites would look like part of the game
+//   FT.slip()             a mistake in a fast game: the combo drops the same way as after a wrong answer
+// First try: a light on the string, the next note up, favorites falling, 2 bells (1 for a question missed earlier today). After a miss: a small "you found it" and no bells.
+window.makeCheer = function (o) {
+  const NOTES = [523, 587, 659, 784, 880, 1047, 1175, 1319, 1568, 1760], STEPS = { 3: 2, 5: 3, 10: 5 }, CAP = 40;
+  const PARTY = ['⭐', '🎈', '🍪', '🌈', '🎵', '🚀'], COL = ['#ff6b5e', '#ffcf5a', '#6fdc9a', '#7cc4ff', '#ff9ad0'];
+  const LINES = { first: ['First try!', 'You knew it!', 'Good thinking!', 'You got it!'], later: ['You found it!', 'You stuck with it!'], back: ['You remembered!'], 3: '3 in a row!', 5: '5 in a row! Wow!', 10: 'All 10 lights!' };
+  const pick = a => a[Math.floor(Math.random() * a.length)], calm = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+  const S = [], of = p => S[p] || (S[p] = { combo: 0, best: 0, q: null, rest: 0 });
+
+  // ---- what already paid today, so doing one question over and over doesn't fill the purse ----
+  const day = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+  function book() { let b = null; try { b = o.load(); } catch (e) {} return b && b.d === day() && b.g ? b : { d: day(), g: {} }; }
+  function mine(b) { return b.g[o.game] || (b.g[o.game] = { n: 0, paid: {}, miss: {} }); }
+  function note(f) { const b = book(), r = f(mine(b)); try { o.save(b); } catch (e) {} return r; }
+  const pay = (g, id, n) => { if (g.paid[id] || g.n >= CAP) return 0; n = Math.min(n, CAP - g.n); g.paid[id] = 1; g.n += n; return n; };
+
+  // ---- sound ----
+  let AC = null;
+  function tone(f, at, d, v, type) {
+    if (o.quiet && o.quiet()) return;
+    try {
+      AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended' && AC.resume) { const p = AC.resume(); if (p && p.catch) p.catch(() => {}); }
+      const t = AC.currentTime + at, a = AC.createOscillator(), g = AC.createGain(); a.type = type || 'triangle'; a.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0008, t + d); a.connect(g); g.connect(AC.destination); a.start(t); a.stop(t + d + 0.02);
+    } catch (e) {}
+  }
+  const ring = n => { const f = NOTES[Math.min(n, 10) - 1]; tone(f, 0.05, 0.5, 0.14); tone(f * 2, 0.05, 0.35, 0.045, 'sine'); };
+  const fanfare = n => { n = Math.min(n, 10); for (let i = 0; i < n; i++) tone(NOTES[i], 0.15 + i * 0.07, 0.3, 0.1); [523, 659, 784].forEach(f => tone(f, 0.22 + n * 0.07, 0.9, 0.075)); };
+
+  // ---- the string of lights and the words, over the top of the game for a moment ----
+  const el = (css, html) => { const d = document.createElement('div'); d.setAttribute('aria-hidden', 'true'); d.style.cssText = css; d.innerHTML = html || ''; document.body.appendChild(d); return d; };
+  const bulbs = Array.from({ length: 10 }, (_, i) => [20 + i * 40, 10 + 13 * Math.sin((i % 5 + 0.5) / 5 * Math.PI)]), bars = [];
+  function show(p, n, k, words, bells, ms) {
+    const b = bars[p] || (bars[p] = { t: 0, el: el('position:fixed;top:calc(6px + env(safe-area-inset-top,0px));z-index:99990;pointer-events:none;text-align:center;opacity:0;transition:opacity .25s') }), wide = innerWidth / n, w = Math.min(400, wide - 16);
+    b.el.style.width = w + 'px'; b.el.style.left = wide * p + (wide - w) / 2 + 'px';
+    b.el.innerHTML = '<svg viewBox="0 0 400 54" style="display:block;width:100%;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))"><polyline fill="none" stroke="#173b2c" stroke-width="3" points="0,6 ' + bulbs.map(q => q.join(',')).join(' ') + ' 400,6"/>' +
+      bulbs.map((q, i) => '<g transform="translate(' + q[0] + ' ' + q[1] + ')"><rect x="-4" y="-2" width="8" height="7" rx="2" fill="#173b2c"/><path d="M-5 5Q-13 17 0 28Q13 17 5 5Z" stroke="#173b2c" stroke-width="1.5" fill="' + (i < k ? COL[i % 5] : '#5d6f67') + '"' + (i === Math.min(k, 10) - 1 ? ' class="ftnew"' : '') + '/></g>').join('') + '</svg>' +
+      '<span class="ftsay" style="display:inline-block;margin-top:2px;background:#0e3527;color:#ffcf5a;border-radius:20px;padding:5px 18px 7px;font:700 ' + Math.max(19, Math.min(32, w / 13)) + 'px/1.15 Fredoka,\'Trebuchet MS\',system-ui,sans-serif;box-shadow:0 4px 0 rgba(0,0,0,.3)"></span>';
+    b.el.lastChild.textContent = words + (bells ? '  +' + bells + ' 🔔' : ''); b.el.style.opacity = 1; clearTimeout(b.t); b.t = setTimeout(() => { b.el.style.opacity = 0; }, ms);
+    if (!calm() && b.el.animate) { b.el.lastChild.animate([{ transform: 'scale(.4)' }, { transform: 'scale(1.12)', offset: 0.6 }, { transform: 'scale(1)' }], { duration: 380, easing: 'ease-out' }); const g = b.el.querySelector('.ftnew'); if (g) g.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.8)' }, { transform: 'scale(1)' }], { duration: 480 }); }
+  }
+
+  // ---- favorites falling, on one canvas that is only there while something falls ----
+  let cv = null, cx, R = 1, W = 0, H = 0, P = [], last = 0; const art = {};
+  const sprite = e => { if (art[e]) return art[e]; const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 112; g.font = '84px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(e, 56, 60); return (art[e] = c); };
+  function frame(now) {
+    const dt = Math.min(0.04, Math.max(0, now - last) / 1000); last = now; cx.setTransform(R, 0, 0, R, 0, 0); cx.clearRect(0, 0, W, H);
+    P = P.filter(p => {
+      p.t += dt; if (p.t < 0) return true; p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.a += p.va * dt; const k = p.t / p.life; if (k >= 1 || p.y > H + 60) return false;
+      cx.save(); cx.translate(p.x, p.y); cx.rotate(p.a); cx.globalAlpha = k > 0.75 ? (1 - k) * 4 : 1;
+      if (p.e) cx.drawImage(sprite(p.e), -p.s / 2, -p.s / 2, p.s, p.s);
+      else { cx.fillStyle = p.c; cx.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? p.s * 0.45 : p.s, b = i * Math.PI / 5; cx.lineTo(Math.sin(b) * r, -Math.cos(b) * r); } cx.fill(); }
+      cx.restore(); return true;
+    });
+    if (P.length) requestAnimationFrame(frame); else { cv.remove(); cv = null; }
+  }
+  function go() {
+    if (cv || !P.length) return; cv = document.createElement('canvas'); cv.setAttribute('aria-hidden', 'true'); cv.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:99989'; cx = cv.getContext('2d');
+    R = Math.min(1.5, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * R; cv.height = H * R; document.body.appendChild(cv); last = performance.now(); requestAnimationFrame(frame);
+  }
+  function sparks(at, n) {
+    if (!at || calm()) return; const b = at.getBoundingClientRect ? at.getBoundingClientRect() : null, x = b ? b.left + b.width / 2 : at[0], y = b ? b.top + b.height / 2 : at[1];
+    for (let i = 0; i < n; i++) { const a = Math.random() * 6.3, v = 120 + Math.random() * 260; P.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 80, g: 500, a: a, va: 4, s: 5 + Math.random() * 7, c: pick(['#ffcf5a', '#ff7d6b', '#7ee0b0', '#8ec9ff', '#fff']), t: 0, life: 0.8 }); } go();
+  }
+  function drop(n, p, of) {
+    let L = []; try { L = (o.likes() || []).filter(e => typeof e === 'string' && e); } catch (e) {} if (!L.length) L = o.extra && o.extra.length ? o.extra : PARTY;
+    const w = innerWidth / of, x0 = w * p, still = calm(); n = Math.min(still ? 5 : n, 80 - P.length);
+    for (let i = 0; i < n; i++) P.push(still ? { e: L[i % L.length], x: x0 + w * (i + 1) / (n + 1), y: innerHeight * 0.3, vx: 0, vy: 0, g: 0, a: 0, va: 0, s: 50, t: 0, life: 1.6 }
+      : { e: pick(L), x: x0 + Math.random() * w, y: -50, vx: (Math.random() - 0.5) * 60, vy: 90 + Math.random() * 160, g: 260, a: Math.random() * 6, va: (Math.random() - 0.5) * 4, s: 36 + Math.random() * 24, t: -Math.random() * (n > 20 ? 1.3 : 0.5), life: 6 });
+    go();
+  }
+
+  // ---- fast games: the small string and the bar that runs down ----
+  const lose = (s, lv) => { s.combo = lv === 0 ? s.combo : lv === 2 ? 0 : s.combo > 5 ? 5 : s.combo > 3 ? 3 : 0; };
+  let mini = null;
+  function strip(k, words, ms) {
+    const w = Math.min(230, innerWidth * 0.5); if (!mini) mini = { t: 0, el: el('position:fixed;left:50%;z-index:99990;pointer-events:none;text-align:center;opacity:0;transition:opacity .25s;transform:translateX(-50%);top:calc(2px + env(safe-area-inset-top,0px))') };
+    mini.el.style.width = w + 'px';
+    mini.el.innerHTML = '<svg viewBox="0 0 400 46" style="display:block;width:100%;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))">' + bulbs.map((q, i) => '<g transform="translate(' + q[0] + ' ' + q[1] + ')"><path d="M-7 1Q-17 15 0 28Q17 15 7 1Z" stroke="#173b2c" stroke-width="2" fill="' + (i < k ? COL[i % 5] : '#5d6f67') + '"/></g>').join('') + '</svg>' +
+      '<div style="height:6px;border-radius:3px;background:rgba(14,53,39,.55);overflow:hidden;margin-top:1px;visibility:' + (ms ? 'visible' : 'hidden') + '"><i style="display:block;height:100%;background:#ffcf5a;transform-origin:0 0"></i></div>' +
+      (words ? '<span style="display:inline-block;white-space:nowrap;margin:2px -60px 0;background:#0e3527;color:#ffcf5a;border-radius:16px;padding:3px 13px 4px;font:700 18px/1.15 Fredoka,\'Trebuchet MS\',system-ui,sans-serif">' + words + '</span>' : '');
+    mini.el.style.opacity = 1; const bar = mini.el.querySelector('i'); if (ms && bar.animate) bar.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: ms, fill: 'forwards' });
+    clearTimeout(mini.t); mini.t = setTimeout(() => { mini.el.style.opacity = 0; }, ms || 2000);
+  }
+
+  return {
+    state: of,
+    quick(at, a) {
+      a = a || {}; const s = of(0), lv = o.level(), now = performance.now(), ms = a.ms === undefined ? [5000, 3500, 2500][lv] : a.ms; if (s.till && now > s.till) s.combo = 0;
+      s.till = ms ? now + ms : 0; s.combo++; s.best = Math.max(s.best, s.combo); const step = STEPS[s.combo], big = step || (s.combo > 10 && s.combo % 5 === 0);
+      const bells = a.id || step ? note(g => (a.id ? pay(g, a.id, 1) : 0) + (step ? pay(g, '#' + s.combo, step) : 0)) : 0; if (bells) o.earn(bells);
+      ring(s.combo); sparks(at, big ? 34 : 8); if (big) { fanfare(s.combo); if (a.rain !== false) drop(12, 0, 1); }
+      strip(s.combo, step ? LINES[s.combo] + (bells ? '  +' + bells + ' 🔔' : '') : big ? s.combo + ' in a row!' : '', ms); return { bells: bells, combo: s.combo };
+    },
+    slip() { lose(of(0), o.level()); if (mini) mini.el.style.opacity = 0; },
+    ask(id, a) { const s = of(a && a.p || 0); s.q = { id: String(id), wrong: 0, t: performance.now(), back: note(g => !!g.miss[id]) }; s.rest = 0; },
+    right(at, a) {
+      a = a || {}; const p = a.p || 0, n = a.of || 1, s = of(p), q = s.q || { id: 'x', wrong: 0 }, lv = o.level(), first = !q.wrong; let bells = 0, words; s.q = null; s.rest = 0;
+      if (!first) { tone(659, 0.05, 0.3, 0.09); sparks(at, 6); show(p, n, s.combo, pick(LINES.later), 0, 1500); return { first: false, bells: 0, combo: s.combo }; }
+      s.combo++; s.best = Math.max(s.best, s.combo); const step = STEPS[s.combo], big = step || (s.combo > 10 && s.combo % 5 === 0);
+      bells = note(g => pay(g, q.id, q.back ? 1 : 2) + (step ? pay(g, '#' + s.combo, step) : 0)); if (bells) o.earn(bells);
+      words = step ? LINES[s.combo] : q.back ? LINES.back[0] : pick(LINES.first);
+      ring(s.combo); sparks(at, 14 + Math.min(s.combo, 10) * 2); if (big) fanfare(s.combo);
+      drop(Math.ceil((big ? (s.combo >= 10 ? 56 : s.combo >= 5 ? 38 : 24) : [14, 9, 6][lv]) * (a.few || n > 1 ? 0.5 : 1)), p, n); show(p, n, s.combo, words, bells, big ? 2800 : 2000);
+      return { first: true, bells: bells, combo: s.combo, words: words };
+    },
+    wrong(at, a) {
+      a = a || {}; const p = a.p || 0, s = of(p), q = s.q || (s.q = { id: 'x', wrong: 0, t: 0 }), lv = o.level(), now = performance.now(), rest = now - q.t < 1000 ? 2600 : 1300;
+      if (!q.wrong++) { lose(s, lv); note(g => { g.miss[q.id] = 1; }); }
+      q.t = now + rest; s.rest = now + rest; const b = a.box; if (b) { b.style.pointerEvents = 'none'; b.style.opacity = 0.55; clearTimeout(b.ftT); b.ftT = setTimeout(() => { b.style.pointerEvents = ''; b.style.opacity = ''; }, rest); }
+      return rest;
+    },
+    resting(p) { return performance.now() < of(p || 0).rest; }
+  };
+};
+
+// The rewards inside a mini game: the player's level, favorites, bells and sound switch come from the page around it. build.py adds this after kit.js and cheer.js.
+(() => {
+  let FG = null; try { FG = parent !== window && parent.FG || null; } catch (e) {}
+  window.FT = makeCheer({
+    game: "adventure", extra: ["🖍", "🌈", "🌸", "⭐"],
+    level: () => { let a = 0; try { a = +FG.F.age; } catch (e) {} return !a ? 1 : a <= 4 ? 0 : a >= 8 ? 2 : 1; },
+    likes: () => FG && FG.F && FG.F.likes, quiet: () => !!FG && !FG.sound, earn: n => { if (FG && FG.earn) FG.earn(n); },
+    load: () => JSON.parse(localStorage.getItem('firstTry')), save: b => localStorage.setItem('firstTry', JSON.stringify(b)) // kit.js files it under the player's name
   });
 })();
 </script>
@@ -571,6 +705,8 @@ function say(who, text, choices, opts = {}){
   });
   speak(opts.speak || $('txt').textContent, pitch, rate);
 }
+// window.FT = the first-try rewards that Friend gift games adds (friend-gift/more/cheer.js); on its own this game plays without them
+const ftAsk = id => { if (window.FT) FT.ask(id); }, ftWrong = () => { if (window.FT) FT.wrong(null); }, ftRight = () => { if (window.FT) FT.right([innerWidth / 2, innerHeight * .4]); };
 function closeDlg(){ dlgOpen = false; dlg.style.display = 'none'; save(); hud(); }
 function seq(lines, done){
   let i = 0;
@@ -676,13 +812,13 @@ const TALK = {
     const n = NPC.icy;
     if (S.done.icy){ say('icy', 'Beep! The bridge is open, friend. 🔥❄️', [{t:'🔥 Show your fire!', f:() => { play(n, 'act', .8); fx.push({k:'fire', x:n.x + 30, y:n.y - 50, t:0, life:1}); tone(200, .3, 'sawtooth', .05); }}, {t:'❄️ Show your ice blade!', f:() => { play(n, 'slash', .8); tone(1200, .2, 'sine', .05); }}, {t:'👋 Bye!', alt:true}]); return; }
     const ask = () => {
-      if (!n.q){ const a = 1 + Math.floor(Math.random() * 5), b = 1 + Math.floor(Math.random() * 4); n.q = [a, b]; }
+      if (!n.q){ const a = 1 + Math.floor(Math.random() * 5), b = 1 + Math.floor(Math.random() * 4); n.q = [a, b]; ftAsk(a + '+' + b); }
       const [a, b] = n.q, ans = a + b;
       const opts = [...new Set([ans, ans + 1, Math.max(1, ans - 1), ans + 2])].slice(0, 3).sort(() => Math.random() - .5);
       say('icy', `<span style="font-size:30px">${'🍎'.repeat(a)} + ${'🍎'.repeat(b)}</span><br>${a} + ${b} = ?`, opts.map(o => ({t:`<span style="font-size:28px">${o}</span>`, f:() => {
-        if (o === ans){ n.q = null; play(n, 'act', 1); fx.push({k:'fire', x:n.x + 30, y:n.y - 50, t:0, life:1.2}); tone(200, .4, 'sawtooth', .05);
+        if (o === ans){ ftRight(); n.q = null; play(n, 'act', 1); fx.push({k:'fire', x:n.x + 30, y:n.y - 50, t:0, life:1.2}); tone(200, .4, 'sawtooth', .05);
           seq([['icy', `Correct! ${a} + ${b} = ${ans}! 🔥 FIRE BLAST!`], [null, 'The ice wall melts! The bridge is open! 🌉']], () => { S.bridge = true; S.done.icy = true; melt(); say('icy', 'You are smart! Take my green crayon. 🖍️', [{t:'Thank you! ▶', f:() => giveCrayon('green')}]); });
-        } else { sfx.wrong(); say('icy', 'Hmm, not quite! Count the apples again. 🍎', [{t:'Try again ▶', f:ask}]); }
+        } else { ftWrong(); sfx.wrong(); say('icy', 'Hmm, not quite! Count the apples again. 🍎', [{t:'Try again ▶', f:ask}]); }
       }})), {speak:`${a} plus ${b} equals what?`});
     };
     if (!S.met.icy){ S.met.icy = true; seq([['icy', 'Beep boop! I am Icy Hot. I guard the ice bridge. ❄️'], ['icy', 'Answer my number question, and I\'ll melt the ice with my fire!']], () => say('icy', 'Ready?', [{t:'🔢 Ask me!', f:ask}, {t:'🙈 Not yet', alt:true}])); return; }
@@ -693,10 +829,11 @@ const TALK = {
     const win = (why) => { S.done.bolt = true; play(n, 'act', 1); sfx.zap(); flash = .5;
       say('bolt', `${why} You're my first friend! Here, take my yellow crayon! ⚡🖍️`, [{t:'Thank you! ▶', f:() => giveCrayon('yellow')}]); };
     if (S.done.bolt){ say('bolt', 'Zzzap! Hi friend! ⚡', [{t:'⚡ Make a light show!', f:() => { play(n, 'act', 1.2); sfx.zap(); flash = .6; }}, {t:'👋 Bye!', alt:true}]); return; }
-    const quiz = () => say('bolt', 'Friends know things about each other. What color is my crown? 👑', [
-      {t:'Yellow', sw:'#f2c200', f:() => win('YES! Yellow, like my lightning!')},
-      {t:'Red', sw:'#e53935', f:() => { sfx.wrong(); say('bolt', 'Nope! Look at my crown again! 👑', [{t:'Try again ▶', f:quiz}]); }},
-      {t:'Blue', sw:'#1e88e5', f:() => { sfx.wrong(); say('bolt', 'Nope! Look at my crown again! 👑', [{t:'Try again ▶', f:quiz}]); }}]);
+    const quiz = again => { if (!again) ftAsk('crown'); say('bolt', 'Friends know things about each other. What color is my crown? 👑', [
+      {t:'Yellow', sw:'#f2c200', f:() => { ftRight(); win('YES! Yellow, like my lightning!'); }},
+      {t:'Red', sw:'#e53935', f:nope},
+      {t:'Blue', sw:'#1e88e5', f:nope}]); };
+    const nope = () => { ftWrong(); sfx.wrong(); say('bolt', 'Nope! Look at my crown again! 👑', [{t:'Try again ▶', f:() => quiz(true)}]); };
     const pick = () => say('bolt', 'Everyone runs away from me. My zaps are too scary. ⚡😢', [
       {t:'🤝 Want to be friends?', f:quiz},
       cookieChoice('Share a cookie', () => { fx.push({k:'heart', x:n.x, y:n.y - 70, t:0, life:1.2}); win('*crunch crunch* YUMMY! Nobody ever shared with me before!'); }),
@@ -712,12 +849,13 @@ const TALK = {
       say('dino', 'ROAR! That means "hi friend!" 🦖', [{t:'🦶 Big stomp!', f:() => { play(n, 'swipe', 1); shake = .6; tone(60, .4, 'sawtooth', .08); }}, {t:'🦖 Big roar!', f:roar}, {t:'👋 Bye!', alt:true}]);
       return;
     }
-    const count = () => {
+    const count = again => {
+      if (!again) ftAsk('eggs');
       const k = 3 + Math.floor(Math.random() * 5);
       const opts = [...new Set([k, k - 1, k + 1])].sort(() => Math.random() - .5);
       say('dino', `Count my dino eggs! <br><span style="font-size:32px">${'🥚'.repeat(k)}</span>`, opts.map(o => ({t:`<span style="font-size:28px">${o}</span>`, f:() => {
-        if (o === k){ S.done.dino = true; roar(); say('dino', `${k} eggs! You counted right! 🦖 Here's my blue crayon!`, [{t:'Thank you! ▶', f:() => giveCrayon('blue')}]); }
-        else { sfx.wrong(); say('dino', 'Hmm! Point at each egg and count again! 🥚', [{t:'Try again ▶', f:count}]); }
+        if (o === k){ ftRight(); S.done.dino = true; roar(); say('dino', `${k} eggs! You counted right! 🦖 Here's my blue crayon!`, [{t:'Thank you! ▶', f:() => giveCrayon('blue')}]); }
+        else { ftWrong(); sfx.wrong(); say('dino', 'Hmm! Point at each egg and count again! 🥚', [{t:'Try again ▶', f:() => count(true)}]); }
       }})), {speak:'Count my dino eggs! How many?'});
     };
     say(null, 'Dinosaurboss is fast asleep in front of his cave. Zzz... 💤 What should you do?', [
@@ -783,14 +921,14 @@ function confetti(n){ const cx = al.x, cy = al.y - 200; for (let i = 0; i < n; i
 const PCOL = [{n:'Red', c:'#e53935'}, {n:'Blue', c:'#1e88e5'}, {n:'Yellow', c:'#f2c200'}, {n:'Green', c:'#43a047'}];
 function pattern(len, done){
   const seqC = []; for (let i = 0; i < len; i++) seqC.push(Math.floor(Math.random() * 4));
-  let pos = 0, showing = true;
+  let pos = 0, showing = true; ftAsk('pattern' + len);
   const run = () => {
     pos = 0; showing = true;
     say('fox', `Watch my pattern of ${len} colors! 👀`, PCOL.map((p, i) => ({t:p.n, sw:p.c, keep:true, f:b => {
       if (showing) return;
       flashBtn(b); tone(400 + i * 120, .2, 'triangle', .07);
-      if (i === seqC[pos]){ pos++; if (pos >= len){ showing = true; setTimeout(() => { sfx.find(); closeDlg(); say('fox', len === 3 ? 'Correct! Now a harder one with 4 colors! 🎨' : 'PERFECT!', [{t:'▶', f:done}]); }, 400); } }
-      else { showing = true; sfx.wrong(); setTimeout(() => { closeDlg(); say('fox', 'Oops! Let\'s watch it again. 👀', [{t:'Watch again ▶', f:run}]); }, 400); }
+      if (i === seqC[pos]){ pos++; if (pos >= len){ showing = true; ftRight(); setTimeout(() => { sfx.find(); closeDlg(); say('fox', len === 3 ? 'Correct! Now a harder one with 4 colors! 🎨' : 'PERFECT!', [{t:'▶', f:done}]); }, 400); } }
+      else { showing = true; ftWrong(); sfx.wrong(); setTimeout(() => { closeDlg(); say('fox', 'Oops! Let\'s watch it again. 👀', [{t:'Watch again ▶', f:run}]); }, 400); }
     }})), {speak:`Watch my pattern of ${len} colors!`});
     const btns = [...$('cho').children]; btns.forEach(b => b.disabled = true);
     let k = 0;
