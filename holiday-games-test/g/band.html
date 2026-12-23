@@ -289,7 +289,7 @@ function build() {
     for (let x = 0; x < STEPS; x++) {
       const b = document.createElement('button'); b.className = 'st' + (Math.floor(x / 4) % 2 ? ' beat' : '');
       b.setAttribute('aria-label', r.name + ' step ' + (x + 1));
-      b.onclick = () => { ac(); const i = page * STEPS + x; grid[y][i] ^= 1; edited = true; if (playing && parts() > 1 && !loopPart) { loopPart = true; drawParts(); } paint(y, x); if (grid[y][i]) { r.play(); sing(y); } autosave(); };
+      b.onclick = () => { ac(); const i = page * STEPS + x; grid[y][i] ^= 1; edited = true; diced = false; if (playing && parts() > 1 && !loopPart) { loopPart = true; drawParts(); } paint(y, x); if (grid[y][i]) { r.play(); sing(y); } autosave(); };
       gridEl.appendChild(b); cellsEl[y][x] = b;
     }
   });
@@ -347,8 +347,10 @@ speedBtn.onclick = () => { slow = !slow; speedBtn.textContent = slow ? '🐢' : 
 const popBtn = document.getElementById('popBtn'), showPop = () => popBtn.classList.toggle('on', !!pop);
 popBtn.onclick = () => { pop = pop ? null : { chords: ['Am', 'F', 'C', 'G'], groove: 'bright', sp: .13 }; edited = true; showPop(); autosave(); say(pop ? 'Pop band on!' : 'Pop band off'); };
 // put a song on the grid; a song the child made or changed goes to My songs first, so it is never lost
+let diced = false;
+function keepMine() { if (edited && grid.some(row => row.some(Boolean))) SAVE.songs = [{ g: grid.map(row => row.slice()), q: pop }, ...SAVE.songs.filter(s => s && goodGrid(s.g))].slice(0, 3); }
 function load(g, q, isMine) {
-  if (edited && grid.some(row => row.some(Boolean))) { SAVE.songs = [{ g: grid, q: pop }, ...SAVE.songs.filter(s => s && goodGrid(s.g))].slice(0, 3); }
+  keepMine(); diced = false;
   grid = g.map(row => row.slice()); pop = q ? Object.assign({}, q) : null; page = 0; loopPart = false; step = 0; edited = !!isMine; paintAll(); drawParts(); showPop(); autosave();
 }
 document.getElementById('clear').onclick = () => { stop(); load(blank(), null); };
@@ -385,10 +387,12 @@ const POP = [
     A - - A - G A - - - E - G - E -
     G - - G - E D - - - E - G - A -`, 'd-----d-c-d-----'.repeat(3) + 'd-----d-c-d-c-cc'), { chords: ['Am', 'G', 'F', 'G'], groove: 'night', sp: .14 }],
 ];
-document.getElementById('dice').onclick = () => {   // a surprise tune: walk up and down the scale, with a beat
-  load(blank(), pop && { chords: ['F'], groove: pop.groove, sp: pop.sp }); let y = 2 + Math.floor(Math.random() * 3);
-  for (let x = 0; x < STEPS; x++) { if (Math.random() < .78) grid[y][x] = 1; y = Math.max(0, Math.min(4, y + [-1, -1, 0, 1, 1, 2, -2][Math.floor(Math.random() * 7)])); if (x % 4 === 0) grid[6][x] = 1; if (x % 8 === 4) grid[5][x] = 1; }
-  edited = true; paintAll(); autosave(); if (!playing) start();
+document.getElementById('dice').onclick = () => {   // a surprise tune for the part on screen only: the other parts, and the pop band, stay as they are
+  if (!diced) keepMine(); diced = true;   // the song from before the first roll is kept in My songs
+  const at = page * STEPS; let y = 2 + Math.floor(Math.random() * 3);
+  grid.forEach(row => row.fill(0, at, at + STEPS));
+  for (let x = 0; x < STEPS; x++) { if (Math.random() < .78) grid[y][at + x] = 1; y = Math.max(0, Math.min(4, y + [-1, -1, 0, 1, 1, 2, -2][Math.floor(Math.random() * 7)])); if (x % 4 === 0) grid[6][at + x] = 1; if (x % 8 === 4) grid[5][at + x] = 1; }
+  edited = true; loopPart = parts() > 1; paintAll(); drawParts(); autosave(); if (!playing) start();
 };
 // ---------- the song picker, for both games ----------
 const pickEl = document.getElementById('pick'), pickBox = document.getElementById('pickBox'); let pickFor = 'make';
