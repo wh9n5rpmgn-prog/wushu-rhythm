@@ -199,12 +199,18 @@ function startBuild(first) {
   phase = 'build'; scene = 'play'; ready = [false, false]; sel = [first ? 'wood' : null, first ? 'wood' : null];
   enemies = []; shots = []; fx = []; pops = []; coins = [];
   queue = planWave(wave);
+  const more = resetAsk();
   snap = { cols: JSON.stringify(cols), bricks: bricks.slice(), crystal, power };
   showBanner('Wave ' + wave + ': Build!');
   if (first) say((SAVE.two ? 'Hello, team! ' : '') + 'Build your fort to keep the crystal safe. Tap a block, then tap where it goes.');
-  else say('Wave ' + wave + '. You each have ' + (bricks[0] === bricks[1] ? bricks[0] + ' bricks.' : bricks[0] + ' and ' + bricks[1] + ' bricks.'));
+  else say('Wave ' + wave + '. You each have ' + (bricks[0] === bricks[1] ? bricks[0] + ' bricks.' : bricks[0] + ' and ' + bricks[1] + ' bricks.') + more);
 }
 function startDefend() {
+  for (let p = 0; p < 2; p++) {
+    if (ask[p]) { pop(askX(p) + 138, GY - 178, ask[p].done, '#fff'); ask[p] = null; }
+    if (goal[p] && spent[p] === goal[p]) { bricks[p] += GOAL_PAY; pop(askX(p) + 138, GY - 206, 'Goal! You spent exactly ' + goal[p] + '. +' + GOAL_PAY + ' 🧱', '#7dff9b'); pops[pops.length - 1].t = 3; }
+    goal[p] = 0;
+  }
   phase = 'defend'; sel = [null, null]; spawnT = 1.2; waveHurt = 0;
   const boss = queue.find(q => BOSS[q.type]);
   showBanner(boss ? 'BOSS: ' + ENEMY[boss.type].name + '!' : 'Here they come!');
@@ -299,7 +305,7 @@ function tryBuild(p, c) {
     const hurt = st.filter(b => b.hp < KINDS[b.k].hp);
     if (!hurt.length) { pop(colLeft(c) + 20, GY - st.length * CW - 20, st.length ? 'Already strong!' : 'Nothing here', '#fff'); SFX.no(); return true; }
     if (bricks[p] < 1) { needMore(p, c); return true; }
-    const had = bricks[p]; bricks[p] -= 1; hurt.forEach(b => b.hp = KINDS[b.k].hp);
+    const had = bricks[p]; bricks[p] -= 1; if (phase === 'build') spent[p]++; hurt.forEach(b => b.hp = KINDS[b.k].hp);
     pop(colLeft(c) + 20, GY - st.length * CW - 20, '🔧 ' + had + ' − 1 = ' + bricks[p], '#bff7c4'); SFX.ding();
     if (phase === 'defend') sel[p] = null;
     return true;
@@ -309,7 +315,8 @@ function tryBuild(p, c) {
   if (bricks[p] < cost) { needMore(p, c); return true; }
   const had = bricks[p]; bricks[p] -= cost;
   st.push({ k, p, hp: KINDS[k].hp, fall: 60, flash: 0, cd: 0.5 });
-  pop(colLeft(c) + 20, GY - st.length * CW - 18, had + ' − ' + cost + ' = ' + bricks[p], '#fff3b0');
+  const q = phase === 'build' && maybeAsk(p, had, cost);
+  pop(colLeft(c) + 20, GY - st.length * CW - 18, had + ' − ' + cost + ' = ' + (q ? '?' : bricks[p]), '#fff3b0');
   SFX.place();
   if (phase === 'defend') sel[p] = null;
   return true;
@@ -320,6 +327,58 @@ function needMore(p, c) {
   if (phase === 'build') say('You need ' + KINDS[sel[p]].cost + ' bricks for that. You have ' + bricks[p] + '.');
 }
 function pop(x, y, text, col) { pops.push({ x, y, text, col, t: 1.4 }); }
+
+// ---------- number questions while building ----------
+// The player works out the bricks left (the counter shows ? until then) or adds up who is coming. At most two per player per wave.
+// Level: 0 = age 4 and under, 1 = 5 to 7 or not known, 2 = 8 and up. Four right first tries in a row move a player up, two misses move them down.
+// A right first answer pays FIRST_TRY bricks. After two misses the answer is shown and building goes on.
+const LEVEL = (() => { try { const a = +(parent !== window && parent.FG && parent.FG.F && parent.FG.F.age) || 0; return !a ? 1 : a <= 4 ? 0 : a <= 7 ? 1 : 2; } catch (e) { return 1; } })(), FIRST_TRY = 1, GOAL_PAY = 2;
+const lvl = [LEVEL, LEVEL], streak = [0, 0];
+let ask = [null, null], asked = [0, 0], placed = [0, 0], lastAsk = [0, 0], spent = [0, 0], goal = [0, 0];
+function choicesNear(n) { const s = [n]; while (s.length < 3) { const v = n + [-3, -2, -1, 1, 2, 3][Math.floor(Math.random() * 6)]; if (v >= 0 && !s.includes(v)) s.push(v); } return s.sort((a, b) => a - b); }
+function resetAsk() {   // start of a build round; returns extra words for the voice
+  ask = [null, null]; asked = [0, 0]; placed = [0, 0]; lastAsk = [0, 0]; spent = [0, 0]; goal = [0, 0];
+  if (wave < 2) return '';
+  for (let p = 0; p < 2; p++) if (lvl[p] === 2 && SAVE.two || p === 0 && lvl[0] === 2) goal[p] = Math.min(bricks[p], 5 + Math.floor(Math.random() * 6));
+  const p = SAVE.two ? wave % 2 : 0; if (lvl[p] < 1) return '';
+  const all = lvl[p] === 2, n = queue.filter(q => all || q.side === p).length;
+  ask[p] = { k: 'count', ans: n, opts: choicesNear(n), miss: 0, t: 0, eq: all ? 'Bad guys on both sides?' : 'Bad guys on your side?', done: n + ' bad guys!', say: n + ' bad guys in all.' }; asked[p]++;
+  return (SAVE.two ? ' ' + NAMES[p] + ',' : '') + (all ? ' how many bad guys are coming in all, on both sides?' : ' how many bad guys are coming on your side?');
+}
+function maybeAsk(p, had, cost) {
+  placed[p]++; spent[p] += cost;
+  if (ask[p] || asked[p] >= (wave === 1 ? 1 : 2) || placed[p] < 2 || placed[p] - lastAsk[p] < 3 && lastAsk[p] || !(cost > 1 || placed[p] > 3) || lvl[p] === 0 && had > 20) return false;
+  const left = had - cost; asked[p]++; lastAsk[p] = placed[p];
+  ask[p] = { k: 'left', had, cost, ans: left, opts: choicesNear(left), miss: 0, t: 0, cross: lvl[p] === 0, eq: lvl[p] === 0 ? 'How many are left?' : had + ' − ' + cost + ' = ?', done: had + ' − ' + cost + ' = ' + left, say: had + ' take away ' + cost + ' is ' + left + '.' };
+  say((SAVE.two ? NAMES[p] + ', you' : 'You') + ' had ' + had + ' bricks and used ' + cost + '. How many bricks will be left?');
+  return true;
+}
+function askX(p) { return p ? W - 288 : 12; }
+function answer(p, n) {
+  const q = ask[p]; if (!q || q.t > 0 || q.opts[n] === q.no) return;
+  const mx = askX(p) + 138;
+  if (q.opts[n] === q.ans) {
+    const first = !q.miss; ask[p] = null; SFX.ding(); pop(mx, GY - 178, q.done, '#7dff9b');
+    if (first) { bricks[p] += FIRST_TRY; pop(mx, GY - 150, 'First try! +' + FIRST_TRY + ' 🧱', '#fff3b0'); if (++streak[p] >= 4) { streak[p] = 0; lvl[p] = Math.min(2, lvl[p] + 1); } }
+    pops.slice(-2).forEach(o => o.t = 2.2); say('Yes! ' + q.say + (first ? ' First try! You get a bonus brick.' : '')); return;
+  }
+  q.miss++; streak[p] = 0; SFX.no();
+  if (q.miss === 1) { q.no = q.opts[n]; q.cross = true; say(q.k === 'left' ? (q.had <= 20 ? 'Not quite. Count the bricks that are not crossed out.' : 'Not quite. Start at ' + q.had + ' and count back ' + q.cost + '.') : 'Not quite. Add up the numbers next to the bad guys.'); }
+  else { q.t = 2.6; lvl[p] = Math.max(0, lvl[p] - 1); say(q.say); }
+}
+function drawAsk(p) {
+  const q = ask[p], x = askX(p);
+  if (!q) return;
+  if (q.k === 'left' && q.had <= 20) {   // the bricks as a picture: used ones are crossed out after a miss (and from the start for little ones)
+    const rows = Math.ceil(q.had / 10), bx = p ? W - 386 : 126, by = 84; rr(bx, by, 260, rows * 26 + 14, 12, 'rgba(20,16,40,0.75)');
+    for (let i = 0; i < q.had; i++) { const X = bx + 11 + (i % 10) * 24, Y = by + 10 + Math.floor(i / 10) * 26, gone = q.cross && i >= q.had - q.cost;
+      cx.globalAlpha = gone ? 0.35 : 1; cx.fillStyle = '#c0703a'; cx.fillRect(X, Y, 21, 16); cx.fillStyle = '#e8955a'; cx.fillRect(X, Y, 21, 5); cx.globalAlpha = 1;
+      if (gone) { cx.strokeStyle = '#ff5a5a'; cx.lineWidth = 3; cx.beginPath(); cx.moveTo(X, Y); cx.lineTo(X + 21, Y + 16); cx.moveTo(X + 21, Y); cx.lineTo(X, Y + 16); cx.stroke(); } }
+  }
+  txt(q.eq, x + 138, GY + 24, q.eq.length > 12 ? 19 : 25, '#fff6a0');
+  q.opts.forEach((o, i) => { const bx = x + i * 94, by = GY + 42, right = q.t > 0 && o === q.ans, off = o === q.no || q.t > 0 && !right;
+    rr(bx, by, 86, 60, 14, right ? '#7dff9b' : off ? 'rgba(255,255,255,0.3)' : '#ffe27a', '#1b1430'); txt(String(o), bx + 43, by + 32, 32, '#1b1430', 'center', '#fff'); btn('ans' + p + i, bx, by, 86, 60); });
+}
 
 // ---------- shooting ----------
 function shoot(p, tx, ty) {
@@ -356,7 +415,8 @@ function teamPower() {
 
 // ---------- update ----------
 function update(dt) {
-  T += dt; bannerT -= dt; shake = Math.max(0, shake - dt);
+  T += dt; for (let p = 0; p < 2; p++) if (ask[p] && ask[p].t > 0 && (ask[p].t -= dt) <= 0) ask[p] = null;
+  bannerT -= dt; shake = Math.max(0, shake - dt);
   if (scene !== 'play') { updFx(dt); return; }
   players.forEach(pl => { pl.cd -= dt; pl.act -= dt; pl.cheer -= dt; });
   cols.forEach((st, c) => st.forEach((b, i) => {
@@ -486,6 +546,7 @@ cv.addEventListener('pointerdown', e => {
   if (scene === 'cleared') { if (id === 'next') nextWave(); else if (id === 'home') scene = 'title'; return; }
   if (scene !== 'play') return;
   if (id === 'home') { scene = 'title'; try { speechSynthesis.cancel(); } catch (er) {} return; }
+  if (id && id.startsWith('ans')) { answer(+id[3], +id[4]); return; }
   if (id && id.startsWith('tool')) {
     const pl = +id[4], k = id.slice(6);
     sel[pl] = sel[pl] === k ? null : k; SFX.place();
@@ -500,6 +561,7 @@ cv.addEventListener('pointerdown', e => {
   if (id === 'teamL' || id === 'teamR') { checkTeam(); return; }
   if (p.y > GY + 2) return;
   const side = p.x < W / 2 ? 0 : 1, c = Math.floor(p.x / CW);
+  if (ask[side] && phase === 'build') { pop(askX(side) + 138, GY - 14, 'Pick a number below 👇', '#fff'); return; }   // answer first, then keep building
   if (sel[side] && tryBuild(side, c)) return;
   if (sel[side] && phase === 'build') { // tapped somewhere you can't build
     if (!BUILD[side].includes(c)) { pop(p.x, p.y, 'Build on the dirt spots', '#fff'); SFX.no(); }
@@ -678,13 +740,15 @@ function drawUI() {
   for (let p = 0; p < 2; p++) {
     const x = p ? W - 14 : 14, al = p ? 'right' : 'left';
     rr(p ? W - 200 : 6, 6, 194, 42, 12, 'rgba(20,16,40,0.55)');
-    txt((SAVE.two ? NAMES[p] + ' ' : '') + '🧱 ' + bricks[p], x, 28, 24, p ? '#ffc6ea' : '#bfe0ff', al);
+    txt((SAVE.two ? NAMES[p] + ' ' : '') + '🧱 ' + (ask[p] && ask[p].k === 'left' && phase === 'build' ? '?' : bricks[p]), x, 28, 24, p ? '#ffc6ea' : '#bfe0ff', al);
   }
   txt('Wave ' + wave + (wave <= 10 ? ' of 10' : ''), W / 2, 24, 24, '#fff');
   drawCrystalHearts(56);
   btn('home', W / 2 + 92, 8, 34, 34); rr(W / 2 + 92, 8, 34, 34, 8, 'rgba(20,16,40,0.55)'); txt('⌂', W / 2 + 109, 26, 22, '#fff');
   // tool palettes
   for (let p = 0; p < 2; p++) {
+    if (phase === 'build' && ask[p]) { drawAsk(p); continue; }
+    if (phase === 'build' && goal[p]) { rr(p ? W - 386 : 126, 82, 260, 34, 10, 'rgba(20,16,40,0.6)'); txt('🎯 Spend exactly ' + goal[p] + ' 🧱 for +' + GOAL_PAY, p ? W - 256 : 256, 100, 18, '#fff'); }
     TOOLS.forEach((k, i) => {
       const x = p ? W - 12 - 70 * (4 - i) : 12 + i * 70, y = GY + 16;
       const on = sel[p] === k, afford = bricks[p] >= KINDS[k].cost;
@@ -725,7 +789,7 @@ function drawUI() {
     btn('teamL', x, y, w / 2, h); btn('teamR', x + w / 2, y, w / 2, h);
   }
   if (bannerT > 0 && scene === 'play') { cx.globalAlpha = Math.min(1, bannerT * 2); txt(banner, W / 2, 150, 40, '#fff6a0'); cx.globalAlpha = 1; }
-  if (phase === 'build' && wave === 1 && SAVE.best < 1) txt('Tap a block below, then tap the glowing dirt to build!', W / 2, 86, 18, '#fff');
+  if (phase === 'build' && wave === 1 && SAVE.best < 1 && !ask[0] && !ask[1]) txt('Tap a block below, then tap the glowing dirt to build!', W / 2, 86, 18, '#fff');
 }
 function drawTitle() {
   buttons = [];

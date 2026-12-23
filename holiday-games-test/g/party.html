@@ -111,6 +111,10 @@ button{font-family:inherit;cursor:pointer;border:0}
 .half h2{margin:0 0 4px;font-size:clamp(20px,3.6vw,32px)}
 .half .me{display:flex;align-items:center;gap:8px;font-weight:900;font-size:clamp(18px,3vw,26px);margin-bottom:8px}
 .half .me img{width:72px;height:72px;image-rendering:pixelated}
+.lvs{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;margin-bottom:10px;font-weight:800;font-size:15px}
+.lv{background:#fff;border-radius:99px;padding:9px 12px;font-size:15px;font-weight:800;color:#2b1d3a;box-shadow:0 3px 0 rgba(0,0,0,.15);opacity:.75}
+.lv.sel{background:#ffcc33;opacity:1;box-shadow:0 3px 0 #b8860b}
+@media (max-width:560px){.lvs{gap:5px;width:100%}.lvs span{width:100%;text-align:center}.lv{flex:1;padding:6px 2px;font-size:12px;border-radius:14px}}
 .chars{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px;width:100%;max-width:440px}
 .ch{background:#fff;border-radius:16px;padding:4px 2px 6px;display:flex;flex-direction:column;align-items:center;font-size:12px;font-weight:800;box-shadow:0 4px 0 rgba(0,0,0,.15)}
 .ch img{width:60px;height:60px;image-rendering:pixelated}
@@ -172,6 +176,9 @@ SAVE.played = SAVE.played || 0; SAVE.best = SAVE.best || {}; SAVE.parties = SAVE
 const save = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch (e) {} };
 const P = [{ ch: SAVE.chars[0], crowns: 0 }, { ch: SAVE.chars[1], crowns: 0 }];
 const nm = p => SPR[P[p].ch].name;
+// question level per side: 0 = age 4 and under, 1 = 5 to 7 (or not known), 2 = 8 and up. Starts from the player's age; the kids can change it on the pick screen.
+const LEVELS = ['🌱 Easy', '🌳 Medium', '🚀 Hard'], AGE_LEVEL = (() => { try { const a = +(parent !== window && parent.FG && parent.FG.F && parent.FG.F.age) || 0; return !a ? 1 : a <= 4 ? 0 : a <= 7 ? 1 : 2; } catch (e) { return 1; } })();
+const LV = [0, 1].map(p => SAVE.lv && [0, 1, 2].includes(SAVE.lv[p]) ? SAVE.lv[p] : AGE_LEVEL);
 
 // ---------- helpers ----------
 const rnd = (a, b) => a + Math.random() * (b - a), ri = (a, b) => Math.floor(rnd(a, b + 1)), pick = a => a[Math.floor(Math.random() * a.length)];
@@ -363,21 +370,24 @@ G.catch = {
   result() { return coopResult(this, this.team, 'presents'); },
 };
 
-// shared code for the two quiz games: same question both sides, first right answer gets 2, also-right gets 1
+// shared code for the quiz games. Same level on both sides: same question, first right answer gets 2, also-right gets 1.
+// Different levels: each side gets its own question, and every right answer gets 2, so a younger child isn't racing an older one.
 const Quiz = {
-  start(g) { g.sc = [0, 0]; g.round = -1; g.over = false; Quiz.next(g); },
+  start(g) { g.split = LV[0] !== LV[1]; g.sc = [0, 0]; g.round = -1; g.over = false; Quiz.next(g); },
   next(g) {
     g.round++; if (g.round >= g.rounds) { g.over = true; return; }
-    g.q = g.make(g.round); g.ans = [null, null]; g.first = false; g.qt = 0; g.reveal = 0;
-    g.order = [shuffle(g.q.choices), shuffle(g.q.choices)]; say(g.q.voice);
+    const a = g.make(g.round, LV[0]), b = g.split ? g.make(g.round, LV[1]) : a; g.qs = [a, b]; g.ans = [null, null]; g.first = false; g.qt = 0; g.reveal = 0;
+    g.order = g.qs.map(q => shuffle(q.choices));
+    if (!g.split || a.voice === b.voice) say(a.voice); else { const l = [a.voice && 'Left side: ' + a.voice, b.voice && 'Right side: ' + b.voice].filter(Boolean); say((g.round % 2 ? l.reverse() : l).join(' ')); }
   },
   update(g, dt) {
     if (g.over) return; g.qt += dt;
     if (g.reveal > 0) { g.reveal -= dt; if (g.reveal <= 0) Quiz.next(g); return; }
-    if ((g.ans[0] && g.ans[1]) || g.qt > g.limit) g.reveal = 1.4;
+    if ((g.ans[0] && g.ans[1]) || g.qt > g.limit + (g.split ? 5 : 0)) g.reveal = 1.4;
   },
-  rects(n, w, h) {
+  rects(n, w, h, stack) {
     const y0 = h * 0.58, y1 = h - U * 0.9, gap = U * 0.25, out = [];
+    if (n === 3 && (stack ? w < h * 0.7 : (y1 - y0) > w * 1.2)) { const rh = (y1 - y0 - gap * (n - 1)) / n; for (let i = 0; i < n; i++) out.push({ x: gap, y: y0 + i * (rh + gap), w: w - gap * 2, h: rh }); return out; }
     if (n === 4) { const cw = (w - gap * 3) / 2, chh = (y1 - y0 - gap) / 2; for (let i = 0; i < 4; i++) out.push({ x: gap + (i % 2) * (cw + gap), y: y0 + Math.floor(i / 2) * (chh + gap), w: cw, h: chh }); }
     else { const cw = (w - gap * (n + 1)) / n; for (let i = 0; i < n; i++) out.push({ x: gap + i * (cw + gap), y: y0, w: cw, h: y1 - y0 }); }
     return out;
@@ -386,20 +396,20 @@ const Quiz = {
     if (g.over) return;
     text(`${g.round + 1} of ${g.rounds}`, w - 10, TOP + U * 0.25, U * 0.3, 'rgba(0,0,0,.45)', 'right');
     g.drawQ(p, w, h);
-    const R = Quiz.rects(g.order[p].length, w, h), a = g.ans[p];
+    const q = g.qs[p], R = Quiz.rects(g.order[p].length, w, h, q.stack), a = g.ans[p];
     g.order[p].forEach((c, i) => {
-      const r = R[i], right = c === g.q.answer;
-      g.drawC(c, r, a && a.i === i);
+      const r = R[i], right = c === q.answer;
+      g.drawC(c, r, a && a.i === i, q);
       if (a && a.i === i) text(a.ok ? '✅' : '❌', r.x + r.w - U * 0.35, r.y + U * 0.35, U * 0.55);
       if (g.reveal > 0 && right) { cx.lineWidth = 6; cx.strokeStyle = '#2f9e57'; rrect(r.x - 3, r.y - 3, r.w + 6, r.h + 6, 18); cx.stroke(); }
     });
-    if (a && a.ok) text(a.pts === 2 ? 'First! +2' : '+1', w / 2, h * 0.53, U * 0.5, '#2f9e57', 'center', '#fff');
+    if (a && a.ok) text(g.split ? 'Yes! +2' : a.pts === 2 ? 'First! +2' : '+1', w / 2, h * 0.53, U * 0.5, '#2f9e57', 'center', '#fff');
     else if (a) text('Oops! Wait for the next one', w / 2, h * 0.53, U * 0.35, '#c8452f', 'center', '#fff');
   },
   down(g, p, x, y, w, h) {
     if (g.over || g.reveal > 0 || g.ans[p]) return;
-    const R = Quiz.rects(g.order[p].length, w, h), i = R.findIndex(r => x > r.x && x < r.x + r.w && y > r.y && y < r.y + r.h); if (i < 0) return;
-    if (g.order[p][i] === g.q.answer) { const pts = g.first ? 1 : 2; g.first = true; g.sc[p] += pts; g.ans[p] = { i, ok: true, pts }; SFX.good(); }
+    const q = g.qs[p], R = Quiz.rects(g.order[p].length, w, h, q.stack), i = R.findIndex(r => x > r.x && x < r.x + r.w && y > r.y && y < r.y + r.h); if (i < 0) return;
+    if (g.order[p][i] === q.answer) { const pts = g.first && !g.split ? 1 : 2; g.first = true; g.sc[p] += pts; g.ans[p] = { i, ok: true, pts }; SFX.good(); }
     else { g.ans[p] = { i, ok: false }; SFX.bad(); }
   },
 };
@@ -407,18 +417,18 @@ const Quiz = {
 // 4. Color Call (versus, reading): the word is said out loud at first, later you have to read it
 const COLORS = { red: '#e63946', blue: '#2f6fd0', green: '#2f9e57', yellow: '#ffd23f', purple: '#8a4fd0', orange: '#f97316', pink: '#ff7aa8', brown: '#8a5a2b' };
 G.color = {
-  name: 'Color Call', emo: '🎨', bg: '#ffe9a8', mode: 'vs', dur: 0, rounds: 8, limit: 6,
+  name: 'Color Call', emo: '🎨', bg: '#ffe9a8', mode: 'vs', dur: 0, rounds: 8, limit: 6, quiz: true,
   how: 'Tap the color as fast as you can! Later on, you have to read the word yourself.', say: 'Color Call! Tap the color I say. Later, you have to read the color word yourself!',
   start() { Quiz.start(this); },
-  make(i) {
-    const all = Object.keys(COLORS), ans = pick(all), choices = [ans, ...shuffle(all.filter(c => c !== ans)).slice(0, 3)];
-    return { answer: ans, choices, read: i >= 4, voice: i >= 4 ? (i === 4 ? 'Now read it yourself!' : '') : 'Tap ' + ans + '!' };
+  make(i, lv) {   // little ones always hear the color; big kids read it from round 2
+    const from = [99, 4, 1][lv], all = Object.keys(COLORS), ans = pick(all), choices = [ans, ...shuffle(all.filter(c => c !== ans)).slice(0, 3)];
+    return { answer: ans, choices, read: i >= from, voice: i >= from ? (i === from ? 'Now read it yourself!' : '') : 'Tap ' + ans + '!' };
   },
   drawQ(p, w, h) {
     const y = TOP + (h * 0.58 - TOP) / 2;
-    if (this.q.read) text('Read it!', w / 2, y - U * 1.1, U * 0.4, 'rgba(0,0,0,.5)');
+    const q = this.qs[p]; if (q.read) text('Read it!', w / 2, y - U * 1.1, U * 0.4, 'rgba(0,0,0,.5)');
     text('Tap', w / 2, y - U * 0.4, U * 0.55, '#2b1d3a');
-    text(this.q.answer.toUpperCase(), w / 2, y + U * 0.55, Math.min(U * 1.3, w / 5.5), '#2b1d3a', 'center', '#fff');
+    text(q.answer.toUpperCase(), w / 2, y + U * 0.55, Math.min(U * 1.3, w / 5.5), '#2b1d3a', 'center', '#fff');
   },
   drawC(c, r, sel) {
     const x = r.x + r.w / 2, y = r.y + r.h / 2, rad = Math.min(r.w, r.h) * 0.4;
@@ -433,17 +443,19 @@ G.color = {
 
 // 5. Quick Count (versus, math): count the characters, then add two groups
 G.count = {
-  name: 'Quick Count', emo: '🔢', bg: '#c8f0d0', mode: 'vs', dur: 0, rounds: 8, limit: 10,
+  name: 'Quick Count', emo: '🔢', bg: '#c8f0d0', mode: 'vs', dur: 0, rounds: 8, limit: 10, quiz: true,
   how: 'Count the characters and tap the right number! Then add two groups together.', say: 'Quick Count! Count the characters and tap the right number.',
   start() { Quiz.start(this); },
-  make(i) {
+  make(i, lv) {
     const ch = pick(KEYS); let a, b = 0, ans;
-    if (i < 4) { a = ri(3, i < 2 ? 7 : 10); ans = a; } else { a = ri(1, 5); b = ri(1, 5); ans = a + b; }
+    if (lv === 0) ans = a = ri(1, i < 5 ? 5 : 7); else if (lv === 2 && i > 1) { a = ri(4, 10); b = ri(3, 10); ans = a + b; }
+    else if (i < 4) { a = ri(3, i < 2 ? 7 : 10); ans = a; } else { a = ri(1, 5); b = ri(1, 5); ans = a + b; }
     const set = new Set([ans]); while (set.size < 3) { const v = ans + pick([-2, -1, 1, 2, 3]); if (v > 0) set.add(v); }
-    return { answer: ans, a, b, ch, choices: [...set], voice: i === 4 ? 'Now add them together! ' + a + ' plus ' + b : i > 4 ? a + ' plus ' + b : 'How many?' };
+    return { answer: ans, a, b, ch, choices: [...set], plain: lv === 2, voice: !b ? 'How many?' : i === (lv === 2 ? 2 : 4) ? 'Now add them together! ' + a + ' plus ' + b : a + ' plus ' + b };
   },
   drawQ(p, w, h) {
-    const q = this.q, top = TOP + U * 0.6, bottom = h * 0.5;
+    const q = this.qs[p]; if (q.b && q.plain) { text(`${q.a} + ${q.b} = ?`, w / 2, (TOP + h * 0.54) / 2, Math.min(U * 1.3, w / 6.5), '#2b1d3a', 'center', '#fff'); return; }
+    const top = TOP + U * 0.6, bottom = h * 0.5;
     const rows = q.b ? [q.a, -1, q.b] : (q.a > 5 ? [5, q.a - 5] : [q.a]);
     const s = Math.min(U * 1.1, (w - 20) / 5.4, (bottom - top) / (rows.length + 0.4));
     let y = top + ((bottom - top) - s * rows.length) / 2 + s / 2;
@@ -614,7 +626,98 @@ G.freeze = {
   result() { return vsResult(this.sc, 'dance moves'); },
 };
 
-const ORDER = ['pop', 'catch', 'race', 'color', 'bonk', 'count', 'copy', 'freeze'];
+// ---------- learning rounds: letters, shapes, more or less ----------
+// Each side answers at its own level (LV): 0 = age 4 and under, 1 = 5 to 7, 2 = 8 and up. make(round, level) builds one question.
+const fresh = (g, list, key) => { g.used = g.used || new Set(); let l = list.filter(x => !g.used.has(key ? key(x) : x)); if (!l.length) { list.forEach(x => g.used.delete(key ? key(x) : x)); l = list; } const v = pick(l); g.used.add(key ? key(v) : v); return v; };
+const near3 = (ans, spread, min = 0) => { const s = new Set([ans]); while (s.size < 3) { const v = ans + pick(spread); if (v >= min) s.add(v); } return [...s]; };
+function card(r, sel) { rrect(r.x, r.y, r.w, r.h, 18); cx.fillStyle = sel ? '#ffe08a' : '#fff'; cx.fill(); cx.lineWidth = 3; cx.strokeStyle = 'rgba(0,0,0,.2)'; cx.stroke(); }
+// the question: a line of words, then one big thing under it
+function askBox(q, w, h) {
+  const size = U * 0.46, lines = wrap(q.ask, w * 0.9, size); let y = TOP + U * 0.75; lines.forEach(l => { text(l, w / 2, y, size); y += U * 0.55; });
+  const cy = (y + h * 0.58) / 2, room = h * 0.58 - y;
+  if (q.big) text(q.big, w / 2, cy, Math.min(U * 1.7, room * 0.7, w / (q.big.length * 0.62 + 0.6)), '#2b1d3a', 'center', '#fff');
+  if (q.pic) q.pic(w / 2, cy, Math.min(U * 1.4, room * 0.42, w * 0.3));
+}
+const wordCard = (o, r, sel) => { card(r, sel); const s = Math.min(r.h * 0.55, r.w * 0.24, U * 0.75); if (r.w > r.h * 1.3) { text(o[1], r.x + r.w * 0.25, r.y + r.h / 2, s * 1.1); text(o[0], r.x + r.w * 0.64, r.y + r.h / 2, Math.min(s * 0.8, r.w * 0.5 / (o[0].length * 0.6))); } else { text(o[1], r.x + r.w / 2, r.y + r.h * 0.38, Math.min(r.w * 0.5, r.h * 0.4)); text(o[0], r.x + r.w / 2, r.y + r.h * 0.78, Math.min(r.h * 0.2, r.w / (o[0].length * 0.65))); } };
+const learn = o => Object.assign({ mode: 'vs', dur: 0, rounds: 8, limit: 12, quiz: true,
+  start() { this.used = new Set(); Quiz.start(this); }, drawQ(p, w, h) { askBox(this.qs[p], w, h); },
+  update(dt) { Quiz.update(this, dt); }, draw(p, w, h) { Quiz.draw(this, p, w, h); }, down(p, x, y, w, h) { Quiz.down(this, p, x, y, w, h); },
+  hud(p) { return '⭐ ' + this.sc[p]; }, done() { return this.over; }, result() { return vsResult(this.sc, 'points'); } }, o);
+
+const STARTS = [['B', '🐻', 'bear'], ['B', '🍌', 'banana'], ['C', '🐱', 'cat'], ['C', '🎂', 'cake'], ['D', '🐶', 'dog'], ['D', '🦆', 'duck'], ['F', '🐟', 'fish'], ['F', '🐸', 'frog'], ['G', '🐐', 'goat'], ['G', '🍇', 'grapes'],
+  ['H', '🎩', 'hat'], ['H', '🐴', 'horse'], ['L', '🦁', 'lion'], ['L', '🍋', 'lemon'], ['M', '🌙', 'moon'], ['M', '🐵', 'monkey'], ['P', '🐷', 'pig'], ['P', '🍕', 'pizza'], ['R', '🌈', 'rainbow'], ['R', '🤖', 'robot'],
+  ['S', '☀️', 'sun'], ['S', '🐍', 'snake'], ['T', '🐯', 'tiger'], ['T', '🌳', 'tree'], ['W', '🐳', 'whale'], ['W', '🍉', 'watermelon']];
+const RHYMES = [[['cat', '🐱'], ['hat', '🎩'], ['bat', '🦇']], [['dog', '🐶'], ['frog', '🐸']], [['bee', '🐝'], ['tree', '🌳'], ['key', '🔑']], [['star', '⭐'], ['car', '🚗']], [['moon', '🌙'], ['spoon', '🥄'], ['balloon', '🎈']],
+  [['cake', '🎂'], ['snake', '🐍']], [['boat', '⛵'], ['goat', '🐐']], [['house', '🏠'], ['mouse', '🐭']], [['bear', '🐻'], ['pear', '🍐'], ['chair', '🪑']], [['ring', '💍'], ['king', '🤴']], [['bell', '🔔'], ['shell', '🐚']],
+  [['whale', '🐳'], ['snail', '🐌']], [['duck', '🦆'], ['truck', '🚚']], [['clock', '⏰'], ['sock', '🧦'], ['rock', '🪨']], [['nose', '👃'], ['rose', '🌹']], [['train', '🚂'], ['plane', '✈️'], ['rain', '🌧️']]];
+G.letters = learn({
+  name: 'Letter Fun', emo: '🔤', bg: '#ffd9c2',
+  how: 'Find the right letter, sound or rhyme! Look, listen, then tap.', say: 'Letter Fun! Listen, then tap the right answer.',
+  make(i, lv) {
+    if (lv === 0) { const a = fresh(this, 'ABCDEFGHJKMNOPRSTUVWXYZ'.split('')), o = shuffle('ABCDEFGHJKMNOPRSTUVWXYZ'.split('').filter(c => c !== a)).slice(0, 2); return { answer: a, choices: [a, ...o], big: a, ask: 'Find this letter!', voice: 'Find the letter ' + a + '!' }; }
+    if (lv === 2) { const f = fresh(this, RHYMES, x => x[0][0]), [a, b] = shuffle(f), o = shuffle(RHYMES.filter(x => x !== f)).slice(0, 2).map(pick); return { answer: b, choices: [b, ...o], stack: true, big: a[1] + ' ' + a[0], ask: 'What rhymes with...', voice: 'What rhymes with ' + a[0] + '?' }; }
+    if (i % 2 === 0) { const a = fresh(this, 'ABDEFGHJMNPQRTY'.split('')), o = shuffle('abdefghjmnpqrty'.split('').filter(c => c !== a.toLowerCase())).slice(0, 2); return { answer: a.toLowerCase(), choices: [a.toLowerCase(), ...o], big: a, ask: 'Find the small letter!', voice: 'Find the small ' + a + '!' }; }
+    const a = fresh(this, STARTS, x => x[2]), o = []; shuffle(STARTS).forEach(x => { if (o.length < 2 && x[0] !== a[0] && !o.some(y => y[0] === x[0])) o.push(x); });
+    return { answer: a, choices: [a, ...o], big: a[0], ask: 'Which one starts with...', voice: 'Which one starts with ' + a[0] + '?' };
+  },
+  drawC(c, r, sel, q) { if (q.stack) return wordCard(c, r, sel); card(r, sel); const s = Math.min(r.h * 0.6, r.w * 0.6); text(Array.isArray(c) ? c[1] : c, r.x + r.w / 2, r.y + r.h / 2, s); },
+});
+
+const SIDES = { triangle: 3, square: 4, pentagon: 5, hexagon: 6, octagon: 8 }, SHAPE_COL = { circle: '#3b82f6', square: '#e63946', triangle: '#2f9e57', star: '#f2b200', heart: '#ff5f9e', rectangle: '#8a4fd0', oval: '#f97316', diamond: '#17a2b8', pentagon: '#c2410c', hexagon: '#2f6fd0', octagon: '#b91c4b' };
+function shape(k, x, y, r, col) {
+  cx.beginPath();
+  const poly = (n, rot, r2) => { for (let i = 0; i < n * (r2 ? 2 : 1); i++) { const m = r2 ? n * 2 : n, a = rot + i * Math.PI * 2 / m, q = r2 && i % 2 ? r2 : r; cx.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } cx.closePath(); };
+  if (k === 'circle') cx.arc(x, y, r * 0.9, 0, 7); else if (k === 'oval') cx.ellipse(x, y, r, r * 0.6, 0, 0, 7);
+  else if (k === 'square') cx.rect(x - r * 0.8, y - r * 0.8, r * 1.6, r * 1.6); else if (k === 'rectangle') cx.rect(x - r, y - r * 0.55, r * 2, r * 1.1);
+  else if (k === 'diamond') { cx.moveTo(x, y - r); cx.lineTo(x + r * 0.7, y); cx.lineTo(x, y + r); cx.lineTo(x - r * 0.7, y); cx.closePath(); }
+  else if (k === 'star') poly(5, -Math.PI / 2, r * 0.45);
+  else if (k === 'heart') { cx.moveTo(x, y + r * 0.85); cx.bezierCurveTo(x - r * 1.5, y - r * 0.2, x - r * 0.7, y - r * 1.15, x, y - r * 0.4); cx.bezierCurveTo(x + r * 0.7, y - r * 1.15, x + r * 1.5, y - r * 0.2, x, y + r * 0.85); }
+  else poly(SIDES[k], k === 'octagon' ? Math.PI / 8 : k === 'hexagon' ? 0 : -Math.PI / 2);
+  cx.fillStyle = col || SHAPE_COL[k]; cx.fill(); cx.lineWidth = 3; cx.lineJoin = 'round'; cx.strokeStyle = 'rgba(0,0,0,.35)'; cx.stroke();
+}
+function clock(hh, mm, x, y, r) {
+  cx.beginPath(); cx.arc(x, y, r, 0, 7); cx.fillStyle = '#fff'; cx.fill(); cx.lineWidth = Math.max(3, r * 0.08); cx.strokeStyle = '#2b1d3a'; cx.stroke();
+  for (let i = 1; i <= 12; i++) { const a = i * Math.PI / 6 - Math.PI / 2; text(String(i), x + Math.cos(a) * r * 0.78, y + Math.sin(a) * r * 0.78, r * 0.24); }
+  const hand = (a, l, wd, c) => { cx.beginPath(); cx.moveTo(x, y); cx.lineTo(x + Math.cos(a - Math.PI / 2) * l, y + Math.sin(a - Math.PI / 2) * l); cx.lineWidth = wd; cx.lineCap = 'round'; cx.strokeStyle = c; cx.stroke(); cx.lineCap = 'butt'; };
+  hand((hh % 12 + mm / 60) * Math.PI / 6, r * 0.4, r * 0.11, '#c8452f'); hand(mm * Math.PI / 30, r * 0.62, r * 0.07, '#2b1d3a');
+}
+G.shapes = learn({
+  name: 'Shape Spot', emo: '🔷', bg: '#cdeefd',
+  how: 'Find the right shape! Big kids add up sides and read clocks.', say: 'Shape Spot! Listen, then tap the right answer.',
+  make(i, lv) {
+    if (lv === 0) { const L = ['circle', 'square', 'triangle', 'star', 'heart'], a = fresh(this, L); return { answer: a, choices: [a, ...shuffle(L.filter(c => c !== a)).slice(0, 2)], ask: 'Tap the', big: a, voice: 'Tap the ' + a + '!' }; }
+    if (lv === 1) {
+      if (i < 4) { const L = ['rectangle', 'oval', 'diamond', 'pentagon', 'hexagon'], a = fresh(this, L); return { answer: a, choices: [a, ...shuffle(L.filter(c => c !== a)).slice(0, 2)], ask: 'Tap the', big: a, voice: 'Tap the ' + a + '!' }; }
+      const L = Object.keys(SIDES), a = fresh(this, L, x => 'n' + x); return { answer: a, choices: [a, ...shuffle(L.filter(c => c !== a)).slice(0, 2)], ask: 'Which shape has', big: SIDES[a] + ' sides', voice: 'Which shape has ' + SIDES[a] + ' sides?' };
+    }
+    if (i % 2 === 0) { const L = Object.keys(SIDES), a = pick(L), b = pick(L.filter(c => c !== a)), n = SIDES[a] + SIDES[b]; return { answer: n, choices: near3(n, [-2, -1, 1, 2], 3), ask: 'How many sides in all?', pic: (x, y, r) => { shape(a, x - r * 1.05, y, r * 0.85); shape(b, x + r * 1.05, y, r * 0.85); }, voice: 'How many sides in all?' }; }
+    const mm = i < 4 ? pick([0, 30]) : pick([15, 30, 45]), hh = fresh(this, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], x => 'h' + x), f = (h, m) => ((h + 11) % 12 + 1) + ':' + String(m).padStart(2, '0');
+    const a = f(hh, mm), o = new Set([a, f(hh + 1, mm), f(hh, (mm + 30) % 60)]); return { answer: a, choices: [...o], ask: 'What time is it?', pic: (x, y, r) => clock(hh, mm, x, y, r), voice: 'What time is it?' };
+  },
+  drawC(c, r, sel) { card(r, sel); const x = r.x + r.w / 2, y = r.y + r.h / 2; if (SHAPE_COL[c]) shape(c, x, y, Math.min(r.w, r.h) * 0.38, '#6b4cff'); else text(String(c), x, y, Math.min(r.h * 0.5, r.w / (String(c).length * 0.62 + 0.4))); },
+});
+
+const FEW = ['🍎', '⭐', '🐟', '🎈', '🍪', '🌼', '🚗', '🐞'];
+G.more = learn({
+  name: 'More or Less', emo: '⚖️', bg: '#e6dcff',
+  how: 'Which one is the most? Which one is the least? Look closely, then tap!', say: 'More or Less! Listen for most or least, then tap.',
+  make(i, lv) {
+    const most = i % 3 !== 2; let c;
+    if (lv === 0) { const e = pick(FEW); c = shuffle([1, 2, 3, 4, 5, 6]).slice(0, 3).map(v => ({ v, e })); }
+    else if (lv === 1) { const top = i < 4 ? 20 : 100, s = new Set(); while (s.size < 3) s.add(ri(1, top)); c = [...s].map(v => ({ v, t: String(v) })); }
+    else { const s = new Set(), b = ri(8, 17); while (s.size < 3) s.add(b + ri(-3, 3)); c = [...s].map(v => { const a = ri(Math.max(1, v - 10), Math.min(10, v - 1)); return { v, t: a + ' + ' + (v - a) }; }); }
+    const v = c.map(x => x.v), a = c.find(x => x.v === (most ? Math.max(...v) : Math.min(...v)));
+    const w = lv === 0 ? (most ? 'most' : 'fewest') : most ? 'biggest' : 'smallest';
+    return { answer: a, choices: c, stack: lv === 2, ask: lv === 0 ? 'Which card has the' : lv === 1 ? 'Which number is the' : 'Which one adds up to the', big: w.toUpperCase(), voice: (lv === 0 ? 'Which card has the ' : lv === 1 ? 'Which number is the ' : 'Which one adds up to the ') + w + '?' };
+  },
+  drawC(c, r, sel) {
+    card(r, sel); const x = r.x + r.w / 2, y = r.y + r.h / 2; if (c.t) return text(c.t, x, y, Math.min(r.h * 0.55, r.w / (c.t.length * 0.6 + 0.5)));
+    if (r.w > r.h * 1.5) { const s = Math.min(r.w / 6.6, r.h * 0.8); for (let k = 0; k < c.v; k++) text(c.e, x + (k - (c.v - 1) / 2) * s, y, s * 0.8); return; }
+    const s = Math.min(r.w / 2.3, r.h / 3.3); for (let k = 0; k < c.v; k++) { const row = Math.floor(k / 2), last = k === c.v - 1 && c.v % 2; text(c.e, last ? x : x + (k % 2 ? 0.5 : -0.5) * s, y + (row - (Math.ceil(c.v / 2) - 1) / 2) * s, s * 0.78); }
+  },
+});
+
+const ORDER = ['pop', 'letters', 'catch', 'color', 'race', 'shapes', 'bonk', 'count', 'copy', 'more', 'freeze'];
 
 function vsResult(sc, unit, forced) {
   const w = forced != null && forced >= 0 ? forced : sc[0] > sc[1] ? 0 : sc[1] > sc[0] ? 1 : -1;
@@ -634,9 +737,11 @@ function show(id) { for (const s of ['pick', 'menu', 'result', 'final']) $(s).cl
 function renderPick() {
   $('pick').innerHTML = [0, 1].map(p => `<div class="half p${p}"><h2>${p ? 'Right side' : 'Left side'}</h2>
     <div class="me"><img alt="" src="${SPR[P[p].ch].idle[0]}">${SPR[P[p].ch].name}</div>
+    <div class="lvs"><span>Questions:</span>${LEVELS.map((t, i) => `<button class="lv${LV[p] === i ? ' sel' : ''}" data-p="${p}" data-l="${i}">${t}</button>`).join('')}</div>
     <div class="chars">${KEYS.map(k => `<button class="ch${P[p].ch === k ? ' sel' : ''}${P[1 - p].ch === k ? ' taken' : ''}" data-p="${p}" data-k="${k}"><img alt="" src="${SPR[k].idle[0]}">${SPR[k].name}</button>`).join('')}</div></div>`).join('');
 }
 $('pick').addEventListener('click', e => {
+  const v = e.target.closest('.lv'); if (v) { audio(); LV[+v.dataset.p] = +v.dataset.l; SAVE.lv = LV.slice(); save(); SFX.pop(); say((+v.dataset.p ? 'Right' : 'Left') + ' side: ' + ['easy', 'medium', 'hard'][+v.dataset.l] + ' questions.'); renderPick(); return; }
   const b = e.target.closest('.ch'); if (!b) return; audio();
   const p = +b.dataset.p, k = b.dataset.k; if (P[1 - p].ch === k) { say('Someone already picked ' + SPR[k].name + '!'); return; }
   P[p].ch = k; SFX.pop(); say(SPR[k].name + '!'); renderPick();
@@ -662,7 +767,8 @@ $('menu').addEventListener('click', e => {
 
 function startParty() {
   // always mix: at least one together game and one versus game
-  let list; do list = shuffle(ORDER).slice(0, 5); while (!list.some(id => G[id].mode === 'coop') || !list.some(id => G[id].mode === 'vs'));
+  // and at most two question games
+  let list; do list = shuffle(ORDER).slice(0, 5); while (list.filter(id => G[id].quiz).length > 2 || !list.some(id => G[id].mode === 'coop') || !list.some(id => G[id].mode === 'vs'));
   party = { list, i: 0, crowns: [0, 0] };
   startGame(list[0]);
 }
@@ -807,7 +913,7 @@ function drawConfetti(dt) {
 renderPick(); show('pick');
 requestAnimationFrame(frame);
 // test hook
-window.__party = { G, P, start: id => { startGame(id); ready = [true, true]; cd = 0.01; }, ready: () => { ready = [true, true]; cd = 0.01; }, get scene() { return scene; }, finish: () => { gtime = 999; } };
+window.__party = { G, P, LV, start: id => { startGame(id); ready = [true, true]; cd = 0.01; }, ready: () => { ready = [true, true]; cd = 0.01; }, get scene() { return scene; }, finish: () => { gtime = 999; } };
 </script>
 </body>
 </html>

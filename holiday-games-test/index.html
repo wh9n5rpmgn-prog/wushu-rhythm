@@ -243,10 +243,16 @@ input{-webkit-user-select:text;user-select:text}
 #dwrap{--wh:clamp(118px,22vmin,200px);--dash:0px;--sw:clamp(170px,24vw,270px);--sh:clamp(78px,11vmin,112px);--aw:clamp(150px,19vw,210px);position:relative;flex:1;width:100%;min-height:0}
 #dcv{position:absolute;left:0;top:0;width:100%;height:calc(100% - var(--dash));touch-action:none;display:block}
 #dmap{position:absolute;inset:0;z-index:3;display:none;flex-direction:column;align-items:center;gap:8px;padding:8px 12px;background:#e6f1ea;color:var(--ink);overflow:auto}
-#dmap.on{display:flex}
+#dmap.on,#dquiz.on{display:flex}
+#dquiz{position:absolute;inset:0;z-index:4;display:none;flex-direction:column;align-items:center;gap:6px;padding:8px 12px;background:#e6f1ea;color:var(--ink);overflow:auto}
+#dquiz .msvg{width:min(94vw,64vh,640px);height:min(94vw,64vh,640px)}#dquiz .mmsg{font-size:clamp(20px,3.6vmin,28px)}.qtip{margin:0;min-height:1.4em;font-size:17px;font-weight:600;text-align:center;color:#7a2a12}
+.qd{cursor:pointer}.qc{fill:#ffd23f;stroke:#fff;stroke-width:.7}.qt{font-size:3.6px;font-weight:800;text-anchor:middle;fill:#33280a}.qn{font-size:3.400px;font-weight:800;fill:#fff;paint-order:stroke;stroke:#14201b;stroke-width:.9px}
+.qd.ok .qc{fill:#2fa75f}.qd.ok .qt{fill:#fff}.qd.sel .qc{stroke:#ff7a1a;stroke-width:1.600}.qd.glow .qc{animation:mp .7s infinite;fill:#ff7a1a}
+@media (max-height:480px){#dquiz.on{display:grid;grid-template-columns:auto 1fr;grid-template-rows:1fr auto auto 1fr;column-gap:16px}#dquiz .msvg{grid-row:1/5;grid-column:1;width:calc(100vh - 110px);height:calc(100vh - 110px)}#dquiz>*{grid-column:2}}
 .mmsg{margin:0;font-size:clamp(17px,3.2vmin,24px);font-weight:600;text-align:center;max-width:36em}
 .msvg{width:min(94vw,58vh,560px);height:min(94vw,58vh,560px);flex:none;background:#d7ead9;border-radius:20px}
 .mroad{stroke:#6b7780;stroke-width:5;stroke-linecap:round}
+.mroad,.mhit,.mcase{fill:none;stroke-linejoin:round}.mcase{stroke:#0e1412;stroke-width:3;stroke-linecap:round}.msm{font-size:2.3px!important}.mrose text,.mscale text{font-size:2.6px;fill:#e6ecef;font-weight:700;text-anchor:middle}
 .mroad.can{stroke:#f2b01e;stroke-width:6}
 .mdash{stroke:#fff;stroke-width:.6;stroke-dasharray:2 2;opacity:.8}
 .mhit{stroke:transparent;stroke-width:12;cursor:pointer}
@@ -313,6 +319,7 @@ input{-webkit-user-select:text;user-select:text}
 #dctl #ddrift{grid-column:1/-1;height:var(--sh);border-radius:28px;background:#c2257f;font-size:clamp(21px,3.8vmin,32px)}#dctl #dbrake2{background:#c62828}#dctl #dgo2{background:#1b7f3b}
 #dctl .ab.on{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.35);filter:brightness(1.2)}#dctl .ab i{display:none;font-style:normal;font-size:.62em}#dctl.keys .ab i{display:block}
 #dgo2.nudge{animation:nudge .7s ease-in-out infinite alternate}
+#djoke{position:absolute;z-index:3;display:none;align-items:center;gap:10px;box-sizing:border-box;min-height:76px;padding:6px 16px 6px 8px;border:0;border-radius:20px;background:rgba(255,253,246,.96);color:#2b2320;box-shadow:0 3px 12px rgba(0,0,0,.28);text-align:left;font:600 18px/1.25 Fredoka,sans-serif;touch-action:manipulation}#djoke.on{display:flex}#djoke svg{flex:none;width:62px;height:62px}#djoke b{display:block;font-size:13px;color:#9a3b1f}#djoke em{display:block;font-style:normal;color:#0c6b3c}#djoke .mo{display:none}#djoke.talk .mo{display:inline;animation:djm .26s steps(1) infinite}#djoke.ha svg{animation:djh .3s ease-in-out 4}@keyframes djm{50%{opacity:0}}@keyframes djh{50%{transform:translateY(-4px) rotate(-5deg)}}@media (max-width:480px){#djoke{font-size:16px}#djoke svg{width:52px;height:52px}}@media (prefers-reduced-motion:reduce){#djoke svg,#djoke .mo{animation:none!important}}
 #dmode{position:absolute;top:8px;right:8px;z-index:2;min-height:44px;padding:6px 14px;border-radius:22px;background:rgba(255,255,255,.88);color:#33414b;font-size:15px;font-weight:700;touch-action:manipulation}#dmode.on{background:var(--gold);color:#33280a}
 .ctlq{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px}.ctlq p{grid-column:1/-1;margin:4px 0 0;font-weight:700;text-align:center;font-size:18px}.ctlq button{background:#f4f8f6;border:3px solid #cfdcd5;border-radius:18px;padding:10px 8px;color:var(--ink);font-size:18px;min-height:60px}.ctlq button small{display:block;font-size:14px}.ctlq button.on{border-color:var(--gold);background:#fff8e1}
 @media (max-height:480px){#dwrap{--sh:74px!important}#dctl .ab{height:52px}#dctl.adv .tools{flex-direction:row}}
@@ -536,7 +543,7 @@ img.av{object-fit:cover!important;object-position:0 50%;aspect-ratio:1;image-ren
 
     <section class="screen" id="drive">
       <div id="dhud"><div id="dseats"></div><div class="bar"><i id="dbar"></i></div><span id="dwx"></span><span id="dstar">⭐ 0</span></div>
-      <div id="dwrap"><canvas id="dcv" aria-label="Driving game"></canvas><div id="dmap"></div>
+      <div id="dwrap"><canvas id="dcv" aria-label="Driving game"></canvas><div id="dmap"></div><div id="dquiz"></div><button type="button" id="djoke" aria-label="Dad joke. Tap to close it."></button>
         <div id="dctl"><div id="dsteer" role="img" aria-label="Steering pad. Slide it left or right."><svg viewBox="0 0 24 24"><path d="M16 4L7 12l9 8z" fill="#fff"/></svg><i></i><svg viewBox="0 0 24 24"><path d="M8 4l9 8-9 8z" fill="#fff"/></svg></div><div id="dwheel" role="img" aria-label="Steering wheel. Slide it left or right."><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="41" fill="rgba(255,255,255,.14)" stroke="#fff" stroke-width="16"/><g stroke="#3b2a20" stroke-width="11" stroke-linecap="round"><path d="M50 50H11M50 50H89M50 50V89"/></g><circle cx="50" cy="50" r="41" fill="none" stroke="#3b2a20" stroke-width="12"/><path d="M41.500 9.900A41 41 0 0 1 58.500 9.900" fill="none" stroke="#f2b01e" stroke-width="12"/><circle cx="50" cy="50" r="15" fill="#c62828" stroke="#fff" stroke-width="2.500"/><path d="M50 40l2.900 6.300 6.900.8-5.100 4.700 1.400 6.800-6.100-3.400-6.100 3.400 1.400-6.800-5.100-4.700 6.900-.8z" fill="#ffe08a"/></svg></div><div class="rcol"><div class="tools"><button class="dbtn auto" id="dauto" aria-label="Self-driving">🤖<small>AUTO</small></button><button class="dbtn horn" id="dhorn" aria-label="Honk the horn">📣<small>SPACE</small></button></div><div class="peds"><button class="ped" id="dbrake" aria-label="Stop pedal">Stop<i>↓</i></button><button class="ped" id="dgo" aria-label="Go pedal">Go<i>↑</i></button></div><div id="dadv" aria-label="Go, stop and drift buttons"><button class="ab" id="dbrake2" tabindex="-1">Stop<i>↓</i></button><button class="ab" id="dgo2" tabindex="-1">Go<i>↑</i></button><button class="ab" id="ddrift" tabindex="-1">DRIFT<i>X</i></button></div></div></div><button id="dmode" aria-pressed="false">🏁 Advanced</button>
       </div>
     </section>
@@ -689,7 +696,7 @@ function load() {
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && typeof s === 'object') r.list[0] = Object.assign(clone(DEF), s); } catch (e) {}
   return r;
 }
-const APPV = 21;
+const APPV = 23;
 try { const was = localStorage.getItem('friendGames.app'), raw = localStorage.getItem(RKEY); if (raw && was !== String(APPV)) localStorage.setItem('friendGames.backup', JSON.stringify({ from: was || 'before 8', at: new Date().toISOString(), roster: raw })); localStorage.setItem('friendGames.app', String(APPV)); } catch (e) {}
 function save() { try { localStorage.setItem(RKEY, JSON.stringify(R)); } catch (e) {} }
 // Shared library: photos of the host kids and the kids' drawn obstacles.
@@ -725,6 +732,34 @@ function say(t, pitch) {
   if (!sound || !window.speechSynthesis) return;
   try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(spoken(t)); if (VOICE) { u.voice = VOICE; u.lang = VOICE.lang; } u.rate = 0.95; u.pitch = pitch ? 1 + (pitch - 1) * 0.6 : 1.03; speechSynthesis.speak(u); } catch (e) {}
 }
+// Dad tells the jokes on the drive. He gets a man's voice if the device has one; if not, the usual voice goes lower.
+let DADV = null;
+function pickDad() {
+  const man = /\b(male|alex|daniel|aaron|evan|nathan|tom|arthur|gordon|oliver|rishi|lee|guy|davis|tony|david|mark|george|christopher|eric|roger|steffan|brian|andrew|william|liam|james|reed|rocko|eddy)\b|x-(iom|iol|tpd)/i;
+  const score = v => (/natural|neural/i.test(v.name) ? 60 : 0) + (/premium/i.test(v.name) ? 55 : 0) + (/enhanced/i.test(v.name) ? 45 : 0) + (/reed|rocko|eddy/i.test(v.name) ? -40 : 0) + (/en.us/i.test(v.lang) ? 10 : 0);
+  DADV = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang) && man.test(v.name + ' ' + v.voiceURI)).sort((a, b) => score(b) - score(a))[0] || null;
+}
+try { pickDad(); speechSynthesis.addEventListener('voiceschanged', pickDad); } catch (e) {}
+let dadU = null;
+function dadSay(t) {
+  dadU = null; if (!sound || !window.speechSynthesis) return;
+  try { const u = new SpeechSynthesisUtterance(spoken(t)), v = DADV || VOICE; if (v) { u.voice = v; u.lang = v.lang; } u.rate = 0.95; u.pitch = DADV ? 0.92 : 0.6; u.onend = u.onerror = () => { if (dadU === u) dadU = null; }; dadU = u; speechSynthesis.speak(u); } catch (e) { dadU = null; }
+}
+const JOKES = [
+  ['What has four wheels and flies?', 'A garbage truck!'], ['Why did the bicycle fall over?', 'It was two tired!'], ['What do you call a sleeping bull?', 'A bulldozer!'],
+  ['Why did the chicken cross the road?', 'To get to the other side!'], ['What kind of car does a snowman drive?', 'An ice cream truck!'], ['What do you call a dog that can do magic?', 'A labracadabrador!'],
+  ['Why do cows wear bells?', 'Because their horns do not work!'], ['What did the traffic light say to the car?', 'Do not look! I am changing!'], ['What do you call a bear with no teeth?', 'A gummy bear!'],
+  ['What do you call cheese that is not yours?', 'Nacho cheese!'], ['Why did the cookie go to the doctor?', 'It felt crummy!'], ['What has a mouth but never eats?', 'A river!'],
+  ['Where do cows go for fun?', 'To the moo-vies!'], ['What do snowmen eat for breakfast?', 'Frosted flakes!'], ['What do you get when you cross a snowman and a dog?', 'Frostbite!'],
+  ['What do elves learn at school?', 'The elf-abet!'], ['What do you call a reindeer with bad manners?', 'Rude-olph!'], ['Why is it so cold at Christmas?', 'Because it is Decembrrr!'],
+  ['What has lots of cities but no houses?', 'A map!'], ['What goes up and down but never moves?', 'A hill road!'], ['What do you call a boat full of friends?', 'A friend-ship!'],
+  ['What do you call a train that sneezes?', 'Achoo-choo train!'], ['Why did the banana go to the doctor?', 'It was not peeling well!'], ['What do you call a dinosaur that is asleep?', 'A dino-snore!'],
+  ['What is a frog\'s favorite car?', 'A Beetle!'], ['Where do sheep get a haircut?', 'At the baa-baa shop!'], ['What did the ocean say to the beach?', 'Nothing. It just waved!'],
+  ['What did zero say to eight?', 'Nice belt!'], ['Why was six afraid of seven?', 'Because seven, eight, nine!'], ['What animal is always at a baseball game?', 'A bat!'],
+  ['How does the moon cut its hair?', 'Eclipse it!'], ['What kind of tree fits in your hand?', 'A palm tree!'], ['What do you call a pig that knows karate?', 'A pork chop!'],
+  ['Dad, are we there yet?', 'Hi, There Yet! I am Dad!'], ['Dad, I am hungry!', 'Hi, Hungry! I am Dad!'], ['Why can you never tell a joke to a tire?', 'It might crack up and go flat!'],
+];
+const DADPIC = '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="#bfe3f5"/><path d="M8 62c2-12 12-16 24-16s22 4 24 16z" fill="#c8452f"/><path d="M27 42h10v8l-5 4-5-4z" fill="#d9a077"/><ellipse cx="32" cy="30" rx="15" ry="17" fill="#e3ad84"/><circle cx="17" cy="31" r="3.4" fill="#e3ad84"/><circle cx="47" cy="31" r="3.4" fill="#e3ad84"/><path d="M16 24c0-12 7-17 16-17s16 5 16 17z" fill="#2f6b4a"/><path d="M14 23h38c3 0 4 4 0 4H16c-3 0-4-4-2-4z" fill="#24543a"/><g fill="#fff" stroke="#3a2a22" stroke-width="1.8"><circle cx="25.500" cy="31" r="4.600"/><circle cx="38.500" cy="31" r="4.600"/></g><path d="M30.200 31h3.600" stroke="#3a2a22" stroke-width="1.800"/><circle cx="25.800" cy="31.300" r="1.700" fill="#2b1c15"/><circle cx="38.200" cy="31.300" r="1.700" fill="#2b1c15"/><path d="M26 42.500q6 4 12 0" stroke="#8c3b2b" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse class="mo" cx="32" cy="43.500" rx="4.500" ry="3" fill="#7a2a20"/><path d="M32 36.500c-3-1.500-8 0-9.500 4 3.500 1 7 .5 9.500-1.500 2.500 2 6 2.500 9.500 1.500-1.500-4-6.500-5.500-9.500-4z" fill="#4a3022"/></svg>';
 let AC = null;
 function beep(f = 660, d = 0.12, type = 'sine') {
   if (!sound) return;
@@ -1155,8 +1190,12 @@ function show(id, title) {
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
   $('title').textContent = title || '';
   $('back').style.visibility = id === 'home' || id === 'who' ? 'hidden' : 'visible';
-  $('back').textContent = id === 'setup' || id === 'lib' ? '🏠 Done' : '🏠 Games';
+  $('back').textContent = id === 'setup' || id === 'lib' ? '🏠 Done' : backWord();
 }
+// The house (My Place) is the starting point. A game opened from one of its rooms (back) goes back to that room when it ends.
+const HOUSE = { back: false, room: '', visit: '' };
+const backWord = () => HOUSE.back ? '🏡 My house' : '🏠 Games';
+function goHouse() { HOUSE.back = false; goHome(); if (window.FGmini && FGmini.games.some(g => g.id === 'place')) FGmini.open('place'); }
 function goHome() {
   stopAll(); $('end').classList.remove('on'); current = null;
   show('home', '');
@@ -1168,13 +1207,15 @@ function goHome() {
   $('t-seek').textContent = `Find ${toyName(TOYS[0])}, the stuffed animals and ${nm()}`;
   $('t-quiz').textContent = 'How well do you know your friends?';
   $('bpw').textContent = F.lock ? '🔒 Change my password' : '🔒 Make a password'; $('bart').hidden = !LIB.openUp;
+  // after the closing game has been counted (stars, bells), go back into the house
+  if (HOUSE.back) { HOUSE.back = false; setTimeout(() => { if ($('home').classList.contains('on')) goHouse(); }, 0); }
 }
 function needs(f) { const n = []; if (!f.pic) n.push('picture'); if (f.likes.length < 3) n.push('likes'); return n; }
 let sureT = 0;
-function unsure() { clearTimeout(sureT); if ($('back').classList.contains('sure')) { $('back').classList.remove('sure'); $('back').textContent = '🏠 Games'; } }
+function unsure() { clearTimeout(sureT); if ($('back').classList.contains('sure')) { $('back').classList.remove('sure'); $('back').textContent = backWord(); } }
 $('back').onclick = () => { beep(440);
   // a stray tap doesn't end a trip, and the trip is saved at every city
-  if ($('drive').classList.contains('on') && driveOn && TRIP && !TRIP.over && !$('back').classList.contains('sure')) { $('back').classList.add('sure'); $('back').textContent = '🏠 Tap again to leave'; say('Tap again to leave. Your trip is saved.'); clearTimeout(sureT); sureT = setTimeout(unsure, 3000); return; }
+  if ($('drive').classList.contains('on') && driveOn && TRIP && !TRIP.over && !$('back').classList.contains('sure')) { $('back').classList.add('sure'); $('back').textContent = '🏠 Tap again to leave'; say(TRIP.to ? 'Tap again to leave.' : 'Tap again to leave. Your trip is saved.'); clearTimeout(sureT); sureT = setTimeout(unsure, 3000); return; }
   unsure(); if ($('lib').classList.contains('on') && !guest) { openSetup(); return; } if ($('setup').classList.contains('on')) { save(); openWho(); return; } goHome(); };
 $('ldone').onclick = () => $('back').click();
 // true once a key is used, or on a computer with a mouse
@@ -1375,13 +1416,14 @@ const SCENES = [
   { bg: 'linear-gradient(#24386e,#4f69a8 38%,#3f7a55 39%,#2f6345)', w: 'in the forest', c: [['🌲', 'pine tree'], ['🪵', 'log'], ['🌳', 'big tree'], ['🪨', 'rock'], ['⛺', 'tent'], ['🍄', 'mushroom'], ['🌾', 'tall grass'], ['🌿', 'bush']] },
 ];
 const COVERS = [['🎄', 'Christmas tree'], ['⛄', 'snowman'], ['🎁', 'present'], ['🏠', 'house'], ['🌲', 'pine tree'], ['🛷', 'sled'], ['🦌', 'reindeer'], ['📦', 'box']];
+const BEDROOM = { bg: 'linear-gradient(#fbeed3,#f7e2bb 52%,#c98d54 53%,#b87c45)', w: 'in the bedroom', c: [['🛏️', 'bed'], ['📚', 'books'], ['🪴', 'plant'], ['🧺', 'laundry basket'], ['📦', 'toy box'], ['🪑', 'chair'], ['🎒', 'backpack'], ['🚪', 'closet door']] };
 function startSeek() {
   show('seek', 'Hide and seek');
-  const t0 = tier(), m = mems(), scene = rnd(SCENES), covers = scene.c || COVERS, tags = [scene.w], bud = grab('side', 'seek', tags);
+  const t0 = tier(), m = mems(), scene = HOUSE.back ? BEDROOM : rnd(SCENES), lead = TOYS[HOUSE.back ? 1 : 0], covers = scene.c || COVERS, tags = [scene.w], bud = grab('side', 'seek', tags);
   let bonus = 0; const peek = [];
   const facts = F.likes.map(e => `${nm()} loves ${label(e)}!`).concat(m.map(q => `Remember when we ${q}?`));
-  // Owl first, then the other stuffed animals, and the friend is always the last one to find
-  const who = [TOYS[0]].concat(shuffle(TOYS.slice(1)).slice(0, [2, 4, 5][t0])).concat('friend');
+  // Owl first (the bear at home), then the other stuffed animals, and the friend is always the last one to find
+  const who = [lead].concat(shuffle(TOYS.filter(t => t !== lead)).slice(0, [2, 4, 5][t0])).concat('friend');
   const nameOf = w => w === 'friend' ? nm() : toyName(w), paint = (el, w) => { if (w === 'friend') { el.classList.remove('photo'); setPic(el); } else { el.classList.remove('px'); setToy(el, w); } };
   let found = [], misses = 0, busy = false, spots = [], order = [];
   const target = () => who.find(w => !found.includes(w));
@@ -2276,10 +2318,38 @@ const HOUSES = [
   { who: 'Poppy and Finn', car: PCAR.e, kids: ['Poppy', 'Finn'] },
   { who: 'Kiki and Otto', car: PCAR.a, kids: ['Kiki', 'Otto'] },
 ];
-// Real cities and highways, drawn in roughly the right places
-const CITIES = [['San Jose', 56, 92], ['Fremont', 40, 76], ['Oakland', 24, 42], ['Alameda', 15, 53], ['Elk Grove', 64, 18], ['Dublin', 52, 52], ['Tracy', 80, 60], ['Vallejo', 20, 22], ['Sacramento', 52, 6], ['Hayward', 30, 60], ['Stockton', 80, 42], ['Lodi', 86, 26], ['San Francisco', 6, 38], ['San Mateo', 8, 74]];
-// [from, to, highway numbers, length]  the ids are places in the list above
-const FWYS = [[0, 1, ['880'], 0.8], [1, 9, ['880'], 0.7, '', -1], [9, 2, ['880'], 0.7], [1, 5, ['680'], 0.8], [9, 5, ['580'], 0.6], [2, 3, ['260'], 0.5, 'Tube'], [5, 6, ['580'], 1], [6, 10, ['205'], 0.8], [10, 4, ['5'], 1.1], [10, 11, ['99'], 0.6], [11, 4, ['99'], 0.7], [4, 8, ['99'], 0.6, '', -1], [2, 7, ['80'], 0.9], [7, 8, ['80'], 1.4], [12, 2, ['80'], 0.7, '', -1], [12, 13, ['101'], 0.8], [13, 9, ['92'], 0.7], [13, 0, ['101'], 1, '', -1]];
+// Real cities, highways, hills and water at their true positions (north is up, the same scale everywhere).
+// Traced from open map data: Overture Maps and OpenStreetMap contributors for roads and water, Terrain Tiles for the hills. City dots are city centers.
+const CITIES = [['San Jose', 47.7, 94], ['Fremont', 42, 79.1], ['Oakland', 26.2, 61], ['Alameda', 27.9, 63.8], ['Elk Grove', 76.5, 18.2], ['Dublin', 45, 68.2], ['Tracy', 73.5, 65.6], ['Vallejo', 27.1, 39.8], ['Sacramento', 69.6, 6], ['Hayward', 36.9, 70.6], ['Stockton', 81, 50.2], ['Lodi', 82, 37.9], ['San Francisco', 18, 63.1], ['San Mateo', 23.2, 78.1]];
+// [from, to, highway numbers, length]  the ids are places in the list above; a longer real road is a longer drive
+const FWYS = [[0, 1, ['880'], 0.71], [1, 9, ['880'], 0.66, '', -1], [9, 2, ['880'], 0.71], [1, 5, ['680'], 0.73], [9, 5, ['580'], 0.65], [2, 3, ['260'], 0.55, 'Tube'], [5, 6, ['580'], 0.96], [6, 10, ['205'], 0.81], [10, 4, ['5'], 1.03], [10, 11, ['99'], 0.66], [11, 4, ['99'], 0.83], [4, 8, ['99'], 0.71, '', -1], [2, 7, ['80'], 0.9], [7, 8, ['80'], 1.4], [12, 2, ['80'], 0.63, '', -1], [12, 13, ['101'], 0.78], [13, 9, ['92'], 0.73], [13, 0, ['101'], 0.98, '', -1]];
+// Each road from the first city to the second: its real miles, what is beside it (twelve equal parts), and the line it follows on the map.
+// t town, o offices and shops, i industry, h hills, f farms, w water on both sides, l water on the left, r water on the right
+const ROADS = {
+  'San Jose|Fremont': [14, 'iooottiiiitt', '46.3,92.9 46.9,91.9 45,83.9 41.2,80.4'],
+  'Fremont|Hayward': [11, 'tttttttitttt', '41.2,80.4 38.9,77.7 35.6,71.2'],
+  'Hayward|Oakland': [14, 'tttittiiitit', '35.6,71.2 35.1,70.3 31.8,67.4 29,63.4 26,61.4'],
+  'Fremont|Dublin': [15, 'thhhfhhhhhto', '44.4,80.6 45.8,79.5 46.3,78.4 48.2,77.1 48.6,76.1 47.8,72.6 46.5,71 45.5,67.9'],
+  'Hayward|Dublin': [10, 'tttthhhhhhht', '36.3,69.5 35.7,69.1 38.6,68.8 39.5,68.2 45,68.5'],
+  'Oakland|Alameda': [4, 'tttttttttttt', '26.2,61.4 25.9,63.3 27.8,64'],
+  'Dublin|Tracy': [29, 'otttthhhhift', '45,68.5 55.9,68.2 58,67.1 59.2,66.8 60.1,67.1 62.2,66 65.5,65.4 73.5,65.6'],
+  'Tracy|Stockton': [20, 'fffffittitti', '73.5,65.6 76.6,65.6 80.4,62.1 81.8,56.2 80.4,50.7'],
+  'Stockton|Elk Grove': [33, 'tttfffffffft', '80.4,50.7 78.6,49.9 74.9,38.7 74.9,34.3 72.5,29.9 71.8,27.6 70.4,19.4'],
+  'Stockton|Lodi': [11, 'iiiftttfftti', '83.5,49.3 82.9,46.8 82.9,37.9'],
+  'Lodi|Elk Grove': [21, 'iffttttfffft', '82.9,37.9 82.5,32.5 80.5,28.4 78.1,21.8 75.7,18.5'],
+  'Elk Grove|Sacramento': [14, 'otttttttttto', '75.7,18.5 74,14.1 71.6,11.1 70.8,9.2 70.9,7.6 69.3,7.1'],
+  'Oakland|Vallejo': [25, 'tlltthhhtihw', '27.4,60.5 26.9,59.8 25,59.3 22.9,50 23.9,47.9 25.4,47.4 28.7,43.3 28.4,41.4 28.6,39.8'],
+  'Vallejo|Sacramento': [55, 'hhfthtffftwi', '28.6,39.8 28.5,38.4 29.7,35.6 34.3,31.3 37.5,29.5 39.4,26.6 39.6,24.9 40.6,23.2 43.4,21.3 54.6,9.9 56.7,8.5 64.9,6.5 67.9,6.3 69.3,7.1'],
+  'San Francisco|Oakland': [9, 'ttttwwhwwwii', '18.7,63.2 18.7,63.3 18.7,63.5 18.7,63.5 18.7,63.5 18.7,63.5 18.8,63.7 18.8,63 21.6,60.1 24.9,59.4'],
+  'San Francisco|San Mateo': [18, 'ttttlhitttlt', '18,63.1 18.1,63.4 18.1,63.4 18.1,63.4 18.1,63.5 18.1,63.5 18.1,63.5 18,63.5 18,63.5 18.7,63.6 18.6,65.7 19.7,69.9 18.7,71.6 19.2,74.4 21.3,76.3 22.9,76.5 23.8,77.4'],
+  'San Mateo|Hayward': [15, 'ttowwwwwwiit', '23.7,79.1 25.6,78.5 27.8,76.1 35.8,72.9 36.3,72'],
+  'San Mateo|San Jose': [30, 'tiitttiotooi', '23.8,77.4 28.1,82.7 31.5,83.8 34.3,86 36.8,88.7 48.9,92.9'],
+};
+const ROADKEY = (A, B) => ROADS[A + '|' + B] ? A + '|' + B : B + '|' + A;
+const milesOf = (A, B) => ROADS[ROADKEY(A, B)][0];
+// what is beside the road when you drive from A to B (left and right swap on the way back)
+const landOf = (A, B) => { const k = ROADKEY(A, B), l = ROADS[k][1]; return k === A + '|' + B ? l : l.split('').reverse().map(c => c === 'l' ? 'r' : c === 'r' ? 'l' : c).join(''); };
+const MAPLAND = { water: 'M81.5 67.4 82 67.9 82.7 67 81.9 67ZM87.3 74.6 87.3 75.5 87.6 76 87.9 74.6ZM88 76.6 87.6 77.5 88 77.6 88.4 77.4 88.4 76.7ZM91 79.9 91.7 81.2 92.2 80.8 91.6 79.8ZM-0.9 51.8 -0.9 100.9 18 100.9 18.9 92.5 16.6 87.3 16.3 84.6 15.9 83.5 15.1 82.6 13.6 82.5 13.1 82.1 12.3 80.1 12.6 78.7 12.4 76 13.4 75.2 13.7 71.6 12.6 62.7 13.1 62.1 14.1 62 14.8 60.6 15.5 60.9 18.6 60.6 19.8 62 19.6 63.1 20.2 64.2 20 65 20.6 65.2 20.5 66 21 66.2 21.2 66.8 20.8 67.2 20 66.8 20.3 67.5 19.5 67.9 19.9 70.2 19.5 70.8 20.1 71 20.4 71.6 20.1 72.1 19 72.4 19.7 72.8 19.8 73.3 20.9 73.6 20.9 74.3 20.4 75 21.5 76.2 23.5 76.1 25 77.5 25.4 77.2 26.1 77.5 26.8 77.3 27.6 78.1 27.6 79 28.6 79 28.7 79.6 30.3 79.8 30.6 80.3 30.1 80.8 28.1 81.1 27.9 80.6 28.4 80.3 28.5 80.1 27.8 80.5 27.6 81.4 28.8 81.1 29.6 81.6 30.2 81.4 30.4 82.3 32 82.1 32.2 82.7 31.8 83.5 32.8 83.7 33.3 83.3 32.7 83.1 32.8 82.5 33.9 82.1 34.8 85 35.6 86.1 35.4 86.7 35.6 87 36.8 86 37.1 86.4 36.8 87.1 38.3 87.1 38.7 87.6 39.4 87.6 39.8 87.1 40.8 87.1 41.6 88.2 42.4 88.1 42.5 86.8 41.9 86.4 42.3 85.4 41.4 84.6 41.5 83.8 40.9 84.8 40.1 85 39.8 84.8 40 84 40.7 83.9 40.9 83.4 41 82.9 40.6 82 39.3 81.4 38.4 81.6 37.8 80.7 36.5 80 35.9 79 36 78.1 35 77.4 35.4 76.8 36.2 76.5 36.2 76.1 34.6 76.6 33.2 76.5 32.9 72.9 31.9 70 31.3 69.6 30.7 68.2 30.1 68.1 30.1 67.6 29.2 68.4 27.4 66.8 26.8 65.2 27.3 64.9 28.5 64.9 29.5 65.7 29.7 65.3 29.2 64.2 28.9 64.1 28.6 64.8 28 64.9 26.3 64.1 25.6 63.5 24.8 63.4 24.7 62.8 23.8 63 22.8 62.5 23.1 61.5 24.6 61.9 25.7 61.8 26.9 62.8 27.9 63.1 27.5 62.3 25.7 61.7 24.3 61.8 23.3 61.4 23.2 60.6 24.8 59.2 23.8 55.4 24 54.7 23.5 53.9 22.4 53.4 21.3 53.3 20.9 52.6 20.5 52.6 21 53 21 53.8 19.8 53.4 19.7 52.8 18.4 51.9 17.9 50.9 17.8 49.8 18.3 49.8 19 50.4 19.5 50.3 19.3 49.4 21 48.4 21.2 47.8 20.9 47.1 21 46.5 22.8 47 23.7 46.3 24.6 46.4 26.6 44.2 26.8 43.6 27.8 43 30.8 43.4 32 45 33.2 45.5 36.5 43.8 40 43 43.2 43.7 43.8 44.3 44.7 43.8 45.4 44.3 47.4 44.2 48.8 44.9 48.7 44.1 49.3 43.9 49.8 44.5 49.1 44.9 51.3 45.8 53.6 46 54.7 45.7 55.8 45.8 57.5 46.6 59.1 46.2 58.5 45.3 57.4 45.6 56.9 45.1 58.4 44.1 58.8 43.4 59.7 43 59.5 40.8 60.3 40.5 61.7 41 62.3 40.8 62.5 40.1 63.4 39.9 65 40.7 65.1 41.9 64.7 42.6 62.8 42.7 62.1 43.5 61.1 43.2 60.1 43.2 60.5 43.4 60.4 43.9 61.8 43.9 63.3 45.7 64.3 45.1 64.8 45.6 65.1 45 65.8 45.3 64.8 43.8 65.2 42.1 65.8 42.3 66.2 43 67.3 43.2 68.5 46.7 67.8 47 67.5 48.1 67.2 49.2 67.7 50.3 67.3 51.4 67.6 51.8 67.8 53.2 69.5 54.1 67.9 52.6 67.8 51.8 67.5 51.4 67.9 50.7 67.6 49.4 68.8 49.1 68.4 48.3 68.9 47.6 68.8 46.5 68.4 46.2 68.5 45.6 68.1 45.3 67.9 44.2 68.6 43.3 67.7 43.2 67.4 42.3 66.5 42.6 65.8 41.7 66.5 41.1 67 41.4 67.6 40.9 68.2 40.9 67.7 40.7 67 41.1 65.7 41 65.4 40.5 65.9 39.9 64.9 39.4 64.7 40 63.5 39.5 62.2 39.9 61.6 40.8 60 40.3 59 41 59 42.9 56.2 44.9 54.8 45.1 53.3 44.3 53.4 42.7 55.8 41.2 56.6 41.4 57.1 41.3 56.6 41.3 56.3 41 57.2 40.1 57.7 40.3 57.4 41.2 57.6 41.1 57.7 40 58.8 38 59.2 36.1 59.8 35 60.6 34.8 60.4 33.8 58.9 36.1 57.8 38.9 55.6 40.9 52.5 42.8 51 42.3 50.4 41.8 49.7 41.8 48.9 42.2 48.9 42.6 48.1 43.3 47.4 43.4 46.9 43.1 46.8 43.5 46.4 43.7 45.8 43.3 45.9 42.8 46.3 42.7 46.5 41.8 46 40.7 44.5 41 43 41.9 42.2 41.2 40.9 40.7 40.8 40.1 42.2 39.1 41.8 38.1 41 37.3 38.2 37.7 38 37 39.1 35.3 38.5 36 37.9 35.6 37.9 35.9 37.5 36.1 37.4 36.3 37.9 36.1 38.2 36.5 37.9 36.8 37.6 36.7 37.4 37.3 37.9 37.4 38 38.3 37.6 38.6 36.9 38.4 37.8 38.7 37.7 39.5 35.5 42 35 42.1 34.2 44 33.3 44.2 32.4 43.9 30.9 42.3 30.4 42.8 29.9 42.5 28.7 42.6 28.1 42.2 25.9 38.8 26.4 37.2 25.1 36.3 25.5 35.2 25.1 34.3 24.1 34.1 23.9 33.6 23.7 34 23.2 34 22.8 32.5 21.3 33 21.5 34 20.9 34.3 21 37.5 19.2 37 19 36.3 20.1 36.4 20.1 36 18.9 36 18.5 37.5 16.7 39 16.1 38.7 14 39.3 13.7 38.7 13.1 38.8 14.2 39.6 14.4 40.7 14.4 42 14.1 42.9 12.9 42.9 13 43.7 13.8 43.9 13.6 46 15.6 46.9 16.5 48.1 15.9 48.6 15.2 48.4 14.1 49.3 13.5 49.2 14.1 49.7 14.3 51.5 13.8 51.5 12.9 51.1 12.8 51.2 13.3 51.9 13.2 52.6 14.6 53 14.8 53.8 16.5 54.8 16.8 55.4 16.6 55.9 15.2 56.4 14.9 55.3 14.1 54.6 13.4 54.5 13 55.2 11.9 54.6 12.3 55.5 14.7 57.3 15 58.7 14.6 59.4 13.4 59.9 12.6 59.6 11.7 59.8 9.9 57.7 8.5 57 7.7 56 6.4 55.6 3.2 52.2 2.5 51.9 3.3 53.8 2 54.7 0.8 54 0.2 52.5ZM51.7 44.6 52.3 44.7 52.4 45.2 51.7 45.2ZM50.9 44.2 50.6 43 51 42.8 51.8 43.2 52 43.8ZM39.5 86.4 39.4 85.4 39.9 85.2 40.5 85.7 40.2 86.4ZM39.1 82.4 39.6 82.5 39.5 83.1 38.9 83ZM36.6 82.2 35.7 82.6 35.5 82.2 36.5 81.3 36.8 81.8 37.6 81.8 38.3 82.4 38 82.8ZM21.3 37.9 21.2 37.3 22.1 37.5 22.1 36.6 22.6 36.5 23.1 37.5 24 37.5 24.7 38.3 25.6 38.6 27.5 41.9 26.9 42.4 26 42.4 24.4 39.9ZM20.4 59 20.8 59.1 21.2 59.6 20.9 60.2 20.2 59.5ZM16.6 57.2 17.2 56.3 17.8 56.4 17.8 57.4 17 57.6ZM59.5 30.7 59.6 30.5 59.9 29.2 60.2 28.1 59.8 29.5 59 29.5 58.6 28.4 58.1 28.2 57.1 26.7 56.8 26.7 58.5 28.7 58.3 29.7ZM69.3 45.2 71 45.3 71.2 45.5 71.4 45.9 71.6 46.2 71.5 46.8 72.1 47.6 72.6 47.4 72.5 46.5 71.4 45.8 70.6 44.1 70.1 44.5 69.5 44 69.3 43.2 68.7 43.4 69.5 44.7ZM70.7 44 71.5 43.5 72.3 44.3 72.7 44.3 74.6 44.1 72.5 44.1 71.6 43.4ZM67.1 46.7 66.3 46.3 65.8 45.5 65.2 46 64.8 45.7 64.8 48.2 66.1 46.6ZM42.8 85.4 43.9 86.9 44.8 86.2 44.2 85.7 44.2 85.3 43.4 85 44 83.8 43 84.3 43.3 85.1ZM28.6 82.2 28.8 82.9 29.3 82.8 29.5 81.8ZM65.3 49.7 65.5 51.4 66 51.9 66.3 51.4ZM66.1 52.5 65.4 53.1 65.7 53.6 66.3 53.2ZM63.7 53.1 63.4 53 63.3 53.8 62.8 54.1 63 54.8 63.5 54.7ZM65.1 56.6 64.2 58.7 64.2 59.5 64.6 59.8 66.2 59.1 65.8 57.8 66 57.2ZM64.8 34.6 65 34.3 66.3 33.5 66 33.3 64.9 33.8 64.4 34.5ZM55.6 74.5 56.2 74.8 56.9 76 57.3 76.2 57 75.4 56.4 75.1 56.4 74.3ZM55 59.6 55.7 61.1 56.3 61 56.3 60.4 56.9 60.6 57.2 60.4 56.5 58.7 55.5 59 55.4 59.5ZM50.9 83.5 51.5 85.7 52.1 85.7 51.9 84.6 52.2 84.2 51.3 83.8 51.4 83ZM49.9 77.5 50.5 77.8 51.1 77.5 51.5 76.6 52.2 76.6 52 76.1 51.7 75.9ZM34.4 61.6 34.4 62.5 35.4 63.3 35.9 64.2 35.6 63.5 35.8 62.9 35 62.7 35.5 62.2 34.9 62.2ZM34.6 66.2 35.5 67 36 66.4 35.2 66.4 35 65.9ZM23.5 0.6 23.5 1 24.5 1.9 24.5 2.5 25.2 3 25.1 3.3 24.4 3.5 24 3.9 24.6 3.5 25.8 3.7 27.2 5.4 27.4 6.2 28.4 7.1 28.5 8.2 29.4 9.4 29.6 10.9 29.2 11.3 30.2 12 30.3 10.5 31.7 9.9 32.1 10.3 31.9 10.8 32.6 12.6 32.4 10.5 33.2 9.9 34.5 10.9 34.4 12 35.5 10.8 34.1 10.1 34 9.3 33.5 8.9 33.3 9.4 32.5 9.5 32.2 8.3 31 7.9 30.4 6.2 29.1 4.3 26.6 -0.7 26.1 -0.4 25.9 1.2 25.3 2.1ZM33.6 21.3 34.4 21.8 34.7 21.5 34.3 20.9ZM29.7 52.1 29.9 53.3 30.4 52.5 31 52.6 31.8 52.6 30.2 51.8ZM26.9 51.3 27.3 52.1 28.8 53.6 28.6 52.9 27.5 51.7 27.6 51.3ZM19.9 79.2 20.3 79.7 20 80.1 20.9 80.7 22.6 83.3 23.3 83.7 23 82.7 21.5 81.5 21.1 80.5ZM19.7 11.6 19.9 12.4 20.6 13.1 21.6 12.7 21 12.7Z', hill: 'M90.8 0.3 92.1 2.8 92.7 3.3 93.9 3.3 93.8 4.9 94.6 5 95.2 6 95.5 8.1 94.6 8.6 94.6 9.6 95.7 8.5 98.2 10.6 98.9 12.4 97.8 13 97.8 14.3 98.6 16.8 100.4 18.9 100.8 -1 91.5 -1 91.5 -0.2ZM24.2 51.9 28.5 57.7 29 59.8 32.2 63.1 33.7 63.7 33.6 64.7 34.8 65.8 34.6 66.6 35.3 67.4 35.7 66.4 36.5 66.3 39.3 68.3 38.2 71.7 41.6 74.9 42 76.1 43.7 76.7 45.3 78.7 46.2 80.5 46.8 83.8 52.9 91.9 54.9 95.8 54.5 97.7 52.8 97.8 55.2 101 89.6 101 87.3 96.7 88.4 95.3 88 93.5 89.4 92.7 87.9 92.9 87.3 92.2 86.7 88.2 87.3 87 85.2 84.1 85.5 83.2 81.7 80.2 81.2 79 77.9 76.8 75.5 73.6 70.9 71.5 68.5 68.7 65.9 68.5 64.7 67.5 61.7 63.2 61.3 61.5 53.2 55.1 53.2 54.3 54.1 53.8 52.4 52.6 50.6 49.4 42.2 46 44.3 48.6 45 50.7 44.7 51.3 43.2 51.7 41.7 51.2 42 54.1 40.1 54.5 40.3 55.7 41.4 57.4 40.9 58.3 42.3 58.7 43 60.1 42.2 61.1 39.2 58.4 38.5 56.6 35.2 55.4 35.7 54.1 36.7 53.8 35.7 52.6 35.1 49.8 33.8 49.7 34.1 48.1 33.4 47.6 33.5 46.8 30.2 44.3 29.3 44.3 28.7 45.5 29.4 46.8 27.8 48.1 28.9 48.8 28.9 49.6 28 50 26.4 48.9 25.9 50.2 24.2 50.6ZM44.6 68.5 44.8 65.8 46.3 65.5 50.6 67.8 53.8 68.2 54.2 69.9 53 72.3 50 71.4 48.9 72.3 48.6 73.4 47.9 73.6ZM47.4 78 47.1 75.9 48.1 74.8 50 74.8 50.8 75.4 48.7 78.5ZM43.6 64.7 44.3 63.8 45.1 64.8 44.3 65.5ZM12.6 77.4 14.6 80 14.9 81.2 16.6 81.9 17.5 83.2 19.4 83.7 18.9 85.7 19.5 86.9 18.6 88.2 19.6 90.8 21 92 19.6 93.3 22.4 93.7 23.4 94.9 23 95.7 20.8 95.9 21.1 96.5 20.7 99.1 21.5 99.1 22.1 100 21.6 101 41.8 101 39.7 99.6 38.7 97.2 36 93.8 33.9 92.6 32.8 91.3 30.8 91 29 89.3 28.2 89.8 27.5 89.6 26.3 87.7 27.3 86.3 25.9 84.4 25.9 83.2 22.7 81.4 22.6 79.8 22.1 80.9 20.7 81.2 20.5 80.3 21.6 79.7 21.4 79.3 17.5 75.7 15.5 71.7 14.3 70.6 15.1 73.7 14.2 74.9 15.3 76.6 14.8 77.2 13 77ZM21.4 82.5 21.5 81.6 22.4 81.4 23.7 83.4 22.8 83.8ZM-1 -1 -0.8 2.8 0.4 4 -1 6.5 -0.4 9.2 -0.7 9.8 0.6 10.9 1.6 13.1 2.3 13 2.8 13.5 4.1 12.3 6.1 14.2 5 15.6 4.8 17.5 4.1 17.7 3.5 17.3 2.9 18.1 3.2 19.4 5.2 21.4 6.7 25.3 12.4 29.7 12.2 23.8 10.9 20.8 12.3 19.7 15.4 25.1 18.1 25.6 18.8 27.9 20 28.6 21.6 26.4 21.1 25.1 20.8 20 18 17.4 15.7 13.7 14.1 12.3 12.6 8.6 11.1 7.3 11.3 6.5 12.1 6.3 14.1 7.7 14 8.6 14.9 10 16.2 10.6 17.4 10.5 18.3 11.7 19.7 12.5 22.5 16.8 27.7 22 29 25.9 27.6 28.3 27.9 30.2 29.7 32.1 28.7 33.4 28.7 34.7 29.7 35.7 29.2 36.6 31 38.3 31.5 39.5 32.4 38.8 34.7 39.9 34.7 37.9 31.3 32.7 31.8 31.5 31.2 30 31.9 28.6 33.4 28.6 33.9 25.2 35.1 24.5 35.6 23.4 36.7 23.7 37.9 26.1 38.7 25.8 39.6 23.2 39.1 19.1 39.8 18.8 41.8 19.4 40.7 18.1 40.6 16.2 39.8 14.5 38.9 13.9 39.2 12.9 38.4 12.4 38.2 10.6 39 9.2 38.1 7.4 37.7 1.6 36.6 -1 1.2 -1 0.3 -0.5ZM27.6 5.5 25.1 3.3 25.1 2.5 26.1 0.9 26.2 -0.1 26.9 -0.4 30.9 7.3 31.3 9.2 30.4 10.3 29.4 10 28.8 6ZM8.9 4.9 8.8 6 7.7 5.8 7.8 4.7ZM-0 0.9 0.3 0.2 1 0.1 2.2 1.9 0.7 2.2ZM16.1 69.1 17.5 70.5 19.3 70.4 17.8 69.4 17.5 68.1 16.1 68.5ZM14.9 64.7 15.6 66 16.9 65.3 16.2 63.9ZM13.3 30.9 13.7 32.5 15.8 33.4 13.9 30.9ZM-1 32.1 -1 39.2 0.9 39.5 3.6 41.5 2.4 43.3 -1 41.9 -0.1 43.9 -1 44.5 -0.5 46.9 -1 47.6 -1 51.3 1.5 52.6 1.3 51.1 2.3 50.8 6.7 55.1 9.4 55.5 11.1 58.4 11.7 58.5 12.9 57.8 13.7 59.1 14.1 57.7 11.7 56.6 10.3 54.2 11.5 52.6 9.3 50.5 9.2 49 8.4 49.2 7.9 48.6 7.8 47.2 9.2 46.2 9.1 45.3 9.9 44.9 10.4 43.6 4.9 39.3 5.3 38.5 6.4 38 9.2 37.8 8.9 36 7.3 35.2 6 35.8 5.3 34.5 4.8 35.7 3.8 35.9 2.2 34.3 1.2 34.2 0.9 33.4Z', high: 'M95.8 -0.4 95.9 0.3 96.5 -0.7 98.3 -0.7 98.4 0.9 99.2 1.2 100.4 4.1 100.4 -1 96.6 -1ZM50.5 79.3 52.5 81.7 52 83.1 53.5 84.7 52.8 86.8 51.6 87.6 51.4 88.9 52.9 89.8 52.9 90.8 54.3 91.4 54.5 93.3 56.6 96.5 57.4 100.4 59.8 98.9 60.5 99.4 60.2 100.6 61.2 101 80 101 81.7 100.1 82.5 101 86.4 101 86.1 99.7 84.8 99.6 84.5 98.5 83.6 98.1 82.9 96.1 83.6 95.2 85.1 95.8 85.6 95.3 85 94 84.4 93.3 83.1 94.1 82.3 93.4 82.9 91.3 84.5 90.8 84.4 89.8 83.8 89.4 82.7 90.8 81.9 90.2 82.4 87.6 84.4 87 85.3 86.3 85.1 86 83.8 86 82.8 87 81.9 86.6 81.2 87.3 79.7 87.2 79.6 86.2 82.5 83.4 81.3 82.9 81.2 81.9 80.6 81.7 80.1 81.9 80.6 82.8 80.2 83.5 78.4 83.1 77.9 80.8 80 80 78.6 79.4 77.4 77.8 76.8 79.1 74.2 79.4 73.6 78.3 72.9 78.5 72.1 77.7 71.7 75.9 69.1 75.5 67.8 74.4 64.8 73.2 64.9 72.1 66.4 71.4 67.3 71.7 65.9 70.1 63.5 69.8 61.4 68.5 60.9 70.4 61.2 72.1 59.4 73.6 59.8 74.6 59.1 75.5 59.7 76.2 59.4 77.8 58.5 77.9 54.9 74.9 54.5 75.5 55.1 76.7 54.8 77.4 53.8 78.3ZM82 99.1 80.1 96.6 80.7 95.7 83.3 98 83.2 99.1ZM43.5 55.1 45.5 58.8 48.7 59.9 50 59.4 50.4 60.2 54.5 63.1 54.3 60.2 52.5 56.9 50.6 56.1 49.8 57.2 48.3 56.7 48 54.5 46.8 53.4 45.7 53.9 44.2 53.7ZM48 52.8 49.6 53.2 48.6 51.3 47.5 50.5 47.1 51.3ZM47.1 81.2 47.9 83.8 50.6 85.5 50.7 83.8 50 81.9 48.1 80.5ZM41.3 72.3 43.4 74.9 44.8 74.1 46.5 74.9 46.2 72.7 44.2 70.4 43 70.5 42.7 72.1ZM37 59.6 37.9 61.3 39.2 62.3 39.6 62.1 39.5 61 40.5 60.8 37.9 58.6ZM20.8 87.6 22.6 90.7 23.4 90.7 24.5 92 27 92.3 27.5 93.5 27.1 94.6 28.9 96.7 29.1 97.8 30.6 98.2 30.6 99.1 31.6 100.2 31.4 101 39.3 101 37.7 100.5 35.8 95.9 34.6 94.6 31.5 93 29.5 93.4 26.9 90.7 24.5 86.8 21.3 84.1 21.2 85.7 21.8 86.8ZM3.6 -1 3.1 0.3 5.3 1.4 6 3.1 6.8 2.2 8.6 2.2 10.5 4.4 13.2 5.2 13.7 6.4 14.9 6.8 15.6 8 17.6 8.4 20 10.1 20.7 9.7 21.9 10 23.2 11.7 24.3 11.7 24.6 12.8 22.6 13.4 22.2 14.3 23.9 15.3 24.1 17.5 25.5 18.1 26.4 19.7 28.3 19.7 29.6 21.7 29.5 20.2 30 19.1 30.8 18.9 31.5 19.7 32.1 19.3 32.6 17.9 31.8 16.9 29.2 17.8 27 12.4 24.5 11.6 24.6 10.9 25.9 9.9 27.1 10.4 27.9 9.8 26.6 6.7 24.9 5.4 23.2 4.5 23 7.1 22 7.1 20.7 5.8 20.2 6 20.4 7.4 19.5 7.8 17.6 4.7 15.7 3.8 14.9 2.7 13.4 2.2 13.1 -0.3 13.6 -1ZM33.3 17.6 36 20.3 37.3 23 37.9 22.9 38.1 21.3 37.4 19.7 38.1 18.8 37.2 16.6 36.2 16 37.1 14.9 37.2 11.4 35.3 12.4 33.7 14.3 34 15ZM29.6 22.2 28.8 23.2 29.6 25.2 30.2 26.2 32.1 26.3 32.6 25.8 31.8 23.9ZM28.9 1.5 32 6.6 32.9 6.6 34.1 7.6 35.3 10.5 36.2 9.4 37.4 9.8 37.5 8.5 36.3 7.1 37 6 36.7 3.4 35.7 0.3 34.7 -0.9 33.4 -0.5 32.8 -1 29.1 -1ZM5.2 8.6 6.9 10.5 6.3 13 7.9 13 9.1 14.9 10.5 15.6 12 15.5 11.9 16.9 13.8 18.4 14.3 21.5 17.7 23.2 18.8 24.4 19.4 23.9 18.1 22.9 18.5 21.3 15.5 18.3 16.6 16.8 16.5 16.2 13.3 13 12.2 12.6 12.3 10.5 11.7 9.4 10.5 8.2 8.6 7.8ZM14.1 78.1 14.3 78.8 15.8 79.1 17.5 81.1 18.9 81.2 16.9 79.2ZM7 22 7.8 24.5 10.7 26.4 11.4 23.9 10.2 22 8.6 21.4ZM4.7 51.5 6.7 54.4 9.6 52.5 9.2 51.5 7.3 51.4 6.1 52Z' };
 const fwName = e => { const n = e.fw[0]; return (n === '101' ? 'US-' : n === '99' || n === '260' || n === '92' ? 'Highway ' : 'I-') + n; };
 const isEV = car => !!car && (car.ev || /electric/i.test(car.name || ''));
 function addMissions(m, car, prefer, count) {
@@ -2296,16 +2366,16 @@ function hops(edges, from) {
   while (q.length) { const n = q.shift(); edges.forEach(e => { const o = e.a === n ? e.b : e.b === n ? e.a : null; if (o != null && !(o in d)) { d[o] = d[n] + 1; q.push(o); } }); }
   return d;
 }
-function makeBayMap(riders, car, short) {
+function makeBayMap(riders, car, short, to) {
   const nodes = CITIES.map(([town, x, y], i) => ({ id: i, x, y, town, fam: null, junc: true }));
   const edges = FWYS.map(([a, b, fw, len, nm, side]) => ({ a, b, fw, len, nm, side: side || 1, wx: rnd(['clear', 'rain', 'wind', 'snow', 'wind']), rider: null }));
-  const start = rnd(nodes).id, far = hops(edges, start), small = tier() === 0, near = small ? 2 : 3;
+  const start = rnd(nodes).id, far = hops(edges, start), small = tier() === 0, near = to ? (small ? 1 : 2) : small ? 2 : 3;
   const party = rnd(nodes.filter(n => short ? far[n.id] === near : far[n.id] >= 2 && far[n.id] <= (small ? 2 : 4))).id;
   // a short trip puts the friends and the errand on one quickest way to the party
   const way = [], mid = []; if (short) for (let at = party; at !== start;) { const e = rnd(edges.filter(q => (q.a === at && far[q.b] === far[at] - 1) || (q.b === at && far[q.a] === far[at] - 1))); way.unshift(e); at = e.a === at ? e.b : e.a; if (at !== start) mid.unshift(at); }
-  nodes[party].fam = HOSTS;
+  nodes[party].fam = to ? { who: to, kids: [to] } : HOSTS;
   const mine = nm().toLowerCase(), houses = shuffle(HOUSES.filter(h => !h.kids.some(k => k.toLowerCase() === mine)));
-  const off = nodes.filter(n => n.id !== start && n.id !== party && !mid.includes(n.id)), empty = (mid.length > 1 ? [nodes[mid[1]]] : []).concat(shuffle(off)); if (short) houses.length = Math.min(houses.length, 2);
+  const off = nodes.filter(n => n.id !== start && n.id !== party && !mid.includes(n.id)), empty = (mid.length > 1 ? [nodes[mid[1]]] : []).concat(shuffle(off)); if (short) houses.length = to ? 0 : Math.min(houses.length, 2);
   const stops = houses.map((h, i) => { const n = empty[i]; n.fam = h; return { node: n.id, got: false, e: '🏡', name: `${h.who}'s house`, say: `You waved hi to ${h.who}! ${h.car.name} is in the driveway. Merry Christmas!` }; });
   nodes.forEach(n => { n.junc = !n.fam && n.id !== start; });
   edges.forEach(e => {
@@ -2319,6 +2389,7 @@ function makeBayMap(riders, car, short) {
   const spots = short ? way.slice(-riders.length) : cand.concat(rest); riders.forEach((k, i) => { spots[i].rider = k; });
   const free = shuffle(nodes.filter(n => n.junc && n.id !== mid[0]).map(n => n.id));
   shuffle(SURPRISES.slice()).slice(0, short ? 1 : 2).forEach((st, i) => stops.push(Object.assign({ node: free[i], got: false }, st)));
+  if (to) return { nodes, edges, start, party, stops };
   return addMissions({ nodes, edges, start, party, stops }, car, short ? [mid[0]] : free, short ? 1 : 3);
 }
 function shield(n, x, y) {
@@ -2326,17 +2397,18 @@ function shield(n, x, y) {
   return st ? `<g><rect x="${x - w / 2}" y="${y - 2.6}" width="${w}" height="5.2" rx="1.4" fill="#fff" stroke="#2c6e2f" stroke-width=".5"/><text x="${x}" y="${y + 1.2}" class="mshd" fill="#1d3b1e">${n}</text></g>`
     : `<g><path d="M${x - w / 2} ${y - 2.6} h${w} v2.6 q0 2.8 -${w / 2} 3.6 q-${w / 2} -.8 -${w / 2} -3.6z" fill="#1f4fa8" stroke="#fff" stroke-width=".4"/><rect x="${x - w / 2}" y="${y - 2.6}" width="${w}" height="1.3" fill="#c8262c"/><text x="${x}" y="${y + 1.5}" class="mshd" fill="#fff">${n}</text></g>`;
 }
-function startTrip(car, short) {
+function driveTo(name) { HOUSE.back = false; goHome(); HOUSE.back = true; HOUSE.room = 'garage'; $('end').classList.remove('on'); current = 'drive'; const l = allCars(); startTrip(l[F.carSel | 0] || l[0], true, name); }
+function startTrip(car, short, to) {
   roboSaid = false;
   // the player is driving, so they are never on the pick-up list
-  const riders = ['mia', 'theo', 'nora'].filter(k => SPK[k].n().toLowerCase() !== nm().trim().toLowerCase()).slice(0, tier() === 0 ? 1 : short ? 2 : 3);
+  const riders = to ? [] : ['mia', 'theo', 'nora'].filter(k => SPK[k].n().toLowerCase() !== nm().trim().toLowerCase()).slice(0, tier() === 0 ? 1 : short ? 2 : 3);
   const bud = grab('side', 'drive');
-  TRIP = { car, bud, riders, short: !!short, map: makeBayMap(riders, car, short), at: null, got: [], stars: 0, bumps: 0, tickets: 0, bells: 0, legs: 0, last: null };
+  TRIP = { car, bud, riders, to: to || '', short: !!short, map: makeBayMap(riders, car, short, to), at: null, got: [], stars: 0, bumps: 0, tickets: 0, bells: 0, legs: 0, last: null };
   TRIP.at = TRIP.map.start;
   openRoad(); showMap(true);
 }
 // The trip is saved with the friend at every city, so Home or a closed tab never loses it.
-function saveTrip() { const T = TRIP; F.trip = JSON.parse(JSON.stringify(Object.assign({}, T, { car: null, carN: T.car.name || '', carK: T.car.kind, bud: T.bud ? T.bud.id : null, last: null, late: '', rv: RVER }))); save(); }
+function saveTrip() { const T = TRIP; if (T.to) return; /* a drive to a friend's house leaves the saved trip alone */ F.trip = JSON.parse(JSON.stringify(Object.assign({}, T, { car: null, carN: T.car.name || '', carK: T.car.kind, bud: T.bud ? T.bud.id : null, last: null, late: '', rv: RVER }))); save(); }
 function goodTrip() { const s = F.trip; return s && s.rv === RVER && s.map && Array.isArray(s.map.nodes) && s.map.nodes[s.at] && Array.isArray(s.riders) && s.riders.every(k => SPK[k]) ? s : null; }
 function resumeTrip() {
   const s = JSON.parse(JSON.stringify(goodTrip())), cars = allCars();
@@ -2345,7 +2417,7 @@ function resumeTrip() {
 }
 function openRoad() {
   show('drive', 'Road Trip'); driveOn = true;
-  stopGame = () => { segStop(); segStop = () => {}; driveOn = false; $('dmap').classList.remove('on'); };
+  stopGame = () => { segStop(); segStop = () => {}; quizStop(); driveOn = false; $('dmap').classList.remove('on'); };
   seatsHud();
 }
 function askTrip() {
@@ -2370,35 +2442,48 @@ function seatsHud() {
   $('dseats').innerHTML = `<img alt="" src="${pic()}"${isPix() ? ' class="px"' : ''}>` + T.riders.map(k => T.got.includes(k) ? `<img alt="" src="${RSRC(k)}"${k !== 'friend' || isPix() ? ' class="px"' : ''}>` : '<i></i>').join('') + (T.bud ? asCanvas(T.bud) : '');
   $('dstar').textContent = '⭐ ' + T.stars + (purse() ? `  🔔 ${purse()}` : '') + (T.tickets ? `  🚓 ${T.tickets}` : '');
 }
+// the direction from one city to another, as on a compass
+const COMP = [['⬆️', 'North'], ['↗️', 'Northeast'], ['➡️', 'East'], ['↘️', 'Southeast'], ['⬇️', 'South'], ['↙️', 'Southwest'], ['⬅️', 'West'], ['↖️', 'Northwest']];
+const compOf = (A, B) => COMP[(Math.round(Math.atan2(B.x - A.x, A.y - B.y) / (Math.PI / 4)) + 8) % 8];
 const dirOf = (A, B) => Math.abs(B.x - A.x) > Math.abs(B.y - A.y) ? (B.x > A.x ? ['➡️', 'Right'] : ['⬅️', 'Left']) : (B.y < A.y ? ['⬆️', 'Up'] : ['⬇️', 'Down']);
 // GTA-style map: dark land, clear roads, round icons and a legend.
-const BLIP = { you: ['#ffd23f', '🚗'], home: ['#3b82f6', '🏠'], party: ['#22a95b', '🎄'], house: ['#a855f7', '🏡'], pick: ['#f97316', '🙋'], gift: ['#ec4899', '🎁'], lunch: ['#84cc16', '🥪'], gas: ['#eab308', '⛽'], charge: ['#06b6d4', '🔌'], treat: ['#f43f5e', '⭐'] };
-const LEGWORD = { you: 'You', home: 'Start', party: 'Party', house: "Friend's house", pick: 'Friend waiting', gift: 'Get a gift', lunch: 'Pick up lunch', gas: 'Get gas', charge: 'Charge up', treat: 'Surprise stop', rain: 'Rain', snow: 'Snow', wind: 'Windy', road: 'Roads you can take' };
-const LABELPOS = { 'San Jose': [5, 0, 's'], Fremont: [5, 1, 's'], Oakland: [5, 0.5, 's'], Alameda: [0, 7.2, 'm'], 'Elk Grove': [4, -4.5, 's'], Dublin: [0, -4.2, 'm'], Tracy: [0, 6.4, 'm'], Vallejo: [0, -4.6, 'm'], Sacramento: [4, 1, 's'], Hayward: [5, 1, 's'], Stockton: [-4, 1, 'e'], Lodi: [0, -6, 'm'], 'San Francisco': [-3, -5, 's'], 'San Mateo': [-5, 6.4, 's'] };
+const BLIP = { you: ['#ffd23f', '🚗'], home: ['#3b82f6', '🏠'], goal: ['#22a95b', '🏡'], party: ['#22a95b', '🎄'], house: ['#a855f7', '🏡'], pick: ['#f97316', '🙋'], gift: ['#ec4899', '🎁'], lunch: ['#84cc16', '🥪'], gas: ['#eab308', '⛽'], charge: ['#06b6d4', '🔌'], treat: ['#f43f5e', '⭐'] };
+const LEGWORD = { you: 'You', home: 'Start', goal: 'You are going here', party: 'Party', house: "Friend's house", pick: 'Friend waiting', gift: 'Get a gift', lunch: 'Pick up lunch', gas: 'Get gas', charge: 'Charge up', treat: 'Surprise stop', rain: 'Rain', snow: 'Snow', wind: 'Windy', road: 'Roads you can take' };
+const LABELPOS = { 'San Jose': [4, 0.4, 's'], Fremont: [4.2, -1.5, 's'], Oakland: [4, -1.5, 's'], Alameda: [-3.4, 3, 'e'], 'Elk Grove': [4, 0.5, 's'], Dublin: [4, -3.6, 's'], Tracy: [0, 5.4, 'm'], Vallejo: [-4, -0.5, 'e'], Sacramento: [4, 0.5, 's'], Hayward: [4, 2, 's'], Stockton: [4.6, 1, 's'], Lodi: [4, 1, 's'], 'San Francisco': [-3.6, 0.5, 'e'], 'San Mateo': [-3.6, 1.5, 'e'] };
+// v = [zoom, x, y]: how much closer than the whole map, and what is in the middle. Places and roads move apart; signs and words keep their size.
+const WHOLE = [1, 50, 50], zoomed = (v, x, y) => [Math.round((50 + (x - v[1]) * v[0]) * 100) / 100, Math.round((50 + (y - v[2]) * v[0]) * 100) / 100];
+const fitView = pts => { const xs = pts.map(p => p.x), ys = pts.map(p => p.y), a = Math.min(...xs), b = Math.max(...xs), c = Math.min(...ys), d = Math.max(...ys), k = Math.max(1, Math.min(2.6, 62 / Math.max(b - a, d - c, 1))), h = 50 / k, mid = v => Math.max(h, Math.min(100 - h, v)); return k < 1.15 ? WHOLE : [k, mid((a + b) / 2), mid((c + d) / 2)]; };
+const mapBase = (v = WHOLE) => `<rect width="100" height="100" fill="#1f2a26"/><g transform="translate(50 50) scale(${v[0]}) translate(${-v[1]} ${-v[2]})"><path d="${MAPLAND.hill}" fill="#2b3d31" fill-rule="evenodd"/><path d="${MAPLAND.high}" fill="#384e3e" fill-rule="evenodd"/><path d="${MAPLAND.water}" fill="#21486a" fill-rule="evenodd"/></g>`
+  + [['Pacific Ocean', 7, 78, 1], ['San Francisco Bay', 24.5, 70, 0]].map(([t, x, y, up]) => { const [X, Y] = zoomed(v, x, y); return !up && v[0] < 1.5 ? '' : `<text x="${X}" y="${Y}" class="mwater2"${up ? ` transform="rotate(-90 ${X} ${Y})"` : ''}>${t}</text>`; }).join('')
+  + '<g class="mrose" transform="translate(91 74)"><circle r="6.4" fill="rgba(8,12,10,.6)"/><path d="M0 -4.200L1.300 0L0 4.200L-1.300 0Z" fill="#c9d2d8"/><path d="M0 -4.200L1.300 0H-1.300Z" fill="#ff5a3c"/><text y="-4.700">N</text><text y="7.200">S</text><text x="6" y="1.100">E</text><text x="-6" y="1.100">W</text></g>'
+  + '<g class="mscale"><path d="M75.500 93v1.500h' + (v[0] < 1.5 ? 20.5 * v[0] / (v[0] < 1.3 ? 1 : 2) : 5.12 * v[0]).toFixed(1) + 'v-1.500" fill="none" stroke="#c9d2d8" stroke-width=".5"/><text x="75.500" y="92.200" style="text-anchor:start">' + (v[0] < 1.3 ? 20 : v[0] < 1.5 ? 10 : 5) + ' miles</text></g>';
+// a road as points on the map, from its first city to its second
+const roadPts = (A, B) => { const k = ROADKEY(A.town, B.town), p = ROADS[k][2].split(' ').map(q => q.split(',').map(Number)); if (k !== A.town + '|' + B.town) p.reverse(); return [[A.x, A.y]].concat(p, [[B.x, B.y]]); };
+const roadMid = p => { let L = 0, i; for (i = 1; i < p.length; i++) L += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); let h = L / 2; for (i = 1; i < p.length; i++) { const dx = p[i][0] - p[i - 1][0], dy = p[i][1] - p[i - 1][1], l = Math.hypot(dx, dy); if (l && h <= l) return [p[i - 1][0] + dx * h / l, p[i - 1][1] + dy * h / l, dx / l, dy / l]; h -= l; } return [p[0][0], p[0][1], 1, 0]; };
 const stopKind = st => st.mission ? ({ '🎁': 'gift', '🥪': 'lunch', '⛽': 'gas', '🔌': 'charge' }[st.e] || 'gift') : st.e === '🏡' ? 'house' : 'treat';
 function blipSVG(kind, cx, cy, r, dim) {
   const [c, e] = BLIP[kind];
   return `<g${dim ? ' opacity=".35"' : ''}><circle cx="${cx}" cy="${cy}" r="${r}" fill="${c}" stroke="#fff" stroke-width=".55"/><text x="${cx}" y="${cy + r * 0.38}" font-size="${r * 1.15}" text-anchor="middle">${e}</text></g>`;
 }
-function baySVG(m, T, mine, riderAt, here) {
+function baySVG(m, T, mine, riderAt, here, view) {
   const used = new Set(['you', 'road']);
   let g = '<svg viewBox="0 0 100 100" class="msvg bay" id="msvg" role="img" aria-label="Road map">'
-    + '<rect width="100" height="100" fill="#1f2a26"/>'
-    + '<path d="M0 0 H4 C5 20 2 40 2 60 C3 78 8 92 12 100 H0 Z" fill="#21486a"/>'
-    + '<ellipse cx="62" cy="66" rx="9" ry="4" fill="#25342d"/><ellipse cx="58" cy="80" rx="6" ry="9" fill="#25342d"/><ellipse cx="42" cy="44" rx="7" ry="5" fill="#25342d"/>'
-    + '<path d="M13 28 C18 29 21 34 20 38 C19 43 18 45 19 50 C20 58 21 64 27 69 C33 74 38 80 44 87 C38 87 28 84 20 78 C12 71 10 62 9 53 C9 44 9 36 13 28 Z" fill="#21486a"/>'
-    + '<ellipse cx="17" cy="28" rx="8" ry="3.4" fill="#21486a"/><path d="M24 29 C38 31 50 36 62 38 C70 39 75 40 80 42" fill="none" stroke="#21486a" stroke-width="1.6" stroke-linecap="round"/>'
-    + '<text x="22" y="74.5" class="mwater2">Bay</text><text x="2.2" y="60" class="mwater2" transform="rotate(-88 2.2 60)">Ocean</text>';
+    + mapBase(view);
+  // a trip saved before the cities moved to their true positions
+  m.nodes.forEach(n => { const c = CITIES.find(q => q[0] === n.town); if (c) { n.x = c[1]; n.y = c[2]; } });
+  const spin = p => p.map(q => zoomed(view, q[0], q[1])), PL = m.edges.map(e => spin(roadPts(m.nodes[e.a], m.nodes[e.b]))), line = p => p.map(q => q.join(',')).join(' ');
+  const real = m; m = Object.assign({}, m, { nodes: m.nodes.map(n => { const [x, y] = zoomed(view, n.x, n.y); return Object.assign({}, n, { x, y }); }) }); here = m.nodes[T.at];
+  const inside = q => q[0] > 3 && q[0] < 97 && q[1] > 3 && q[1] < 97, longOf = p => p.reduce((L, q, i) => i ? L + Math.hypot(q[0] - p[i - 1][0], q[1] - p[i - 1][1]) : 0, 0);
   // roads: outline, then fill; roads you can take now are gold
-  g += m.edges.map(e => { const A = m.nodes[e.a], B = m.nodes[e.b]; return `<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="#0e1412" stroke-width="3.6" stroke-linecap="round"/>`; }).join('');
-  g += m.edges.map(e => { const A = m.nodes[e.a], B = m.nodes[e.b]; return `<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" class="mroad bayroad${mine.includes(e) ? ' can' : ''}"/>`; }).join('');
+  g += PL.map(p => `<polyline points="${line(p)}" class="mcase"/>`).join('');
+  g += m.edges.map((e, i) => `<polyline points="${line(PL[i])}" class="mroad bayroad${mine.includes(e) ? ' can' : ''}"/>`).join('');
   // one shield per road beside it, weather on the other side, a friend waiting on the road itself
-  g += m.edges.map(e => {
-    const A = m.nodes[e.a], B = m.nodes[e.b], mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2, len = Math.hypot(B.x - A.x, B.y - A.y) || 1;
-    let nx = -(B.y - A.y) / len, ny = (B.x - A.x) / len; if (nx < 0 || (nx === 0 && ny < 0)) { nx = -nx; ny = -ny; } nx *= e.side || 1; ny *= e.side || 1;
+  g += m.edges.map((e, i) => {
+    const [mx, my, tx, ty] = roadMid(PL[i]), room = inside([mx, my]) && (longOf(PL[i]) > 13 || (mine.includes(e) && longOf(PL[i]) > 8));
+    let nx = -ty, ny = tx; if (nx < 0 || (nx === 0 && ny < 0)) { nx = -nx; ny = -ny; } nx *= e.side || 1; ny *= e.side || 1;
     let out = '';
-    if (e.fw.length) out += shield(e.fw.length > 1 ? e.fw[1] : e.fw[0], mx + nx * 5, my + ny * 5);
-    if (e.wx !== 'clear') { used.add(e.wx); out += `<text x="${mx - nx * 3.8}" y="${my - ny * 3.8 + 1.2}" font-size="3.4" text-anchor="middle">${WXI[e.wx]}</text>`; }
+    if (room) out += shield(e.fw.length > 1 ? e.fw[1] : e.fw[0], mx + nx * 4, my + ny * 4);
+    if (room && e.wx !== 'clear') { used.add(e.wx); out += `<text x="${mx - nx * 3.8}" y="${my - ny * 3.8 + 1.2}" font-size="3.4" text-anchor="middle">${WXI[e.wx]}</text>`; }
     if (riderAt(e)) { used.add('pick'); out += blipSVG('pick', mx, my, 2.4); }
     return out;
   }).join('');
@@ -2409,8 +2494,9 @@ function baySVG(m, T, mine, riderAt, here) {
   g += m.nodes.filter(n => !n.junc).map(n => {
     const name = n.town;
     const kids = (n.fam && n.fam.kids) || [], av = kids.length * 3.4, tw = name.length * 1.72, w = tw + av + 3, h = 5;
-    const [dx, dy, an] = LABELPOS[n.town] || [0, 7.5, 'm'];
-    const x0 = Math.max(1, Math.min(99 - w, an === 'm' ? n.x + dx - w / 2 : an === 's' ? n.x + dx : n.x + dx - w)), y0 = n.y + dy - h / 2;
+    const [dx, dy0, an] = LABELPOS[n.town] || [0, 7.5, 'm'];
+    if (!inside([n.x, n.y])) return '';
+    const wide = an === 'e' && n.x + dx - w < 1, x0 = wide ? 1 : Math.max(1, Math.min(99 - w, an === 'm' ? n.x + dx - w / 2 : an === 's' ? n.x + dx : n.x + dx - w)), up = wide && x0 + w > n.x - 3 ? -6.2 : 0, dy = dy0 + up, y0 = n.y + dy - h / 2;
     let p = `<rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="2.5" fill="rgba(8,12,10,.88)" stroke="${n.id === m.start ? '#3b82f6' : n.id === m.party ? '#22a95b' : 'rgba(255,255,255,.35)'}" stroke-width=".4"/>`;
     kids.forEach((kn, i) => { const cx = x0 + 2.2 + i * 3.4, cy = n.y + dy, src = kidSrc(kn); p += src ? `<clipPath id="kc${n.id}_${i}"><circle cx="${cx}" cy="${cy}" r="1.5"/></clipPath><image href="${src}" x="${cx - 1.5}" y="${cy - 1.5}" width="3" height="3" clip-path="url(#kc${n.id}_${i})"/>` : `<circle cx="${cx}" cy="${cy}" r="1.5" fill="#f7d9a8"/><text x="${cx}" y="${cy + 0.75}" font-size="2" font-weight="800" text-anchor="middle" fill="#6b4a1c">${esc(kn[0])}</text>`; });
     p += `<text x="${x0 + 1.5 + av + tw / 2}" y="${n.y + dy + 1.05}" class="mtl" text-anchor="middle">${esc(name)}</text>`;
@@ -2419,21 +2505,24 @@ function baySVG(m, T, mine, riderAt, here) {
   // icons at places: home, party, friends' houses, errands
   const at = {};
   const add = (id, k, dim) => { (at[id] = at[id] || []).push([k, dim]); if (!dim) used.add(k); };
-  add(m.start, 'home', T.at === m.start); add(m.party, 'party');
+  add(m.start, 'home', T.at === m.start); add(m.party, T.to ? 'goal' : 'party');
   (m.stops || []).forEach(st => { if (st.node === m.start && !st.mission && st.e !== '🏡') return; add(st.node, stopKind(st), st.got); });
   Object.keys(at).forEach(id => {
     const n = m.nodes[id], list = at[id], isHere = +id === T.at;
+    const [ox0, oy0] = isHere ? [0, 0] : { Alameda: [-4.6, 3.2], Oakland: [3.6, -3.4] }[n.town] || [0, 0], far = view[0] < 1.8; const ox = far ? ox0 : 0, oy = far ? oy0 : 0;
+    if (!inside([n.x, n.y])) return;
+    if (ox) g += `<path d="M${n.x} ${n.y}l${ox} ${oy}" stroke="#fff" stroke-width=".5"/>`;
     if (isHere && +id === m.start) list.shift(); // the car is already on the start
     list.forEach(([k, dim], i) => {
-      const cx = isHere ? n.x - 5.6 - i * 5.2 : n.x + (i - (list.length - 1) / 2) * 5.2, cy = isHere ? n.y - 5.2 : n.y;
+      const cx = isHere ? n.x - 5.6 - i * 5.2 : n.x + ox + (ox < 0 ? -i : ox > 0 ? i : i - (list.length - 1) / 2) * 5.2, cy = isHere ? n.y - 5.2 : n.y + oy;
       g += blipSVG(k, cx, cy, 2.5, dim);
     });
   });
   // you are here
   g += `<circle cx="${here.x}" cy="${here.y}" r="4.6" fill="none" stroke="#ffd23f" stroke-width=".9" class="mpulse"/>` + blipSVG('you', here.x, here.y, 3.2);
-  g += mine.map(e => { const o = e.a === T.at ? e.b : e.a, B = m.nodes[o]; return `<line x1="${here.x}" y1="${here.y}" x2="${B.x}" y2="${B.y}" class="mhit" data-e="${m.edges.indexOf(e)}"/>`; }).join('');
+  g += mine.map(e => { return `<polyline points="${line(PL[m.edges.indexOf(e)])}" class="mhit" data-e="${m.edges.indexOf(e)}"/>`; }).join('');
   g += '</svg>';
-  const order = ['you', 'road', 'home', 'party', 'house', 'pick', 'gift', 'lunch', 'gas', 'charge', 'treat', 'rain', 'snow', 'wind'];
+  const order = ['you', 'road', 'home', 'goal', 'party', 'house', 'pick', 'gift', 'lunch', 'gas', 'charge', 'treat', 'rain', 'snow', 'wind'];
   const leg = order.filter(k => used.has(k)).map(k => {
     const ico = BLIP[k] ? `<i style="background:${BLIP[k][0]}">${BLIP[k][1]}</i>` : k === 'road' ? '<i class="lroad"></i>' : `<i class="lwx">${WXI[k]}</i>`;
     return `<span class="lg">${ico}${LEGWORD[k]}</span>`;
@@ -2445,22 +2534,27 @@ function showMap(first) {
   const mine = m.edges.filter(e => e.a === T.at || e.b === T.at);
   const waiting = T.riders.filter(k => !T.got.includes(k));
   const riderAt = e => e.rider && !T.got.includes(e.rider) ? e.rider : null;
-  const svg = baySVG(m, T, mine, riderAt, here);
+  // close in on the part of the map this trip needs; the button shows the whole map
+  const need = [here, m.nodes[m.party]].concat(mine.map(e => m.nodes[e.a === T.at ? e.b : e.a]), m.edges.filter(riderAt).map(e => m.nodes[e.a]), m.edges.filter(riderAt).map(e => m.nodes[e.b]), (m.stops || []).filter(st => st.mission && !st.got).map(st => m.nodes[st.node]));
+  need.forEach(n => { const c = CITIES.find(q => q[0] === n.town); if (c) { n.x = c[1]; n.y = c[2]; } });
+  const fit = fitView(need), near1 = fit === WHOLE ? fitView([here].concat(mine.map(e => m.nodes[e.a === T.at ? e.b : e.a]))) : fit, views = [fit, fit === WHOLE ? near1 : WHOLE], svg = baySVG(m, T, mine, riderAt, here, fit);
   const atParty = T.at === m.party;
+  if (!T.seen) T.seen = []; if (!T.seen.includes(T.at)) T.seen.push(T.at);
   let msg;
   const stopsHere = (m.stops || []).filter(st => st.node === T.at && !st.got);
   const mis = (m.stops || []).filter(st => st.mission);
   const names = waiting.map(RNM).join(', ').replace(/, ([^,]*)$/, ' and $1');
-  const greet = `Pick up ${names}, then drive to the party in ${m.nodes[m.party].town}! Tap a yellow road.`;
+  const greet = T.to ? `Drive to ${T.to}'s house in ${m.nodes[m.party].town}! Tap a yellow road.` : `Pick up ${names}, then drive to the party in ${m.nodes[m.party].town}! Tap a yellow road.`;
   let stopMsg = '';
   if (T.late) { stopMsg += T.late + ' '; T.late = ''; }
   if (stopsHere.length) { stopsHere.forEach(st => { st.got = true; T.stars++; stopMsg += `${st.say} ⭐ `; }); seatsHud(); tune([659, 880, 1047]); }
   if (atParty && !waiting.length) { $('dmap').classList.remove('on'); finishTrip(); return; }
   if (atParty) msg = `You're at the party! ${waiting.map(RNM).join(' and ')} ${waiting.length > 1 ? 'are' : 'is'} still waiting on a road.`;
   else if (first) msg = greet;
+  else if (T.to) msg = `Keep going to ${T.to}'s house in ${m.nodes[m.party].town}! Pick your next road.`;
   else msg = waiting.length ? `Pick your next road. ${waiting.length} ${waiting.length > 1 ? 'friends are' : 'friend is'} still waiting.` : 'Everyone is in the car! Now find the road to the Christmas tree.';
-  const btns = mine.map(e => { const o = e.a === T.at ? e.b : e.a, ar = dirOf(here, m.nodes[o])[0], r = riderAt(e); return `<button class="btn mgo" data-e="${m.edges.indexOf(e)}">${ar} ${fwName(e)} to ${esc(m.nodes[o].town)} ${WXI[e.wx]}${r ? ' 🙋' : ''}${o === m.party ? ' 🎄' : ''}</button>`; }).join('');
-  $('dmap').innerHTML = `<p class="mmsg"></p>${mis.length ? `<p class="mmis">Errands: ${mis.map(st => `${st.e}${st.got ? '✅' : '⬜'}`).join('  ')}</p>` : ''}${svg}${isTesla(T.car) ? fsdHtml('mfsd') : ''}<div class="row">${btns}${atParty ? '<button class="big" id="mparty">Start the party anyway 🎉</button>' : ''}<button class="btn lt mkeyb" id="mkey">❓ Map key</button><button class="btn lt mcards" id="mcards">📮 Postcards ${ALLPLACES.filter(hasCard).length}/${ALLPLACES.length}</button></div>`;
+  const btns = mine.map(e => { const o = e.a === T.at ? e.b : e.a, cp = compOf(here, m.nodes[o]), r = riderAt(e); return `<button class="btn mgo" data-e="${m.edges.indexOf(e)}">${cp[0]} ${tier() ? cp[1] + ' on ' : ''}${fwName(e)} to ${esc(m.nodes[o].town)}${tier() === 2 ? `, ${milesOf(here.town, m.nodes[o].town)} miles` : ''} ${WXI[e.wx]}${r ? ' 🙋' : ''}${o === m.party ? (T.to ? ' 🏡' : ' 🎄') : ''}</button>`; }).join('');
+  $('dmap').innerHTML = `<p class="mmsg"></p>${mis.length ? `<p class="mmis">Errands: ${mis.map(st => `${st.e}${st.got ? '✅' : '⬜'}`).join('  ')}</p>` : ''}${svg}${isTesla(T.car) ? fsdHtml('mfsd') : ''}<div class="row">${btns}${atParty ? '<button class="big" id="mparty">Start the party anyway 🎉</button>' : ''}${views[0] === views[1] ? '' : `<button class="btn lt" id="mzoom">${fit === WHOLE ? '🔍 Closer' : '🗺️ Whole map'}</button>`}<button class="btn lt mkeyb" id="mkey">❓ Map key</button><button class="btn lt mcards" id="mcards">📮 Postcards ${ALLPLACES.filter(hasCard).length}/${ALLPLACES.length}</button></div>`;
   msg = stopMsg + msg;
   $('dmap').querySelector('.mmsg').textContent = msg;
   $('dmap').classList.add('on');
@@ -2470,6 +2564,7 @@ function showMap(first) {
   $('dmap').onclick = ev => {
     if (ev.target.closest('#mkey')) { beep(600); const k = $('dmap').querySelector('.mleg').innerHTML; openPanel('Map key'); $('tbody').innerHTML = `<div class="mleg two">${k}</div>`; return; }
     if (ev.target.closest('#mfsd')) { if (buyFsd()) { $('mfsd').outerHTML = fsdHtml('mfsd'); seatsHud(); } return; }
+    if (ev.target.closest('#mzoom')) { beep(600); views.reverse(); const box = document.createElement('div'); box.innerHTML = baySVG(m, T, mine, riderAt, here, views[0]); $('dmap').querySelector('.mwrap').replaceWith(box.firstElementChild); $('mzoom').textContent = views[0] === WHOLE ? '🔍 Closer' : '🗺️ Whole map'; return; }
     if (ev.target.closest('#mcards')) { beep(600); openCards(); return; }
     if (ev.target.closest('#mparty')) { beep(700); $('dmap').classList.remove('on'); finishTrip(); return; }
     const t = ev.target.closest('[data-e]'); if (!t) return;
@@ -2500,6 +2595,8 @@ window.addEventListener('keydown', ev => {
   } else if ((ev.key === 'Enter' || ev.key === ' ') && $('mparty')) { ev.preventDefault(); $('mparty').click(); }
 });
 function finishTrip() {
+  // at a friend's house: straight to the door. The bells from the road are already paid; the truck is only won on trips to the party.
+  if (TRIP.to) { const T = TRIP; segStop(); segStop = () => {}; T.over = true; tune([523, 659, 784, 1047]); $('dwx').textContent = `🏡 ${T.to}'s house!`; say(`You made it to ${T.to}'s house!`); later(() => { HOUSE.visit = T.to; goHouse(); }, 1800); return; }
   const T = TRIP; segStop(); segStop = () => {}; T.over = true; delete F.trip; save();
   if (T.bumps === 0) T.stars += 2;
   const mis = (T.map.stops || []).filter(st => st.mission), done = mis.filter(st => st.got).length;
@@ -2511,8 +2608,81 @@ function finishTrip() {
   tune([523, 659, 784, 1047]);
   say(`You made it to the party in ${T.map.nodes[T.map.party].town}!${mis.length ? (done === mis.length ? ' You finished every errand!' : ` You did ${done} of ${mis.length} errands.`) : ''} ${T.got.length} ${T.got.length === 1 ? 'friend' : 'friends'} rode with you.${T.bells ? ` You collected ${T.bells} jingle bells!` : ''}${T.tickets ? ` You got ${T.tickets} ${T.tickets > 1 ? 'tickets' : 'ticket'} from the police, so remember to stop at red lights.` : ' No tickets. Great job stopping at red lights!'}`);
   if (unlockNow) later(() => { tune([784, 988, 1175, 1568]); say('You unlocked the Kodiak self-driving truck! Find it in the garage.'); }, 3000);
-  later(() => ending(T.stars), unlockNow ? 6200 : 3200);
+  later(() => mapQuiz(T, () => ending(T.stars)), unlockNow ? 6200 : 3200);
 }
+// The question on a road: [left sign, right sign], and which one is right. The youngest get pictures; words are always read aloud.
+function askGate(A, B, place) {
+  const T = TRIP, q = (ask, good, bad, tell, show) => { const right = Math.random() < 0.5 ? 0 : 1, opts = right ? [bad, good] : [good, bad], n = o => o.n || o; return { ask, opts, right, tell, show: show || `It's ${n(good)}!`, say: `${ask} ${n(opts[0])}, or ${n(opts[1])}? Drive under the right sign.`, d: 0, on: false, done: false, side: null }; };
+  if (place.tunnel) return null;
+  const pics = Object.values(PLACES).filter(p => p.e !== place.e && !p.tunnel);
+  if (tier() === 0) { if (!PLACES[ROADKEY(A.town, B.town)] || !Object.values(PLACES).includes(place)) return null; const o = rnd(pics); return q(`Which picture is ${place.n}?`, { e: place.e, n: place.n }, { e: o.e, n: o.n }, `${place.n} is on this road. Look for it!`); }
+  const [, dir] = compOf(A, B), opp = compOf(B, A)[1], L = [];
+  L.push(() => q('Which way are we driving?', dir, opp, `We are driving ${dir.toLowerCase()}, from ${A.town} to ${B.town}.`));
+  if (T.legs % 2) return L[0]();
+  L.push(() => q('Which city is ahead of us?', B.town, A.town, `${B.town} is ahead. ${A.town} is behind us.`));
+  if (tier() === 2) {
+    const far = TRIP.map.nodes.filter(n => n !== A && n !== B && Math.abs(n.y - B.y) > 12); // clearly farther north or south
+    if (far.length) L.push(() => { const n = rnd(far), up = n.y < B.y; return q('Which city is farther north?', up ? n.town : B.town, up ? B.town : n.town, `${up ? n.town : B.town} is farther north. North is up on the map.`); });
+    const mi = milesOf(A.town, B.town); L.push(() => q(`How far is ${A.town} from ${B.town} by road?`, `${mi} miles`, `${mi * 5} miles`, `It is about ${mi} miles by road.`));
+  }
+  return rnd(L)();
+}
+function signPanel(x, o, l, t, w, h) {
+  rr(x, l, t, w, h, h * 0.14); x.fillStyle = '#116b3c'; x.fill(); x.strokeStyle = '#fff'; x.lineWidth = Math.max(1, h * 0.05); x.stroke();
+  x.textAlign = 'center'; x.fillStyle = '#fff'; const mid = x.textBaseline; x.textBaseline = 'middle';
+  if (o.e) { x.font = `${h * 0.8}px ${EMO}`; x.fillText(o.e, l + w / 2, t + h * 0.55); }
+  else { let fs = h * 0.5; x.font = `700 ${fs}px Fredoka, Arial, sans-serif`; const tw = x.measureText(o).width; if (tw > w * 0.9) { fs *= w * 0.9 / tw; x.font = `700 ${fs}px Fredoka, Arial, sans-serif`; } x.fillText(o, l + w / 2, t + h * 0.54); }
+  x.textBaseline = mid;
+}
+// the question stays on the screen, with both answers big enough to read, until the car passes the sign
+function askBar(x, g, W, H, laneW) {
+  const w = Math.min(W - 20, H < 340 ? W * 0.42 : 560), fs = Math.max(16, Math.min(25, W * 0.045)), l = (W - w) / 2, short = H < 340, y = short ? H * 0.16 : Math.max(88 + fs, H * 0.16 + Math.max(24, laneW * 0.34) * 0.6 + fs * 1.3), bh = fs * (short ? 1.6 : 2);
+  x.font = `700 ${fs}px Fredoka, sans-serif`; x.textAlign = 'center'; const tw = Math.min(w, x.measureText(g.ask).width + fs * 1.6);
+  rr(x, W / 2 - tw / 2, y - fs * 0.95, tw, fs * 1.9, fs * 0.9); x.fillStyle = 'rgba(20,28,36,.85)'; x.fill(); x.fillStyle = '#fff'; const b = x.textBaseline; x.textBaseline = 'middle'; x.fillText(g.ask, W / 2, y + 1, w - fs); x.textBaseline = b;
+  g.opts.forEach((o, i) => signPanel(x, o, l + i * (w / 2 + 4), y + fs * 1.2, w / 2 - 4, bh));
+}
+// a small compass beside the speedometer: north is always up, and the arrow points the way the road goes
+function compass(x, A, B, W) {
+  const R = Math.max(42, Math.min(70, W * 0.07)), c = R * 0.55, cx = R * 2 + 32 + c, cy = c + 12, a = Math.atan2(B.x - A.x, A.y - B.y);
+  x.save(); x.translate(cx, cy); x.fillStyle = 'rgba(20,28,36,.82)'; x.beginPath(); x.arc(0, 0, c, 0, 7); x.fill(); x.strokeStyle = '#fff'; x.lineWidth = 2; x.stroke();
+  x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `700 ${Math.round(c * 0.42)}px Fredoka, Arial, sans-serif`;
+  [['N', 0, -1], ['E', 1, 0], ['S', 0, 1], ['W', -1, 0]].forEach(([t, u, v]) => { x.fillStyle = t === 'N' ? '#ffb199' : '#dfe7ec'; x.fillText(t, u * c * 0.74, v * c * 0.72 + 1); });
+  x.rotate(a); x.fillStyle = '#ffd23f'; x.beginPath(); x.moveTo(0, -c * 0.5); x.lineTo(c * 0.26, c * 0.36); x.lineTo(0, c * 0.16); x.lineTo(-c * 0.26, c * 0.36); x.closePath(); x.fill(); x.restore(); x.textBaseline = 'alphabetic';
+}
+// After the trip: the same map with the names taken away. Tap where each city goes.
+function mapQuiz(T, done) {
+  const m = T.map, N = m.nodes, apart = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) > 9.5, dots = [], want = tier() === 0 ? 2 : tier() === 1 ? 3 : 4;
+  const put = n => { if (n && !dots.includes(n) && dots.every(d => apart(d, n))) dots.push(n); };
+  put(N[m.party]); (T.seen || []).slice().reverse().forEach(i => { if (dots.length < want) put(N[i]); });
+  const ask = shuffle(dots.slice()); if (ask.length < 2 || T.quizzed) { done(); return; } T.quizzed = true;
+  shuffle(N.slice()).forEach(n => { if (dots.length < want + tier() * 2) put(n); });
+  const box = $('dquiz'), known = new Set(); let k = 0, miss = 0, sel = -1, busy = false;
+  const end = () => { window.removeEventListener('keydown', key); box.classList.remove('on'); box.innerHTML = ''; done(); };
+  quizStop = () => { window.removeEventListener('keydown', key); box.classList.remove('on'); box.innerHTML = ''; quizStop = () => {}; };
+  const draw = () => {
+    const c = ask[k], all = m.edges.map(e => `<polyline points="${roadPts(N[e.a], N[e.b]).map(q => q.join(',')).join(' ')}" class="mroad bayroad"/>`).join('');
+    box.innerHTML = `<p class="mmsg">${known.size === ask.length ? `You know your map! ${'⭐'.repeat(Math.min(5, T.quizStars || 0))}` : `Where is <b>${esc(c.town)}</b>? Tap its dot.`}</p><p class="qtip" role="status"></p><svg viewBox="0 0 100 100" class="msvg bay" role="img" aria-label="Map with the city names missing">${mapBase()}${all}${dots.map((n, i) => { const on = known.has(n), [dx, dy, an] = LABELPOS[n.town]; return `<g class="qd${on ? ' ok' : ''}${i === sel ? ' sel' : ''}" data-q="${i}"><circle cx="${n.x}" cy="${n.y}" r="4.700" fill="transparent"/><circle cx="${n.x}" cy="${n.y}" r="2.900" class="qc"/><text x="${n.x}" y="${n.y + 1.2}" class="qt">${on ? '✓' : '?'}</text>${on ? `<text x="${n.x + dx}" y="${n.y + dy + 1}" class="qn" text-anchor="${{ m: 'middle', s: 'start', e: 'end' }[an]}">${esc(n.town)}</text>` : ''}</g>`; }).join('')}</svg><div class="row"><button class="${known.size === ask.length ? 'big' : 'btn'}" id="qskip">${known.size === ask.length ? 'Done' : 'Skip'}</button></div>`;
+    $('qskip').onclick = () => { beep(500); end(); };
+  };
+  const next = () => { busy = false; if (k >= ask.length) return; draw(); say(`Where is ${ask[k].town}?`); };
+  const pick = i => {
+    if (busy || k >= ask.length || known.has(dots[i])) return; const c = ask[k], n = dots[i];
+    if (n === c) { known.add(c); if (!miss) { T.stars++; T.quizStars = (T.quizStars || 0) + 1; seatsHud(); } tune([659, 784, 988]); busy = true; miss = 0; sel = -1;
+      if (known.size === ask.length) { draw(); k++; say(`${c.town}! You put every city in its real place.`); return; }
+      draw(); say(`Yes! ${c.town}.`); k++; later(next, 1500); return; }
+    miss++; beep(220, 0.15, 'square'); const w = compOf(n, c)[1].toLowerCase(), t = `That's ${n.town}. ${c.town} is ${w} of there.`; box.querySelector('.qtip').textContent = t; say(t);
+    if (miss > 1) { const g = box.querySelector(`[data-q="${dots.indexOf(c)}"]`); if (g) g.classList.add('glow'); }
+  };
+  const key = e => {
+    if ($('task').classList.contains('on')) return;
+    if (e.key.startsWith('Arrow')) { e.preventDefault(); const L = dots.map((n, i) => i).filter(i => !known.has(dots[i])); if (!L.length) return; const d = /Right|Down/.test(e.key) ? 1 : -1; sel = L[(L.indexOf(sel) + d + L.length) % L.length]; if (L.indexOf(sel) < 0) sel = L[0]; box.querySelectorAll('.qd').forEach(g => g.classList.toggle('sel', +g.dataset.q === sel)); beep(560, 0.05, 'triangle'); }
+    else if ((e.key === 'Enter' || e.key === ' ') && !(document.activeElement && document.activeElement.id === 'qskip')) { e.preventDefault(); if (known.size === ask.length) end(); else if (sel >= 0) pick(sel); }
+  };
+  window.addEventListener('keydown', key);
+  box.onclick = e => { const g = e.target.closest('[data-q]'); if (g) pick(+g.dataset.q); };
+  box.classList.add('on'); next();
+}
+let quizStop = () => {};
 function runSeg(edge) {
   const T = TRIP, car = T.car, K = KINDS[car.kind] || KINDS.racer, cimg = carImg(car), DF = D();
   const to = edge.a === T.at ? edge.b : edge.a;
@@ -2527,9 +2697,11 @@ function runSeg(edge) {
   size(); const ro = new ResizeObserver(size); ro.observe(cv);
   const wx = edge.wx, LEN = Math.max(2700, Math.round(3700 * (tier() === 0 ? 0.8 : tier() === 2 ? 1.2 : 1) * (edge.len || 1)));
   const place = placeOf(T.map, edge), tunnel = !!place.tunnel, isNew = !hasCard(place);
+  const FROM = T.map.nodes[T.at], TO = T.map.nodes[to], LAND = landOf(FROM.town, TO.town), landAt = d => LAND[Math.max(0, Math.min(11, Math.floor(d / LEN * 12)))], wet = d => !tunnel && landAt(d) === 'w';
   // the trip starts in the day, then sunset, then night
   const tod = T.legs < 2 ? 0 : T.legs < 4 ? 1 : 2; T.legs++;
   const tags = [['day', 'sunset', 'night'][tod], wx, place.n];
+  let hillA = 1; // how tall the hills on the horizon are
   const cPh = Math.random() * 6, cAmp = tunnel ? 0.35 : tier() === 0 ? 0.6 : 1;
   const MAXV = (170 + K.speed * 22) * DF.vMul, BRK = 220 + K.brakes * 60, ACC = 110 + K.speed * 10, STEP = 1 / 9;
   const gripM = wx === 'rain' ? 0.7 : wx === 'snow' ? 0.5 : 1, brkM = wx === 'rain' ? 0.65 : wx === 'snow' ? 0.5 : 1, vM = wx === 'snow' ? 0.85 : 1;
@@ -2539,14 +2711,16 @@ function runSeg(edge) {
   const picks = rider ? [{ d: LEN * 0.22, k: rider }] : [];
   const near = (d, arr, r) => arr.some(a => Math.abs(a.d - d) < r);
   // one surprise on most roads: people crossing, a train, or a fire truck coming up behind
-  const EV = tunnel || Math.random() > (tier() === 0 ? 0.6 : 0.85) ? null : { kind: T.lastEv = rnd(place.water ? ['fire'] : ['walk', 'train', 'fire'].filter(k => k !== T.lastEv)), d: LEN * 0.61, st: 'wait', t: 0, dur: 4.6, late: false };
+  const EV = tunnel || Math.random() > (tier() === 0 ? 0.6 : 0.85) ? null : { kind: T.lastEv = rnd(wet(LEN * 0.61) ? ['fire'] : ['walk', 'train', 'fire'].filter(k => k !== T.lastEv)), d: LEN * 0.61, st: 'wait', t: 0, dur: 4.6, late: false };
   const evs = EV && EV.kind !== 'fire' ? [EV] : [];
+  // one question about where we are, answered by steering under a sign. It sits in the clearest stretch of the road.
+  const gate = askGate(FROM, TO, place); if (gate) { let best = -1; for (let q = 0.34; q < 0.86; q += 0.01) { const g = Math.min(...lights.concat(picks, evs, EV && EV.kind === 'fire' ? { d: EV.d - 420 } : [], { d: LEN * 0.95 }).map(a => { const f = LEN * q - a.d; return f > 0 ? f * 0.8 : -f; })); if (g > best) { best = g; gate.d = LEN * q; } } evs.push(gate); }
   const evOn = () => EV && EV.st === 'go' && EV.kind !== 'fire';
   if (EV && EV.kind === 'walk') EV.who = rnd([['👵', '🧒', '🐕'], ['👨', '👧', '👦'], ['🐧', '🐧', '🐧'], ['🦆', '🐥', '🐥', '🐥']]);
   if (EV && EV.kind === 'walk') { const n = poolOf('npc', 'drive', tags); if (n.length && Math.random() < (n.some(a => a.pic) ? 0.85 : 0.5)) EV.who = shuffle(n.slice()).sort((a, b) => (b.pic ? 1 : 0) - (a.pic ? 1 : 0)).slice(0, 3); }
   const obs = [], bells = [];
   for (let d = 650; d < LEN - 300; d += (240 + Math.random() * 220) * DF.obsGap) {
-    if (near(d, lights, 300) || near(d, picks, 260) || near(d, evs, 320)) continue;
+    if (near(d, lights, 300) || near(d, picks, 260) || near(d, evs, 320) || (gate && d > gate.d - 520 && d < gate.d + 200)) continue;
     const pool = ['rock', 'box', 'barrier', 'log', 'pothole'].concat(wx === 'rain' ? ['puddle', 'puddle'] : [], wx === 'snow' ? ['snowman', 'snowman'] : [], wx === 'clear' ? ['ducks'] : []);
     const nLib = poolOf('obs', 'drive', tags), lib = nLib.length && Math.random() < (nLib.some(a => a.pic) ? 0.45 : 0.15) ? grab('obs', 'drive', tags) : null;
     const t = lib ? 'lib' : rnd(pool), dims = lib ? LIBSZ[lib.size] || LIBSZ.m : OB[t], hw = dims[0] / 3;
@@ -2564,8 +2738,11 @@ function runSeg(edge) {
   const nTraffic = DF.traffic ? Math.max(1, Math.round(DF.traffic / 3)) : 0;
   const traffic = Array.from({ length: nTraffic }, (_, i) => ({ d: 700 + (i + Math.random()) * (LEN - 900) / Math.max(1, nTraffic), u: rnd([1 / 6, 0.5, 5 / 6]), v: 85 + Math.random() * 40, car: rnd(BASECARS.filter(c => c.color !== car.color && c.kind !== 'brick')) || BASECARS[0] }));
   if (Math.random() < 0.4) traffic.push({ d: 900 + Math.random() * Math.max(200, LEN - 1500), u: 1 / 6, v: 100, car: SEMI() });
+  const LEAD = !T.jl || T.legs - T.jl > 1 ? 2300 : 0;
   const decor = [];
-  if (!tunnel) for (let d = 0; d < LEN + 1400; d += 130) decor.push({ d: d + Math.random() * 60, side: Math.random() < 0.5 ? -1 : 1, e: (!place.water && Math.random() < 0.12 && (grab('extra', 'drive', tags) || grab('npc', 'drive', tags))) || rnd(place.dec && Math.random() < 0.75 ? place.dec : ['🌲', '🌲', '🌲', '⛄', '🏠', '🎄']), off: Math.random() });
+  const SCENE = { t: ['🏠', '🏡', '🌳', '🏠', '🌲', '🏪'], o: ['🏢', '🏬', '🏢', '🌳', '🏨'], i: ['🏭', '🏗️', '🚚', '🏭', '🚛'], h: ['🌳', '🌲', '🌳', '🪨', '🌾'], f: ['🌾', '🚜', '🌳', '🌾', '🐄'], w: ['⛵', '⛵', '🚢', '🦆'] };
+  if (!tunnel) for (let d = -LEAD; d < LEN + 1400; d += 130) { const at = d + Math.random() * 60, c = landAt(at), side = Math.random() < 0.5 ? -1 : 1, sea = c === 'w' || c === (side < 0 ? 'l' : 'r'), q = Math.random();
+    decor.push({ d: at, side, e: (!sea && q < 0.1 && (grab('extra', 'drive', tags) || grab('npc', 'drive', tags))) || rnd(sea ? SCENE.w : q > 0.9 ? ['🎄', '⛄'] : place.dec && !place.water && (c === 'f' || c === 'h') && q > 0.4 ? place.dec : SCENE[c] || SCENE.t), off: Math.random() }); }
   // exits, stores, restaurants and landmarks, spread out in their real order
   const spots = []; { const L = tunnel ? [] : alongOf(T.map.nodes[T.at].town, T.map.nodes[to].town), nn = L.length; let pd = 0, sd = Math.random() < 0.5 ? 1 : -1;
     L.forEach((it, i) => { const ex = it[0] === 'x'; let d = Math.max(LEN * (0.09 + 0.75 * (i + 0.3) / nn), pd + (ex && i && L[i - 1][0] === 'x' ? 280 : 150));
@@ -2575,7 +2752,7 @@ function runSeg(edge) {
     for (let i = decor.length; i--;) if (spots.some(p => p.side === decor[i].side && decor[i].d > p.d - 330 && decor[i].d < p.d + 110)) decor.splice(i, 1); }
   if (!T.told) T.told = {};
   const flakes = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), s: 0.5 + Math.random() }));
-  let dist = 0, v = 0, cu = 0.5, tu = 0.5, vu = 0, braking = false, gas = false, steerHold = 0, steerT = 0, wheelA = 0, idleT = 0, goSaid = 0, quietT = 0, shake = 0, yaw = 0, yawV = 0, lean = 0, leanV = 0, dip = 0, dipV = 0, wheelT = 0, tail = 0.5, blinkD = 0, blinkT = 0, blinkN = 0, running = true, last = performance.now();
+  let dist = -LEAD, v = 0, cu = 0.5, tu = 0.5, vu = 0, braking = false, gas = false, steerHold = 0, steerT = 0, wheelA = 0, idleT = 0, goSaid = 0, quietT = 0, shake = 0, yaw = 0, yawV = 0, lean = 0, leanV = 0, dip = 0, dipV = 0, wheelT = 0, tail = 0.5, blinkD = 0, blinkT = 0, blinkN = 0, running = true, last = performance.now();
   let gust = 0, gustDir = 1, gustT = 0, gustMax = 1, offT = 0, msgT = 0, msg = '', cop = null, paused = false, sirenT = 0, sirenHi = false;
   const land = { d: LEN * 0.93, seen: false };
   let honkT = 0, honked = 0, fire = null;
@@ -2593,6 +2770,32 @@ function runSeg(edge) {
     else if (T.got.length && honked % 3 === 1) say(`${RNM(rnd(T.got))} says: ${rnd(['beep beep!', 'honk honk!', 'are we there yet?', 'I love road trips!', 'jingle all the way!'])}`);
   }
   const hint = t => { msg = t; msgT = 2.6; };
+  // One dad joke per road, told only when nothing on the road needs attention. It steps aside at once for lights, sirens, crossings and questions.
+  let jk = null, jkDone = false, jkWait = 0, jkBot = 0; const jbox = $('djoke');
+  const jokeOff = () => { if (jk && dadU) { try { speechSynthesis.cancel(); } catch (e) {} } dadU = null; if (jk && jk.st === 1) { jkWait = 1.5; } else if (jk) jkDone = true; jk = null; jkBot = 0; jbox.className = ''; };
+  jbox.onclick = () => { if (jk) jk.st = 2; jokeOff(); };
+  const busy = () => cop || fire || evOn() || (gate && gate.on && !gate.done) || lights.some(L => L.st === 'yellow');
+  function jokeShow() {
+    const [a, b] = JOKES[jk.i], wide = W >= 600, R = Math.max(42, Math.min(70, W * 0.07)), l = wide ? R * 3.1 + 46 : 8, rt = wide ? 132 : 8, w = Math.min(520, W - l - rt);
+    jbox.style.left = `${wide ? l + (W - l - rt - w) / 2 : (W - w) / 2}px`; jbox.style.width = `${w}px`; jbox.style.top = wide ? '8px' : `${R + 32}px`;
+    jbox.innerHTML = `${DADPIC}<span><b>📻 Dad joke</b>${a}${jk.st > 1 ? `<em>${b}</em>` : ''}</span>`; jbox.className = `on talk${jk.st > 1 ? ' ha' : ''}`; jkBot = jbox.offsetTop + jbox.offsetHeight;
+  }
+  function jokeStep(dt) {
+    if (!jk) {
+      jkWait -= dt; if (jkDone || jkWait > 0 || busy() || msgT > 1.2 || (tipT > 0 && dist > 0) || (v > 12 && lights.some(L => L.st === 'red')) || dist > LEN * 0.8 || (dadU || (window.speechSynthesis && speechSynthesis.speaking))) return;
+      const g = [gate && !gate.done ? gate.d - 1250 : 1e9, fire || !EV || EV.kind !== 'fire' || EV.st === 'done' ? 1e9 : EV.d].map(d => d - dist); if (Math.min(...g) < v * 4.5 + 60) return;
+      // go through every joke before one comes back
+      if (!Array.isArray(F.jk)) F.jk = []; let left = JOKES.map((_, i) => i).filter(i => !F.jk.includes(i)); if (!left.length) { F.jk = F.jk.slice(-6); left = JOKES.map((_, i) => i).filter(i => !F.jk.includes(i)); }
+      jk = { i: rnd(left), st: 1, t: 0 }; jokeShow(); dadSay(JOKES[jk.i][0]); return;
+    }
+    if (busy() || dist > LEN * 0.92) { jokeOff(); return; }
+    jk.t += dt; const len = JOKES[jk.i][jk.st - 1].length, min = sound ? 1.2 + len * 0.045 : 1.6 + len * 0.06;
+    if (!dadU && jk.t > len * 0.06) jbox.classList.remove('talk');
+    if (jk.t < min || (dadU && jk.t < 9)) return;
+    if (jk.st === 1) { if (!jk.q) jk.q = jk.t; if (jk.t - jk.q < 0.7) return; jk.st = 2; jk.t = 0; F.jk.push(jk.i); T.jl = T.legs; jokeShow(); dadSay(JOKES[jk.i][1]); }
+    else if (!jk.h) { jk.h = jk.t; beep(196, 0.09, 'triangle'); setTimeout(() => beep(165, 0.09, 'triangle'), 130); setTimeout(() => beep(880, 0.3, 'square'), 300); }
+    else if (jk.t - jk.h > 1.8) jokeOff();
+  }
   const wf = (0.36 + 0.05 * K.size) / 3, Lz = carLen(car)[1];
   const step = dir => { if (cop && cop.st !== 'leave') return; handT = 1.6; tu = Math.max(wf / 2, Math.min(1 - wf / 2, Math.round((tu + dir * STEP) / STEP) * STEP)); beep(500 + dir * 40, 0.04, 'triangle'); };
   const road = () => { const rw = Math.min(W * 0.78, 560, side ? Math.max(W * 0.45, W - 2 * side - 12) : 1e4); return [(W - rw) / 2, rw]; };
@@ -2619,7 +2822,7 @@ function runSeg(edge) {
     const free = q => { let f = 900; for (const [a, b, w, z] of look) if (q > a - w && q < b + w) f = Math.min(f, z); return f; };
     if (handT <= 0 && thinkT <= 0) {
       thinkT = 0.09;
-      const pick = picks.some(p => !p.got && !p.gone && p.d - dist < 700), want = (fire && !fire.done) || pick ? 5 / 6 : null;
+      const pick = picks.some(p => !p.got && !p.gone && p.d - dist < 700), want = gate && gate.on && !gate.done && gate.side != null ? 0.22 + 0.56 * gate.side : (fire && !fire.done) || pick ? 5 / 6 : null;
       let best = tu, bs = -1e9;
       for (let i = 0; i <= 18; i++) { const q = Math.max(wf / 2, Math.min(1 - wf / 2, i / 18)); let sc = Math.min(700, free(q)) - Math.abs(q - tu) * 160 - (want == null ? Math.abs(q - 0.5) * 30 : Math.abs(q - want) * 900);
         const lo = Math.min(q, cu), hi = Math.max(q, cu); for (const [a, b, w, z] of look) if (!(cu > a - w && cu < b + w && z > 0) && z < Math.abs(q - cu) * v * 1.1 + 10 && b + w > lo && a - w < hi) sc -= 1500; // don't cut across something close by
@@ -2725,7 +2928,7 @@ function runSeg(edge) {
   function bump(t) { T.bumps++;
     if (car.kind === 'brick') for (let i = 0; i < 9; i++) bits.push({ x: 0, y: 0, vx: (Math.random() - 0.5) * 420, vy: -180 - Math.random() * 260, r: Math.random() * 6, t: 1.1, c: rnd([car.color, '#fdd835', '#1e88e5', '#607d8b']) });
     v *= 0.25; shake = 0.5; beep(150, 0.25, 'square'); hint('Bump!'); say(t || 'Bump! Drive carefully.'); }
-  function hud() { $('dbar').style.width = Math.min(100, dist / LEN * 100) + '%'; $('dwx').textContent = fwName(edge) + ' · ' + WXT[wx] + (wx === 'wind' ? (gustDir > 0 ? ' ➡️' : ' ⬅️') : ''); }
+  function hud() { $('dbar').style.width = Math.max(0, Math.min(100, dist / LEN * 100)) + '%'; $('dwx').textContent = fwName(edge) + ' · ' + WXT[wx] + (wx === 'wind' ? (gustDir > 0 ? ' ➡️' : ' ⬅️') : ''); }
   seatsHud(); hud();
   function frame(now) {
     if (!running) return;
@@ -2746,7 +2949,7 @@ function runSeg(edge) {
       dist += v * dt; honkT -= dt;
       if (EV) {
         const ahead = EV.d - dist - Lz, busy = lights.some(L => L.st === 'yellow' || L.st === 'red');
-        if (EV.st === 'wait' && ahead < 620 && !cop && !busy) {
+        if (EV.st === 'wait' && ahead < 620 && !cop && !busy && !(EV.kind === 'fire' && gate && gate.on && !gate.done)) {
           EV.st = 'go'; EV.t = 0;
           if (EV.kind === 'walk') { hint('🚸 Stop for them!'); say(auto() ? `Someone is crossing the road! ${ME} sees them and waits.` : `Someone is crossing the road! ${stopSay()} and wait.`); }
           else if (EV.kind === 'train') { hint('🚂 Train coming!'); say(auto() ? `Ding ding ding! A train is coming. ${ME} stops by itself.` : `Ding ding ding! A train is coming. ${stopSay()} and wait.`); }
@@ -2777,11 +2980,19 @@ function runSeg(edge) {
         b.got = true; T.bells++; F.bells = purse() + 1; seatsHud(); beep(1568, 0.16, 'triangle'); beep(2093, 0.22, 'sine');
       }
       for (const b of goods) if (!b.got && Math.abs(b.d - dist - Lz / 2) < Lz / 2 + 14 && Math.abs(b.u - cu) < wf / 2 + 0.1) { b.got = true; T.stars++; seatsHud(); tune([1047, 1319]); hint(`⭐ ${b.a.n}!`); say(`You got the ${b.a.n}!`); }
-      if (!land.seen && land.d - dist < 620 && land.d > dist && !cop && !evOn() && !fire && !lights.some(L => L.st === 'yellow' || L.st === 'red')) { const w = isNew; const t = see(); hint((w ? '📮 ' : '') + place.n + '!'); say(t); }
+      if (!land.seen && land.d - dist < 620 && land.d > dist && !(gate && gate.on && !gate.done) && !cop && !evOn() && !fire && !jk && !lights.some(L => L.st === 'yellow' || L.st === 'red')) { const w = isNew; const t = see(); hint((w ? '📮 ' : '') + place.n + '!'); say(t); }
       // name the places as they come up, but only when nothing important is happening
-      quietT = cop || fire || evOn() || msgT > 0 || lights.some(L => L.st === 'yellow' || L.st === 'red') ? 0 : quietT + dt;
-      for (const p of spots) if (!p.seen && p.d - dist < 760) { p.seen = true; if (p.k !== 'x' && quietT > 0.2 && tipT <= 0 && p.d > dist) { hint(`${p.e} ${p.n}`); if (p.t && !T.told[p.n] && !(window.speechSynthesis && speechSynthesis.speaking)) { T.told[p.n] = 1; say(p.t); } } }
+      quietT = cop || fire || evOn() || msgT > 0 || jk || lights.some(L => L.st === 'yellow' || L.st === 'red') ? 0 : quietT + dt;
+      for (const p of spots) if (!p.seen && p.d - dist < 760) { p.seen = true; if (p.k !== 'x' && !(gate && gate.on && !gate.done) && !jk && quietT > 0.2 && tipT <= 0 && p.d > dist) { hint(`${p.e} ${p.n}`); if (p.t && !T.told[p.n] && (jkDone || !LEAD) && !(window.speechSynthesis && speechSynthesis.speaking)) { T.told[p.n] = 1; say(p.t); } } }
       if (adv) advStep(dt);
+      if (gate && !gate.done) {
+        const z = gate.d - dist;
+        if (!gate.on && z < 1250 && !cop && !fire && !evOn() && !lights.some(L => !L.done && L.d - dist > -20 && L.d < gate.d)) { gate.on = true; tipT = 0; beep(784, 0.12, 'triangle'); say(gate.say); }
+        if (gate.on && Math.abs(cu - 0.5) > 0.09 && handT > 0) gate.side = cu < 0.5 ? 0 : 1;
+        if (z < Lz) { gate.done = true;
+          if (gate.on && (!auto() || gate.side != null)) { const ok = (cu < 0.5 ? 0 : 1) === gate.right; if (ok) { T.stars++; seatsHud(); tune([659, 784, 988]); hint('⭐ Yes!'); } else hint(gate.show); say((ok ? 'Yes! ' : '') + gate.tell); }
+          else if (gate.on) say(gate.tell); }
+      }
       if (steerHold) { steerT -= dt; if (steerT <= 0) { step(steerHold); steerT = 0.17; } }
       // wind: gusts push the car and slowly drag its lane over
       if (wx === 'wind') {
@@ -2861,7 +3072,7 @@ function runSeg(edge) {
       }
       if (dist >= LEN) { running = false; arrive(); return; }
     }
-    shake -= dt; msgT -= dt; tipT -= dt;
+    shake -= dt; msgT -= dt; tipT -= dt; jokeStep(dt);
     { const want = steerHold ? steerHold * 80 : Math.max(-60, Math.min(60, (tu - cu) * 260)) + (tipT > 0 && wId === null ? Math.sin(now / 380) * 16 : 0); // sways a little at first to show it turns
       wheelA += (want - wheelA) * Math.min(1, dt * 11); wheel.firstElementChild.style.transform = `rotate(${wheelA.toFixed(1)}deg)`;
       if (adv) $('dsteer').children[1].style.transform = `translateX(${((aSt + (tipT > 0 && !aSt ? Math.sin(now / 380) * 0.35 : 0)) * 27).toFixed(1)}%)`; }
@@ -2885,12 +3096,13 @@ function runSeg(edge) {
   function draw(rl, rw, laneW, s, PY, px, pw, ph, now) {
     // Chase camera: low and just behind the car, road runs to the horizon.
     const HY = H * 0.36, BY = H * 0.88, Z0 = 620, CX = rl + rw / 2, ZMAX = 3000;
-    const K = z => Z0 / (z + Z0), PYz = z => HY + (BY - HY) * K(z), bend = Math.sin(dist / 1000 + cPh) * cAmp * W * 0.34 * Math.min(1, dist / 500),
+    const K = z => Z0 / (z + Z0), PYz = z => HY + (BY - HY) * K(z), bend = Math.sin(dist / 1000 + cPh) * cAmp * W * 0.34 * Math.min(1, (dist + LEAD) / 500),
       PX = (u, z) => CX + (u - 0.5) * rw * K(z) + bend * (1 - K(z)) * (1 - K(z));
     const glows = [], dark = tunnel ? 0 : tod === 2 ? 0.42 : tod === 1 ? 0.1 : 0;
     const P3 = { rw, K, PX, PY: PYz };
-    const HZ = PYz(ZMAX) + 1;
+    const HZ = PYz(ZMAX) + 1, zNear = -Z0 * 0.15;
     const wz = sy => (PY - sy) / s; // physics screen y -> world distance ahead
+    hillA += ((landAt(dist + 500) === 'h' ? Math.min(3, H * 0.09 / 16) : /[wl]/.test(landAt(dist + 500)) ? 0.5 : landAt(dist + 500) === 'f' ? 0.4 : 1) - hillA) * 0.012;
     x.clearRect(0, 0, W, H);
     const sky = x.createLinearGradient(0, 0, 0, HZ);
     sky.addColorStop(0, wx === 'snow' ? '#cfd9e2' : wx === 'rain' ? '#7f8c96' : '#8fc8ee'); sky.addColorStop(1, wx === 'snow' ? '#eef3f7' : wx === 'rain' ? '#b4bec6' : '#d9eefb');
@@ -2903,10 +3115,12 @@ function runSeg(edge) {
       if (wx === 'clear' || wx === 'wind') { x.fillStyle = tod === 2 ? '#fdf6d0' : tod === 1 ? '#ffe08a' : '#fff3b0'; x.beginPath(); x.arc(mx, my, mr, 0, 7); x.fill(); }
       if (tod === 2) { const sx = W * 1.15 - ((now / 14) % (W * 2.6)), sz = Math.max(16, W * 0.034); if (sx > -W * 0.3) { x.font = `${sz}px ${EMO}`; x.textAlign = 'left'; x.fillStyle = '#000'; x.fillText('🦌🦌🛷', sx, HY * 0.42 + Math.sin(now / 500) * 6); } }
     }
-    x.fillStyle = place.water ? '#6fb2d6' : wx === 'snow' ? '#eef4f7' : '#bfe0c6'; x.fillRect(0, HZ, W, H - HZ);
-    if (place.water) { x.fillStyle = 'rgba(255,255,255,.28)'; for (let i = 0; i < 26; i++) { const wzz = ((i * 137 - dist) % 1800 + 1800) % 1800, k = K(wzz), wu = i % 2 ? -0.3 - (i % 5) * 0.28 : 1.3 + (i % 5) * 0.28; x.fillRect(PX(wu, wzz), PYz(wzz), laneW * 0.5 * k, 3 * k); } }
-    x.fillStyle = wx === 'snow' ? '#c9d3da' : '#8fb59a'; x.beginPath(); x.moveTo(0, HZ); for (let i = 0; i <= 12; i++) x.lineTo(i * W / 12, HZ - 10 - 16 * Math.abs(Math.sin((i + bend / W * 3) * 1.7))); x.lineTo(W, HZ); x.fill();
-    const zNear = -Z0 * 0.15;
+    // the ground on each side: grass, dry hills, fields, or water where the real road runs beside it
+    const SOIL = { t: '#bfe0c6', o: '#c3dccb', i: '#c6cdc4', h: '#cfd39a', f: '#cfe0a0' }, soil = (c, sd) => c === 'w' || c === sd ? '#6fb2d6' : wx === 'snow' ? '#eef4f7' : SOIL[c] || SOIL.t;
+    x.fillStyle = soil(landAt(dist + ZMAX), ''); x.fillRect(0, HZ, W, H - HZ);
+    if (!tunnel) for (let i = 11; i >= 0; i--) { const z0 = LEN * i / 12 - dist, z1 = i > 10 ? ZMAX : Math.min(ZMAX, LEN * (i + 1) / 12 - dist); if (z1 < zNear || z0 > ZMAX) continue; const y1 = PYz(z1), y0 = i && z0 > zNear ? PYz(z0) : H, X = PX(0.5, Math.max(zNear, z0)); x.fillStyle = soil(LAND[i], 'l'); x.fillRect(0, y1, X, y0 - y1 + 1); x.fillStyle = soil(LAND[i], 'r'); x.fillRect(X, y1, W - X, y0 - y1 + 1); }
+    if (/[wlr]/.test(LAND) && !tunnel) { x.fillStyle = 'rgba(255,255,255,.28)'; for (let i = 0; i < 26; i++) { const wzz = ((i * 137 - dist) % 1800 + 1800) % 1800, c = landAt(dist + wzz), k = K(wzz), wu = i % 2 ? -0.3 - (i % 5) * 0.28 : 1.3 + (i % 5) * 0.28; if (c === 'w' || c === (i % 2 ? 'l' : 'r')) x.fillRect(PX(wu, wzz), PYz(wzz), laneW * 0.5 * k, 3 * k); } }
+    x.fillStyle = wx === 'snow' ? '#c9d3da' : '#8fb59a'; x.beginPath(); x.moveTo(0, HZ); for (let i = 0; i <= 12; i++) x.lineTo(i * W / 12, HZ - 10 - 16 * hillA * Math.abs(Math.sin((i + bend / W * 3) * 1.7))); x.lineTo(W, HZ); x.fill();
     const quad = (u0, u1, z0, z1, col) => { x.fillStyle = col; x.beginPath(); x.moveTo(PX(u0, z0), PYz(z0)); x.lineTo(PX(u1, z0), PYz(z0)); x.lineTo(PX(u1, z1), PYz(z1)); x.lineTo(PX(u0, z1), PYz(z1)); x.fill(); };
     // the road bends, so lay it down in short strips
     const ZS = [zNear]; for (let i = 1; i <= 22; i++) ZS.push(zNear + (ZMAX - zNear) * Math.pow(i / 22, 2));
@@ -2914,7 +3128,7 @@ function runSeg(edge) {
     strip(-0.1, 1.1, '#c9d3d8');
     strip(0, 1, wx === 'rain' ? '#4b545c' : wx === 'snow' ? '#7d878f' : '#5b6670');
     strip(0.012, 0.024, '#ffd23f'); strip(0.976, 0.988, '#fff');
-    const dash = 46, gap = 46, off = dist % (dash + gap);
+    const dash = 46, gap = 46, off = (dist + 9200) % (dash + gap);
     for (let z = -off; z < ZMAX; z += dash + gap) for (let l = 1; l < 3; l++) quad(l / 3 - 0.012, l / 3 + 0.012, Math.max(zNear, z), Math.min(ZMAX, z + dash), 'rgba(255,255,255,.8)');
     for (let i = 1; i < skids.length; i++) { const a = skids[i - 1], b = skids[i]; if (!a || !b || b[0] - dist < zNear || b[0] - a[0] < 0.01) continue; for (const q of [-1, 1]) { const c = q * a[2], e = q * b[2], z0 = Math.max(zNear, a[0] - dist + 4), z1 = b[0] - dist + 4; x.fillStyle = 'rgba(25,28,32,.45)'; x.beginPath(); x.moveTo(PX(a[1] + c - 0.012, z0), PYz(z0)); x.lineTo(PX(a[1] + c + 0.012, z0), PYz(z0)); x.lineTo(PX(b[1] + e + 0.012, z1), PYz(z1)); x.lineTo(PX(b[1] + e - 0.012, z1), PYz(z1)); x.fill(); } }
     x.textAlign = 'center'; x.textBaseline = 'alphabetic';
@@ -2930,8 +3144,8 @@ function runSeg(edge) {
       side(-0.12, '#7c8993'); side(1.12, '#6c7982');
       for (let z = 260 - dist % 260; z < far; z += 260) { const k = K(z), y = PYz(z) - hh * k; items.push({ z, f: () => { wall(z, over, '#4b555d'); x.fillStyle = '#ffe9a8'; x.fillRect(PX(0.36, z), y, laneW * 0.84 * k, laneW * 0.09 * k); } }); }
     }
-    if (place.art === 'bridge') for (let z = 700 - dist % 700; z < ZMAX; z += 700) items.push({ z, f: () => wall(z, Math.max(3, over), '#8aa0ae') });
-    if (place.water) for (let z = 90 - dist % 90; z < 1500; z += 90) items.push({ z, f: () => { const k = K(z); x.fillStyle = '#dfe7ec'; [-0.1, 1.1].forEach(u => { x.fillRect(PX(u, z) - 2 * k, PYz(z) - laneW * 0.26 * k, 4 * k, laneW * 0.26 * k); }); x.strokeStyle = '#dfe7ec'; x.lineWidth = Math.max(1, 5 * k); const z2 = z + 90, k2 = K(z2); [-0.1, 1.1].forEach(u => { x.beginPath(); x.moveTo(PX(u, z), PYz(z) - laneW * 0.26 * k); x.lineTo(PX(u, z2), PYz(z2) - laneW * 0.26 * k2); x.stroke(); }); } });
+    if (place.art === 'bridge') for (let z = 700 - dist % 700; z < ZMAX; z += 700) if (wet(dist + z)) items.push({ z, f: () => wall(z, Math.max(3, over), '#8aa0ae') });
+    if (!tunnel) for (let z = 90 - dist % 90; z < 1500; z += 90) if (wet(dist + z)) items.push({ z, f: () => { const k = K(z); x.fillStyle = '#dfe7ec'; [-0.1, 1.1].forEach(u => { x.fillRect(PX(u, z) - 2 * k, PYz(z) - laneW * 0.26 * k, 4 * k, laneW * 0.26 * k); }); x.strokeStyle = '#dfe7ec'; x.lineWidth = Math.max(1, 5 * k); const z2 = z + 90, k2 = K(z2); [-0.1, 1.1].forEach(u => { x.beginPath(); x.moveTo(PX(u, z), PYz(z) - laneW * 0.26 * k); x.lineTo(PX(u, z2), PYz(z2) - laneW * 0.26 * k2); x.stroke(); }); } });
     { const z = land.d - dist; if (z > zNear && z < ZMAX && !tunnel) items.push({ z, f: () => { const k = K(z), sz = laneW * 2.3 * k, sx = PX(1.62, z), sy = PYz(z); if (place.art === 'mill') { mill(sx, sy, sz * 1.5); return; } if (place.art === 'ponds') { x.fillStyle = '#f29bb5'; x.beginPath(); x.ellipse(sx, sy, sz * 0.9, sz * 0.2, 0, 0, 7); x.fill(); } x.font = `${sz}px ${EMO}`; x.fillStyle = '#000'; x.fillText(place.e, sx, sy - (place.up || 0) * sz * 0.7); } }); }
     for (const b of bells) { if (b.got) continue; const z = b.d - dist; if (z < zNear || z > 1800) continue; items.push({ z, f: () => { const k = K(z); x.font = `${Math.max(5, laneW * 0.3 * k)}px ${EMO}`; x.fillStyle = '#000'; x.fillText('🔔', PX(b.u, z), PYz(z) - laneW * (0.1 + 0.05 * Math.sin(now / 200 + b.d)) * k); } }); }
     for (const b of goods) { if (b.got) continue; const z = b.d - dist; if (z < zNear || z > 2200) continue; items.push({ z, f: () => drawA(x, b.a, PX(b.u, z), PYz(z), laneW * 0.5 * K(z), now, { mw: 1.1 }) }); }
@@ -2959,13 +3173,17 @@ function runSeg(edge) {
         if (!p.side) { // exit sign on an arm over the right lanes
           const w = laneW * 1.55 * k, X = PX(1.12, z), top = y - laneW * 2.75 * k, t = Math.max(1, laneW * 0.05 * k); x.fillStyle = '#7b868e'; x.fillRect(X - t, top, t * 2, y - top); x.fillRect(X - w * 1.02, top + w * a * 0.5, w * 1.02, t); x.drawImage(im, X - w * 1.05, top, w, w * a); return; }
         const w = laneW * 1.75 * k, sx = PX(p.side > 0 ? 1.44 : -0.44, z);
-        if (place.water) { x.fillStyle = '#9ccaa4'; x.beginPath(); x.ellipse(sx, y, w * 0.68, w * 0.11, 0, 0, 7); x.fill(); }
+        if (wet(p.d)) { x.fillStyle = '#9ccaa4'; x.beginPath(); x.ellipse(sx, y, w * 0.68, w * 0.11, 0, 0, 7); x.fill(); }
         x.drawImage(im, sx - w / 2, y - w * a, w, w * a); } }); }
+    if (gate && gate.d - dist > zNear && gate.d - dist < 2400) items.push({ z: gate.d - dist, f: () => {
+      const z = gate.d - dist, k = K(z), y = PYz(z), hh = laneW * 2.3 * k, bh = laneW * 0.95 * k, t = Math.max(1, laneW * 0.05 * k), X0 = PX(-0.06, z), X1 = PX(1.06, z);
+      x.fillStyle = '#7b868e'; x.fillRect(X0 - t, y - hh - bh / 2, t * 2, hh + bh / 2); x.fillRect(X1 - t, y - hh - bh / 2, t * 2, hh + bh / 2); x.fillRect(X0, y - hh - bh / 2 - t, X1 - X0, t * 2);
+      gate.opts.forEach((o, i) => { const l = PX(i ? 0.52 : 0, z), r2 = PX(i ? 1 : 0.48, z); signPanel(x, o, l, y - hh - bh, r2 - l, bh); }); } });
     const fz = LEN - dist;
     if (fz > zNear && fz < ZMAX) items.push({ z: fz, f: () => {
       quad(0, 1, fz - 4, fz + 4, '#fff');
       const k = K(fz); x.font = `600 ${Math.max(12, laneW * 0.5 * k)}px Fredoka, sans-serif`; x.fillStyle = '#fff'; x.strokeStyle = 'rgba(0,0,0,.4)'; x.lineWidth = 4;
-      const lbl = to === TRIP.map.party ? '🎄 Party!' : `🏙️ ${TRIP.map.nodes[to].town}`;
+      const lbl = to === TRIP.map.party ? (TRIP.to ? `🏡 ${TRIP.to}'s house` : '🎄 Party!') : `🏙️ ${TRIP.map.nodes[to].town}`;
       x.strokeText(lbl, PX(0.5, fz), PYz(fz) - laneW * 0.5 * k); x.fillText(lbl, PX(0.5, fz), PYz(fz) - laneW * 0.5 * k); } });
     for (const p of picks) {
       if (p.got || p.gone) continue; const z = p.d - dist; if (z < zNear || z > ZMAX) continue;
@@ -3026,6 +3244,8 @@ function runSeg(edge) {
       items.find(it => it.me).f();
       for (const [gx, gy, gr, c] of glows) { x.fillStyle = c; x.globalAlpha = 0.3; x.beginPath(); x.arc(gx, gy, gr * 2.2, 0, 7); x.fill(); x.globalAlpha = 1; x.beginPath(); x.arc(gx, gy, gr, 0, 7); x.fill(); }
     }
+    if (gate && gate.on && !gate.done) askBar(x, gate, W, H, laneW);
+    compass(x, FROM, TO, W);
     for (const p of puffs) { const z = Math.max(zNear, p.d - dist), k = K(z); x.globalAlpha = Math.min(0.38, p.t * 0.8); x.fillStyle = p.c; x.beginPath(); x.arc(PX(p.u, z), PYz(z) - p.h * rw * k, p.r * rw * k, 0, 7); x.fill(); } x.globalAlpha = 1;
     for (const b of bits) { const q = laneW * 0.11; x.save(); x.globalAlpha = Math.min(1, b.t * 2); x.translate(px + b.x, BY - laneW * 0.4 + b.y); x.rotate(b.r); x.fillStyle = b.c; x.fillRect(-q, -q * 0.6, q * 2, q * 1.2); x.fillStyle = shade(b.c, 0.3); x.fillRect(-q * 0.7, -q * 0.95, q * 0.5, q * 0.35); x.fillRect(q * 0.2, -q * 0.95, q * 0.5, q * 0.35); x.restore(); }
     if (wx === 'rain') { x.strokeStyle = 'rgba(200,225,255,.55)'; x.lineWidth = 2; x.beginPath(); for (const f of flakes) { const fx = f.x * W, fy = ((f.y * H + now * 0.9 * f.s) % H); x.moveTo(fx, fy); x.lineTo(fx - 4, fy + 16); } x.stroke(); }
@@ -3039,13 +3259,13 @@ function runSeg(edge) {
       const a = Math.PI + Math.min(80, mph) / 80 * Math.PI; x.strokeStyle = '#ff5a3c'; x.lineWidth = 4; x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + Math.cos(a) * R * 0.86, cy + Math.sin(a) * R * 0.86); x.stroke();
       x.fillStyle = '#fff'; x.font = `800 ${Math.round(R * 0.42)}px Fredoka, Arial, sans-serif`; x.fillText(mph, cx, cy - R * 0.32); x.font = `600 ${Math.round(R * 0.18)}px Arial, sans-serif`; x.fillText('mph', cx, cy - R * 0.08); }
     x.textBaseline = 'middle';
-    if (tipT > 0) { const tip = adv && !auto() ? (KEYS() ? '↑ go     ↓ stop     ← → steer     Hold X to drift' : 'Hold DRIFT while you steer to slide') : KEYS() ? (auto() ? '🤖 It drives itself! ← → grab bells     Space honk' : '↑ go     ↓ stop     ← → steer     Space honk') : auto() ? '🤖 It drives itself! Steer to grab bells.' : 'Hold Go. Slide the wheel to steer.', fs = Math.max(15, Math.min(24, W * 0.04)), ty = Math.max(H * 0.25, H * 0.16 + Math.max(24, laneW * 0.34) * 0.6 + fs + 6); x.globalAlpha = Math.min(1, tipT); x.font = `600 ${fs}px Fredoka, sans-serif`; const tw = x.measureText(tip).width; x.fillStyle = 'rgba(20,28,36,.72)'; rr(x, W / 2 - tw / 2 - 16, ty - fs, tw + 32, fs * 2, fs); x.fill(); x.fillStyle = '#fff'; x.fillText(tip, W / 2, ty); x.globalAlpha = 1; }
-    if (msgT > 0) { x.globalAlpha = Math.min(1, msgT); x.font = `700 ${Math.max(24, laneW * 0.34)}px Fredoka, sans-serif`; x.fillStyle = '#fff'; x.strokeStyle = 'rgba(0,0,0,.45)'; x.lineWidth = 6; x.strokeText(msg, W / 2, H * 0.16); x.fillText(msg, W / 2, H * 0.16); x.globalAlpha = 1; }
+    if (tipT > 0) { const tip = adv && !auto() ? (KEYS() ? '↑ go     ↓ stop     ← → steer     Hold X to drift' : 'Hold DRIFT while you steer to slide') : KEYS() ? (auto() ? '🤖 It drives itself! ← → grab bells     Space honk' : '↑ go     ↓ stop     ← → steer     Space honk') : auto() ? '🤖 It drives itself! Steer to grab bells.' : 'Hold Go. Slide the wheel to steer.', fs = Math.max(15, Math.min(24, W * 0.04)), ty = Math.max(H * 0.25, jkBot && jkBot + fs + 8, H * 0.16 + Math.max(24, laneW * 0.34) * 0.6 + fs + 6); x.globalAlpha = Math.min(1, tipT); x.font = `600 ${fs}px Fredoka, sans-serif`; const tw = x.measureText(tip).width; x.fillStyle = 'rgba(20,28,36,.72)'; rr(x, W / 2 - tw / 2 - 16, ty - fs, tw + 32, fs * 2, fs); x.fill(); x.fillStyle = '#fff'; x.fillText(tip, W / 2, ty); x.globalAlpha = 1; }
+    if (msgT > 0 && !(gate && gate.on && !gate.done)) { x.globalAlpha = Math.min(1, msgT); x.font = `700 ${Math.max(24, laneW * 0.34)}px Fredoka, sans-serif`; x.fillStyle = '#fff'; x.strokeStyle = 'rgba(0,0,0,.45)'; x.lineWidth = 6; const my = Math.max(H * 0.16, jkBot && jkBot + Math.max(24, laneW * 0.34) * 0.75); x.strokeText(msg, W / 2, my); x.fillText(msg, W / 2, my); x.globalAlpha = 1; }
   }
   // losing the window mid-press must not leave a button stuck down
   const letGo = () => { braking = gas = false; wEnd(); advEnd(); ped('dbrake', false); ped('dgo', false); };
   window.addEventListener('blur', letGo);
-  function cleanup() { running = false; window.removeEventListener('blur', letGo); ro.disconnect(); window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); $('dhorn').onpointerdown = wheel.onpointerdown = null; letGo(); $('dgo').classList.remove('nudge'); $('dgo2').classList.remove('nudge'); $('dauto').onclick = $('dmode').onclick = null; for (const id of ['dsteer', 'dadv']) $(id).onpointerdown = $(id).onpointermove = $(id).onpointerup = $(id).onpointercancel = $(id).onlostpointercapture = null; save(); }
+  function cleanup() { running = false; jokeOff(); jbox.onclick = null; window.removeEventListener('blur', letGo); ro.disconnect(); window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); $('dhorn').onpointerdown = wheel.onpointerdown = null; letGo(); $('dgo').classList.remove('nudge'); $('dgo2').classList.remove('nudge'); $('dauto').onclick = $('dmode').onclick = null; for (const id of ['dsteer', 'dadv']) $(id).onpointerdown = $(id).onpointermove = $(id).onpointerup = $(id).onpointercancel = $(id).onlostpointercapture = null; save(); }
   function arrive() {
     cleanup(); segStop = () => {};
     if (!land.seen) T.late = see();
@@ -3294,6 +3514,7 @@ function askAdmin(then) {
 /* ---------- who's playing ---------- */
 const isSample = f => (f.name || '') === 'Sam' && !f.pic && !f.avatar && !f.played && JSON.stringify(f.likes) === JSON.stringify(DEF.likes);
 function openWho() {
+  HOUSE.back = false;
   stopAll(); $('end').classList.remove('on'); current = null; show('who', "Who's playing?");
   $('wgrid').innerHTML = R.list.map((f, i) => isSample(f) || !(f.name || '').trim() ? '' : `<button type="button" class="wc" data-i="${i}"><img alt=""><b></b>${f.lock ? '<span class="lk">🔒</span>' : ''}</button>`).join('') + '<button type="button" class="wc" data-new="1"><span class="plus">➕</span><b>Someone new</b></button>';
   $('wgrid').querySelectorAll('[data-i]').forEach(b => { const f = R.list[+b.dataset.i], im = b.querySelector('img'); b.querySelector('b').textContent = f.name.trim(); const h = f.hero && assetOf(f.hero); if (h) im.src = heroSrc(h); else setFace(im, f); });
@@ -3303,7 +3524,8 @@ $('wgrid').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; beep(600);
   if (b.dataset.new) { newPlayer(); return; }
   const i = +b.dataset.i, f = R.list[i], go = () => { pick(i); F.played = 1; save(); goHome();
-    if (!F.avatar && !F.avAsk) { F.avAsk = 1; save(); openAvatar(goHome, true); } else say(`Hi ${nm()}! Pick a game.`); };
+    const likes = () => { if (F.likeAsk || (!fresh && F.likes.length > 2)) goHouse(); else askLikes(() => { F.likeAsk = 1; save(); goHouse(); }); }, fresh = !F.avatar && !F.avAsk;
+    if (fresh) { F.avAsk = 1; save(); openAvatar(likes, true); } else likes(); };
   if (f.lock) askPw({ title: `Hi ${f.name.trim()}!`, text: 'Type your password.', say: `Hi ${f.name.trim()}! Type your password.`, lock: f.lock, wrong: "That's not it. Try again, or ask a grown-up to reset it.", ok: go }); else go();
 };
 function newPlayer() {
@@ -3313,7 +3535,7 @@ function newPlayer() {
   const go = () => {
     const n = $('nname').value.trim().replace(/\s+/g, ' '); if (!n) { $('pwnote').textContent = 'Type your name first.'; beep(220); return; }
     if (R.list.some(f => (f.name || '').trim().toLowerCase() === n.toLowerCase())) { $('pwnote').textContent = `There is already a ${n}. If that's you, close this and tap your picture. If not, add a letter, like ${n} B.`; beep(220); return; }
-    R.list.push(Object.assign(blank(n), { age: lv, played: 1, avAsk: 1 })); pick(R.list.length - 1); closePanel(); openAvatar(() => askLikes(() => makeMyPw(goHome)), true);
+    R.list.push(Object.assign(blank(n), { age: lv, played: 1, avAsk: 1 })); pick(R.list.length - 1); closePanel(); openAvatar(() => askLikes(() => { F.likeAsk = 1; save(); makeMyPw(goHouse); }), true);
   };
   $('nok').onclick = go; $('tbody').onkeydown = e => { if (e.key === 'Enter' && e.target.id === 'nname') { e.preventDefault(); go(); } }; $('nname').focus();
 }
@@ -3599,7 +3821,7 @@ $('newadm').onclick = () => askPw({ title: 'New admin password', text: 'Write it
 $('fpw').onclick = () => { delete F.lock; save(); beep(880); $('fpw').hidden = true; $('fpwnote').textContent = `${nm()}'s password is gone and all their progress is still here. They can make a new one from the game page.`; };
 
 /* ---------- for games.js, which adds more games beside this page ---------- */
-window.FG = { save, earn, spend, settle, get bells() { return purse(); }, openAvatar, cars: { list: allCars, preview: previewCar, kodiak: kodiakArt, get locked() { return !(LIB.unlocks && LIB.unlocks.semi); } }, avatar: { of: f => heroOf(f || F) ? null : avOf(f || F), options: AVO, poses: AVPOSE, draw: avDraw, face: avFace, full: avFull, frame: avFrame, still: avStill, clean: avClean }, get F() { return F; }, get R() { return R; }, grab, drawA, asCanvas, get sound() { return sound; }, nm, say, beep, show, goHome, stopAll, spoken, voice: () => VOICE || pickVoice() };
+window.FG = { house: HOUSE, driveTo, label, isSample, save, earn, spend, settle, get bells() { return purse(); }, openAvatar, cars: { list: allCars, preview: previewCar, kodiak: kodiakArt, get locked() { return !(LIB.unlocks && LIB.unlocks.semi); } }, avatar: { of: f => heroOf(f || F) ? null : avOf(f || F), options: AVO, poses: AVPOSE, draw: avDraw, face: avFace, full: avFull, frame: avFrame, still: avStill, clean: avClean }, get F() { return F; }, get R() { return R; }, grab, drawA, asCanvas, get sound() { return sound; }, nm, say, beep, show, goHome, stopAll, spoken, voice: () => VOICE || pickVoice() };
 window.bestVoice = window.FG.voice;
 
 /* ---------- boot ---------- */
@@ -3617,10 +3839,10 @@ const boot = d => { useR(d && d.R ? d.R : load()); moveRubyPic(); openWho(); };
 if (HOT && HOT.ready) HOT.ready(boot); else boot((HOT && HOT.data) || {});
 })();
 </script>
-<script src="games.js?v=e3e7ae41fe" defer></script>
+<script src="games.js?v=b60fed73ad" defer></script>
 <script>
 (function () { // a newer version is out: load it, but never in the middle of a game
-  var V = 'e3e7ae41fe', busy = false;
+  var V = 'b60fed73ad', busy = false;
   function look() {
     var s = document.querySelector('.screen.on'); if (busy || document.hidden || (s && s.id !== 'home' && s.id !== 'who')) return; busy = true;
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {

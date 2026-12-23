@@ -203,6 +203,15 @@ button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparen
 #mBasket button{border:0;border-radius:16px;background:#fff7e6;box-shadow:0 5px 0 #a8743f;min-width:74px;height:74px;font-size:36px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
 #mBasket small{font-size:14px;font-weight:bold}
 #nextBtn{display:none;margin:6px auto 0;background:#2f9e57}
+#sAsk{display:none;flex:1;min-height:0;overflow-y:auto;flex-direction:column;align-items:center;gap:12px;padding-top:4px}
+#shop.asking #sAsk{display:flex}#shop.asking #shopGrid{display:none}
+#sCoins{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;width:min(440px,100%);font-size:clamp(24px,5.4vmin,38px);line-height:1.1}#sCoins:empty{display:none}
+#sCoins b{width:9%;text-align:center;transition:transform .2s,opacity .3s}#sCoins b.gone{opacity:.22;filter:grayscale(1)}#sCoins b.hl{transform:scale(1.5)}
+#sEq{background:#fff;border-radius:16px;padding:4px 20px;font-size:clamp(28px,6.5vmin,48px);font-weight:bold}
+#sChoices{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;padding-bottom:10px}
+#sChoices button{width:clamp(80px,16vmin,120px);height:clamp(70px,13vmin,100px);border:0;border-radius:20px;background:#ffe27a;box-shadow:0 6px 0 #d99a1e;font-size:clamp(32px,7vmin,50px);font-weight:bold}
+#sChoices button.wide{width:auto;min-width:104px;padding:2px 12px;font-size:clamp(26px,5.5vmin,40px)}#sChoices small{display:block;font-size:14px}
+#sChoices button.no{opacity:.35}#sChoices button.yes{background:#7fe06a;box-shadow:0 6px 0 #3f9e2a}
 #shopTabs{display:flex;gap:8px;justify-content:center;margin-bottom:8px;flex-wrap:wrap}
 #shopGrid{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;align-content:start;padding-bottom:10px}
 .item{border:0;border-radius:18px;background:#fff7e6;box-shadow:0 5px 0 #c79a62;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:bold;font-size:16px}
@@ -213,7 +222,7 @@ button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparen
 .item.off{opacity:.45}
 #shopMsg{background:#fff;border-radius:14px;padding:6px 12px;font-size:clamp(17px,3.2vmin,24px);font-weight:bold;text-align:center;margin-bottom:8px;min-height:1.6em}
 @media (max-height:500px){.seed{height:50px;min-width:56px;font-size:24px}.big{height:50px;font-size:17px}.big span{font-size:24px}#helpBtn{width:50px}.round{width:40px;height:40px}
- #custPic{width:70px;height:70px}#bubble{font-size:18px;margin-bottom:4%}#counter{min-height:70px;margin:4px auto}.ci{font-size:28px}#choices button{height:56px;font-size:30px}#mBasket button{min-width:58px;height:58px;font-size:28px}.tab{height:42px;font-size:17px}.item .ie{font-size:34px}}
+ #custPic{width:70px;height:70px}#bubble{font-size:18px;margin-bottom:4%}#counter{min-height:70px;margin:4px auto}.ci{font-size:28px}#choices button,#sChoices button{height:56px;font-size:30px}#sChoices button.wide{font-size:24px}#sAsk{gap:6px}#sCoins{font-size:22px;width:min(600px,100%)}#sCoins b{width:4.4%}#sEq{font-size:26px;padding:2px 16px}#shopTabs,#shopMsg{margin-bottom:4px}#mBasket button{min-width:58px;height:58px;font-size:28px}.tab{height:42px;font-size:17px}.item .ie{font-size:34px}}
 </style>
 <style>@media (min-height:501px){#mute,#muteBtn,#muteBtn2,#soundBtn{display:none!important}}@media (max-width:560px){.big{padding:0 10px;font-size:0;gap:0}#helpBtn{width:52px}.big span{font-size:30px}}</style>
 </head>
@@ -267,6 +276,7 @@ button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparen
   <div id="shop" style="display:none">
     <div id="shopTabs"></div>
     <div id="shopMsg">What would you like?</div>
+    <div id="sAsk"><div id="sCoins"></div><div id="sEq"></div><div id="sChoices"></div></div>
     <div id="shopGrid"></div>
   </div>
 </div>
@@ -369,8 +379,9 @@ function fx(x, y, t, size) { const e = document.createElement('div'); e.classNam
 function hearts(x, y) { for (let i = 0; i < 3; i++) setTimeout(() => fx(x + rnd(-25, 25), y + rnd(-10, 10), '❤️', 28), i * 120); }
 
 // ---------- top bar ----------
+let shopQ = null;   // the shop question being asked; the coin counter shows ? until it is answered
 function renderTop() {
-  $('coins').textContent = '🪙 ' + SAVE.coins; $('mCoins').textContent = '🪙 ' + SAVE.coins;
+  $('coins').textContent = '🪙 ' + SAVE.coins; $('mCoins').textContent = '🪙 ' + (shopQ && !shopQ.html ? '?' : SAVE.coins);
   $('basket').innerHTML = Object.keys(ITEMS).filter(k => SAVE.inv[k] > 0).map(k => `<div class="chip">${ITEMS[k][0]} ${SAVE.inv[k]}</div>`).join('') || '<div class="chip">🧺 empty</div>';
 }
 function addCoins(n) { SAVE.coins += n; renderTop(); const c = $('coins'); c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); clink(); store(); }
@@ -590,10 +601,11 @@ $('helpBtn').onclick = () => {
 // ---------- market: sell ----------
 const market = $('market');
 let order = null, onCounter = {}, cust = null, answer = 0, tries = 0;
-function openMarket(tab) { market.style.display = 'flex'; market.classList.add('open'); showTab(tab || 'sell'); renderTop(); }
+function openMarket(tab) { planned = false; market.style.display = 'flex'; market.classList.add('open'); showTab(tab || 'sell'); renderTop(); }
 $('marketBtn').onclick = () => openMarket('sell');
-$('mClose').onclick = () => { market.style.display = 'none'; market.classList.remove('open'); last = performance.now(); renderTop(); renderSeeds(); store(); };
+$('mClose').onclick = () => { endAsk(); market.style.display = 'none'; market.classList.remove('open'); last = performance.now(); renderTop(); renderSeeds(); store(); };
 function showTab(t) {
+  endAsk();
   $('tSell').classList.toggle('on', t === 'sell'); $('tShop').classList.toggle('on', t === 'shop');
   $('sell').style.display = t === 'sell' ? 'flex' : 'none'; $('shop').style.display = t === 'shop' ? 'flex' : 'none';
   if (t === 'sell') { if (!order) newCustomer(); else renderSell(); } else renderShop();
@@ -677,15 +689,74 @@ function renderShop() {
   const full = shopTab === 'animals' && SAVE.animals.length >= 16;
   $('shopGrid').innerHTML = shopItems().map((it, i) => `<button class="item${SAVE.coins < it.cost || full ? ' off' : ''}" data-i="${i}">${it.img ? `<img src="${it.img}" style="filter:${it.filter}">` : `<span class="ie">${it.e}</span>`}<span>${it.name}</span><span class="pr">🪙 ${it.cost}</span><span class="have">${it.have || '&nbsp;'}</span></button>`).join('');
 }
-$('shopTabs').onclick = e => { const b = e.target.closest('.tab'); if (!b) return; shopTab = b.dataset.t; plop(); renderShop(); };
+$('shopTabs').onclick = e => { const b = e.target.closest('.tab'); if (!b) return; endAsk(); shopTab = b.dataset.t; plop(); renderShop(); };
+// ---------- shop questions: the child works out the coins left (0 = age 4 and under, 1 = 5 to 7 or not known, 2 = 8 and up) ----------
+// A right first answer pays FIRST_TRY coins. Two misses: the farm shows how, and shopping goes on. The buy is already done, so leaving early loses nothing.
+const LEVEL = (() => { try { const a = +(parent !== window && parent.FG && parent.FG.F && parent.FG.F.age) || 0; return !a ? 1 : a <= 4 ? 0 : a <= 7 ? 1 : 2; } catch (e) { return 1; } })(), FIRST_TRY = 1;
+let planned = false;   // the "which would earn enough?" question comes once per market visit
+function nearBy(ans, spread) { const s = new Set([ans]); while (s.size < 3) { const w = ans + pick(spread); if (w >= 0) s.add(w); } return shuffle([...s]); }
+const coinRow = (n, gone) => Array.from({ length: n }, (_, i) => `<b class="${i >= n - gone ? 'gone' : ''}">🪙</b>`).join('');
+function leftQuestion(had, cost, word) {
+  const left = had - cost, eq = `${had} − ${cost} = ?`, near = [-2, -1, 1, 2];
+  const base = { ans: left, opts: nearBy(left, had > 20 ? [-10, -2, -1, 1, 2, 10] : near), done: `${had} − ${cost} = ${left}`, doneV: `${had} take away ${cost} is ${left}` };
+  if (LEVEL === 0) {
+    if (had <= 12) return { ...base, had, gone: cost, crossed: true, eq: '', txt: `You bought ${word}! Count the coins you have left.`, done: `${left} coins left`, doneV: `${left} left` };
+    if (cost <= 12) return { had: cost, gone: 0, ans: cost, opts: nearBy(cost, near), eq: '', txt: `You bought ${word}! Count the coins you paid.`, done: `You paid ${cost}`, doneV: `You paid ${cost}` };
+    return null;
+  }
+  if (LEVEL === 1) {
+    if (had > 20 && cost > 10) return null;
+    return { ...base, had: had <= 20 ? had : 0, gone: cost, eq, back: had > 20 ? [had, cost] : null, txt: `You bought ${word}! How many coins are left?` };
+  }
+  if (cost > 1 && left >= cost && Math.random() < .4) { const a2 = left - cost;
+    return { ans: a2, opts: nearBy(a2, [-cost, cost, -2, -1, 1, 2]), eq: `${had} − ${cost} − ${cost} = ?`, txt: `You bought ${word}! If you bought two, how many coins would be left?`, done: `${had} − ${cost} − ${cost} = ${a2}`, doneV: `Two of them cost ${cost * 2}, so ${a2} would be left` }; }
+  return { ...base, eq, txt: `You bought ${word}! How many coins are left?` };
+}
+function planQuestion(it, need) {   // "which would earn enough?": one basket is enough, two are not
+  const all = []; Object.keys(CROPS).forEach(k => { for (let q = 2; q <= 6; q++) all.push({ k, q, v: q * ITEMS[k][3] }); });
+  const yes = all.filter(o => o.v >= need && o.v <= need + 6), no = shuffle(all.filter(o => o.v < need && o.v >= need - 9)); if (!yes.length) return null;
+  const a = pick(yes), b = no.find(o => o.k !== a.k), c = b && no.find(o => o.k !== a.k && o.k !== b.k); if (!c) return null;
+  const lab = o => `${o.q} ${ITEMS[o.k][0]}<small>${ITEMS[o.k][3]} coins each</small>`;
+  return { ans: a.q + a.k, opts: shuffle([a, b, c]).map(o => o.q + o.k), html: Object.fromEntries([a, b, c].map(o => [o.q + o.k, lab(o)])), eq: '', txt: `The ${it.name} costs ${it.cost}. You need ${need} more coins. Which would earn enough?`,
+    done: `${a.q} × ${ITEMS[a.k][3]} = ${a.v} coins`, doneV: `${a.q} ${nm(a.k, a.q)} earn ${a.v} coins. That's enough` };
+}
+function shopAsk(q) {
+  shopQ = q; q.miss = 0; renderTop(); $('shop').classList.add('asking');
+  $('sCoins').innerHTML = q.had ? coinRow(q.had, q.crossed ? q.gone : 0) : ''; $('sEq').textContent = q.eq; $('sEq').style.display = q.eq ? 'block' : 'none';
+  $('sChoices').innerHTML = q.opts.map(n => `<button data-n="${n}" class="${q.html ? 'wide' : ''}">${q.html ? q.html[n] : n}</button>`).join('');
+  shopSay(q.txt);
+}
+function endAsk() { if (!shopQ) return; shopQ = null; $('shop').classList.remove('asking'); renderTop(); renderShop(); }
+$('sChoices').onclick = e => {
+  const b = e.target.closest('button'), q = shopQ; if (!b || !q || q.busy || b.classList.contains('no')) return;
+  const right = () => [...$('sChoices').children].find(x => x.dataset.n === String(q.ans));
+  const finish = (t, v, wait) => { q.busy = true; right().classList.add('yes'); shopSay(t, v); setTimeout(() => { if (shopQ === q) endAsk(); }, wait); };
+  if (b.dataset.n === String(q.ans)) {
+    const first = !q.miss; ding(); if (first) { SAVE.coins += FIRST_TRY; clink(); store(); }
+    return finish(`Yes! ${q.done}.${first ? ` First try! +${FIRST_TRY} bonus coin 🪙` : ''}`, `Yes! ${q.doneV}.${first ? ' First try! You get a bonus coin!' : ''}`, first ? 2900 : 2200);
+  }
+  q.miss++; b.classList.add('no'); boop();
+  if (q.miss === 1) {   // a little help, then one more try
+    if (q.had && !q.crossed && q.gone) { $('sCoins').innerHTML = coinRow(q.had, q.gone); shopSay('Not quite. Now the coins you paid are faded. Count the rest!'); }
+    else if (q.back) shopSay(`Not quite. Start at ${q.back[0]} and count back ${q.back[1]}.`);
+    else shopSay('Not quite. Try one more time!');
+    return;
+  }
+  const cs = [...document.querySelectorAll('#sCoins b:not(.gone)')]; if (!cs.length) return finish(`${q.done}.`, `${q.doneV}.`, 3200);
+  q.busy = true; shopSay("Let's count them together!");
+  cs.forEach((c, i) => setTimeout(() => { if (shopQ !== q) return; c.classList.add('hl'); beep(600 + i * 30, .08, 'sine', .06); speak(String(i + 1)); setTimeout(() => c.classList.remove('hl'), 500); }, 1300 + i * 650));
+  setTimeout(() => { if (shopQ === q) finish(`${q.done}.`, `${q.doneV}.`, 2400); }, 1500 + cs.length * 650);
+};
 function shopSay(t, v) { $('shopMsg').textContent = t; speak(v || t); }
 $('shopGrid').onclick = e => {
-  const b = e.target.closest('.item'); if (!b) return; const it = shopItems()[+b.dataset.i];
+  const b = e.target.closest('.item'); if (!b) return; const it = shopItems()[+b.dataset.i]; if (shopQ) return;
   if (shopTab === 'animals' && SAVE.animals.length >= 16) { boop(); return shopSay('The pen is full of happy animals!'); }
-  if (SAVE.coins < it.cost) { boop(); const need = it.cost - SAVE.coins; return shopSay(`It costs ${it.cost}. You have ${SAVE.coins}. You need ${need} more coin${need > 1 ? 's' : ''}. Sell food at the market!`); }
-  const had = SAVE.coins; SAVE.coins -= it.cost; it.buy(); renderTop(); ding(); store();
+  if (SAVE.coins < it.cost) { boop(); const need = it.cost - SAVE.coins; if (LEVEL === 2 && !planned && need > 4) { const q = planQuestion(it, need); if (q) { planned = true; return shopAsk(q); } } return shopSay(`It costs ${it.cost}. You have ${SAVE.coins}. You need ${need} more coin${need > 1 ? 's' : ''}. Sell food at the market!`); }
+  const had = SAVE.coins; SAVE.coins -= it.cost; it.buy(); ding(); store();
+  const q = leftQuestion(had, it.cost, it.word); renderShop(); renderSeeds();
+  if (q) return shopAsk(q);
+  renderTop();
   shopSay(`You bought ${it.word}! ${had} − ${it.cost} = ${SAVE.coins} coins left.`, `You bought ${it.word}! ${had} take away ${it.cost} is ${SAVE.coins}. ${SAVE.coins} coins left.`);
-  renderShop(); renderSeeds();
 };
 
 // ---------- start ----------
