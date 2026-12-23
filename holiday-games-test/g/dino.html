@@ -126,6 +126,17 @@ button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparen
 .screen{position:fixed;inset:0;overflow-y:auto;touch-action:pan-y;padding:max(64px,calc(env(safe-area-inset-top) + 58px)) 14px 30px;display:none;z-index:2}
 #map{background:linear-gradient(#bfe6ff,#e9f6ff 40%,#f6e3bf 40%)}
 #museum{background:linear-gradient(#f3e3d0,#e8cfae)}
+#quiz{background:linear-gradient(#ffe9b8,#f3c987)}
+.qbox{max-width:1000px;min-height:100%;margin:0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2vh,20px)}
+.qn{display:flex;gap:8px}.qn i{width:16px;height:16px;border-radius:50%;background:rgba(90,45,12,.2)}.qn i.on{background:#3f9a33}.qn i.now{background:#ff9d2e}
+.clue{border:0;border-radius:24px;background:#fff;box-shadow:0 6px 0 rgba(0,0,0,.15);padding:12px 20px;display:flex;align-items:center;gap:12px;font-size:clamp(20px,3.6vw,32px);text-align:left;color:#5a2d0c;max-width:100%}
+.clue span{font-size:1.3em}
+.opts{display:flex;justify-content:center;gap:12px;width:100%}
+.opt{flex:1 1 0;max-width:300px;min-width:0;min-height:0;border:5px solid transparent}
+.opt img{max-height:34vh}.opt b{font-size:clamp(10px,2.9vw,22px)}@media (max-width:600px){.opts{gap:6px}.opt{padding:6px 2px;border-width:3px}}
+.opt.no{opacity:.35}.opt.yes{border-color:#3f9a33;background:#e9ffe0}
+#qGo{min-height:64px}#qGo .pill{margin:0 auto}
+@media (max-height:500px){.qbox{gap:6px}.clue{padding:8px 16px;font-size:20px}.opt img{max-height:26vh}#qGo{min-height:56px}}
 h1{margin:0 0 4px;text-align:center;font-size:clamp(34px,7vw,60px);color:#5a2d0c;text-shadow:0 3px 0 #fff}
 .sub{text-align:center;margin:0 0 14px;font-size:clamp(16px,2.6vw,22px)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(200px,44vw),1fr));gap:14px;max-width:1100px;margin:0 auto}
@@ -160,6 +171,7 @@ h2{text-align:center;margin:22px 0 10px;font-size:26px}
 <div id="actions"></div>
 <div id="map" class="screen"></div>
 <div id="museum" class="screen"></div>
+<div id="quiz" class="screen"></div>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -171,7 +183,7 @@ $('tipPic').src = PIC.mia;
 // ---------- save ----------
 const KEY = 'dinoDigSave';
 let SAVE; try { SAVE = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { SAVE = {}; }
-SAVE.found = SAVE.found || {}; SAVE.trink = SAVE.trink || {};
+SAVE.found = SAVE.found || {}; SAVE.trink = SAVE.trink || {}; SAVE.heard = SAVE.heard || {};
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(SAVE)); } catch (e) {} };
 function prStars(n) { try { n = Math.round(n); if (!(n > 0)) return; var k = 'playroomStars', s = JSON.parse(localStorage.getItem(k) || '{}'); if (!s.now || !s.now.length) return; s.jar = s.jar || {}; s.now.forEach(function (w) { s.jar[w] = (s.jar[w] || 0) + n; }); localStorage.setItem(k, JSON.stringify(s)); } catch (e) {} }
 
@@ -509,7 +521,7 @@ function resize() { DPR = Math.min(2, window.devicePixelRatio || 1); W = innerWi
   if (scene === 'dig' && DIG) { /* keep the dig as it is; it is drawn centred */ } if (scene === 'build') layoutBuild(); bgCache = null; }
 addEventListener('resize', resize);
 let DIG = null, BUILD = null, ALIVE = null, bgCache = null, parts = [];
-function show(id) { for (const s of ['map', 'museum']) $(s).style.display = s === id ? 'block' : 'none';
+function show(id) { for (const s of ['map', 'museum', 'quiz']) $(s).style.display = s === id ? 'block' : 'none';
   $('homeBtn').style.visibility = id === 'map' ? 'hidden' : 'visible'; $('tools').style.display = 'none'; $('found').style.display = 'none'; $('fact').style.display = 'none'; $('actions').innerHTML = ''; $('tip').style.display = 'none'; }
 function actions(list) { const a = $('actions'); a.innerHTML = ''; for (const [label, fn, big] of list) { const b = document.createElement('button'); b.textContent = label; if (big) b.className = 'big'; b.onclick = e => { e.stopPropagation(); ac(); fn(); }; a.appendChild(b); } }
 $('homeBtn').onclick = () => { ac(); if (scene === 'view') openMuseum(); else openMap(); };
@@ -726,19 +738,69 @@ function afterPlace() {
     actions([['✨ Bring it to life!', () => startAlive(D, 'dig'), true]]); }, 500);
 }
 
+const CLUES = {   // one per fact, same order as facts; null = the fact fits more than one dinosaur, so it is never asked
+  rex: ["My teeth were as big as bananas. Who am I?", "I had tiny arms with just two fingers. Who am I?", null, "My name means tyrant lizard king. Who am I?"],
+  tri: ["My name means three horned face. Who am I?", "My big frill was like a shield around my neck. Who am I?", "I ate plants with a beak like a parrot. Who am I?", null],
+  stego: ["I had big plates on my back. Who am I?", "I had sharp spikes on my tail to keep me safe. Who am I?", "My brain was only about the size of a lime. Who am I?", null],
+  brachio: ["I was as tall as a four story building. Who am I?", "My front legs were longer than my back legs. Who am I?", "I ate leaves from the tops of tall trees. Who am I?", "I had a nose bump on the top of my head. Who am I?"],
+  ankylo: ["I was covered in bony armor, like a tank. Who am I?", "I had a heavy club at the end of my tail. Who am I?", null, "Even my eyelids had bone armor. Who am I?"],
+  para: ["I had a long hollow crest on my head. Who am I?", "I may have honked like a trumpet. Who am I?", "I was a duck billed dinosaur. Who am I?", null],
+  boss: ["I was discovered by Mia. Who am I?", "I have ten arms for super big swooshes. Who am I?", "My roar shakes the whole jungle. Who am I?", "My roar is a drum for the band. Who am I?"],
+};
+// ---------- Who am I? (asks back the facts the child has heard) ----------
+const mix = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const foundIds = () => DINOS.filter(d => SAVE.found[d.id]).map(d => d.id);
+function heard(id) { const h = Array.isArray(SAVE.heard[id]) ? SAVE.heard[id].slice() : []; if (!h.includes(0)) h.push(0); return h; }   // fact 0 is always read when a dinosaur wakes up
+const quizDue = () => nFound() >= 2 && (SAVE.digs || 0) - (SAVE.quizAt || 0) >= 2;
+let QUIZ = null;
+function quizFirst(next) { if (quizDue()) startQuiz(next); else next(); }
+function startQuiz(next) {
+  const ids = foundIds(), pool = [];
+  for (const id of ids) for (const f of heard(id)) if (CLUES[id][f]) pool.push({ id, f });
+  // a different dinosaur each time while there are enough, then other facts
+  const list = [], rest = [], used = {};
+  for (const q of mix(pool)) if (used[q.id]) rest.push(q); else { used[q.id] = 1; list.push(q); }
+  QUIZ = { list: list.concat(rest).slice(0, 3), i: -1, right: 0, next, ids };
+  scene = 'quiz'; ALIVE = null; show('quiz'); $('title').textContent = 'Who am I?'; nextQ();
+}
+function nextQ() {
+  const Q = QUIZ; Q.i++; Q.miss = 0; Q.done = false;
+  if (Q.i >= Q.list.length) return endQuiz();
+  const q = Q.list[Q.i], opts = mix([q.id].concat(mix(Q.ids.filter(x => x !== q.id)).slice(0, 2)));
+  $('quiz').innerHTML = `<div class="qbox"><div class="qn">${Q.list.map((_, k) => `<i class="${k < Q.i ? 'on' : k === Q.i ? 'now' : ''}"></i>`).join('')}</div>
+    <button class="clue" id="qSay"><span>🔊</span><b id="qTxt">${CLUES[q.id][q.f]}</b></button>
+    <div class="opts">${opts.map(id => `<button class="exh opt" data-id="${id}"><img alt="" src="${thumb(BYID[id], 'alive')}"><b>${BYID[id].name}</b></button>`).join('')}</div><div id="qGo"></div></div>`;
+  $('quiz').scrollTop = 0; $('qSay').onclick = () => { ac(); say($('qTxt').textContent); };
+  $('quiz').querySelectorAll('.opt').forEach(b => b.onclick = () => { ac(); answer(b, q); });
+  say(CLUES[q.id][q.f]);
+}
+function answer(b, q) {
+  const Q = QUIZ, D = BYID[b.dataset.id]; if (Q.done || b.classList.contains('no')) return;
+  if (D.id !== q.id) { Q.miss++; sfx.nope(); b.classList.add('no'); say(`That's ${D.say}. Listen again! ${CLUES[q.id][q.f]}`); return; }
+  Q.done = true; if (!Q.miss) Q.right++;
+  sfx.found(); b.classList.add('yes'); $('qTxt').textContent = D.facts[q.f]; say(`Yes! It's ${D.say}! ${D.facts[q.f]}`);
+  const g = document.createElement('button'); g.className = 'pill'; g.textContent = Q.i + 1 < Q.list.length ? 'Next ➡️' : 'Done ⭐'; g.onclick = () => { ac(); nextQ(); }; $('qGo').appendChild(g);
+  g.scrollIntoView({ block: 'nearest' });
+}
+function endQuiz() { const Q = QUIZ; QUIZ = null; SAVE.quizAt = SAVE.digs || 0; store(); prStars(Q.right); sfx.magic(); Q.next(); }
+
 // ---------- alive ----------
 function startAlive(D, from) {
   prep(D); scene = from === 'museum' ? 'view' : 'alive'; show(null); $('title').textContent = D.name;
-  ALIVE = { D, from, t0: now, fade: from === 'museum' ? 1 : 0, roar: 0, fact: from === 'museum' ? 0 : -1, bones: false };
+  ALIVE = { D, from, t0: now, fade: from === 'museum' ? 1 : 0, roar: 0, fact: -1, bones: false };
   const me = ALIVE, still = () => ALIVE === me && scene === 'alive';
-  if (from !== 'museum') { sfx.magic(); setTimeout(() => { if (still()) { doRoar(); setTimeout(() => { if (still()) nextFact(D.secret ? `It's Dinosaurboss! ${D.facts[0]}` : `It's a ${D.say}! ${D.facts[0]}`); }, 1100); } }, 1900); }
-  else nextFact(`${D.say}. ${D.facts[0]}`);
+  if (from !== 'museum') { sfx.magic(); setTimeout(() => { if (still()) { doRoar(); setTimeout(() => { if (still()) nextFact(D.secret ? "It's Dinosaurboss! " : `It's a ${D.say}! `); }, 1100); } }, 1900); }
+  else nextFact(`${D.say}. `);
   const btns = [['🦖 Roar!', doRoar], ['💡 Fact', () => nextFact()]];
   if (from === 'museum') btns.push(['🦴 Bones', () => { ALIVE.bones = !ALIVE.bones; say(ALIVE.bones ? 'Bones' : 'Alive!'); }], ['🏛️ Museum', openMuseum]);
-  else btns.push(['🏛️ Museum', () => openMuseum(D.id)], ['⛏️ Dig more', openMap]);
+  else btns.push(['🏛️ Museum', () => quizFirst(() => openMuseum(D.id))], ['⛏️ Dig more', () => quizFirst(openMap)]);
   actions(btns);
 }
-function nextFact(text) { const A = ALIVE; if (!A) return; if (!text) { A.fact = (A.fact + 1) % A.D.facts.length; text = A.D.facts[A.fact]; } else A.fact = Math.max(0, A.fact);
+function nextFact(hello) { const A = ALIVE; if (!A) return; const id = A.D.id, n = A.D.facts.length;
+  // a greeting starts with a fact not heard yet, so digging the same dinosaur again teaches something new
+  if (hello) { const h = SAVE.found[id] > 1 ? heard(id) : []; A.fact = Math.max(0, A.D.facts.findIndex((_, i) => !h.includes(i))); } else A.fact = (A.fact + 1) % n;
+  const text = (hello || '') + A.D.facts[A.fact];
+  if (!Array.isArray(SAVE.heard[id])) SAVE.heard[id] = []; if (!SAVE.heard[id].includes(A.fact)) { SAVE.heard[id].push(A.fact); store(); }
   $('fact').textContent = text; $('fact').style.display = 'block'; say(text); }
 function doRoar() { if (!ALIVE) return; ALIVE.roar = now; sfx.roar(ALIVE.D.id === 'rex' || ALIVE.D.sprite); }
 function drawWorld(c, D) {
@@ -796,11 +858,12 @@ function openMuseum(newId) {
     h += `<button class="exh${D.id === newId ? ' new' : ''}" data-id="${D.id}"><img alt="" src="${hide ? '' : thumb(D, n ? 'alive' : 'sil')}" ${hide ? 'style="visibility:hidden"' : ''}><b>${n ? D.name : '???'}</b><small>${n ? `Found ${n} time${n > 1 ? 's' : ''}` : `Dig at ${D.secret ? 'a secret place' : D.site}`}</small></button>`; }
   h += `</div><h2>Treasure shelf</h2><div class="shelf">`;
   for (const T of TRINKETS) { const n = SAVE.trink[T.id] || 0; h += `<button class="tr${n ? '' : ' no'}" data-t="${T.id}"><img alt="" src="${prepTrinket(T.id).thumb}"><b>${n ? T.name : '???'}</b><small>${n ? '×' + n : 'Not found yet'}</small></button>`; }
-  h += `</div><button class="pill" id="mFact">🔊 Fossil fact</button><button class="pill" id="mDig">⛏️ Go digging</button>`;
+  h += `</div><button class="pill" id="mFact">🔊 Fossil fact</button>${nFound() > 1 ? '<button class="pill" id="mQuiz">❓ Who am I?</button>' : ''}<button class="pill" id="mDig">⛏️ Go digging</button>`;
   $('museum').innerHTML = h;
   $('museum').querySelectorAll('.exh').forEach(b => b.onclick = () => { ac(); const D = BYID[b.dataset.id]; if (!SAVE.found[D.id]) { say(D.secret ? 'A secret! Keep digging.' : `Not found yet. Dig at ${D.site}!`); return; } startAlive(D, 'museum'); });
   $('museum').querySelectorAll('.tr').forEach(b => b.onclick = () => { ac(); const T = TRINKETS.find(x => x.id === b.dataset.t); say(SAVE.trink[T.id] ? `${T.name}. ${T.fact}` : 'Not found yet. Bonus treasures hide in every dig!'); });
   let mf = Math.floor(Math.random() * MUSEUM_FACTS.length); $('mFact').onclick = () => { ac(); mf = (mf + 1) % MUSEUM_FACTS.length; say(MUSEUM_FACTS[mf]); };
+  if ($('mQuiz')) $('mQuiz').onclick = () => { ac(); startQuiz(() => openMuseum()); };
   $('mDig').onclick = () => { ac(); openMap(); };
   if (newId) setTimeout(() => { const el = $('museum').querySelector('.exh.new'); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); say(`The ${BYID[newId].say} is in the museum now!`); }, 200);
 }
@@ -827,7 +890,7 @@ function frame(t) {
 }
 resize(); openMap(); requestAnimationFrame(frame);
 IMG.b0.onload = () => { delete THUMB.bossalive; delete THUMB.bosssil; if (scene === 'map') openMap(); };
-window.__game = { get DIG() { return DIG; }, get BUILD() { return BUILD; }, get ALIVE() { return ALIVE; }, startDig, startBuild, startAlive, openMuseum, openMap, found, SAVE, DINOS, BYID };
+window.__game = { get DIG() { return DIG; }, get BUILD() { return BUILD; }, get ALIVE() { return ALIVE; }, get QUIZ() { return QUIZ; }, startQuiz, startDig, startBuild, startAlive, openMuseum, openMap, found, SAVE, DINOS, BYID };
 </script>
 </body>
 </html>

@@ -168,6 +168,17 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 .trash.on{display:block}.trash.hot{background:var(--pink);color:#fff;border-style:solid}
 .jobs{display:flex;flex-direction:column;gap:12px}
 .job{background:#e6f6fb;border-radius:22px;padding:12px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.jobbar{pointer-events:auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;background:#fff;border-radius:22px;padding:8px 10px;box-shadow:0 5px 0 rgba(0,40,70,.35);max-width:min(400px,50vw);width:max-content}
+.jobbar[hidden]{display:none}
+.jobbar .jsay{background:#e6f6fb;display:flex;align-items:center;gap:6px;padding:2px 12px;min-height:54px;font-size:34px;font-weight:700;color:#3b1530}
+.jobbar .jsay svg{width:36px;height:36px}
+.jobbar .jdone{background:#3fae57;color:#fff;box-shadow:0 4px 0 #26793a;display:flex;align-items:center;gap:6px;padding:2px 14px;min-height:54px;font-size:22px;font-weight:700;white-space:nowrap}
+.jobbar .jdone svg{width:24px;height:24px}
+.jobbar .dots{flex-basis:100%;margin:2px 0}
+.job .pic{width:44px;height:44px;flex:none}.job .pic svg{width:100%;height:100%}
+.job.on{background:#dff6e3}
+.job button.go{background:#3fae57;color:#fff;box-shadow:0 4px 0 #26793a}
+.job .pays{display:flex;align-items:center;gap:4px;font-size:21px;font-weight:700;color:#556870}.job .pays svg{width:24px;height:24px}
 .job.done{background:#fff6cc}
 .job .say{background:#fff;width:52px;min-height:52px;padding:0;display:grid;place-items:center;box-shadow:0 4px 0 #9fd3e4;flex:none}
 .job .say svg{width:28px;height:28px}
@@ -188,6 +199,7 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
   <div>
     <div class="pill" aria-live="polite"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#shell"/></svg><span id="coins">0</span></div>
     <div class="goal" id="goal"></div>
+    <div class="jobbar" id="jobBar" hidden></div>
   </div>
   <div class="btns">
     <button class="round" id="mute" aria-label="Sound on or off"></button>
@@ -1454,15 +1466,54 @@ function newJob() {
   const j = pick(pool.length ? pool : JOBS), n = Math.round(rnd(j.lo, j.hi));
   return {k: j.k, n, have: 0, r: Math.min(12, 2 + n)};
 }
+// Counting jobs (Feed 7 worms): the child presses Go, does the counting, and presses the green button when they think they have enough.
+// The game keeps its own count (j.have) but never shows it before the child decides. One-step jobs still finish by themselves.
+const counts = j => j.n > 1, isDone = j => !j.on && j.have >= j.n, jobOn = () => st.jobs.find(j => j.on);
+const JOBPIC = {
+  feed: '<svg viewBox="0 0 24 24"><path d="M3 15c2-7 5-7 7-2s5 5 6 0 3-5 5-3" stroke="#b8323f" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M3 15c2-7 5-7 7-2s5 5 6 0 3-5 5-3" stroke="#ff7d86" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>',
+  pet: '<svg viewBox="0 0 24 24"><path d="M12 21C5 15.5 2 12 2 8a5 5 0 0 1 10-1.5A5 5 0 0 1 22 8c0 4-3 7.5-10 13z" fill="#ff5f9c" stroke="#a82660" stroke-width="1.6"/></svg>',
+  shell: '<svg viewBox="0 0 24 24"><use href="#shell"/></svg>',
+  pop: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#c9f1ff" stroke="#1c78ad" stroke-width="2"/><path d="M7 11a5 5 0 0 1 4-4" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>',
+  kick: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="#fff" stroke="#3b1530" stroke-width="1.6"/><path d="M12 12V2.5A9.5 9.5 0 0 1 20.2 7.2zM12 12l8.2 4.800A9.5 9.5 0 0 1 12 21.5zM12 12l-8.2 4.800a9.5 9.5 0 0 1 0-9.600z" fill="#ff6b8a"/></svg>',
+  fish: '<svg viewBox="0 0 24 24"><path d="M3 12c4-7 11-7 14-1l5-4v10l-5-4c-3 6-10 6-14-1z" fill="#ffb03a" stroke="#8a4a00" stroke-width="1.6" stroke-linejoin="round"/><circle cx="7.5" cy="11" r="1.3" fill="#3b1530"/></svg>',
+};
+const jobText = j => JOBS.find(x => x.k === j.k).t(j.n);
+let barT = 0;
+function jobBar(row) {   // the job being counted, under the shells; row = circles shown after a try
+  const j = jobOn(), b = $('jobBar'); $('goal').hidden = !!j; b.hidden = !j; clearTimeout(barT); if (!j) { b.innerHTML = ''; return; }
+  b.innerHTML = `<button class="jsay" aria-label="Read it to me"><span>${j.n}</span>${JOBPIC[j.k]}</button><button class="jdone"><svg viewBox="0 0 24 24"><use href="#check"/></svg>I did ${j.n}!</button>${row || ''}`;
+  if (row) barT = setTimeout(() => jobBar(), 9000);
+}
+function jobGo(i) {
+  for (const j of st.jobs) if (counts(j) && j.on) { j.on = false; j.have = 0; }
+  const j = st.jobs[i]; j.on = true; j.have = 0;
+  if (st.night) { st.night = false; }   // sleeping axolotls can't be fed
+  $('jobBar').innerHTML = ''; $('book').classList.remove('on'); SFX.yay(); save(); hud();
+  say(`${jobText(j)}! ${j.k === 'pop' ? 'Tap the bubble wand to make bubbles. ' : ''}Count out loud. When you have ${j.n}, tap the green button.`);
+}
+function jobCheck() {
+  const j = jobOn(); if (!j) return;
+  if (j.have < j.n) {   // the circles show how far they got; working out how many more is the child's job
+    SFX.tap(); jobBar(`<div class="dots">${Array.from({length: j.n}, (_, k) => `<i class="${k < j.have ? 'on' : ''}"></i>`).join('')}</div>`);
+    say(j.have ? `Not ${j.n} yet. Count the empty circles. That's how many more you need!` : `Not yet! ${jobText(j)}, and count them out loud.`); return;
+  }
+  const exact = j.have === j.n, over = j.have, pay = exact ? j.r : Math.ceil(j.r / 2);
+  st.jobs.splice(st.jobs.indexOf(j), 1, newJob());
+  st.coins += pay; exact ? (SFX.star(), SFX.yay()) : SFX.shell();
+  popup(exact ? `${j.n}! You counted just right! +${pay}` : `You did ${over}. We needed ${j.n}. +${pay}`, innerWidth / 2, innerHeight * 0.4, true);
+  say(exact ? `Yes! Exactly ${j.n}! Great counting! You get ${pay} shells.` : `You did ${over}. That's more than ${j.n}! You get ${pay} shells. Next time, stop right at the number to get more.`);
+  save(); hud();
+}
 let jobFlash = 0;
 function jobDo(k, amt = 1) {
-  for (const j of st.jobs) if (j.k === k && j.have < j.n) {
+  for (const j of st.jobs) if (counts(j) && j.k === k) { if (j.on) j.have += amt; }   // no sound, no number: the child is counting
+  else if (j.k === k && j.have < j.n) {
     j.have = Math.min(j.n, j.have + amt);
     if (j.have >= j.n) { SFX.star(); popup('Job done!', innerWidth - 120, 160); jobFlash = 2; say('Job done! Open your jobs to get your shells.'); }
   }
   jobBadge();
 }
-function jobBadge() { const n = st.jobs.filter(j => j.have >= j.n).length; const b = document.getElementById('jobBadge'); if (b) b.textContent = n || ''; }
+function jobBadge() { const n = st.jobs.filter(isDone).length; const b = document.getElementById('jobBadge'); if (b) b.textContent = n || ''; }
 function save() {
   try { localStorage.setItem('axo-aquarium', JSON.stringify({...st, at: Date.now(), pets: st.pets.map(p => ({name:p.name, morph:p.morph, stage:p.stage, food:p.food, belly:Math.round(p.belly), joy:Math.round(p.joy), wear:p.wear}))})); } catch (e) {}
 }
@@ -1592,11 +1643,11 @@ function hud() {
   else if (st.night) goal = 'Shh... the axolotls are sleeping. Tap the sun to wake them up.';
   else if (hungry) goal = `${hungry.p.name} is hungry. Drop some worms!`;
   else if (pets.find(o => o.p.joy < 30)) goal = `${pets.find(o => o.p.joy < 30).p.name} wants to play! Pet them or blow bubbles.`;
-  else if (st.jobs.some(j => j.have >= j.n)) goal = 'A job is done! Tap the clipboard to get shells.';
+  else if (st.jobs.some(isDone)) goal = 'A job is done! Tap the clipboard to get shells.';
   else if (shells.length) goal = 'Tap the shells on the sand!';
   else if (ok) goal = 'You can buy something in the shop!';
   else { const kid = pets.find(o => o.p.stage < 2); goal = kid ? `Feed ${kid.p.name} ${STAGES[kid.p.stage].grow - kid.p.food} more worms to grow!` : 'All grown up! Adopt a new baby in the shop.'; }
-  $('goal').textContent = goal;
+  $('goal').textContent = goal; if (!jobOn() || !$('jobBar').querySelector('.dots')) jobBar();   // leave the circles up until their time is over
   jobBadge();
   $('btnNight').innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#${st.night ? 'sun' : 'moon'}"/></svg>`;
   $('btnBub').disabled = st.night;
@@ -1738,11 +1789,12 @@ function renderBook() {
   let html = '';
   if (btab === 'jobs') {
     html = '<div class="jobs">' + st.jobs.map((j, i) => {
-      const J = JOBS.find(x => x.k === j.k), done = j.have >= j.n;
-      const dots = j.n > 1 ? `<div class="dots">${Array.from({length: j.n}, (_, k) => `<i class="${k < j.have ? 'on' : ''}"></i>`).join('')}</div>` : '';
-      return `<div class="job${done ? ' done' : ''}"><button class="say" data-say="${i}" aria-label="Read it to me"><svg viewBox="0 0 24 24"><use href="#speak"/></svg></button>` +
-        `<div class="txt">${J.t(j.n)}${j.n > 1 ? ` <span style="color:#466">(${j.have} of ${j.n})</span>` : ''}${dots}</div>` +
-        (done ? `<button class="big get" data-get="${i}">${SH}Get ${j.r}</button>` : `<button class="need get" disabled>${SH}${j.r}</button>`) + '</div>';
+      const J = JOBS.find(x => x.k === j.k), done = isDone(j);
+      const many = counts(j) && !done;
+      return `<div class="job${done ? ' done' : j.on ? ' on' : ''}"><button class="say" data-say="${i}" aria-label="Read it to me"><svg viewBox="0 0 24 24"><use href="#speak"/></svg></button>` +
+        (JOBPIC[j.k] ? `<div class="pic">${JOBPIC[j.k]}</div>` : '') + `<div class="txt">${J.t(j.n)}</div>` +
+        (many ? `<div class="pays">${SH}${j.r}</div><button class="big go" data-go="${i}">${j.on ? 'Keep going' : 'Go!'}</button></div>` :
+        (done ? `<button class="big get" data-get="${i}">${SH}Get ${j.r}</button>` : `<button class="need get" disabled>${SH}${j.r}</button>`) + '</div>');
     }).join('') + '</div>';
   } else {
     const grownAll = SELLABLE.filter(m => (st.album[m.id] ?? -1) >= 2).length;
@@ -1767,7 +1819,9 @@ $('closeBook').addEventListener('click', () => { $('book').classList.remove('on'
 $('btabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (!b) return; btab = b.dataset.b; SFX.tap(); renderBook(); });
 $('bookBody').addEventListener('click', e => {
   const sy = e.target.closest('[data-say]');
-  if (sy) { const j = st.jobs[+sy.dataset.say], J = JOBS.find(x => x.k === j.k); say(J.t(j.n) + (j.n > 1 ? `. You have done ${j.have}.` : '')); return; }
+  if (sy) { const j = st.jobs[+sy.dataset.say], J = JOBS.find(x => x.k === j.k); say(J.t(j.n) + (counts(j) && !isDone(j) ? '. Tap Go, and count them yourself!' : '')); return; }
+  const go = e.target.closest('[data-go]');
+  if (go) { const i = +go.dataset.go; if (st.jobs[i].on) { $('book').classList.remove('on'); hud(); } else jobGo(i); return; }
   const g = e.target.closest('[data-get]');
   if (g) {
     const i = +g.dataset.get, j = st.jobs[i], had = st.coins, r = g.getBoundingClientRect();
@@ -1780,6 +1834,8 @@ $('bookBody').addEventListener('click', e => {
     $('book').classList.remove('on'); say('A rainbow egg! Watch it hatch.');
   }
 });
+
+$('jobBar').addEventListener('click', e => { if (e.target.closest('.jdone')) jobCheck(); else if (e.target.closest('.jsay')) { const j = jobOn(); say(`${jobText(j)}. Tap the green button when you have ${j.n}.`); } });
 
 // ---------- bubble wand + night ----------
 $('btnBub').addEventListener('click', () => { if (st.night) return; wandT = 7; SFX.boing(); if (!st.help.wand) { st.help.wand = 1; const r = $('btnBub').getBoundingClientRect(); popup('Pop the bubbles!', r.left - 80, r.top + 20); } });
@@ -1848,7 +1904,7 @@ cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', 
 addEventListener('keydown', e => { if (e.key === 'Escape') { closeShop(); closePet(); } });
 
 function dropFood(x, y) {
-  if (food.length >= 10) { SFX.no(); return; }
+  if (food.length >= (jobOn() && jobOn().k === 'feed' ? 40 : 10)) { SFX.no(); return; }
   food.push({x, y: Math.max(y, 14), vy: 10, life: 30, w: rnd(0, 6)});
   jobDo('feed');
   SFX.drop();
@@ -1867,8 +1923,8 @@ function collectShell(s) {
   burst(s.x, s.y, ['#fff7c2', '#ffd54a', '#ffb38a'], 8, 30);
   save(); hud();
 }
-function popBub(b) {
-  bigbubs.splice(bigbubs.indexOf(b), 1); SFX.pop(); jobDo('pop');
+function popBub(b, byPet) {
+  bigbubs.splice(bigbubs.indexOf(b), 1); SFX.pop(); if (!byPet) jobDo('pop');
   for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283; parts.push({x: b.x + Math.cos(a) * b.r, y: b.y + Math.sin(a) * b.r, vx: Math.cos(a) * 30, vy: Math.sin(a) * 30, life: 0.4, col: '#e8fbff'}); }
 }
 function tapToy(t, x) {
@@ -1947,7 +2003,7 @@ function update(dt) {
       let best = null, bd = 1e9;
       for (const b of bigbubs) { const d = Math.hypot(b.x - o.x, b.y - o.y); if (d < bd) { bd = d; best = b; } }
       goal = {x: best.x, y: best.y + 6 * s};
-      if (bd < best.r + 12 * s) { popBub(best); p.joy = Math.min(100, p.joy + 6); o.wig = 0.4; }
+      if (bd < best.r + 12 * s) { popBub(best, true); p.joy = Math.min(100, p.joy + 6); o.wig = 0.4; }
     }
     // beach ball: sometimes play with it
     const ball = toys.find(t => t.id === 'ball');

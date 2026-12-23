@@ -134,6 +134,12 @@ button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparen
 #puzOpts{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
 #puzOpts button{min-width:90px;height:90px;border-radius:22px;background:#ffc93c;box-shadow:0 6px 0 #d49a12;font-size:44px;font-weight:bold;color:#5a3a00}
 #puzOpts button:disabled{opacity:.4}
+#puzOpts button.pic{width:clamp(104px,22vmin,150px);height:auto;padding:6px 4px 8px;background:#e4f7fd;box-shadow:0 6px 0 #9fcfe0;color:#0d5c8a;font-size:16px;display:flex;flex-direction:column;align-items:center}
+#puzOpts button.pic canvas{width:clamp(70px,16vmin,120px);height:clamp(70px,16vmin,120px)}
+#puzOpts button.pic.ok{background:#3ddc84;color:#fff}
+#puzQ{cursor:pointer}
+#puzQ::before{content:'🔊 '}
+#puzShow:empty{display:none}
 #title{display:flex;background:linear-gradient(#7fd6f2,#1a7fb5 60%,#0b4a7c)}
 #title .bx{background:rgba(255,253,244,.95)}
 #tAx{width:160px;height:160px;image-rendering:pixelated}
@@ -258,6 +264,7 @@ setGate('a', 22, 4, 23, 10); setGate('b', 20, 19, 30, 20); setGate('c', 27, 27, 
 const GATEBOX = {};
 for (let i = 0; i < GW * GH; i++) { const id = gateOf[i]; if (!id) continue; const x = i % GW, y = (i / GW) | 0, b = GATEBOX[id] || (GATEBOX[id] = { x0: x, y0: y, x1: x, y1: y }); b.x0 = Math.min(b.x0, x); b.y0 = Math.min(b.y0, y); b.x1 = Math.max(b.x1, x); b.y1 = Math.max(b.y1, y); }
 const gateOpen = {};   // 0..1 animation
+const DOOR = { x: (GATEBOX.c.x0 + 1) * C, y: (GATEBOX.c.y0 + GATEBOX.c.y1 + 1) / 2 * C, size: 90 };
 for (const k in GATEBOX) gateOpen[k] = S.gates[k] ? 1 : 0;
 function solidCell(x, y) { if (x < 0 || y < 0 || x >= GW || y >= GH) return true; const i = y * GW + x; if (grid[i] !== 0) return true; const gid = gateOf[i]; return !!(gid && !S.gates[gid]); }
 const solidAt = (px, py) => solidCell(Math.floor(px / C), Math.floor(py / C));
@@ -311,6 +318,15 @@ const CRE = [
   { id: 'dumbo', name: 'Dumbo Octopus', zone: 'trench', x: 57, y: 37, kind: 'bob', size: 62, fact: 'The dumbo octopus lives deeper than almost any other octopus. It flaps fins that look like big ears!' },
 ];
 const NCRE = CRE.length;
+// memory questions at the gates: "Who ...?" clues built from each fact (read aloud; answers are pictures)
+const CLUE = { clown: 'lives in a stinging sea anemone', parrot: 'makes poop that turns into white sandy beaches', crab: 'walks sideways', hermit: 'moves into a bigger shell when it grows',
+  coral: 'looks like a plant, but is really an animal', seastar: 'can grow a new arm', puffer: 'puffs up into a big spiky ball when it is scared', turtle: "can't pull its head into its shell",
+  seahorse: 'has a dad who carries the babies in a pouch', otter: "wraps up in kelp so it won't float away", shrimp: 'cleans inside big fishes\' mouths', urchin: 'walks on hundreds of tiny tube feet',
+  whale: 'is the biggest animal that ever lived', dolphin: 'calls its friends with whistles', shark: 'has no bones, and grows new teeth', manta: 'glides through the water like a big bird',
+  jelly: 'has no brain, no heart and no bones', eel: 'has a second set of jaws inside its throat', lobster: 'hides in caves all day and comes out at night', firefly: 'makes its own blue light',
+  octopus: 'has three hearts and blue blood', grouper: 'loves shipwrecks and makes booming sounds', barnacle: 'glues itself head first onto ships and whales', angler: 'waves a glowing light on its head to catch food',
+  lantern: 'has little lights all along its body', squid: 'has eyes as big as dinner plates', dumbo: 'flaps fins that look like big ears' };
+const LOOKALIKE = [['firefly', 'lantern', 'angler', 'jelly'], ['octopus', 'dumbo', 'squid', 'firefly'], ['crab', 'hermit', 'lobster'], ['clown', 'parrot', 'puffer', 'lantern', 'grouper']];
 function snapFloor(o) { let cx = Math.floor(o.x / C), cy = Math.floor(o.y / C); let n = 0; while (!solidCell(cx, cy + 1) && n++ < 20) cy++; o.y = (cy + 1) * C - o.size * 0.36; }
 CRE.forEach(c => { c.x = (c.x + 0.5) * C; c.y = (c.y + 0.5) * C; c.hx = c.x; c.hy = c.y; c.t = Math.random() * 10; c.ph = Math.random() * 6; c.dir = -1; c.tx = c.x; c.ty = c.y; c.next = 0; if (c.floor) { snapFloor(c); c.hy = c.y; } });
 const BY = {}; CRE.forEach(c => BY[c.id] = c);
@@ -660,6 +676,34 @@ function countRound(n) {
     ask();
   };
 }
+// Who-am-I question about an animal met before this gate. zones = where to look first; skip = the animal asking.
+function quizPick(zones, skip) {
+  const ids = Object.keys(S.found).filter(id => BY[id] && id !== skip);   // keys keep the order they were found in
+  let pool = ids.filter(id => zones.indexOf(BY[id].zone) >= 0);
+  if (!pool.length) pool = ids; if (!pool.length) pool = [skip];
+  const recent = pool.slice(-3); return recent[Math.floor(Math.random() * recent.length)];
+}
+function quizRound(zones, skip) {
+  return next => {
+    const c = BY[quizPick(zones, skip)], q = 'Who ' + CLUE[c.id] + '?';
+    const alike = id => LOOKALIKE.some(g => g.indexOf(id) >= 0 && g.indexOf(c.id) >= 0 && id !== c.id);
+    const others = CRE.filter(o => o !== c && !alike(o.id));
+    const pick = shuffle(others.filter(o => S.found[o.id])).concat(shuffle(others.filter(o => !S.found[o.id]))).slice(0, 2);
+    $('puzQ').textContent = 'Do you remember? ' + q; speak('Do you remember? ' + q);
+    $('puzShow').innerHTML = ''; const O = $('puzOpts'); O.innerHTML = '';
+    shuffle([c].concat(pick)).forEach(o => {
+      const b = document.createElement('button'); b.className = 'pic';
+      const cv2 = document.createElement('canvas'); cv2.width = cv2.height = 184; const cc = cv2.getContext('2d'); cc.translate(92, 92); drawCre(cc, o.id, o.size > 120 ? 170 : 130, 0, false);
+      const nm = document.createElement('span'); nm.textContent = o.name; b.appendChild(cv2); b.appendChild(nm);
+      b.onclick = () => {
+        if (o === c) { [...O.children].forEach(x => x.disabled = true); b.disabled = false; b.classList.add('ok'); chime(); $('puzQ').textContent = 'Yes! The ' + c.name + '!'; speak('Yes! The ' + c.name + '! You remembered!'); setTimeout(next, 2200); }
+        else { boop(); b.disabled = true; speak('That is the ' + o.name + '. Listen again. ' + q); }
+      };
+      O.appendChild(b);
+    });
+  };
+}
+$('puzQ').onclick = () => speak($('puzQ').textContent);
 function patRound(seq, answer, opts) {
   return next => {
     $('puzQ').textContent = 'What comes next?'; speak('What comes next in the pattern?');
@@ -692,34 +736,45 @@ function interactions() {
   CRYS.forEach(k => { if (enter('cr' + k.id, near(k)) && !S.lit[k.id]) {
     S.lit[k.id] = 1; store(); sparkle(k.x, k.y, k.col); [523, 784, 1047].forEach((f, i) => tone(f, 0.35, 'sine', 0.1, i * 0.08));
     const left = CRYS.filter(q => !S.lit[q.id]).length;
-    if (!left) openGate('c', 'All the crystals are glowing! The cave is bright now, and a crystal door opened!', 'axo');
+    if (!left) talk('All the crystals are glowing! Swim to the crystal door. It has a question for you.', 'axo');
     else talk(`The ${k.id} crystal is glowing! ${left} more to go.`, 'axo');
   } });
   if (enter('chest', near(CHEST, 10)) && !S.gates.d && puzCool === 0) chestPuzzle();
-  if (puzCool && !near(CHEST, 60) && !near(BY.turtle, 60)) puzCool = 0;
+  if (enter('door', near(DOOR, 40)) && allLit() && !S.gates.c && puzCool === 0) {
+    talk('I am the crystal door. Answer my question about the cave animals!', 'axo');
+    setTimeout(() => { if (!S.gates.c && near(DOOR, 120) && !paused) openPuz('The Crystal Door asks', [quizRound(['cave'], '')], () => openGate('c', 'You remembered! The crystal door opened. Swim on to the sunken ship!', 'axo')); }, 3000);
+  }
+  if (puzCool && !near(CHEST, 60) && !near(BY.turtle, 60) && !near(BY.hermit, 60) && !near(DOOR, 100)) puzCool = 0;
 }
 function turtlePuzzle() {
-  talk('Hello, little axolotl! Help me count my fish, and I will open the kelp curtain to the dark cave.', 'turtle');
-  setTimeout(() => { if (!S.gates.b && near(BY.turtle, 80) && !paused) openPuz('Count with Sea Turtle', [countRound(3 + Math.floor(Math.random() * 3)), countRound(6 + Math.floor(Math.random() * 4))],
+  talk('Hello, little axolotl! Help me count my fish and answer my question, and I will open the kelp curtain to the dark cave.', 'turtle');
+  setTimeout(() => { if (!S.gates.b && near(BY.turtle, 80) && !paused) openPuz('Count with Sea Turtle', [countRound(3 + Math.floor(Math.random() * 3)), countRound(6 + Math.floor(Math.random() * 4)), quizRound(['kelp', 'blue'], 'turtle')],
     () => openGate('b', 'Great counting! The kelp curtain is open. The cave is dark, so look for glowing crystals!', 'turtle')); }, 3500);
 }
 function onTouch(c) {
   discover(c, () => {
     if (c.id === 'hermit' && !S.gates.a) {
-      if (carrying) { carrying = false; S.shell = 0; openGate('a', 'Thank you! This shell is just right! I will roll the big rock away. Now you can swim to the kelp forest!', 'hermit'); }
+      if (carrying && puzCool === 0) hermitQuiz();
       else talk('My shell is too small! Can you find me a bigger shell? I think I saw one on the far side of the reef.', 'hermit');
     }
     if (c.id === 'turtle' && !S.gates.b && puzCool === 0) turtlePuzzle();
   });
 }
+function hermitQuiz() {
+  talk('Thank you for the shell! Before I roll the big rock away, answer my question about the reef animals.', 'hermit');
+  setTimeout(() => { if (!S.gates.a && carrying && near(BY.hermit, 80) && !paused) openPuz('Hermit Crab asks', [quizRound(['reef'], 'hermit')], () => {
+    carrying = false; S.shell = 0; openGate('a', 'You remembered! And this shell is just right. Now you can swim to the kelp forest!', 'hermit'); }); }, 3500);
+}
+const allLit = () => CRYS.every(k => S.lit[k.id]);
 function chestPuzzle() {
-  const R = [patRound(['🐚', '⭐', '🐚', '⭐', '🐚'], '⭐', ['⭐', '🐚', '🐠']), patRound(['🐠', '🐙', '🦀', '🐠', '🐙'], '🦀', ['🐠', '🐙', '🦀']), patRound(['⭐', '⭐', '🐚', '⭐', '⭐'], '🐚', ['⭐', '🐚', '💎'])];
-  talk('A pirate treasure chest! It has a pattern lock.', 'chest');
+  const R = [patRound(['🐚', '⭐', '🐚', '⭐', '🐚'], '⭐', ['⭐', '🐚', '🐠']), patRound(['🐠', '🐙', '🦀', '🐠', '🐙'], '🦀', ['🐠', '🐙', '🦀']), patRound(['⭐', '⭐', '🐚', '⭐', '⭐'], '🐚', ['⭐', '🐚', '💎']), quizRound(['ship'], '')];
+  talk('A pirate treasure chest! It has a pattern lock, and a question about the ship animals.', 'chest');
   setTimeout(() => { if (!S.gates.d && near(CHEST, 80) && !paused) openPuz('Pirate Pattern Lock', R, () => { S.pearls = 1; store(); openGate('d', 'The chest opened! A pearl necklace for Axolotl! And look, the old ship door opened. Something is glowing down in the deep.', 'axo'); }); }, 2500);
 }
 function goal() {
   if (!S.gates.a) return carrying ? ['Bring the shell to Hermit Crab.', BY.hermit] : ['Hermit Crab needs a bigger shell. Find one in the reef!', S.found.hermit ? SHELL : BY.hermit];
   if (!S.gates.b) return ['Swim to the kelp forest and talk to Sea Turtle.', BY.turtle];
+  if (!S.gates.c && allLit()) return ['All the crystals glow! Swim to the crystal door and answer its question.', DOOR];
   if (!S.gates.c) { let best = null, bd = 1e9; CRYS.forEach(k => { if (!S.lit[k.id]) { const d = Math.hypot(k.x - P.x, k.y - P.y); if (d < bd) { bd = d; best = k; } } }); return [`Light up the glowing crystals in the dark cave. ${CRYS.filter(k => !S.lit[k.id]).length} to go!`, best]; }
   if (!S.gates.d) return ['Find the treasure chest in the sunken ship.', CHEST];
   let best = null, bd = 1e9; CRE.forEach(c => { if (!S.found[c.id] && zoneOpen(c.zone)) { const d = Math.hypot(c.x - P.x, c.y - P.y); if (d < bd) { bd = d; best = c; } } });
@@ -782,7 +837,7 @@ function drawPlayer(t, dt) {
 let dark = -1;
 function drawDark(t, dt) {
   const z = zoneOf(Math.floor(P.x / C), Math.floor(P.y / C));
-  let tgt = DARK[z]; if (z === 'cave' && S.gates.c) tgt = 0.25;
+  let tgt = DARK[z]; if (z === 'cave' && (S.gates.c || allLit())) tgt = 0.25;
   if (dark < 0) dark = tgt; dark += (tgt - dark) * Math.min(1, dt * 2);
   if (dark < 0.02) return;
   const k = 0.5; dg.setTransform(1, 0, 0, 1, 0, 0); dg.globalCompositeOperation = 'source-over'; dg.clearRect(0, 0, dk.width, dk.height);

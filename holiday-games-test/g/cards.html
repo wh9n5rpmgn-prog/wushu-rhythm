@@ -164,6 +164,15 @@ h2{margin:0;font-size:clamp(22px,4.6vmin,36px);text-align:center;text-shadow:0 2
 .who .sc{background:#ffcf5a;color:#5a2d0c;border-radius:12px;padding:0 9px;min-width:30px;text-align:center}
 .who.turn{border-color:#ffd84a;background:rgba(255,216,74,.28);transform:scale(1.06)}
 #msg{background:rgba(255,255,255,.92);color:#1d4537;border-radius:16px;padding:6px 14px;text-align:center;font-size:clamp(16px,3.4vmin,24px);min-height:2.1em;display:flex;align-items:center;justify-content:center;max-width:min(760px,96%);font-weight:bold}
+#msg.ask{gap:8px 14px;flex-wrap:wrap;min-height:clamp(72px,15vmin,104px)}
+#msg .q{border:0;background:none;color:inherit;font:inherit;font-size:clamp(22px,5vmin,38px);padding:4px 6px}
+#msg .opts{display:flex;gap:12px}
+@media (max-height:500px){.sum{display:none}}
+.ans{border:0;border-radius:16px;background:#ffcf5a;color:#5a2d0c;box-shadow:0 5px 0 #c48a14;font-weight:bold;font-size:clamp(26px,5.6vmin,42px);min-width:clamp(60px,12vmin,92px);min-height:56px;padding:2px 12px}
+.ans:active{transform:translateY(3px);box-shadow:0 2px 0 #c48a14}
+.ans.no{opacity:.3;box-shadow:none}
+.card.count .tf i.on{animation:dot .7s infinite alternate}
+@keyframes dot{to{transform:scale(1.35)}}
 #board{flex:1 1 0;width:100%;min-height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;position:relative}
 .grid{display:grid;gap:8px;justify-content:center;align-content:center}
 .hand{display:flex;justify-content:center;align-items:flex-end;min-height:0}
@@ -313,12 +322,12 @@ function showSetup(quiet) {
 $('setup').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; beep(600);
   if (b.dataset.size) { cfg.size = +b.dataset.size; return showSetup(true); }
-  if (b.dataset.add) { cfg.add = b.dataset.add === '1'; speak(cfg.add ? 'Flip two cards and add them up. The bigger total wins!' : 'One card each. The bigger number wins!'); return showSetup(true); }
+  if (b.dataset.add) { cfg.add = b.dataset.add === '1'; speak(cfg.add ? 'Flip two cards and add them up yourself. The bigger total wins!' : 'One card each. The bigger number wins!'); return showSetup(true); }
   if (b.dataset.f) { cfg.friend = b.dataset.f; speak(`Play with ${CH[cfg.friend].n}!`); return showSetup(true); }
   if (b.dataset.p) { cfg.players = +b.dataset.p; start(); }
 };
 function start() {
-  GEN++; waiter = null; makePlayers(); screen('play'); $('board').innerHTML = ''; $('msg').textContent = '';
+  GEN++; waiter = null; makePlayers(); screen('play'); $('board').innerHTML = ''; $('msg').textContent = ''; $('msg').classList.remove('ask');
   const fn = { memory: playMemory, higher: playHigher, fish: playFish, speedy: playSpeedy }[game.id];
   fn().catch(e => { if (!(e instanceof Stop)) console.error(e); });
 }
@@ -420,12 +429,13 @@ async function playHigher() {
   const zone = i => { const z = document.createElement('div'); z.className = 'zone'; z.innerHTML = `<div class="who"><img alt="" src="${CH[P[i].face].img}">${P[i].name}</div><div style="display:flex;align-items:center;gap:12px"><div class="pile" id="pile${i}"></div><div class="slot" id="slot${i}"></div></div><div class="sum" id="sum${i}"></div>`; return z; };
   const z0 = zone(0), z1 = zone(1), vs = document.createElement('div'); vs.className = 'vs'; vs.id = 'vs';
   hz.append(z0, vs, z1);
-  const cwOf = () => Math.floor(Math.min(innerWidth / (innerWidth > innerHeight ? (add ? 7.5 : 5.5) : (add ? 4.2 : 3.2)), (brd.clientHeight) / (innerWidth > innerHeight ? 2 : 3.6), 170));
+  const cwOf = () => Math.floor(Math.min(innerWidth / (innerWidth > innerHeight ? (add ? 7.5 : 5.5) : (add ? 4.2 : 3.2)), (innerWidth > innerHeight ? Math.min(brd.clientHeight / 2, (brd.clientHeight - (add ? (innerHeight <= 500 ? 74 : 104) : 0)) / 1.4) : brd.clientHeight / 3.6), 170));
   let cw = cwOf();
   const setCw = () => { cw = cwOf(); brd.querySelectorAll('.card').forEach(c => c.style.setProperty('--cw', cw + 'px')); brd.querySelectorAll('.slot').forEach(s => s.style.setProperty('--cw', cw + 'px')); };
   window.onresize = setCw;
-  const drawPile = i => { const p = $('pile' + i); p.innerHTML = ''; if (piles[i].length) { const b = backEl(); b.style.setProperty('--cw', cw + 'px'); if (!P[i].cpu) b.classList.add('tap'); b.onclick = () => fire(i); p.appendChild(b); p.insertAdjacentHTML('beforeend', `<span class="cnt">${piles[i].length}</span>`); } };
   const rounds = 10 / k;
+  if (add) { bar(won, -1, `Round 1 of ${rounds}`); $('msg').classList.add('ask'); setCw(); }   // keeps room for the answer buttons, so the cards never jump
+  const drawPile = i => { const p = $('pile' + i); p.innerHTML = ''; if (piles[i].length) { const b = backEl(); b.style.setProperty('--cw', cw + 'px'); if (!P[i].cpu) b.classList.add('tap'); b.onclick = () => fire(i); p.appendChild(b); p.insertAdjacentHTML('beforeend', `<span class="cnt">${piles[i].length}</span>`); } };
   say(add ? 'Tap your pile to flip two cards. Add them up! The bigger total wins.' : 'Tap your pile to flip a card. The bigger number wins!');
   for (let r = 0; r < rounds; r++) {
     bar(won, -1, `Round ${r + 1} of ${rounds}`);
@@ -436,8 +446,28 @@ async function playHigher() {
       flipped[i] = piles[i].splice(0, k); flipSnd();
       const s = $('slot' + i);
       flipped[i].forEach(v => { const c = cardEl(NUMCH[v - 1], { num: v }); c.style.setProperty('--cw', cw + 'px'); c.classList.add('pop'); s.appendChild(c); });
-      $('sum' + i).textContent = add ? `${flipped[i][0]} + ${flipped[i][1]} = ${flipped[i][0] + flipped[i][1]}` : '';
+      $('sum' + i).textContent = add ? `${flipped[i][0]} + ${flipped[i][1]} = ${P[i].cpu ? flipped[i][0] + flipped[i][1] : '?'}` : '';
       drawPile(i);
+    };
+    // the child works out their own total: three numbers to pick from, dots on the cards to count, no score lost for a miss
+    const askSum = async i => {
+      const [a, b] = flipped[i], t = a + b, big = Math.max(a, b), small = Math.min(a, b);
+      const near = shuffle([t - 2, t - 1, t + 1, t + 2].filter(n => n > 1 && n <= 20)).slice(0, 2), opts = [t, ...near].sort((x, y) => x - y);
+      const whose = P.some(p => p.cpu) ? '' : `${P[i].name}, `, q = `${whose}${NUMW[a]} plus ${NUMW[b]}. How many altogether?`;
+      const m = $('msg'); m.innerHTML = `<button class="q">🔊 ${whose}${a} + ${b} = ?</button><span class="opts">${opts.map(n => `<button class="ans" data-n="${n}">${n}</button>`).join('')}</span>`;
+      m.querySelector('.q').onclick = () => speak(q);
+      m.querySelectorAll('.ans').forEach(el => el.onclick = () => { if (!el.classList.contains('no')) fire({ el, n: +el.dataset.n }); });
+      const cards = document.querySelectorAll('#slot' + i + ' .card'), count = on => cards.forEach(c => c.classList.toggle('count', on));
+      speak(q);
+      for (;;) {
+        const v = await waitFor(); if (!v || !v.el) continue;   // a tap on a card pile is not an answer
+        if (v.n === t) break;
+        v.el.classList.add('no'); beep(260, .2); count(true);
+        speak(a === b ? `Not ${NUMW[v.n]}. Count all the dots on both cards!` : `Not ${NUMW[v.n]}. Start at ${NUMW[big]}, then count ${NUMW[small]} more ${plural(small, 'dot')}!`);
+      }
+      count(false); yay(); $('sum' + i).textContent = `${a} + ${b} = ${t}`;
+      say(`Yes! ${a} + ${b} = ${t}`, `Yes! ${NUMW[a]} plus ${NUMW[b]} is ${NUMW[t]}.`);
+      await sleep(1900);
     };
     // humans tap their own pile (any order); the computer flips right after
     const cpuI = P.findIndex(p => p.cpu);
@@ -445,7 +475,10 @@ async function playHigher() {
       const i = await waitFor();
       if (flipped[i] || P[i].cpu) continue;
       flip(i);
-      if (cpuI >= 0 && !flipped[cpuI]) { await sleep(700); flip(cpuI); }
+      if (add) await askSum(i);
+      if (cpuI >= 0 && !flipped[cpuI]) { await sleep(add ? 200 : 700); flip(cpuI);
+        if (add) { const [a, b] = flipped[cpuI]; say(`${P[cpuI].name} has ${a} + ${b} = ${a + b}`, `${P[cpuI].name} has ${NUMW[a + b]}.`); await sleep(1300); } }
+      else if (add && !flipped[1 - i]) say(`${P[1 - i].name}, tap your pile!`);
     }
     const t = flipped.map(f => f.reduce((a, b) => a + b, 0));
     await sleep(700);
