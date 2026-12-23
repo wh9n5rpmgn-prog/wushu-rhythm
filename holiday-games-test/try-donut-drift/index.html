@@ -156,7 +156,7 @@ body.keys #ctl.m1,body.keys #ctl.m2{display:none}body:not(.keys) #keysH{display:
 <div id="home" class="scr"><h1>Donut Drift</h1><div class="grow"></div>
   <div id="pick"><div class="top"><button class="arr" id="cPrev" aria-label="Car before">◀</button><div><div id="carN"></div><div id="carS"></div></div><button class="arr" id="cNext" aria-label="Next car">▶</button></div>
     <div class="sw" id="paints"></div><div class="sw" id="smokes"></div></div>
-  <button class="big" id="drive">Drive!</button><div id="ver">Version 6</div></div>
+  <button class="big" id="drive">Drive!</button><div id="ver">Version 7</div></div>
 <button id="mute" aria-label="Sound on or off"></button>
 <div id="trk" class="scr hide"><div class="in"><h2>Pick a track</h2><div id="modes"></div><div id="tools"><button id="schB"></button><button id="setB"></button><button id="labB"></button></div><div class="sws"><button data-sw="phys" role="switch"></button><button data-sw="calc" role="switch"></button></div><div id="tks"></div><div class="row"><button id="tBack">Back to my car</button></div></div></div>
 <div id="lab" class="scr hide"><div class="card"><h2>Road lab</h2><p>Friction is grip. The number for it is μ (say “mew”). A bigger μ means more grip.</p><div class="seg" id="lS"></div><div class="seg" id="lW"></div><label id="lFl">Temperature <b id="lFt"></b><input type="range" id="lF" min="0" max="110" step="1" aria-label="Temperature"></label><div id="lR"><b id="lMu"></b><span id="lN"></span></div><p id="lWhy"></p><h3>Stopping from 40 mph takes about</h3><div id="lB"></div><button class="big" id="lGo">Use this road</button><button id="lOff">Use each track’s own road</button></div></div>
@@ -987,7 +987,7 @@ const HR = 1.05; function trailHome(h, a) { trail(h, Math.cos(a) * HR, Math.sin(
 function frame() {
   const w = cv.clientWidth, H = cv.clientHeight, asp = w / H, tall = asp < .85; let things = [], lamps = null; const c = carMesh2(); let x, z, hd, steer = 0, spin = 0, roll = 0, pitch = 0, brake = false;
   if (mode === 'home') {
-    const a = -hs * 1.5; x = Math.cos(a) * HR; z = Math.sin(a) * HR; hd = a + .75; steer = .5; spin = hs * 9; roll = .05; const wide = asp > 1.2 && H < 540, D = tall ? Math.max(asp > .6 ? 13.8 : 12, 8.9 / asp) : 11.8, f = .62; CAM.t = [wide ? 4 : 0, tall ? -2.1 : wide ? 0 : -1.5, 0]; CAM.e = [CAM.t[0], CAM.t[1] + Math.sin(f) * D, Math.cos(f) * D]; CAM.V = mul(persp(.66 * (tall ? 1.15 : 1), asp, .5, 700), lookAt(CAM.e, CAM.t));
+    const a = -hs * 1.5; x = Math.cos(a) * HR; z = Math.sin(a) * HR; hd = a + .75; steer = .5; spin = hs * 9; roll = .05; const wide = asp > 1.2 && H < 540, D = tall ? Math.max(asp > .6 ? 13.8 : 12, 8.9 / asp) : wide ? 11.8 : 13, f = .62; CAM.t = [wide ? 4 : 0, tall ? (asp > .6 ? -.7 : -1.9) : wide ? 0 : -1.25, 0]; CAM.e = [CAM.t[0], CAM.t[1] + Math.sin(f) * D, Math.cos(f) * D]; CAM.V = mul(persp(.66 * (tall ? 1.15 : 1), asp, .5, 700), lookAt(CAM.e, CAM.t));
   } else {
     x = S.x; z = S.z; hd = S.ph + S.be; steer = clamp(S.dr ? -S.be * .75 + S.st * .15 : S.st * .4, -.6, .6); spin = wheelA; roll = S.roll; pitch = clamp((S.v - cd) * .006, -.05, .05); brake = S.brakeOn;
     if (LS) lesCam(w, H, asp); else {
@@ -1169,12 +1169,12 @@ function lesDraw() {
 
 // ----- the quiz: the first answer counts for the stars, wrong ones can be tried again -----
 function lesAsk() {
-  const L = LS, q = L.Q[L.q]; L.hit = false; $('leT').textContent = `Quiz: ${L.q + 1} of ${L.Q.length}`; $('leX').textContent = q.q; const o = q.a.map((t, i) => [Math.random(), i, t]).sort((a, b) => a[0] - b[0]); $('leA').innerHTML = o.map(([, i, t]) => `<button data-a="${i}">${t}</button>`).join('') + '<p id="leF"></p>'; say(q.q + ' ' + o.map(x => x[2]).join(', or ') + '?'); focusOn('leA'); if (document.body.classList.contains('keys')) $('leA').firstElementChild.focus();
+  const L = LS, q = L.Q[L.q]; L.hit = false; $('leT').textContent = `Quiz: ${L.q + 1} of ${L.Q.length}`; $('leX').textContent = q.q; const o = q.a.map((t, i) => [Math.random(), i, t]).sort((a, b) => a[0] - b[0]); $('leA').innerHTML = o.map(([, i, t]) => `<button data-a="${i}">${t}</button>`).join('') + '<p id="leF"></p>'; say(q.q + ' ' + o.map(x => x[2]).join(', or ') + '?'); focusOn('leA'); if (document.body.classList.contains('keys')) $('leA').firstElementChild.focus(); if (window.FT) FT.ask('school-' + q.q.slice(0, 40)); // the gift's shared first-try rewards, not there when the game runs alone
 }
 $('leA').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; const L = LS; if (b.id === 'leGo') { SFX.click(); tracks(); return; } if (b.id === 'leAg') { SFX.click(); school(); return; } if (b.id === 'leQn') { L.q++; if (L.q < L.Q.length) lesAsk(); else lesEnd(); return; } if (L.hit) return; const q = L.Q[L.q];
-  if (+b.dataset.a) { if (!L.bad) L.miss++; L.bad = true; b.disabled = true; $('leF').textContent = 'Not quite. ' + q.w; SFX.tow(); say(q.w); if (document.body.classList.contains('keys')) $('leA').querySelector('button:not([disabled])').focus(); return; }
-  L.hit = true; L.bad = false; b.classList.add('yes'); SFX.star(1); $('leF').textContent = q.y; say(q.y.replace('μ', 'mew').replace(/×/g, 'times')); for (const x of $('leA').querySelectorAll('[data-a]')) x.disabled = x !== b; $('leF').insertAdjacentHTML('afterend', `<button class="big" id="leQn">${L.q < L.Q.length - 1 ? 'Next question' : 'Finish'}</button>`); focusOn('leQn');
+  if (+b.dataset.a) { if (!L.bad) L.miss++; L.bad = true; b.disabled = true; $('leF').textContent = 'Not quite. ' + q.w; SFX.tow(); say(q.w); if (window.FT) FT.wrong(b, { box: $('leA') }); if (document.body.classList.contains('keys')) $('leA').querySelector('button:not([disabled])').focus(); return; }
+  L.hit = true; L.bad = false; b.classList.add('yes'); SFX.star(1); if (window.FT) FT.right(b); $('leF').textContent = q.y; say(q.y.replace('μ', 'mew').replace(/×/g, 'times')); for (const x of $('leA').querySelectorAll('[data-a]')) x.disabled = x !== b; $('leF').insertAdjacentHTML('afterend', `<button class="big" id="leQn">${L.q < L.Q.length - 1 ? 'Next question' : 'Finish'}</button>`); focusOn('leQn');
 };
 function lesEnd() {
   const L = LS, st = L.miss === 0 ? 3 : L.miss === 1 ? 2 : 1, id = 'school' + (grown() ? 1 : 0), was = SAVE.st[id] | 0, t0 = total(); if (st > was) { SAVE.st[id] = st; save(); prStars(st - was); } // only new stars pay, so repeating the quiz earns nothing extra
