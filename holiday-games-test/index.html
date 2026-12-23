@@ -240,8 +240,8 @@ input{-webkit-user-select:text;user-select:text}
 #dwx{font-size:15px;white-space:nowrap}
 @media (max-width:520px){#dhud{gap:6px;font-size:15px}#dhud #dwx{font-size:0}#dseats img,#dseats i{width:26px;height:26px}}
 #dstar{white-space:nowrap}
-#dwrap{position:relative;flex:1;width:100%;min-height:0}
-#dcv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#dwrap{--wh:clamp(118px,22vmin,200px);--dash:0px;position:relative;flex:1;width:100%;min-height:0}
+#dcv{position:absolute;left:0;top:0;width:100%;height:calc(100% - var(--dash));touch-action:none;display:block}
 #dmap{position:absolute;inset:0;z-index:3;display:none;flex-direction:column;align-items:center;gap:8px;padding:8px 12px;background:#e6f1ea;color:var(--ink);overflow:auto}
 #dmap.on{display:flex}
 .mmsg{margin:0;font-size:clamp(17px,3.2vmin,24px);font-weight:600;text-align:center;max-width:36em}
@@ -287,10 +287,24 @@ input{-webkit-user-select:text;user-select:text}
 .mroad.pick{stroke:#ff7a1a;stroke-width:7.5}
 #dctl{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:flex-end;padding:10px max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));pointer-events:none}
 #dctl button{pointer-events:auto;touch-action:none}
-.lr{display:flex;gap:12px}.rcol{display:flex;flex-direction:column;align-items:center;gap:10px}.dbtn.horn{width:clamp(56px,11vmin,78px);height:clamp(56px,11vmin,78px);background:var(--gold)}
+.rcol{display:flex;flex-direction:column;align-items:center;gap:12px}
+#dwheel{pointer-events:auto;touch-action:none;cursor:grab;flex:none;width:var(--wh);height:var(--wh);margin-left:12px;border-radius:50%;filter:drop-shadow(0 5px 6px rgba(0,0,0,.35))}
+#dwheel svg{display:block;width:100%;height:100%;will-change:transform;pointer-events:none}
+.peds{display:flex;gap:10px;align-items:flex-end}
+#dctl .ped{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0;width:clamp(60px,11vmin,98px);height:clamp(94px,19vmin,166px);border-radius:16px 16px 22px 22px;color:#fff;font-weight:700;font-size:clamp(20px,3.6vmin,30px);border:3px solid rgba(255,255,255,.85);box-shadow:0 8px 0 rgba(0,0,0,.35);transform-origin:50% 100%}
+.ped::before,.ped::after{content:"";width:62%;height:5px;border-radius:3px;background:rgba(255,255,255,.45)}
+.ped i{display:none;font-style:normal;font-size:.8em;line-height:1}#dctl.keys .ped i{display:block}
+#dbrake{background:#c62828}#dgo{background:#1b7f3b}
+#dctl .ped.on{transform:translateY(6px) scaleY(.93);box-shadow:0 2px 0 rgba(0,0,0,.35);filter:brightness(1.2)}
+#dgo.nudge{animation:nudge .7s ease-in-out infinite alternate}@keyframes nudge{to{transform:translateY(-6px) scale(1.07);box-shadow:0 0 0 6px rgba(255,214,84,.9)}}
+@media (orientation:portrait) and (max-width:900px){
+#dwrap{--wh:clamp(112px,36vw,200px);--dash:calc(var(--wh) + 24px + env(safe-area-inset-bottom))}
+#dctl{height:var(--dash);align-items:center;background:linear-gradient(#3a444c,#20282e);border-top:4px solid #12181c}
+#dwheel{margin-left:0}.rcol{flex-direction:row;flex:1;justify-content:space-between;margin-left:8px}.rcol .horn{margin:0 auto}
+#dctl .ped{width:clamp(56px,17.5vw,104px);height:calc(var(--wh)*.82);font-size:clamp(17px,5.2vw,30px)}}
+.dbtn.horn{width:clamp(56px,11vmin,78px);height:clamp(56px,11vmin,78px);background:var(--gold)}
 .mcards{min-height:52px}
 .dbtn{width:clamp(66px,13vmin,92px);height:clamp(66px,13vmin,92px);border-radius:50%;background:rgba(255,255,255,.92);color:var(--pine);font-size:30px;box-shadow:0 6px 0 rgba(0,0,0,.28)}
-.dbtn.brake{width:clamp(88px,17vmin,120px);height:clamp(88px,17vmin,120px);background:var(--red);color:#fff;font-weight:700;font-size:clamp(18px,3.4vmin,24px);clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);box-shadow:none}
 .dbtn.on{transform:translateY(3px) scale(.96)}
 .garage{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;width:100%}
 .gcar{position:relative}
@@ -474,7 +488,7 @@ label.sl input{flex:1;accent-color:var(--pine)}
     <section class="screen" id="drive">
       <div id="dhud"><div id="dseats"></div><div class="bar"><i id="dbar"></i></div><span id="dwx"></span><span id="dstar">⭐ 0</span></div>
       <div id="dwrap"><canvas id="dcv" aria-label="Driving game"></canvas><div id="dmap"></div>
-        <div id="dctl"><div class="lr"><button class="dbtn" id="dleft" aria-label="Steer left">◀</button><button class="dbtn" id="dright" aria-label="Steer right">▶</button></div><div class="rcol"><button class="dbtn horn" id="dhorn" aria-label="Honk the horn">📣</button><button class="dbtn brake" id="dbrake" aria-label="Stop">STOP</button></div></div>
+        <div id="dctl"><div id="dwheel" role="img" aria-label="Steering wheel. Slide it left or right."><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="41" fill="rgba(255,255,255,.14)" stroke="#fff" stroke-width="16"/><g stroke="#3b2a20" stroke-width="11" stroke-linecap="round"><path d="M50 50H11M50 50H89M50 50V89"/></g><circle cx="50" cy="50" r="41" fill="none" stroke="#3b2a20" stroke-width="12"/><path d="M41.500 9.900A41 41 0 0 1 58.500 9.900" fill="none" stroke="#f2b01e" stroke-width="12"/><circle cx="50" cy="50" r="15" fill="#c62828" stroke="#fff" stroke-width="2.500"/><path d="M50 40l2.900 6.300 6.900.8-5.100 4.700 1.400 6.800-6.100-3.400-6.100 3.400 1.400-6.800-5.100-4.700 6.900-.8z" fill="#ffe08a"/></svg></div><div class="rcol"><button class="dbtn horn" id="dhorn" aria-label="Honk the horn">📣</button><div class="peds"><button class="ped" id="dbrake" aria-label="Stop pedal">Stop<i>↓</i></button><button class="ped" id="dgo" aria-label="Go pedal">Go<i>↑</i></button></div></div></div>
       </div>
     </section>
 
@@ -615,7 +629,7 @@ function load() {
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && typeof s === 'object') r.list[0] = Object.assign(clone(DEF), s); } catch (e) {}
   return r;
 }
-const APPV = 11;
+const APPV = 12;
 try { const was = localStorage.getItem('friendGames.app'), raw = localStorage.getItem(RKEY); if (raw && was !== String(APPV)) localStorage.setItem('friendGames.backup', JSON.stringify({ from: was || 'before 8', at: new Date().toISOString(), roster: raw })); localStorage.setItem('friendGames.app', String(APPV)); } catch (e) {}
 function save() { try { localStorage.setItem(RKEY, JSON.stringify(R)); } catch (e) {} }
 // Shared library: photos of the host kids (and Ruby) and the kids' drawn obstacles.
@@ -1964,7 +1978,11 @@ function runSeg(edge) {
   const to = edge.a === T.at ? edge.b : edge.a;
   const cv = $('dcv'), x = cv.getContext('2d');
   let W = 300, H = 300;
-  function size() { W = cv.clientWidth || 300; H = cv.clientHeight || 300; const dpr = sharp(W, H); cv.width = W * dpr; cv.height = H * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0); }
+  let side = 0; // room the wheel and pedals take beside the road (0 when they sit on a dashboard below it)
+  const stopSay = () => KEYS() ? 'Hold the down arrow' : 'Hold the Stop pedal', goSay = () => KEYS() ? 'Hold the up arrow' : 'Hold the Go pedal';
+  function size() { const wr = cv.parentNode.getBoundingClientRect(), a = $('dwheel').getBoundingClientRect(), b = document.querySelector('.peds').getBoundingClientRect();
+    side = cv.clientHeight < wr.height - 20 ? 0 : Math.max(a.right - wr.left, wr.right - b.left);
+    W = cv.clientWidth || 300; H = cv.clientHeight || 300; const dpr = sharp(W, H); cv.width = W * dpr; cv.height = H * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0); }
   size(); const ro = new ResizeObserver(size); ro.observe(cv);
   const wx = edge.wx, LEN = Math.max(2700, Math.round(3700 * (tier() === 0 ? 0.8 : tier() === 2 ? 1.2 : 1) * (edge.len || 1)));
   const place = placeOf(T.map, edge), tunnel = !!place.tunnel, isNew = !hasCard(place);
@@ -2008,7 +2026,7 @@ function runSeg(edge) {
   const decor = [];
   if (!tunnel) for (let d = 0; d < LEN + 1400; d += 130) decor.push({ d: d + Math.random() * 60, side: Math.random() < 0.5 ? -1 : 1, e: (!place.water && Math.random() < 0.12 && (grab('extra', 'drive', tags) || grab('npc', 'drive', tags))) || rnd(place.dec && Math.random() < 0.75 ? place.dec : ['🌲', '🌲', '🌲', '⛄', '🏠', '🎄']), off: Math.random() });
   const flakes = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), s: 0.5 + Math.random() }));
-  let dist = 0, v = 0, cu = 0.5, tu = 0.5, vu = 0, braking = false, steerHold = 0, steerT = 0, shake = 0, running = true, last = performance.now();
+  let dist = 0, v = 0, cu = 0.5, tu = 0.5, vu = 0, braking = false, gas = false, steerHold = 0, steerT = 0, wheelA = 0, idleT = 0, goSaid = 0, shake = 0, running = true, last = performance.now();
   let gust = 0, gustDir = 1, gustT = 0, gustMax = 1, offT = 0, msgT = 0, msg = '', cop = null, paused = false, sirenT = 0, sirenHi = false;
   const land = { d: LEN * 0.93, seen: false };
   let honkT = 0, honked = 0, fire = null;
@@ -2028,24 +2046,48 @@ function runSeg(edge) {
   const hint = t => { msg = t; msgT = 2.6; };
   const wf = (0.36 + 0.05 * K.size) / 3, Lz = carLen(car)[1];
   const step = dir => { if (cop && cop.st !== 'leave') return; tu = Math.max(wf / 2, Math.min(1 - wf / 2, Math.round((tu + dir * STEP) / STEP) * STEP)); beep(500 + dir * 40, 0.04, 'triangle'); };
-  const road = () => { const rw = Math.min(W * 0.78, 560); return [(W - rw) / 2, rw]; };
+  const road = () => { const rw = Math.min(W * 0.78, 560, side ? Math.max(W * 0.45, W - 2 * side - 12) : 1e4); return [(W - rw) / 2, rw]; };
   function aim(e) { if (cop && cop.st !== 'leave') return; const r = cv.getBoundingClientRect(), [rl, rw] = road(); const u = (e.clientX - r.left - rl) / rw; tu = Math.max(wf / 2, Math.min(1 - wf / 2, Math.round(u / STEP) * STEP)); }
   cv.onpointerdown = e => { aim(e); try { cv.setPointerCapture(e.pointerId); } catch (_) {} };
   cv.onpointermove = e => { if (e.buttons) aim(e); };
   const hold = (id, on, off) => { const b = $(id); b.onpointerdown = e => { if (e && e.preventDefault) e.preventDefault(); b.classList.add('on'); on(); }; b.onpointerup = b.onpointerleave = b.onpointercancel = () => { b.classList.remove('on'); off(); }; };
-  hold('dleft', () => { step(-1); steerHold = -1; steerT = 0.26; }, () => { steerHold = 0; });
-  hold('dright', () => { step(1); steerHold = 1; steerT = 0.26; }, () => { steerHold = 0; });
+  const steer = d => { if (d === steerHold) return; steerHold = d; if (d) { step(d); steerT = 0.26; } };
+  // the wheel works like the left and right keys: slide it a way (or press one side) to steer that way, slide back to go straight
+  const wheel = $('dwheel'); let wId = null, wX = 0, wMoved = false, wTap = 0;
+  const wEnd = () => { clearTimeout(wTap); wTap = 0; wId = null; steer(0); };
+  wheel.onpointerdown = e => {
+    if (wId !== null) return; e.preventDefault(); wId = e.pointerId; wX = e.clientX; wMoved = false;
+    try { wheel.setPointerCapture(e.pointerId); } catch (_) {}
+    const q = wheel.getBoundingClientRect(), off = (e.clientX - q.left) / q.width - 0.5, d = Math.abs(off) < 0.14 ? 0 : off < 0 ? -1 : 1;
+    if (d) wTap = setTimeout(() => { wTap = 0; if (!wMoved) steer(d); }, 110);
+    wheel.dataset.d = d;
+  };
+  wheel.onpointermove = e => {
+    if (e.pointerId !== wId) return;
+    const max = wheel.clientWidth * 0.3, dx = e.clientX - wX;
+    if (Math.abs(dx) > 10) wMoved = true;
+    if (dx > max) wX = e.clientX - max; else if (dx < -max) wX = e.clientX + max; // turning back answers right away
+    if (wMoved) { clearTimeout(wTap); wTap = 0; steer(Math.abs(dx) < 10 ? 0 : dx < 0 ? -1 : 1); }
+  };
+  wheel.onpointerup = e => { if (e.pointerId !== wId) return; if (wTap && !wMoved) steer(+wheel.dataset.d); wEnd(); };
+  wheel.onpointercancel = wheel.onlostpointercapture = e => { if (e.pointerId === wId) wEnd(); };
+  $('dctl').oncontextmenu = e => e.preventDefault();
+  $('dctl').classList.toggle('keys', KEYS());
   hold('dbrake', () => { braking = true; }, () => { braking = false; });
+  hold('dgo', () => { gas = true; }, () => { gas = false; });
   hold('dhorn', honk, () => {});
-  const kLR = e => /^(ArrowLeft|a|A)$/.test(e.key) ? -1 : /^(ArrowRight|d|D)$/.test(e.key) ? 1 : 0, kStop = e => /^(ArrowDown|s|S| )$/.test(e.key);
+  const kLR = e => /^(ArrowLeft|a|A)$/.test(e.key) ? -1 : /^(ArrowRight|d|D)$/.test(e.key) ? 1 : 0, kStop = e => /^(ArrowDown|s|S| )$/.test(e.key), kGo = e => /^(ArrowUp|w|W)$/.test(e.key);
+  const ped = (id, on) => $(id).classList.toggle('on', on);
   const kd = e => {
     if (paused) return;
+    if (e.key.startsWith('Arrow')) $('dctl').classList.add('keys');
     const lr = kLR(e);
     if (lr) { e.preventDefault(); if (!e.repeat) { step(lr); steerHold = lr; steerT = 0.26; } }
-    else if (kStop(e)) { e.preventDefault(); braking = true; }
-    else if (/^(ArrowUp|h|H|w|W)$/.test(e.key)) { e.preventDefault(); if (!e.repeat) honk(); }
+    else if (kStop(e)) { e.preventDefault(); braking = true; ped('dbrake', true); }
+    else if (kGo(e)) { e.preventDefault(); gas = true; ped('dgo', true); }
+    else if (/^[hH]$/.test(e.key)) { e.preventDefault(); if (!e.repeat) honk(); }
   };
-  const ku = e => { if (kStop(e)) braking = false; else if (kLR(e) === steerHold) steerHold = 0; };
+  const ku = e => { if (kStop(e)) { braking = false; ped('dbrake', false); } else if (kGo(e)) { gas = false; ped('dgo', false); } else if (kLR(e) === steerHold) steerHold = 0; };
   window.addEventListener('keydown', kd); window.addEventListener('keyup', ku);
   let tipT = T.legs === 1 ? 7 : 0;
   let bits = []; // loose bricks that fly off the brick car when it bumps
@@ -2063,14 +2105,19 @@ function runSeg(edge) {
       const held = cop && (cop.st === 'stop' || cop.st === 'talk');
       if (held) v = Math.max(0, v - 650 * dt);
       else if (braking) v = Math.max(0, v - BRK * brkM * dt);
-      else v = Math.min(MAXV * vM, v + ACC * dt);
+      else if (gas) v = Math.min(MAXV * vM, v + ACC * dt);
+      else { const roll = tier() ? 0 : MAXV * vM * 0.45; v = v > roll ? Math.max(roll, v - 75 * dt) : Math.min(roll, v + ACC * dt); } // foot off: roll to a stop (the youngest drivers keep rolling slowly)
+      // parked with a clear road: remind them about Go
+      if (v < 3 && !gas && !braking && !cop && !evOn() && !lights.some(L => L.st === 'yellow' || L.st === 'red')) idleT += dt; else idleT = 0;
+      $('dgo').classList.toggle('nudge', idleT > 1.5);
+      if (idleT > 3.5 && now - goSaid > 9000) { goSaid = now; hint(KEYS() ? '↑ Go!' : 'Press Go!'); say(goSay() + ' to drive.'); }
       dist += v * dt; honkT -= dt;
       if (EV) {
         const ahead = EV.d - dist - Lz, busy = lights.some(L => L.st === 'yellow' || L.st === 'red');
         if (EV.st === 'wait' && ahead < 620 && !cop && !busy) {
           EV.st = 'go'; EV.t = 0;
-          if (EV.kind === 'walk') { hint('🚸 Stop for them!'); say('Someone is crossing the road! Hold the stop button and wait.'); }
-          else if (EV.kind === 'train') { hint('🚂 Train coming!'); say('Ding ding ding! A train is coming. Hold the stop button and wait.'); }
+          if (EV.kind === 'walk') { hint('🚸 Stop for them!'); say(`Someone is crossing the road! ${stopSay()} and wait.`); }
+          else if (EV.kind === 'train') { hint('🚂 Train coming!'); say(`Ding ding ding! A train is coming. ${stopSay()} and wait.`); }
           else { fire = { z: -700, u: 0.5 }; hint('🚒 Move right!'); say('A fire truck is coming! Move over to the right lane to let it pass.'); }
         }
         if (evOn()) {
@@ -2120,7 +2167,7 @@ function runSeg(edge) {
         if (L.done) continue;
         const ahead = L.d - dist - frontU;
         if (L.st === 'green' && ahead < DF.yellow) { L.st = 'yellow'; L.t = 0.9; beep(880, 0.08); }
-        else if (L.st === 'yellow') { L.t -= dt; if (L.t <= 0) { L.st = 'red'; hint('🛑 Red light!'); say('Red light! Hold the stop button.'); } }
+        else if (L.st === 'yellow') { L.t -= dt; if (L.t <= 0) { L.st = 'red'; hint('🛑 Red light!'); say(`Red light! ${stopSay()}.`); } }
         else if (L.st === 'red') {
           if (ahead < -4) {
             L.st = 'green'; L.done = true; T.tickets++; seatsHud();
@@ -2157,7 +2204,8 @@ function runSeg(edge) {
         const [twu, tL] = carLen(t.car), nose = t.d + tL;
         // other cars obey the lights and crossings too
         const held2 = (evOn() && EV.d - nose > -10 && EV.d - nose < 40) || lights.some(L => (L.st === 'red' || L.st === 'yellow') && L.d - nose > -10 && L.d - nose < 40);
-        if (!held2) t.d += t.v * dt;
+        const queue = v < t.v && t.d < dist && dist - nose < 45 && Math.abs(t.u - cu) < (twu + wf) / 2; // never run into the back of a slow or parked player
+        if (!held2 && !queue) t.d += t.v * dt;
         const tz = t.d - dist;
         if (t.car.robo && !t.seen && tz > 0 && tz < 1600) { t.seen = true; if (!roboSaid) { roboSaid = true; hint('A self-driving truck!'); say(`Look! A truck that drives itself. Give it lots of space.`); } }
         if (Math.abs(t.u - cu) < (twu + wf) / 2 * 0.94 && tz < Lz && tz + tL > 0) { t.hit = true; bump('Bump! Give other cars space.'); }
@@ -2178,6 +2226,8 @@ function runSeg(edge) {
       if (dist >= LEN) { running = false; arrive(); return; }
     }
     shake -= dt; msgT -= dt; tipT -= dt;
+    { const want = steerHold ? steerHold * 80 : Math.max(-60, Math.min(60, (tu - cu) * 260)) + (tipT > 0 && wId === null ? Math.sin(now / 380) * 16 : 0); // sways a little at first to show it turns
+      wheelA += (want - wheelA) * Math.min(1, dt * 11); wheel.firstElementChild.style.transform = `rotate(${wheelA.toFixed(1)}deg)`; }
     bits.forEach(b => { b.x += b.vx * dt; b.y += b.vy * dt; b.vy += 900 * dt; b.r += 7 * dt; b.t -= dt; }); bits = bits.filter(b => b.t > 0);
     draw(rl, rw, laneW, s, PY, rl + cu * rw, pw, ph, now);
     hud();
@@ -2324,20 +2374,20 @@ function runSeg(edge) {
     if (wx === 'snow') { x.fillStyle = 'rgba(255,255,255,.9)'; for (const f of flakes) { const fx = (f.x * W + Math.sin(now / 900 + f.y * 9) * 12), fy = ((f.y * H + now * 0.12 * f.s) % H); x.beginPath(); x.arc(fx, fy, 2 + f.s * 1.5, 0, Math.PI * 2); x.fill(); } }
     if (wx === 'wind') { x.strokeStyle = `rgba(255,255,255,${0.35 + gust * 0.3})`; x.lineWidth = 2 + gust; x.beginPath(); for (const f of flakes.slice(0, 30)) { const fx = ((f.x * W + gustDir * now * 0.6 * f.s * gustMax) % W + W) % W, fy = f.y * H; x.moveTo(fx, fy); x.lineTo(fx - gustDir * 40 * gust, fy); } x.stroke(); }
     // speedometer
-    { const mph = Math.round(v * 0.25), R = Math.max(42, Math.min(70, W * 0.07)), cx = R + 18, cy = R + 18; // top left, clear of the steering buttons
+    { const mph = Math.round(v * 0.25), R = Math.max(42, Math.min(70, W * 0.07)), cx = R + 18, cy = R + 18; // top left, clear of the wheel
       x.fillStyle = 'rgba(20,28,36,.78)'; x.beginPath(); x.arc(cx, cy, R + 8, Math.PI, 0); x.closePath(); x.fill();
       x.strokeStyle = 'rgba(255,255,255,.85)'; x.lineWidth = 2; x.textAlign = 'center'; x.textBaseline = 'middle';
       for (let t = 0; t <= 80; t += 10) { const a = Math.PI + t / 80 * Math.PI; x.beginPath(); x.moveTo(cx + Math.cos(a) * R * 0.84, cy + Math.sin(a) * R * 0.84); x.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R); x.stroke(); if (t % 20 === 0) { x.fillStyle = 'rgba(255,255,255,.8)'; x.font = `${Math.round(R * 0.2)}px Arial, sans-serif`; x.fillText(t, cx + Math.cos(a) * R * 0.66, cy + Math.sin(a) * R * 0.66); } }
       const a = Math.PI + Math.min(80, mph) / 80 * Math.PI; x.strokeStyle = '#ff5a3c'; x.lineWidth = 4; x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + Math.cos(a) * R * 0.86, cy + Math.sin(a) * R * 0.86); x.stroke();
       x.fillStyle = '#fff'; x.font = `800 ${Math.round(R * 0.42)}px Fredoka, Arial, sans-serif`; x.fillText(mph, cx, cy - R * 0.32); x.font = `600 ${Math.round(R * 0.18)}px Arial, sans-serif`; x.fillText('mph', cx, cy - R * 0.08); }
     x.textBaseline = 'middle';
-    if (tipT > 0) { const tip = KEYS() ? '← → steer     Space stop     H honk' : '◀ ▶ steer, or slide on the road', fs = Math.max(15, Math.min(24, W * 0.04)); x.globalAlpha = Math.min(1, tipT); x.font = `600 ${fs}px Fredoka, sans-serif`; const tw = x.measureText(tip).width; x.fillStyle = 'rgba(20,28,36,.72)'; rr(x, W / 2 - tw / 2 - 16, H * 0.25 - fs, tw + 32, fs * 2, fs); x.fill(); x.fillStyle = '#fff'; x.fillText(tip, W / 2, H * 0.25); x.globalAlpha = 1; }
+    if (tipT > 0) { const tip = KEYS() ? '↑ go     ↓ stop     ← → steer     H honk' : 'Hold Go. Slide the wheel to steer.', fs = Math.max(15, Math.min(24, W * 0.04)), ty = Math.max(H * 0.25, H * 0.16 + Math.max(24, laneW * 0.34) * 0.6 + fs + 6); x.globalAlpha = Math.min(1, tipT); x.font = `600 ${fs}px Fredoka, sans-serif`; const tw = x.measureText(tip).width; x.fillStyle = 'rgba(20,28,36,.72)'; rr(x, W / 2 - tw / 2 - 16, ty - fs, tw + 32, fs * 2, fs); x.fill(); x.fillStyle = '#fff'; x.fillText(tip, W / 2, ty); x.globalAlpha = 1; }
     if (msgT > 0) { x.globalAlpha = Math.min(1, msgT); x.font = `700 ${Math.max(24, laneW * 0.34)}px Fredoka, sans-serif`; x.fillStyle = '#fff'; x.strokeStyle = 'rgba(0,0,0,.45)'; x.lineWidth = 6; x.strokeText(msg, W / 2, H * 0.16); x.fillText(msg, W / 2, H * 0.16); x.globalAlpha = 1; }
   }
   // losing the window mid-press must not leave a button stuck down
-  const letGo = () => { braking = false; steerHold = 0; };
+  const letGo = () => { braking = gas = false; wEnd(); ped('dbrake', false); ped('dgo', false); };
   window.addEventListener('blur', letGo);
-  function cleanup() { running = false; window.removeEventListener('blur', letGo); ro.disconnect(); window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); $('dhorn').onpointerdown = null; braking = false; steerHold = 0; }
+  function cleanup() { running = false; window.removeEventListener('blur', letGo); ro.disconnect(); window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); $('dhorn').onpointerdown = wheel.onpointerdown = null; letGo(); $('dgo').classList.remove('nudge'); }
   function arrive() {
     cleanup(); segStop = () => {};
     if (!land.seen) T.late = see();
@@ -2348,7 +2398,7 @@ function runSeg(edge) {
   segStop = cleanup;
   const wsay = tunnel ? 'Into the tunnel! We are driving under the water.' : tod === 2 && wx === 'clear' ? 'It is night time. Your headlights are on!' : wx === 'clear' && tod === 1 ? 'The sun is going down. What a pretty sky!' : WXSAY[wx];
   requestAnimationFrame(t => { last = t; frame(t); });
-  say(rider ? `${RNM(rider)} is waiting on this road! ${wsay}` : wsay);
+  say((T.legs === 1 ? goSay() + (KEYS() ? ' to drive, and press left or right to steer. ' : ' to drive, and slide the wheel to steer. ') : '') + (rider ? `${RNM(rider)} is waiting on this road! ${wsay}` : wsay));
 }
 function startDrive() { show('drive', 'Road Trip'); driveOn = false; $('dmap').classList.remove('on'); $('dcv').getContext('2d').clearRect(0, 0, 9999, 9999); askTrip(); }
 
@@ -2775,10 +2825,10 @@ const boot = d => { useR(d && d.R ? d.R : load()); openWho(); };
 if (HOT && HOT.ready) HOT.ready(boot); else boot((HOT && HOT.data) || {});
 })();
 </script>
-<script src="games.js?v=01c818d2cc" defer></script>
+<script src="games.js?v=c5b834aeb5" defer></script>
 <script>
 (function () { // a newer version is out: load it, but never in the middle of a game
-  var V = '01c818d2cc', busy = false;
+  var V = 'c5b834aeb5', busy = false;
   function look() {
     var s = document.querySelector('.screen.on'); if (busy || document.hidden || (s && s.id !== 'home' && s.id !== 'who')) return; busy = true;
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
