@@ -168,8 +168,8 @@ const WT = {                       // wheel radius is in studs
   x: { r: 1.6, m: 3.0, mu: 1.15, name: 'Monster', need: 3 },
 };
 const GCOLS = 12, GROWS = 6;       // garage grid: 12 columns, rows 1..6 above the chassis (row 0)
-const OM = 40;                     // engine max spin (rad/s): top speed = OM * wheel radius
-const T0 = 58000, TE = 65000;      // built-in motor torque, extra torque per engine
+const VTOP = r => 380 + 44 * r;     // top speed for a wheel radius: bigger wheels go faster
+const T0 = 130000, TE = 130000;      // built-in motor torque, extra torque per engine
 
 // ---------- save ----------
 const SKEY = 'brickRacerSave';
@@ -461,7 +461,7 @@ function stats(car) {
   const P = physOf(car), M = P.M, g = 900, nW = P.wh.length;
   if (!nW) return { speed: 0, pick: 0, hill: 0, strong: 10, steady: 0, P };
   const ravg = P.wh.reduce((a, w) => a + w.r, 0) / nW, mu = P.wh.reduce((a, w) => a + w.mu, 0) / nW;
-  const F = v => P.tq / ravg * Math.max(0, 1 - v / (OM * ravg)) - 0.12 * M * v - Math.max(0.0003, P.cd) * v * v;
+  const F = v => P.tq / ravg * Math.max(0, 1 - v / VTOP(ravg)) - 0.12 * M * v - Math.max(0.0003, P.cd) * v * v;
   let lo = 0, hi = 2000; for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; F(m) > 0 ? lo = m : hi = m; }
   const vtop = lo, acc = P.tq / ravg / M;
   const climb = Math.min(Math.atan(mu), Math.asin(Math.min(1, P.tq / ravg / (M * g)))) * 180 / Math.PI;
@@ -478,35 +478,37 @@ function stats(car) {
 const STEP = 8;
 const TRACKS = [   // ['kick', length, up, down]: a jump lip, a drop, then a downhill to land on. 'gap' = water to fly over. Objects: boost, spring, wall
   { id: 'sunny', name: 'Sunny Sprint', theme: 'day', grav: 1, seed: 11,
-    segs: [['flat', 700], ['kick', 240, 40, 80], ['flat', 400], ['boost'], ['flat', 300], ['hills', 1600, 50, 800], ['slope', 300, 60], ['kick', 260, 50, 110],
-           ['flat', 300], ['wall', 2], ['flat', 500], ['bumps', 500, 10], ['flat', 200], ['spring'], ['flat', 700], ['boost'], ['flat', 200], ['kick', 280, 60, 60],
-           ['flat', 400], ['kick', 240, 40, 40], ['flat', 1600]] },
+    segs: [['flat', 600], ['kick', 300, 70, 120], ['flat', 300], ['boost'], ['flat', 200], ['kick', 360, 100, 160], ['flat', 300], ['hills', 1600, 50, 800],
+           ['slope', 300, 60], ['kick', 300, 80, 140], ['flat', 300], ['wall', 2], ['flat', 400], ['bumps', 500, 10], ['flat', 200], ['spring'], ['flat', 600],
+           ['boost'], ['flat', 200], ['kick', 360, 110, 150], ['flat', 300], ['kick', 280, 60, 80], ['flat', 300], ['kick', 320, 90, 120], ['flat', 1600]] },
   { id: 'hills', name: 'Hill Hop', theme: 'sunset', grav: 1, seed: 22,
-    segs: [['flat', 600], ['boost'], ['slope', 600, 160], ['kick', 200, 40, 200], ['flat', 200], ['slope', 700, 220], ['kick', 220, 50, 270],
-           ['flat', 300], ['spring'], ['flat', 500], ['hills', 2000, 140, 1000], ['boost'], ['slope', 500, 120], ['kick', 200, 40, 160], ['flat', 300],
-           ['wall', 3], ['flat', 1600]] },
+    segs: [['flat', 600], ['boost'], ['slope', 600, 160], ['kick', 260, 70, 240], ['flat', 200], ['slope', 700, 220], ['kick', 300, 90, 300],
+           ['flat', 300], ['spring'], ['flat', 500], ['hills', 2000, 140, 1000], ['boost'], ['slope', 500, 120], ['kick', 300, 100, 220], ['flat', 300],
+           ['wall', 3], ['flat', 300], ['boost'], ['kick', 320, 100, 140], ['flat', 1600]] },
   { id: 'rocky', name: 'Rocky Road', theme: 'desert', grav: 1, seed: 33,
-    segs: [['flat', 600], ['bumps', 1200, 16], ['kick', 240, 50, 50], ['wall', 2], ['bumps', 1200, 20], ['flat', 200], ['spring'], ['flat', 500],
-           ['kick', 280, 70, 70], ['bumps', 1000, 22], ['wall', 3], ['flat', 300], ['kick', 260, 60, 60], ['bumps', 800, 18], ['flat', 1600]] },
+    segs: [['flat', 600], ['bumps', 1000, 16], ['kick', 300, 80, 90], ['wall', 2], ['bumps', 1000, 20], ['flat', 200], ['spring'], ['flat', 500],
+           ['kick', 340, 110, 120], ['bumps', 800, 22], ['wall', 3], ['flat', 300], ['kick', 320, 90, 100], ['bumps', 600, 18], ['flat', 200], ['boost'],
+           ['kick', 340, 110, 130], ['flat', 1600]] },
   { id: 'jumps', name: 'Mega Jumps', theme: 'day2', grav: 1, seed: 44,
-    segs: [['flat', 600], ['boost'], ['flat', 300], ['kick', 280, 70, 0], ['gap', 200], ['flat', 500], ['kick', 400, 110, 160], ['flat', 500], ['spring'], ['flat', 600],
-           ['boost'], ['flat', 200], ['kick', 300, 80, 0], ['gap', 200], ['flat', 400], ['kick', 380, 100, 180], ['flat', 300], ['spring'], ['flat', 350], ['spring'],
-           ['flat', 500], ['slope', 400, 80], ['kick', 400, 120, 240], ['flat', 700], ['kick', 300, 60, 60], ['flat', 1600]] },
+    segs: [['flat', 600], ['boost'], ['flat', 300], ['kick', 320, 100, 0], ['gap', 220], ['flat', 500], ['kick', 440, 150, 220], ['flat', 400], ['spring'], ['flat', 600],
+           ['boost'], ['flat', 200], ['kick', 340, 110, 0], ['gap', 240], ['flat', 400], ['kick', 420, 140, 240], ['flat', 300], ['spring'], ['flat', 350], ['spring'],
+           ['flat', 500], ['slope', 400, 80], ['kick', 440, 170, 320], ['flat', 500], ['kick', 360, 100, 120], ['flat', 300], ['kick', 400, 130, 180], ['flat', 1600]] },
   { id: 'mud', name: 'Mud Mountain', theme: 'rain', grav: 1, seed: 55,
-    segs: [['flat', 600], ['flat', 600, 0, 0, 1], ['spring'], ['flat', 500, 0, 0, 1], ['slope', 600, 160, 0, 1], ['kick', 200, 40, 200], ['flat', 300],
-           ['wall', 2], ['flat', 600, 0, 0, 1], ['boost'], ['slope', 700, 220], ['kick', 220, 50, 270], ['flat', 600, 0, 0, 1], ['spring'], ['flat', 600],
-           ['boost'], ['kick', 240, 50, 90], ['flat', 1600]] },
+    segs: [['flat', 600], ['flat', 600, 0, 0, 1], ['spring'], ['flat', 500, 0, 0, 1], ['slope', 600, 160, 0, 1], ['kick', 260, 70, 240], ['flat', 300],
+           ['wall', 2], ['flat', 600, 0, 0, 1], ['boost'], ['slope', 700, 220], ['kick', 300, 90, 300], ['flat', 600, 0, 0, 1], ['spring'], ['flat', 600],
+           ['boost'], ['kick', 300, 90, 130], ['flat', 300], ['kick', 280, 70, 100], ['flat', 1600]] },
   { id: 'moon', name: 'Moon Run', theme: 'moon', grav: 0.4, seed: 66,
-    segs: [['flat', 600], ['kick', 380, 100, 140], ['flat', 300], ['spring'], ['flat', 500], ['boost'], ['flat', 300], ['kick', 380, 120, 0], ['gap', 260], ['flat', 500],
-           ['hills', 1600, -90, 800], ['boost'], ['kick', 400, 140, 220], ['flat', 900], ['spring'], ['flat', 700], ['kick', 380, 120, 160], ['flat', 1600]] },
+    segs: [['flat', 600], ['kick', 420, 130, 180], ['flat', 300], ['spring'], ['flat', 500], ['boost'], ['flat', 300], ['kick', 420, 150, 0], ['gap', 320], ['flat', 500],
+           ['hills', 1600, -90, 800], ['boost'], ['kick', 440, 180, 260], ['flat', 900], ['spring'], ['flat', 700], ['kick', 420, 150, 200], ['flat', 400],
+           ['kick', 380, 120, 150], ['flat', 1600]] },
 ];
 // gold = Speedy's time, silver = a bit slower. Tuned with a test driver (see tune notes in brick-racer.md).
-const TIMES = { sunny: [22, 29], hills: [21, 28], rocky: [24, 32], jumps: [24.5, 33], mud: [23, 31], moon: [24.5, 32] };
+const TIMES = { sunny: [19, 25], hills: [17, 23], rocky: [18.5, 25], jumps: [23.5, 31], mud: [18.5, 25], moon: [23.5, 31] };
 // one building puzzle per track (each badge = 2 stars)
 const brickCount = car => car.parts.filter(p => PT[p.t].brick).length;
 const CHALLENGES = {
-  sunny: { txt: 'No engines, under 25s', ok: (car, C, t) => !car.parts.some(p => p.t === 'eng') && t <= 25 },
-  hills: { txt: 'Weight 15 or less, under 26s', ok: (car, C, t) => physOf(car).M <= 15.05 && t <= 26 },
+  sunny: { txt: 'No engines, under 22s', ok: (car, C, t) => !car.parts.some(p => p.t === 'eng') && t <= 22 },
+  hills: { txt: 'Weight 15 or less, under 20s', ok: (car, C, t) => physOf(car).M <= 15.05 && t <= 20 },
   rocky: { txt: '8+ bricks, lose none', ok: (car, C) => brickCount(car) >= 8 && C.popped === 0 },
   jumps: { txt: 'Never flip over', ok: (car, C) => C.flips === 0 },
   mud:   { txt: 'Beat Speedy on 2 wheels', ok: (car, C, t) => car.wheels.length === 2 && t <= TIMES.mud[0] },
@@ -518,7 +520,8 @@ function genTrack(T) {
   for (const s of T.segs) {
     const [k, L, a, b, isMud] = s;
     if (k === 'boost' || k === 'spring' || k === 'wall') { objs.push({ k, x: x + 40, y: -h, rows: L || 2 }); continue; }
-    const nL = Math.round(L / STEP), n = k === 'kick' && b > 0 ? nL + 60 : nL, h0 = h, x0 = x;
+    if (k === 'kick' && !objs.some(o => o.k === 'boost' && x - o.x < 500)) objs.push({ k: 'boost', x: x - 120, y: -h, rows: 2 });   // every jump gets a speed pad
+    const nL = Math.round(L / STEP), n = k === 'kick' && b > 0 ? nL + Math.round(60 + a * 0.45) : nL, h0 = h, x0 = x;
     let bumps = null;
     if (k === 'bumps') { bumps = []; let bx = 30; while (bx < L - 160) { const w = 70 + rnd() * 90, ht = a * (0.45 + rnd() * 0.55); bumps.push([bx, w, ht]); bx += w + 10 + rnd() * 50; } }
     for (let i = 1; i <= n; i++) {
@@ -527,11 +530,11 @@ function genTrack(T) {
       else if (k === 'hills') y = h0 + a * (1 - Math.cos(2 * Math.PI * xx / b)) / 2;
       else if (k === 'bumps') { for (const [bx, w, ht] of bumps) if (xx > bx && xx < bx + w) y = h0 + ht * Math.sin(Math.PI * (xx - bx) / w); }
       else if (k === 'ramp') y = t < 0.9 ? h0 + a * Math.pow(t / 0.9, 1.6) : h0 + a * (1 - smooth((t - 0.9) / 0.1));
-      else if (k === 'kick') y = t <= nL / n ? h0 + a * Math.pow(t * n / nL, 2.2) : h0 + a - b * (0.45 + 0.55 * smooth((i - nL) / (n - nL)));
+      else if (k === 'kick') y = t <= nL / n ? h0 + a * Math.pow(t * n / nL, 2.8) : h0 + a - b * (0.45 + 0.55 * smooth((i - nL) / (n - nL)));
       else if (k === 'gap') y = (i < n / 2 ? h0 : h0 - 36) - 320 * Math.min(1, i / 4, (n - i) / 4);
       hs.push(y);
     }
-    if (k === 'ramp' || k === 'kick') lips.push([x0 + (k === 'ramp' ? Math.round(0.9 * n) : nL) * STEP, -(h0 + a), b || 0]);
+    if (k === 'ramp' || k === 'kick') lips.push([x0 + (k === 'ramp' ? Math.round(0.9 * n) : nL) * STEP, -(h0 + a), b || 0, a, L]);
     if (k === 'gap') pits.push([x0, x0 + n * STEP, -h0]);
     if (k !== 'ramp' && k !== 'hills') h = hs[hs.length - 1];
     x += n * STEP; if (isMud) mud.push([x0, x]);
@@ -544,8 +547,9 @@ function genTrack(T) {
   // gold studs along the road (an arc over each pit), star rings in the air after every jump and spring
   const studs = [], rings = [], gy = x => -hs[Math.min(hs.length - 1, Math.max(0, Math.round(x / STEP)))];
   for (let sx = 560; sx < len - 1200; sx += 200) { const p = inPit(sx); studs.push(p ? [sx, p[2] - 70 - 50 * Math.sin(Math.PI * (sx - p[0]) / (p[1] - p[0]))] : [sx, gy(sx) - 30]); }
-  for (const [lx, ly, dn] of lips) { rings.push([lx + 140, ly - 40]); rings.push([lx + 290, ly - 25 + Math.min(dn, 120) * 0.4]); }
-  for (const o of objs) if (o.k === 'spring') rings.push([o.x + 110, o.y - 200]);
+  for (const [lx, ly, dn, la, lL] of lips) { const th = Math.atan(2.8 * la / lL), v = T.grav < 1 ? 760 : 900, g = 900 * T.grav;
+    for (const t of [0.3, 0.62]) { const rx = lx + v * Math.cos(th) * t, ry = ly - v * Math.sin(th) * t + 0.5 * g * t * t - 10; if (ry < gy(rx) - 60) rings.push([rx, ry]); } }
+  for (const o of objs) if (o.k === 'spring') rings.push([o.x + 130, o.y - 260]);
   return { ys, n: ys.length, len, finish: len - 1100, start: 260, mud, deco, studs, rings, objs, pits };
 }
 for (const T of TRACKS) T.G = genTrack(T);
@@ -574,7 +578,7 @@ function makeRacer(car, x) {
   const C = { def: cloneCar(car), x, y: 0, vx: 0, vy: 0, a: 0, w: 0, fuel: 0, popped: 0, flips: 0, upT: 0, stuckT: 0, slowT: 0,
               impactCd: 0, air: 0, rot: 0, landed: null, spins: [], wys: [], onAny: false, boosting: false, maxAir: 0 };
   setPhys(C, true);
-  C.fuel = C.P.rockets ? 0.8 + Math.min(C.P.rockets, 3) * 0.2 : 0; C.fuelMax = C.fuel;
+  C.fuel = C.P.rockets ? 0.6 + Math.min(C.P.rockets, 3) * 0.15 : 0; C.fuelMax = C.fuel;
   C.y = groundY(x) - (-C.P.com.y + Math.max(...C.P.wh.map(w => w.L + w.r), S)) - 2;
   return C;
 }
@@ -594,15 +598,16 @@ let FX = [];                    // particles and falling bricks
 const breakable = p => PT[p.t].brick || p.t === 'rocket';
 function impact(C, spd, shapeIdx, viaWheel) {
   C.maxImp = Math.max(C.maxImp || 0, spd);
-  if (C.impactCd > 0 || spd < 200) return;
+  if (C.impactCd > 0 || spd < 260) return;
   C.impactCd = 0.3; shake = Math.min(14, spd / 45);
   // speed: crashing on the body, or dropping from too high, slows you down
-  if (!viaWheel && spd > 240 && R && R.state === 'run') { const k = spd > 500 ? 0.55 : 0.75; C.vx *= k; C.vy *= k; if (!R.banner) banner(spd > 500 ? 'CRASH! Land on your wheels' : 'Bonk!', '#ffab91'); }
-  if (viaWheel && spd > 620 && R && R.state === 'run') { C.vx *= 0.8; if (!R.banner) banner('Ouch! Too high!', '#ffab91'); }
+  const flat = Math.abs(wrapA(C.a - Math.atan(slopeAt(C.x)))) < 0.5;   // landed on its wheels: the body only scraped
+  if (!viaWheel && !flat && spd > 330 && R && R.state === 'run') { const k = spd > 680 ? 0.55 : 0.75; C.vx *= k; C.vy *= k; if (!R.banner) banner(spd > 680 ? 'CRASH! Land on your wheels' : 'Bonk!', '#ffab91'); }
+  if (viaWheel && spd > 820 && R && R.state === 'run') { C.vx *= 0.8; if (!R.banner) banner('Ouch! Too high!', '#ffab91'); }
   const hs = holds(C.def), lose = new Set(), hitPart = shapeIdx > 0 ? shapeIdx - 1 : -1;
   C.def.parts.forEach((p, i) => {
     if (!breakable(p)) return;
-    const need = (i === hitPart ? 170 : viaWheel ? 400 : 330) + 110 * hs[i];   // hit directly = breaks much easier
+    const need = (i === hitPart ? 230 : viaWheel ? 560 : 440) + 130 * hs[i];   // hit directly = breaks much easier
     if (spd > need && Math.random() < 0.75 && lose.size < 3) lose.add(i);
   });
   if (!lose.size) { sfx.land(); return; }
@@ -641,8 +646,8 @@ function stepCar(C, dt, inp) {
       let Fs = w.k * Math.min(pen, w.L) - w.cd * vn;
       if (pen > w.L * 0.85) { Fs += w.k * 14 * (pen - w.L * 0.85); if (-vn > 0) impact(C, -vn * 1.1, -1, true); }
       if (Fs < 0) Fs = 0; if (Fs > P.M * 900 * 6) Fs = P.M * 900 * 6;
-      const tx = -ny, ty = nx, vt = vPx * tx + vPy * ty, vmax = OM * w.r;
-      const mu = w.mu * (mud ? (w.t === 'x' ? 0.8 : w.t === 'b' ? 0.55 : 0.45) : 1);
+      const tx = -ny, ty = nx, vt = vPx * tx + vPy * ty, vmax = VTOP(w.r);
+      const mu = 1.35 * w.mu * (mud ? (w.t === 'x' ? 0.8 : w.t === 'b' ? 0.55 : 0.45) : 1);
       let Ft = 0;
       if (inp.gas) Ft = (P.tq / nW) / w.r * Math.max(0, 1 - vt / vmax);
       else if (inp.brake) { if (vt > 40) Ft = -mu * Fs * 0.9; else Ft = -(P.tq / nW) / w.r * 0.6 * Math.max(0, 1 + vt / (vmax * 0.35)); }
@@ -677,24 +682,24 @@ function stepCar(C, dt, inp) {
   if (C.push && on) { const th = (0.55 + Math.min(1, (C.stuckT - 3) / 4)) * P.M * 900 * TR.grav; fx += c * th; fy += s * th; }
   C.boosting = false;
   if (P.rockets && on) C.fuel = Math.min(C.fuelMax, C.fuel + dt * 0.12);   // rockets only fire in the air, and refill slowly on the ground
-  if (inp.boost && C.fuel > 0 && P.rockets && !on && C.vx * c + C.vy * s < 900) {
+  if (inp.boost && C.fuel > 0 && P.rockets && !on && C.vx * c + C.vy * s < 880) {
     // thrust pushes where the rockets sit, so it tips the car: steer the nose with LEAN or you'll loop over
-    const th = (0.55 + 0.2 * (Math.min(P.rockets, 3) - 1)) * P.M * 900, rk = P.rk;
-    const rx = rk.x * c - rk.y * s, ry = rk.x * s + rk.y * c, Fx = c * th, Fy = s * th;
+    const th = (0.4 + 0.12 * (Math.min(P.rockets, 3) - 1)) * P.M * 900 * TR.grav, rk = P.rk;   // never strong enough to just fly
+    const rx = rk.x * c - rk.y * s, ry = rk.x * s + rk.y * c, Fx = c * th, Fy = Math.max(s * th, -0.3 * P.M * 900 * TR.grav);   // little lift: rockets push you along, they can't carry you
     fx += Fx; fy += Fy; tq += (rx * Fy - ry * Fx) * 2.2 + P.I * Math.sin(T * 9) * 3; C.fuel -= dt; C.boosting = true;
   }
   const lean = inp.lean || 0;
   if (!on) {                                                              // in the air: the lean buttons spin the car
     C.air += dt; C.maxAir = Math.max(C.maxAir, C.air); C.rot += C.w * dt;
-    tq += P.I * 10 * lean; if (!lean) C.w *= 1 - 1.5 * dt;
+    tq += P.I * 26 * lean; if (!lean) C.w *= 1 - 1.2 * dt;
   } else {                                                                // on the ground: lean back = wheelie, lean forward = nose down
-    tq += P.I * 3.5 * lean;
+    tq += P.I * 5 * lean;
     if (C.air > 0.3) C.landed = { air: C.air, rot: C.rot };
     C.air = 0; C.rot = 0;
   }
   C.onAny = on > 0;
   C.vx += fx / P.M * dt; C.vy += fy / P.M * dt; C.w += tq / P.I * dt;
-  C.w *= 1 - 0.2 * dt; C.w = clamp(C.w, -12, 12); C.vx = clamp(C.vx, -1400, 1600); C.vy = clamp(C.vy, -1200, 1400);
+  C.w *= 1 - 0.2 * dt; C.w = clamp(C.w, -18, 18); C.vx = clamp(C.vx, -1600, 2300); C.vy = clamp(C.vy, -1500, 1700);
   C.x += C.vx * dt; C.y += C.vy * dt; C.a += C.w * dt;
 }
 
@@ -1088,7 +1093,7 @@ function updateRace(dt) {
   const look = clamp(C.vx * 0.35, -100, 260);
   // zoom out on big jumps so the road stays in view
   const high = Math.max(0, groundY(C.x) - C.y - 120);
-  R.cam.z = lerp(R.cam.z || 1.15, clamp(1.15 - high / 900, 0.7, 1.15), 1 - Math.exp(-dt * 3)); ZOOM = R.cam.z;
+  R.cam.z = lerp(R.cam.z || 1.15, clamp(1.15 - high / 800 - Math.max(0, Math.hypot(C.vx, C.vy) - 600) / 2600, 0.6, 1.15), 1 - Math.exp(-dt * 3)); ZOOM = R.cam.z;
   const fy = lerp(C.y, groundY(C.x + C.vx * 0.3), clamp(high / 600, 0, 0.45));
   R.cam.x = lerp(R.cam.x, C.x - 330 / ZOOM + look, 1 - Math.exp(-dt * 4));
   R.cam.y = lerp(R.cam.y, fy - 290 / ZOOM, 1 - Math.exp(-dt * 3));
@@ -1107,9 +1112,9 @@ function updateTrackBits(C, dt) {
     const L = C.landed; C.landed = null;
     const d = wrapA(C.a - Math.atan(slopeAt(C.x))), flips = Math.abs(L.rot) > 2 * Math.PI * 0.8 ? Math.round(Math.abs(L.rot) / (2 * Math.PI)) || 1 : 0;
     C.a = wrapA(C.a);
-    if (Math.abs(d) < 0.3) {
-      const kick = 150 + 110 * flips, c = Math.cos(C.a), s = Math.sin(C.a);
-      C.vx += c * kick; C.vy += s * kick; R.perfect++; if (C.P.rockets) C.fuel = Math.min(C.fuelMax, C.fuel + 0.25); R.studs += 2 + 4 * flips; R.tricks += flips;
+    if (Math.abs(d) < 0.36) {
+      const kick = 200 + 160 * flips, c = Math.cos(C.a), s = Math.sin(C.a);
+      C.vx += c * kick; C.vy += s * kick; R.perfect++; R.studs += 2 + 4 * flips; R.tricks += flips;
       banner(flips ? (flips > 1 ? 'DOUBLE FLIP! ' : (L.rot > 0 ? 'FRONT FLIP! ' : 'BACK FLIP! ')) + '+' + (2 + 4 * flips) : 'Perfect landing!', flips ? '#ff80ab' : '#b9f6ca');
       sfx.win(); for (let i = 0; i < 14; i++) FX.push({ k: 'dust', x: C.x + (Math.random() - 0.5) * 60, y: groundY(C.x) - 4, vx: (Math.random() - 0.5) * 220, vy: -80 - Math.random() * 120, life: 0.6, r: 4, col: '#fff59d' });
     } else if (Math.abs(d) < 0.7) { if (flips) { R.tricks += flips; banner('Flip! Land flatter next time'); } else banner('Nice!', '#fff'); }
@@ -1120,12 +1125,12 @@ function updateTrackBits(C, dt) {
   G.objs.forEach((o, i) => {
     if (Math.abs(o.x - C.x) > 160) return;
     if (o.k === 'boost' && C.onAny && C.x > o.x - 50 && C.x < o.x + 70) {
-      const c = Math.cos(C.a), s = Math.sin(C.a); C.vx += c * 1600 * dt; C.vy += s * 1600 * dt;
+      const c = Math.cos(C.a), s = Math.sin(C.a); C.vx += c * 2400 * dt; C.vy += s * 2400 * dt;
       if (Math.random() < 0.5) FX.push({ k: 'dust', x: C.x - 40, y: o.y - 8, vx: -200, vy: -30, life: 0.4, r: 4, col: '#ffee58' });
       if (!o.hit || T - o.hit > 1) { o.hit = T; tone(400, 0.3, 'sawtooth', 0.07, 1400); banner('BOOST!', '#ffee58'); }
     }
     if (o.k === 'spring' && C.onAny && Math.abs(C.x - o.x) < 36 && R.springCd <= 0) {
-      R.springCd = 0.8; const g = 900 * TR.grav; C.vy = -Math.sqrt(2 * g * 230); C.w = 0; o.hit = T;
+      R.springCd = 0.8; const g = 900 * TR.grav; C.vy = -Math.sqrt(2 * g * 300); C.w = 0; o.hit = T;
       tone(200, 0.35, 'triangle', 0.15, 900); banner('BOING!', '#80d8ff');
     }
     if (o.k === 'wall' && !R.walls.has(i)) {
@@ -1318,6 +1323,12 @@ function leanIcon(cx, cy, dir) {
 }
 function drawHud() {
   const C = R.C;
+  const spd = Math.hypot(C.vx, C.vy);
+  if (spd > 720 && R.state === 'run') {   // speed lines: you can feel it going fast
+    const k = Math.min(1, (spd - 720) / 500); ctx.strokeStyle = 'rgba(255,255,255,' + (0.18 + 0.3 * k) + ')'; ctx.lineWidth = 2; ctx.beginPath();
+    for (let i = 0; i < 14; i++) { const y = (i * 53 + 17) % (H - 120) + 20, x = W - ((T * spd * 1.6 + i * 211) % (W + 300)), l = 60 + 140 * k; ctx.moveTo(x, y); ctx.lineTo(x + l, y); }
+    ctx.stroke();
+  }
   // progress bar
   const bx = 290, bw = 380, by = 508; const prog = x => clamp((x - G.start) / (G.finish - G.start), 0, 1);
   ctx.fillStyle = 'rgba(0,0,0,0.35)'; rrect(bx - 8, by - 6, bw + 16, 26, 13); ctx.fill();
