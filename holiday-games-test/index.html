@@ -1658,6 +1658,7 @@ const offerBuild = () => dlg([{ who: 'theo', t: `All ${ANIMALS.length} animals a
 function openPanel(title) { $('ttitle').textContent = title; $('tbody').innerHTML = ''; $('task').classList.add('on'); }
 function closePanel() { $('task').classList.remove('on'); }
 $('tclose').onclick = () => {
+  if (likeX) { const go = likeX; likeX = null; beep(440); closePanel(); go(); return; }
   GEN++; beep(440); closePanel(); say(''); draft = null; if ($('home').classList.contains('on')) goHome(); else if ($('who').classList.contains('on')) openWho(); if ($('lib').classList.contains('on')) libGrid();
   if (($('story').classList.contains('on') && !$('map').children.length) || ($('drive').classList.contains('on') && !driveOn)) goHome();
   else if ($('story').classList.contains('on')) { renderMap(); if (readyToBuild()) say(`Tap the map to build the ${CHAPS[CHI].home}!`); }
@@ -3524,7 +3525,7 @@ $('wgrid').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; beep(600);
   if (b.dataset.new) { newPlayer(); return; }
   const i = +b.dataset.i, f = R.list[i], go = () => { pick(i); F.played = 1; save(); goHome();
-    const likes = () => { if (F.likeAsk || (!fresh && F.likes.length > 2)) goHouse(); else askLikes(() => { F.likeAsk = 1; save(); goHouse(); }); }, fresh = !F.avatar && !F.avAsk;
+    const likes = () => { if (F.likeAsk || (!fresh && F.likes.length > 2)) goHouse(); else askLikes(() => { F.likeAsk = 1; save(); goHouse(); }, true); }, fresh = !F.avatar && !F.avAsk;
     if (fresh) { F.avAsk = 1; save(); openAvatar(likes, true); } else likes(); };
   if (f.lock) askPw({ title: `Hi ${f.name.trim()}!`, text: 'Type your password.', say: `Hi ${f.name.trim()}! Type your password.`, lock: f.lock, wrong: "That's not it. Try again, or ask a grown-up to reset it.", ok: go }); else go();
 };
@@ -3535,15 +3536,17 @@ function newPlayer() {
   const go = () => {
     const n = $('nname').value.trim().replace(/\s+/g, ' '); if (!n) { $('pwnote').textContent = 'Type your name first.'; beep(220); return; }
     if (R.list.some(f => (f.name || '').trim().toLowerCase() === n.toLowerCase())) { $('pwnote').textContent = `There is already a ${n}. If that's you, close this and tap your picture. If not, add a letter, like ${n} B.`; beep(220); return; }
-    R.list.push(Object.assign(blank(n), { age: lv, played: 1, avAsk: 1 })); pick(R.list.length - 1); closePanel(); openAvatar(() => askLikes(() => { F.likeAsk = 1; save(); makeMyPw(goHouse); }), true);
+    R.list.push(Object.assign(blank(n), { age: lv, played: 1, avAsk: 1 })); pick(R.list.length - 1); closePanel(); openAvatar(() => askLikes(() => { F.likeAsk = 1; save(); makeMyPw(goHouse); }, true), true);
   };
   $('nok').onclick = go; $('tbody').onkeydown = e => { if (e.key === 'Enter' && e.target.id === 'nname') { e.preventDefault(); go(); } }; $('nname').focus();
 }
-function askLikes(then) {
+let likeX = null; // what comes after the favorites step, also when it is closed with the X
+function askLikes(then, first) {
+  likeX = first ? then : null;
   openPanel(`What do you love, ${nm()}?`); say(`What do you love, ${nm()}? Pick three or more.`);
   const draw = () => { $('tbody').innerHTML = `<div class="chips lk2" id="lpick">${LIKES.map(([e, t]) => `<button type="button" class="chip${F.likes.includes(e) ? ' sel' : ''}" data-e="${e}"><span>${e}</span>${t}</button>`).join('')}</div><button type="button" class="big" id="lok"${F.likes.length < 3 ? ' disabled' : ''}>${F.likes.length < 3 ? `Pick ${3 - F.likes.length} more` : 'Done'}</button>`;
     $('lpick').onclick = e => { const b = e.target.closest('[data-e]'); if (!b) return; toggle(F.likes, b.dataset.e, 8, 0); save(); beep(660); if (F.likes.includes(b.dataset.e)) say(label(b.dataset.e)); const y = $('task').querySelector('.panel').scrollTop, id = b.dataset.e; draw(); $('task').querySelector('.panel').scrollTop = y; const nb = [...$('lpick').children].find(q => q.dataset.e === id); if (nb && keyed) nb.focus(); };
-    $('lok').onclick = () => { beep(880); closePanel(); then(); }; };
+    $('lok').onclick = () => { likeX = null; beep(880); closePanel(); then(); }; };
   draw();
 }
 function makeMyPw(then) {
@@ -3839,10 +3842,10 @@ const boot = d => { useR(d && d.R ? d.R : load()); moveRubyPic(); openWho(); };
 if (HOT && HOT.ready) HOT.ready(boot); else boot((HOT && HOT.data) || {});
 })();
 </script>
-<script src="games.js?v=b60fed73ad" defer></script>
+<script src="games.js?v=ce4d3edd5a" defer></script>
 <script>
 (function () { // a newer version is out: load it, but never in the middle of a game
-  var V = 'b60fed73ad', busy = false;
+  var V = 'ce4d3edd5a', busy = false;
   function look() {
     var s = document.querySelector('.screen.on'); if (busy || document.hidden || (s && s.id !== 'home' && s.id !== 'who')) return; busy = true;
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {

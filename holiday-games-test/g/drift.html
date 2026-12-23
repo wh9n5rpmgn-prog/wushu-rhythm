@@ -164,6 +164,27 @@ h2{margin:0;font-weight:700;font-size:clamp(24px,4.6vmin,38px);line-height:1.1;t
 #sci.ez .sx{display:none}#sci.ez #sMu{font-size:17px}
 @media (max-width:560px){#sci{top:calc(var(--t) + 140px);width:112px;padding:6px 7px 8px}#dial{width:96px;height:74px}#dg{font-size:26px}.sx{grid-template-columns:1fr}.sx b{text-align:left}#sMu{font-size:21px}}
 @media (max-height:520px){#sci{flex-flow:row wrap;width:250px;padding:6px 10px;column-gap:10px;justify-content:flex-start}#dial{width:78px;height:60px}#sci small{margin-right:auto}#dg{font-size:26px}.sx{margin-top:3px}#sMu{margin-top:2px;font-size:20px}.sx.one{width:auto;flex:1;text-align:left}}
+/* drift school */
+#schB{width:100%;max-width:680px;display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap;justify-content:center;padding:6px 14px;font-size:20px;line-height:1.15}#schB small{font-weight:400;font-size:16px}
+#les{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;gap:10px;padding:var(--t) var(--r) var(--b) var(--l);pointer-events:none}
+#leTop,#leBot{pointer-events:auto;width:100%;max-width:640px;background:#fff;border-radius:22px;padding:12px 14px;box-shadow:0 5px 0 rgba(42,33,64,.3)}#leTop{flex:none}
+#leBot{display:flex;flex-direction:column;gap:10px;min-height:0;overflow-y:auto}
+#les h2{text-align:left;font-size:26px;margin:2px 0 4px}#les p{margin:0;font-size:17px;line-height:1.32}
+.hd{display:flex;align-items:center;justify-content:space-between}#leD{display:flex;gap:6px}#leD i{width:12px;height:12px;border-radius:50%;background:#ddd8e8}#leD i.was{background:#9b8fc0}#leD i.now{background:var(--pink);width:26px;border-radius:6px}
+#leQ{width:44px;min-height:44px;height:44px;padding:0;background:#e8e4f1;margin:-4px -4px -4px 0}
+#leG{font-weight:600;font-size:18px;line-height:1.25;background:#fff0b8;border-radius:14px;padding:8px 12px}#leG.ok{background:#cdf3d8}
+#leC:empty{display:none}#leC label{display:flex;flex-wrap:wrap;justify-content:space-between;font-weight:600;font-size:18px}#leC input{width:100%;height:44px;margin:0;accent-color:var(--pink)}
+#leC .seg{gap:6px}#leC .seg button{font-size:17px;padding:0 2px}
+#leH{width:100%;min-height:68px;background:var(--pink);color:#fff;font-size:24px;font-weight:700;touch-action:none;text-shadow:0 2px 0 rgba(120,10,60,.45);box-shadow:0 5px 0 #b32a66}#leH.dn{transform:translateY(4px);box-shadow:0 1px 0 #b32a66;background:#e0397b}
+#leDl{display:flex;align-items:center;justify-content:center;gap:16px;background:var(--ink);color:#fff;border-radius:16px;padding:6px 12px}#leDi{width:120px;height:92px}#leDg{display:block;font-size:34px;line-height:1;font-variant-numeric:tabular-nums}#leDl small{font-size:16px;font-variant-numeric:tabular-nums}
+.lb{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:16px}.tr{position:relative;height:18px;border-radius:9px;background:#ece8f4;margin:5px 0 6px}.tr i{display:block;height:100%;border-radius:9px;transition:width .2s}.tr u{position:absolute;top:-4px;bottom:-4px;width:5px;margin-left:-2px;border-radius:3px;background:var(--ink);transition:left .2s}
+.nv{display:flex;gap:10px}.nv button{flex:1;background:#e8e4f1}.nv #leN{flex:2;background:var(--sun)}#leN.pulse{animation:nx .8s ease-in-out infinite alternate}@keyframes nx{to{transform:scale(1.03);background:#ffe58a}}
+#leA{display:flex;flex-direction:column;gap:10px}#leA button{line-height:1.2;padding:8px 12px}#leA [data-a]{background:#e8e4f1}#leA [data-a]:disabled{opacity:.45}#leA .yes{background:#9be8b4!important}#leA p{text-align:center;font-weight:600}#leA p:empty{display:none}#leAg{background:#e8e4f1}#leA .big{min-height:56px;font-size:24px;padding:0 20px}#leSt{display:flex;gap:8px;justify-content:center}#leSt i{width:60px;height:60px}#leSt svg{width:100%;height:100%}
+@media (min-aspect-ratio:1/1){#les{justify-content:center;align-items:flex-start}#leTop,#leBot{width:min(430px,46vw)}}
+@media (max-height:520px){#les{gap:6px;padding-top:8px;padding-bottom:8px}#leTop,#leBot{padding:7px 10px;border-radius:16px}#les h2{font-size:20px;margin:0 0 2px}#les p{font-size:14.500px;line-height:1.25}#leBot{gap:6px}#leG{font-size:15px;padding:5px 10px}#leH{min-height:48px;font-size:20px}.nv button,#leC .seg button{min-height:44px;font-size:16px}#leQ{width:40px;height:40px;min-height:40px;margin:-4px -4px -14px 0}#leDi{width:78px;height:60px}#leDg{font-size:26px}#leDl{padding:3px 10px}#leC input{height:34px}.lb{font-size:14px}.tr{height:14px;margin:4px 0}#leA{gap:6px}}
+@media (max-width:480px){#les h2{font-size:22px}#les p{font-size:16px;line-height:1.26}#leTop,#leBot{padding:10px 12px}#leBot{gap:8px}#leG{font-size:16.500px}#leH{min-height:58px}}
+@media (max-width:480px) and (max-height:740px){#les{gap:6px}#les h2{font-size:19px;margin:0}#les p,#leG,.lb{font-size:14px;line-height:1.2}#leTop,#leBot{padding:8px 10px}#leBot{gap:6px}#leG{padding:5px 9px}#leD i{height:9px;width:9px}#leQ{margin-bottom:-16px;width:40px;height:40px;min-height:40px}#leDl{padding:2px 10px}#leDi{width:86px;height:66px}#leDg{font-size:26px}#leC input{height:34px}#leC label{font-size:15px}.tr{height:13px;margin:4px 0}#leH{min-height:50px;font-size:20px}.nv button,#leC .seg button{min-height:44px;font-size:15px}#leM #le3{display:none}}
+@media (prefers-reduced-motion:reduce){#leN.pulse{animation:none}}
 /* race */
 #hud{position:fixed;left:var(--l);right:var(--r);top:var(--t);display:flex;align-items:flex-start;gap:8px;pointer-events:none}
 #hud>div{background:var(--ink);color:#fff;border-radius:16px;padding:4px 14px;font-weight:600;font-size:18px;line-height:1.2;min-height:48px;display:flex;align-items:center;gap:8px;white-space:nowrap}
@@ -217,12 +238,17 @@ body.keys #ctl.m1,body.keys #ctl.m2{display:none}body:not(.keys) #keysH{display:
     <div class="sw" id="paints"></div><div class="sw" id="smokes"></div></div>
   <button class="big" id="drive">Drive!</button></div>
 <button id="mute" aria-label="Sound on or off"></button>
-<div id="trk" class="scr hide"><div class="in"><h2>Pick a track</h2><div id="modes"></div><div id="tks"></div><div class="row"><button id="labB"></button><button id="tBack">Back to my car</button></div></div></div>
+<div id="trk" class="scr hide"><div class="in"><h2>Pick a track</h2><div id="modes"></div><button id="schB"></button><div id="tks"></div><div class="row"><button id="labB"></button><button id="tBack">Back to my car</button></div></div></div>
 <div id="lab" class="scr hide"><div class="card"><h2>Road lab</h2><p>Friction is grip. The number for it is μ (say “mew”). A bigger μ means more grip.</p><div class="seg" id="lS"></div><div class="seg" id="lW"></div><label id="lFl">Temperature <b id="lFt"></b><input type="range" id="lF" min="0" max="110" step="1" aria-label="Temperature"></label><div id="lR"><b id="lMu"></b><span id="lN"></span></div><p id="lWhy"></p><h3>Stopping from 40 mph takes about</h3><div id="lB"></div><button class="big" id="lGo">Use this road</button><button id="lOff">Use each track’s own road</button></div></div>
+<div class="tag" id="tgS" style="color:#8bd6ff">speed</div><div class="tag" id="tgG" style="color:#ffbf78">grip force</div><div id="pop" role="status"></div>
+<div id="les" class="hide"><div id="leTop"><div class="hd"><div id="leD"></div><button id="leQ" aria-label="Leave drift school">✕</button></div><h2 id="leT"></h2><p id="leX"></p></div>
+  <div id="leBot"><div id="leG" role="status"></div><div id="leDl"><canvas id="leDi" width="240" height="184"></canvas><div><b id="leDg">0°</b><small id="leZ">drift angle</small></div></div><div id="leC"></div>
+    <div id="leM"><div class="lb"><span id="le1"></span><span id="le2"></span></div><div class="tr"><i id="leB"></i><u id="leK"></u></div><p id="le3"></p></div><div id="leA"></div>
+    <div class="nv"><button id="leP">Back</button><button id="leN">Next</button></div></div></div>
 <div id="race" class="hide">
   <div id="hud"><div id="score">0</div><div id="lap"></div><button id="phy" aria-label="Show or hide the science" aria-pressed="true"><svg viewBox="0 0 24 24" width="30" height="30" style="display:block;margin:auto"><path d="M3 19h18M3 19A16 16 0 0 1 14 6.500L3 19" fill="#ffd93b" stroke="#2a2140" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round"/><path d="M3 19L17 4" stroke="#2a2140" stroke-width="2.200" stroke-linecap="round"/></svg></button><button id="pz" aria-label="Pause"><svg viewBox="0 0 24 24" width="26" height="26" style="display:block;margin:auto"><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="#2a2140"/></svg></button></div>
-  <div class="tag" id="tgS" style="color:#8bd6ff">speed</div><div class="tag" id="tgG" style="color:#ffbf78">grip force</div><div id="sci"><canvas id="dial" width="240" height="184"></canvas><b id="dg">0°</b><small>drift angle</small><div class="sx"><span style="color:#6fcbff">Speed</span><b id="sV"></b><span style="color:#ffb35c">Grip used</span><div id="sFb"><i id="sF"></i></div></div><b id="sMu"></b><div class="sx one"><span id="sC"></span><span id="sT"></span></div></div>
-  <div id="meter"><div id="mP"></div><div id="mB"><i></i></div></div><div id="pop" role="status"></div><div id="tip" class="hide" role="status"></div><div id="keysH"></div>
+  <div id="sci"><canvas id="dial" width="240" height="184"></canvas><b id="dg">0°</b><small>drift angle</small><div class="sx"><span style="color:#6fcbff">Speed</span><b id="sV"></b><span style="color:#ffb35c">Grip used</span><div id="sFb"><i id="sF"></i></div></div><b id="sMu"></b><div class="sx one"><span id="sC"></span><span id="sT"></span></div></div>
+  <div id="meter"><div id="mP"></div><div id="mB"><i></i></div></div><div id="tip" class="hide" role="status"></div><div id="keysH"></div>
   <div id="ctl"><div id="cS"><svg viewBox="0 0 24 24"><path d="M17 3v18L4 12z" fill="#fff"/></svg><svg viewBox="0 0 24 24"><path d="M7 3v18l13-9z" fill="#fff"/></svg><i></i></div><div id="cB">Brake</div><div id="cG">Go</div><div id="cD">DRIFT</div></div>
 </div>
 <div id="pause" class="scr hide"><div class="card"><h2>Paused</h2><ul id="key"><li><i style="background:#39b7ff"></i>Speed: the way the car is going</li><li><i style="background:#ffd93b"></i>Drift angle: how far it points away from that</li><li><i style="background:#ff9a2e"></i>Grip force: how the road pushes the car</li><li><i class="ds"></i>Most grip this road can give: μ × weight</li></ul><button class="big" id="pGo">Keep driving</button><div class="row"><button id="pRe">Start over</button><button id="pOut">Pick a track</button></div></div></div>
@@ -693,7 +719,7 @@ const smokeC = () => { const s = SMOKES[SAVE.smoke].c; return hex(s[(smokeI++ >>
 const LVC = ['#ffffff', '#57c8ff', '#ff9a2e', '#ff5fd0'];
 const calm = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
 
-function show(id) { for (const s of ['home', 'trk', 'lab', 'race', 'pause', 'end']) $(s).classList.toggle('hide', s !== id && !(s === 'race' && (id === 'pause'))); $('mute').classList.toggle('hide', id === 'race' || id === 'end'); }
+function show(id) { for (const s of ['home', 'trk', 'lab', 'les', 'race', 'pause', 'end']) $(s).classList.toggle('hide', s !== id && !(s === 'race' && (id === 'pause'))); $('mute').classList.toggle('hide', id === 'race' || id === 'end' || id === 'les'); if (id !== 'les') { LS = null; $('pop').style.left = $('pop').style.top = ''; } }
 function focusOn(id) { const e = $(id); if (e && document.body.classList.contains('keys')) try { e.focus({ preventScroll: true }); } catch (_) {} else if (document.activeElement) document.activeElement.blur(); }
 
 function home() { mode = 'home'; paused = false; tkI = 1; T = trackOf(1); W = worldOf(1); S = null; FX.length = 0; clearSkids(); show('home'); paintHome(); focusOn('drive'); }
@@ -712,11 +738,12 @@ $('smokes').onclick = e => { const b = e.target.closest('[data-s]'); if (!b) ret
 $('drive').onclick = () => { if (view) { say(`Get ${view.need} stars to drive this one.`); return; } SFX.click(); tracks(); };
 
 const MODES = [['Easy', 'It steers for you'], ['Medium', 'You steer, it helps'], ['Pro', 'You do it all']];
-function tracks() { mode = 'home'; paused = false; if (tkI !== 1) { T = trackOf(1); W = worldOf(1); tkI = 1; S = null; FX.length = 0; clearSkids(); } show('trk'); paintTracks(); focusOn('tk' + SAVE.track); }
+function tracks() { mode = 'home'; paused = false; if (tkI !== 1 || LS) { T = trackOf(1); W = worldOf(1); tkI = 1; S = null; FX.length = 0; clearSkids(); } show('trk'); paintTracks(); focusOn('tk' + SAVE.track); }
 function paintTracks() {
   $('modes').innerHTML = MODES.map((m, i) => `<button data-m="${i}" class="${i === SAVE.mode ? 'sel' : ''}" aria-pressed="${i === SAVE.mode}">${m[0]}<small>${m[1]}</small></button>`).join('');
   $('tks').innerHTML = TRACKS.map((t, i) => `<button id="tk${i}" data-t="${i}" class="${t.id === 'city' ? '' : 'nt'}" style="background:${THEMES[t.theme].id || { park: '#8fd866', lot: '#ffb3d1', snow: '#cfdcff', canyon: '#f3a765', city: '#474f94' }[t.id]}"><canvas width="220" height="200"></canvas>${t.name}<small>${(c => `${condName(c)}, ${c.F}°F`)(condOf(t))}</small><span class="st">${stars(SAVE.st[t.id + SAVE.mode] | 0)}</span></button>`).join('');
   $('labB').innerHTML = SAVE.lab.on ? `Road lab: ${condName(settle(SAVE.lab))}` : 'Road lab: change the weather'; $('labB').classList.toggle('sel', !!SAVE.lab.on);
+  $('schB').innerHTML = `<b>Drift school</b><small>${SAVE.mode ? 'How drifts work, and what changes them' : 'What makes a car slide?'}</small><span class="st">${stars(SAVE.st['school' + (SAVE.mode ? 1 : 0)] | 0)}</span>`;
   TRACKS.forEach((d, i) => { const t = trackOf(i), c = document.querySelector(`#tk${i} canvas`), x = c.getContext('2d'); if (innerWidth <= 700) { c.width = i ? 340 : 600; } const X0 = Math.min(...t.x) - 16, X1 = Math.max(...t.x) + 16, Z0 = Math.min(...t.z) - 16, Z1 = Math.max(...t.z) + 16, s = Math.min(c.width / (X1 - X0), c.height / (Z1 - Z0)); x.translate(c.width / 2, c.height / 2); x.scale(s, s); x.translate(-(X0 + X1) / 2, -(Z0 + Z1) / 2); x.lineJoin = 'round';
     if (d.open) { x.fillStyle = THEMES.lot.road; x.beginPath(); x.rect(-52, -52, 104, 104); x.fill(); t.posts.forEach((p, q) => { x.lineWidth = 9; x.strokeStyle = ['#ff7fb2', '#8a4a2c', '#7fd0ff', '#9be06f'][q]; x.beginPath(); x.arc(p.x, p.z, 11, 0, 7); x.stroke(); }); return; }
     x.beginPath(); t.x.forEach((a, j) => x.lineTo(a, t.z[j])); x.closePath(); x.lineWidth = 21; x.strokeStyle = '#fff'; x.stroke(); x.lineWidth = 15; x.strokeStyle = '#4a4660'; x.stroke(); });
@@ -762,18 +789,19 @@ addEventListener('contextmenu', e => e.preventDefault());
 const KM = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', Space: 'p', ShiftLeft: 'p', ShiftRight: 'p' };
 addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return; ac(); document.body.classList.add('keys');
-  if (e.key === 'Escape') { e.preventDefault(); if (mode === 'race') pause(!paused); else if (mode === 'end') tracks(); else if (!$('lab').classList.contains('hide')) tracks(); else if (!$('trk').classList.contains('hide')) home(); else try { parent.FGmini && parent.FGmini.leave(); } catch (_) {} return; }
+  if (e.key === 'Escape') { e.preventDefault(); if (mode === 'race') pause(!paused); else if (mode === 'end') tracks(); else if (!$('lab').classList.contains('hide') || mode === 'les') tracks(); else if (!$('trk').classList.contains('hide')) home(); else try { parent.FGmini && parent.FGmini.leave(); } catch (_) {} return; }
   if (e.target.type === 'range' && /Left|Right/.test(e.code)) return;
   const k = KM[e.code]; if (!k) return;
+  if (mode === 'les' && k === 'p' && $('leH')) { e.preventDefault(); lesHold(true); return; }
   if (mode === 'race' && !paused) { e.preventDefault(); if (!e.repeat) { K[k] = 1; readIn(); } return; }
   if (k === 'p') return; e.preventDefault(); // menus: arrows walk through the buttons
   if (!$('home').classList.contains('hide') && (k === 'l' || k === 'r') && !document.activeElement.closest('.sw')) { turnCar(k === 'l' ? -1 : 1); return; }
-  const scr = ['end', 'pause', 'lab', 'trk', 'home'].map($).find(s => !s.classList.contains('hide')), all = [...scr.querySelectorAll('button,input')].filter(b => b.offsetWidth), cur = document.activeElement; if (!all.includes(cur)) { all[0].focus(); return; }
+  const scr = ['end', 'pause', 'lab', 'les', 'trk', 'home'].map($).find(s => !s.classList.contains('hide')), all = [...scr.querySelectorAll('button,input')].filter(b => b.offsetWidth), cur = document.activeElement; if (!all.includes(cur)) { all[0].focus(); return; }
   const a = cur.getBoundingClientRect(), cx = a.left + a.width / 2, cy = a.top + a.height / 2; let best = null, bd = 1e9; for (const b of all) { if (b === cur) continue; const r = b.getBoundingClientRect(), dx = r.left + r.width / 2 - cx, dy = r.top + r.height / 2 - cy, m = { l: -dx, r: dx, u: -dy, d: dy }[k], o = k === 'l' || k === 'r' ? Math.abs(dy) : Math.abs(dx); if (m < 8 || (k === 'l' || k === 'r') && Math.abs(dy) > (r.height + a.height) / 2) continue; const d = m + o * (k === 'l' || k === 'r' ? 7 : 1.5); if (d < bd) { bd = d; best = b; } } if (!best) best = all[all.indexOf(cur) + (k === 'r' || k === 'd' ? 1 : -1)]; if (best) { best.focus(); best.scrollIntoView({ block: 'nearest' }); }
 });
-addEventListener('keyup', e => { const k = KM[e.code]; if (k && K[k]) { K[k] = 0; readIn(); } });
+addEventListener('keyup', e => { const k = KM[e.code]; if (k === 'p' && LS && $('leH')) { e.preventDefault(); lesHold(false); } if (k && K[k]) { K[k] = 0; readIn(); } });
 addEventListener('blur', () => { for (const k in K) K[k] = 0; PT.clear(); readIn(); });
-document.addEventListener('visibilitychange', () => { if (document.hidden) { if (mode === 'race' && !paused && !S.over) pause(true); engineSet(false); if (AC && AC.suspend) AC.suspend().catch(() => {}); } else if (AC) ac(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (mode === 'race' && !paused && !S.over) pause(true); if (LS) lesHold(false); engineSet(false); if (AC && AC.suspend) AC.suspend().catch(() => {}); } else if (AC) ac(); });
 const paintMute = () => { $('mute').innerHTML = `<svg viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9z" fill="#2a2140"/><path d="${SAVE.mute ? 'M16 9l6 6M22 9l-6 6' : 'M16 8.500c2 2 2 5 0 7M18.500 6c3.500 3.500 3.500 8.500 0 12'}" stroke="#2a2140" stroke-width="2.200" fill="none" stroke-linecap="round"/></svg>`; };
 $('mute').onclick = () => { SAVE.mute = SAVE.mute ? 0 : 1; save(); paintMute(); if (SAVE.mute) { engineSet(false); try { speechSynthesis.cancel(); } catch (e) {} } else SFX.click(); };
 
@@ -796,7 +824,7 @@ let sk = [null, null], smT = 0;
 function trail(h, x, z, hd, v, slip, on, lv, ph) { // skid marks and smoke at the back wheels
   const c = carMesh(), rw = c.W.length ? c.W[2] : [-.72, .1, 1.1], c1 = Math.cos(hd), s1 = Math.sin(hd), hot = clamp((slip - .1) / .4, 0, 1) * clamp((v - 3) / 6, 0, 1); smT += h * hot * 46;
   const a = hot > .05 && on < .5 ? hot * .62 : on > .5 ? .3 : 0; const col = W.H.skid;
-  [-1, 1].forEach((s, i) => { const lx = Math.abs(rw[0]) * 1.15 * s, lz = rw[2] * 1.15, px = x + c1 * lx - s1 * lz, pz = z + s1 * lx + c1 * lz, o = sk[i]; if (a > 0) { if (o && Math.hypot(px - o[0], pz - o[1]) < 4) { if (Math.hypot(px - o[0], pz - o[1]) > .45) { skid(o, [px, pz], .19, col, o[2], a); sk[i] = [px, pz, a]; } } else sk[i] = [px, pz, 0]; } else sk[i] = null;
+  [-1, 1].forEach((s, i) => { const z1 = LS ? LSC : 1.15, lx = Math.abs(rw[0]) * z1 * s, lz = rw[2] * z1, px = x + c1 * lx - s1 * lz, pz = z + s1 * lx + c1 * lz, o = sk[i]; if (a > 0) { if (o && Math.hypot(px - o[0], pz - o[1]) < 4) { if (Math.hypot(px - o[0], pz - o[1]) > .45) { skid(o, [px, pz], .19, col, o[2], a); sk[i] = [px, pz, a]; } } else sk[i] = [px, pz, 0]; } else sk[i] = null;
     if (smT > 1 && (i || Math.random() < .9)) { const dust = on > .5, cc = dust ? hex(W.H.dust) : SAVE.smoke === 0 ? hex(W.H.smoke) : smokeC(), sp = v * .28; puff({ x: px, y: .3, z: pz, vx: Math.sin(ph) * sp + (Math.random() - .5) * 2.4, vz: -Math.cos(ph) * sp + (Math.random() - .5) * 2.4, vy: .9 + Math.random() * 1.1, r: .42 + Math.random() * .3, gr: 1.9 + hot, life: .75 + Math.random() * .5, c: cc, a: .62 }); }
     if (lv > 0 && Math.random() < h * 60) puff({ x: px, y: .25, z: pz, vx: Math.sin(ph) * v * .5 + (Math.random() - .5) * 7, vz: -Math.cos(ph) * v * .5 + (Math.random() - .5) * 7, vy: 3 + Math.random() * 3.5, g: 17, r: .075, gr: 0, life: .35 + Math.random() * .2, c: hex(LVC[lv]), a: 1, k: 3 }); }); if (smT > 1) smT -= 1;
 }
@@ -805,8 +833,8 @@ function tick(h) {
   if (mode === 'race') {
     if (count > 0) { const b = Math.ceil(count - .4); count -= h; const n = Math.ceil(count - .4); if (n !== b || b === 3 && count > 3.38) { if (n > 0) { pop(n); SFX.beep(); } else if (b > 0) { pop('Go!', '#7dff9a'); SFX.go(); S.v = 6; } } if (count > .4) { stepFX(h); return; } }
     S.step(h, IN); events(); if (S.t > 6 || seenDrift > 1) $('tip').classList.add('hide'); if (S.t > 9) $('keysH').classList.add('hide'); if (S.over) { endT -= h; if (endT <= 0) finish(); }
-  } else if (mode === 'end') S.step(h, IN);
-  if (S) { trail(h, S.x, S.z, S.ph + S.be, S.v, Math.abs(S.be), S.off, S.lv || 0, S.ph); wheelA += S.v * h / .4;
+  } else if (mode === 'end') S.step(h, IN); else if (mode === 'les') lesTick(h);
+  if (S) { trail(h, S.x, S.z, S.ph + S.be, S.v, Math.max(Math.abs(S.be), (S.wash || 0) * .4), S.off, S.lv || 0, S.ph); wheelA += S.v * h / .4;
     if (S.boost > 0) for (let q = 0; q < 2; q++) if (Math.random() < h * 70) { const c = CM, hd = S.ph + S.be, lx = (q ? 1 : -1) * .4, lz = c.tail * 1.15 + .2; puff({ x: S.x + Math.cos(hd) * lx - Math.sin(hd) * lz, y: .5, z: S.z + Math.sin(hd) * lx + Math.cos(hd) * lz, vx: Math.sin(S.ph) * S.v * .45 + Math.random() - .5, vz: -Math.cos(S.ph) * S.v * .45 + Math.random() - .5, vy: .3, r: .42, gr: -.9, life: .3, c: hex(Math.random() < .5 ? LVC[flash] : '#fff3b0'), a: 1.3 }); }
     shake = Math.max(0, shake - h * 1.6); let k = T.open ? 1.1 : 3.4; if (!T.open || S.v > 9) cyaw += clamp(angd(S.ph, cyaw), -1.2, 1.2) * Math.min(1, h * k); cd += (S.v - cd) * Math.min(1, h * 1.6); }
   if (W.H.rain && Math.random() < h * 110) puff({ x: CAM.t[0] + Math.random() * 60 - 30, y: 15, z: CAM.t[2] + Math.random() * 60 - 30, vx: 2, vy: -26, r: .035, gr: 0, life: .58, c: [.8, .9, 1], a: .55, k: 3 });
@@ -821,14 +849,16 @@ function frame() {
     const a = -hs * 1.5; x = Math.cos(a) * HR; z = Math.sin(a) * HR; hd = a + .75; steer = .5; spin = hs * 9; roll = .05; const wide = asp > 1.2 && H < 540, D = tall ? Math.max(13, 9.6 / asp) : 13.5, f = .62; CAM.t = [wide ? 4 : 0, tall ? -2.1 : wide ? 0 : -1.5, 0]; CAM.e = [CAM.t[0], CAM.t[1] + Math.sin(f) * D, Math.cos(f) * D]; CAM.V = mul(persp(.66 * (tall ? 1.15 : 1), asp, .5, 700), lookAt(CAM.e, CAM.t));
   } else {
     x = S.x; z = S.z; hd = S.ph + S.be; steer = clamp(S.dr ? -S.be * .75 + S.st * .15 : S.st * .4, -.6, .6); spin = wheelA; roll = S.roll; pitch = clamp((S.v - cd) * .006, -.05, .05); brake = S.brakeOn;
+    if (LS) lesCam(w, H, asp); else {
     const pt = tall ? .84 : .7, D = (tall ? 34 : 25.5) + cd * .22 + (T.open ? 4 : 0), ah = (tall ? 6.5 : 3.5) + cd * .1, jx = shake * Math.sin(clock * 61) * .8, jy = shake * Math.sin(clock * 47) * .6; CAM.t = [x + Math.sin(cyaw) * ah + jx, jy, z - Math.cos(cyaw) * ah]; CAM.e = [CAM.t[0] - Math.sin(cyaw) * Math.cos(pt) * D, Math.sin(pt) * D + jy, CAM.t[2] + Math.cos(cyaw) * Math.cos(pt) * D]; CAM.V = mul(persp((tall ? .92 : .82) + (S.boost > 0 ? .05 : 0), asp, 1, 700), lookAt(CAM.e, CAM.t));
-    for (let i = 0; i < T.donuts.length; i++) if (!S.taken[i]) { const d = T.donuts[i]; if (Math.abs(d.x - x) + Math.abs(d.z - z) < 110) things.push([DON, place(d.x, 1.15 + Math.sin(clock * 3 + i) * .15, d.z, clock * 2.2 + i, 1.1, 0, 1.15), .3, 1]); }
+    }
+    if (!LS) for (let i = 0; i < T.donuts.length; i++) if (!S.taken[i]) { const d = T.donuts[i]; if (Math.abs(d.x - x) + Math.abs(d.z - z) < 110) things.push([DON, place(d.x, 1.15 + Math.sin(clock * 3 + i) * .15, d.z, clock * 2.2 + i, 1.1, 0, 1.15), .3, 1]); }
     if (W.H.glow) { lamps = [[x + Math.sin(hd) * 10, z - Math.cos(hd) * 10, 3.6, [1, .93, .7], W.H.night ? .5 : .25, 8, hd]]; if (S.boost > 0 || brake) lamps.push([x - Math.sin(hd) * 3, z + Math.cos(hd) * 3, 3.4, brake ? [1, .15, .1] : hex(LVC[flash]), .5]); }
   }
-  const s = 1.15, M = place(x, 0, z, hd, pitch, roll, s); things.push([c.m, M, 1, 1]);
+  const s = LS ? LSC : 1.15, M = place(x, 0, z, hd, pitch, roll, s); things.push([c.m, M, 1, 1]);
   for (const q of c.W) { const L = place(q[0], q[1], q[2], q[4] ? steer : 0, 0, 0, 1), R = place(0, 0, 0, 0, spin, 0, [q[3], q[1], q[1]]); things.push([WHEEL, mul(place(x, 0, z, hd, 0, 0, s), mul(L, R)), .2, 1]); }
   if (mode !== 'home') for (const q of [-1, 1]) things.push([lampM, mul(M, place(q * c.tw, c.ty, c.tail + .02, 0, 0, 0, [.3, .13, .1])), 0, 0, brake ? .5 : -.35]);
-  const sc = mode === 'race' && !!SAVE.phys && !S.over && count <= .4; tags(sc && S.mode > 0); render(W, things, lamps, sc ? forceArrows(S.mode > 0) : 0);
+  const sc = LS ? LS.n < LS.all.length : mode === 'race' && !!SAVE.phys && !S.over && count <= .4; tags(sc && (S.mode > 0 || !!LS)); render(W, things, lamps, sc ? forceArrows(S.mode > 0 || !!LS) : 0);
 }
 // a locked car can be looked at too
 function carMesh2() { if (!view || mode !== 'home') return carMesh(); const k = SAVE.car; SAVE.car = view.id; const m = carMesh(); SAVE.car = k; return m; }
@@ -841,28 +871,30 @@ const DEG = a => Math.round(Math.abs(a) * 180 / Math.PI);
 // arrows lying on the ground around the car: which way it moves, which way it points, and the push from the road
 const flatA = new Float32Array(54 * 260);
 function forceArrows(full) { // returns how many triangles x 3 points
-  let n = 0; const y = .06, tri = (a, b, c, col, al) => { if (n + 3 > flatA.length / 9) return; for (const p of [a, b, c]) put(flatA, n++ * 9, p[0], y, p[1], 0, 0, col, al); };
-  const at = (h, r, side = 0) => [S.x + Math.sin(h) * r + Math.cos(h) * side, S.z - Math.cos(h) * r + Math.sin(h) * side];
+  let n = 0; const y = .06, Z = LS ? 1.55 : 1, tri = (a, b, c, col, al) => { if (n + 3 > flatA.length / 9) return; for (const p of [a, b, c]) put(flatA, n++ * 9, p[0], y, p[1], 0, 0, col, al); };
+  const at = (h, r, side = 0) => [S.x + (Math.sin(h) * r + Math.cos(h) * side) * Z, S.z + (Math.sin(h) * side - Math.cos(h) * r) * Z];
+  if (LS) for (let i = 0; i < 48; i++) { const o = (a, r) => [Math.cos(a) * r, Math.sin(a) * r], p = i / 48 * TAU, q = (i + .6) / 48 * TAU, r = LS.R; tri(o(p, r - .22), o(p, r + .22), o(q, r + .22), [1, 1, 1], .9); tri(o(p, r - .22), o(q, r + .22), o(q, r - .22), [1, 1, 1], .9); }
   const arrow = (h, r0, r1, w, col, al) => { const k = Math.min(1.5, (r1 - r0) * .6), m = r1 - k; tri(at(h, r0, -w), at(h, m, -w), at(h, m, w), col, al); tri(at(h, r0, -w), at(h, m, w), at(h, r0, w), col, al); tri(at(h, m, -w * 2.6), at(h, r1), at(h, m, w * 2.6), col, al); };
   const back = S.v < 0, v = Math.abs(S.v); if (v < 1.5) return 0; const ph = back ? S.ph + Math.PI : S.ph, hd = S.ph + S.be, a = Math.abs(S.be), dark = hex(INK);
   if (a > .1 && !back) { const m = Math.max(3, Math.ceil(a / .09)); for (let i = 0; i < m; i++) { const p = ph + S.be * i / m, q = ph + S.be * (i + 1) / m; tri(at(p, 0), at(p, 6.4), at(q, 6.4), hex(YEL), .42); } for (let i = 0; i < 4; i++) { const r = 2.8 + i * 1.3; tri(at(hd, r, -.1), at(hd, r + .8, -.1), at(hd, r + .8, .1), [1, 1, 1], .95); tri(at(hd, r, -.1), at(hd, r + .8, .1), at(hd, r, .1), [1, 1, 1], .95); } }
   const L = 3.6 + v * .3; arrow(ph, 2.6, L + .22, .4, dark, .55); arrow(ph, 2.6, L, .24, hex(BLUE), 1);
-  if (full) { const R = 11, mu = S.mu * R, seg = 44; for (let i = 0; i < seg; i += 2) { const p = i / seg * TAU, q = (i + 1) / seg * TAU; tri(at(p, mu - .12), at(p, mu + .12), at(q, mu + .12), hex(ORANGE), .85); tri(at(p, mu - .12), at(q, mu + .12), at(q, mu - .12), hex(ORANGE), .85); }
-    const f = Math.min(Math.hypot(S.fLat, S.fLong), S.mu), h = S.ph + Math.atan2(S.fLat, S.fLong); if (f > .05) { const w = Math.min(.34, f); arrow(h, 0, f * R, w + .16, dark, .55); arrow(h, 0, f * R, w, hex(ORANGE), 1); } }
+  if (full) { const R = LS ? 8 : 11, mu = S.mu * R, seg = 44; for (let i = 0; i < seg; i += 2) { const p = i / seg * TAU, q = (i + 1) / seg * TAU; tri(at(p, mu - .12), at(p, mu + .12), at(q, mu + .12), hex(ORANGE), .85); tri(at(p, mu - .12), at(q, mu + .12), at(q, mu - .12), hex(ORANGE), .85); }
+    const f = Math.min(Math.hypot(S.fLat, S.fLong), S.mu), h = S.ph + Math.atan2(S.fLat, S.fLong); if (LS && LS.all[LS.n].need) { const w = Math.min(1.6, S.need) * R; if (w > 1) arrow(S.ph + Math.PI / 2, 0, w, .5, [1, 1, 1], .8); } if (f > .05) { const w = Math.min(.34, f); arrow(h, 0, f * R, w + .16, dark, .55); arrow(h, 0, f * R, w, hex(ORANGE), 1); } }
   return n;
 }
 // the dial: the car seen from above. The blue arrow (travel) always points up, the car turns away from it
-function dial(c, ang, big) {
+function dial(c, ang, zone) {
   const x = c.getContext('2d'), w = c.width, s = w / 120; x.setTransform(s, 0, 0, s, 0, 0); x.clearRect(0, 0, 120, 92); const X = 60, Y = 74, R = 58, d = clamp(ang, -Math.PI / 2, Math.PI / 2);
   x.lineCap = 'round'; x.strokeStyle = 'rgba(255,255,255,.55)'; x.lineWidth = 2; x.beginPath(); x.arc(X, Y, R, Math.PI, 0); x.stroke(); for (let i = -6; i <= 6; i++) { const a = i * Math.PI / 12, r = i % 3 ? 5 : 10; x.beginPath(); x.moveTo(X + Math.sin(a) * R, Y - Math.cos(a) * R); x.lineTo(X + Math.sin(a) * (R - r), Y - Math.cos(a) * (R - r)); x.stroke(); }
+  if (zone) { x.strokeStyle = '#4fd07f'; x.lineWidth = 9; x.lineCap = 'butt'; x.beginPath(); x.arc(X, Y, R - 4, zone[0] * Math.PI / 180 - Math.PI / 2, zone[1] * Math.PI / 180 - Math.PI / 2); x.stroke(); }
   if (Math.abs(d) > .05) { x.fillStyle = 'rgba(255,217,59,.6)'; x.beginPath(); x.moveTo(X, Y); x.arc(X, Y, R - 3, Math.min(0, d) - Math.PI / 2, Math.max(0, d) - Math.PI / 2); x.fill(); }
   x.strokeStyle = BLUE; x.fillStyle = BLUE; x.lineWidth = 5; x.beginPath(); x.moveTo(X, Y); x.lineTo(X, Y - R + 12); x.stroke(); x.beginPath(); x.moveTo(X, Y - R + 1); x.lineTo(X - 7, Y - R + 15); x.lineTo(X + 7, Y - R + 15); x.fill();
-  x.save(); x.translate(X, Y); x.rotate(d); x.strokeStyle = '#fff'; x.lineWidth = 3; x.setLineDash([5, 6]); x.beginPath(); x.moveTo(0, -18); x.lineTo(0, -R + 5); x.stroke(); x.setLineDash([]); x.fillStyle = PAINTS[SAVE.paint[SAVE.car] | 0] || PAINTS[0]; x.strokeStyle = '#fff'; x.lineWidth = 2; x.beginPath(); x.rect(-8.500, -16, 17, 32); x.fill(); x.stroke(); x.fillStyle = GLASS; x.fillRect(-6, -7, 12, 5); x.fillRect(-6, 7, 12, 4); x.restore();
+  x.save(); x.translate(X, Y); x.rotate(d); x.strokeStyle = '#fff'; x.lineWidth = 3; x.setLineDash([5, 6]); x.beginPath(); x.moveTo(0, -18); x.lineTo(0, -R + 5); x.stroke(); x.setLineDash([]); x.fillStyle = PAINTS[SAVE.paint[SAVE.car] | 0] || PAINTS[0]; x.strokeStyle = '#fff'; x.lineWidth = 2; x.beginPath(); x.rect(-8.500, -16, 17, 32); x.fill(); x.stroke(); x.fillStyle = GLASS; x.fillRect(-6, -7, 12, 5); x.fillRect(-6, 7, 12, 4); if (LS) for (const q of [-1, 1]) { x.save(); x.translate(q * 9.5, -10); x.rotate(-d); x.fillStyle = '#111'; x.strokeStyle = BLUE; x.lineWidth = 1.5; x.beginPath(); x.rect(-2.5, -6, 5, 12); x.fill(); x.stroke(); x.restore(); } x.restore();
 }
 // small name tags that ride on the arrow tips
 function tags(show) {
   const V = CAM.V, w = cv.clientWidth, h = cv.clientHeight, f = Math.min(Math.hypot(S ? S.fLat : 0, S ? S.fLong : 0), S ? S.mu : 0), put2 = (id, on, hd, r) => { const e = $(id); if (!on) { e.style.opacity = 0; return; } const x = S.x + Math.sin(hd) * r, z = S.z - Math.cos(hd) * r, q = V[3] * x + V[11] * z + V[15]; e.style.opacity = 1; e.style.transform = `translate(${((V[0] * x + V[8] * z + V[12]) / q * .5 + .5) * w}px,${(.5 - (V[1] * x + V[9] * z + V[13]) / q * .5) * h}px) translate(-50%,-50%)`; };
-  put2('tgS', show && S.v > 5, S ? S.ph : 0, S ? 5 + S.v * .3 : 0); put2('tgG', show && f > .12, S ? S.ph + Math.atan2(S.fLat, S.fLong) : 0, f * 11 + 1.6);
+  put2('tgS', show && S.v > 5, S ? S.ph : 0, S ? (5 + S.v * .3) * (LS ? 1.55 : 1) : 0); put2('tgG', show && f > .12, S ? S.ph + Math.atan2(S.fLat, S.fLong) : 0, LS ? f * 12.4 + 2.5 : f * 11 + 1.6);
 }
 let sciT = 0;
 function sciDraw(force) {
@@ -896,6 +928,117 @@ function fact() {
   return S.maxA > .2 || c.wx !== 'dry' ? pick[S.got % pick.length] : 'Drift angle is the gap between where the car points and where it goes.';
 }
 
+// ===== Drift school: one car going round a painted circle, and hands-on steps that show why drifts happen =====
+// Unlike the races, everything here uses real gravity, so the speeds, pushes and mu values are the real ones.
+const G9 = 9.81, LSC = 1.75; // LSC = the car is drawn bigger here so it is easy to see
+let LS = null; // the lesson: step number, what the player changed, goal done or not
+const GREEN = [25, 45]; // degrees to hold
+const grown = () => SAVE.mode > 0;
+const ROADS = [['dry', 'Dry', { surf: 'pave', wx: 'dry', F: 75 }], ['gravel', 'Gravel', { surf: 'gravel', wx: 'dry', F: 75 }], ['wet', 'Wet', { surf: 'pave', wx: 'wet', F: 55 }], ['snow', 'Snow', { surf: 'pave', wx: 'snow', F: 20 }], ['ice', 'Ice', { surf: 'pave', wx: 'ice', F: 20 }]];
+const DRY = ROADS[0][2], mph = v => v * MPH, topMph = () => mph(Math.sqrt(S.mu * G9 * LS.R));
+// t title, s short words (Easy), p full words, g what to try, d words once it is done, ui controls, v speed in mph
+const STEPS = [
+  { id: 'why', t: 'Why a car turns', v: 17, ui: 'hold', hold: 'Take away the grip', s: 'The road pushes on the tires. That push turns the car.', p: 'A moving car wants to go straight. The road pushes sideways on the tires, and that push bends its path into a circle. The push is called grip.', g: 'Hold the button to take away the grip.', d: 'No grip, no turn. The car went straight.' },
+  { id: 'speed', t: 'Speed', v: 15, ui: 'speed', need: 1, s: 'Going fast needs more grip.', p: 'Twice the speed needs four times the push to stay on the circle. The white arrow is the push the car needs. The dashed ring is the most this road can give: μ × weight.', g: 'Speed up until the car slides wide.', d: 'It needed more push than the road could give, so it slid wide.' },
+  { id: 'start', t: 'How a drift starts', ui: 'hold', hold: 'DRIFT', dial: 1, s: 'The back tires slide, and the tail swings out.', p: 'Spin or lock the back wheels and they use up their grip, so nothing holds the tail and it swings out. The front tires still grip and steer. The gap between where the car points and where it goes is the drift angle.', g: `Hold DRIFT until the angle passes ${GREEN[0]}°.`, gs: 'Hold DRIFT to slide.', d: 'That is a drift: it points one way and goes another.' },
+  { id: 'keep', t: 'Keeping a drift going', ui: 'hold', hold: 'DRIFT', dial: 1, big: 1, p: 'Watch the front wheels on the dial. They turn against the slide and point where the car is going. That is countersteering. Too much angle spins the car. Too little, and the back tires grip again.', g: `Tap and hold DRIFT to stay between ${GREEN[0]}° and ${GREEN[1]}° for 3 seconds.`, d: 'You balanced the slide. Drivers do that with the gas and the wheel.' },
+  { id: 'road', t: 'The road', v: 20, ui: 'road', need: 1, s: 'Some roads are slippery. Tap them all!', p: 'μ is how grippy the road is. The car keeps the same speed here, so only the road changes. A smaller μ makes the ring smaller, and the car slides sooner.', g: 'Try three roads. Find one that makes it slide.', gs: 'Find a road that makes it slide.', d: 'Same car, same speed. Less grip made it slide.' },
+  { id: 'temp', t: 'The temperature', v: 17, ui: 'temp', need: 1, big: 1, p: 'Below 32°F, water on the road freezes into ice. Rubber changes too: warm tires grip best, and cold ones or very hot ones grip less.', g: 'Cool the wet road until it freezes.', d: 'Same water, but frozen. The ice lost most of the grip.' },
+  { id: 'turn', t: 'The turn', v: 23, ui: 'turn', need: 1, big: 1, p: 'A tight turn needs more push than a wide one at the same speed. Weight hardly matters: a heavy car needs more push, but the road grips it harder too.', g: 'Try the tight turn and the wide turn.', d: 'Tight turns slide sooner. That is why drivers slow down first.' }
+];
+const QUIZ = [
+  { q: 'Which road is the easiest to slide on?', a: ['Ice', 'Wet pavement', 'Dry pavement'], w: 'Think about which road had the smallest ring.', y: 'Yes! Ice has a μ of only about 0.1.' },
+  { q: 'You go twice as fast around the same turn. How much push do you need?', a: ['Four times as much', 'Twice as much', 'The same'], w: 'It grows faster than the speed does.', y: 'Yes! 2 × 2 = 4 times the push.' },
+  { q: 'Why does the tail swing out in a drift?', a: ['The back tires run out of grip', 'The car gets heavier', 'The front tires stop steering'], w: 'Think about which tires are sliding.', y: 'Yes! The back slides while the front still grips.' },
+  { q: 'You are sliding wide on snow. What helps most?', a: ['Slow down', 'Speed up', 'Turn the wheel more'], w: 'You need less push, not more.', y: 'Yes! Less speed needs less push.' }
+];
+const QUIZ0 = [
+  { q: 'Which road is slippery?', a: ['Ice', 'Dry road'], w: 'Which one made the car slide?', y: 'Yes! Ice is slippery.' },
+  { q: 'What happens if you turn too fast?', a: ['The car slides', 'The car floats'], w: 'Remember when the car went too fast.', y: 'Yes! It slides.' },
+  { q: 'What helps on ice?', a: ['Go slow', 'Go fast'], w: 'Going fast needs more grip.', y: 'Yes! Go slow on ice.' }
+];
+const steps = () => STEPS.filter(s => grown() || !s.big), quiz = () => grown() ? QUIZ : QUIZ0;
+
+function school() {
+  mode = 'les'; paused = false; tkI = 1; T = trackOf(1); LS = { n: 0, R: 16, cond: DRY, v: 7, hold: false, done: false, tried: {}, zone: 0, q: 0, miss: 0, wide: 0, wait: 0, all: steps(), Q: quiz(), free: null };
+  S = { mode: SAVE.mode, x: -16, z: 0, ph: 0, be: 0, bw: 0, v: 6, st: .3, dr: false, off: 0, over: false, lv: 0, boost: 0, roll: 0, C: settle(DRY), mu: .88, tire: 75, fLat: 0, fLong: 0, top: 20, brakeOn: false, need: 0, taken: [] };
+  clearSkids(); FX.length = 0; cd = 0; $('pop').classList.remove('go'); show('les'); lesStep(0);
+}
+function lesRoad(c) { S.C = settle(c); W = worldOf(1, S.C); S.mu = muOf(S.C, S.C.F); S.tire = S.C.F; clearSkids(); }
+function lesStep(n) {
+  const L = LS; L.n = n; const e = L.all[n]; Object.assign(L, { hold: false, done: false, tried: {}, zone: 0, wait: 0, wide: 0, R: 16, cond: DRY, F: 50 }); if (e && e.ui === 'temp') L.cond = { surf: 'pave', wx: 'wet', F: L.F };
+  L.v = e && e.v ? e.v / MPH : 6.5; lesRoad(L.cond); lesPlace(); S.be = S.bw = 0; S.v = Math.min(L.v, 6.5);
+  $('leD').innerHTML = L.all.concat(0).map((_, i) => `<i class="${i < n ? 'was' : i === n ? 'now' : ''}"></i>`).join(''); $('leP').classList.toggle('hide', n === 0); $('leN').classList.remove('pulse');
+  $('leA').classList.toggle('hide', !!e); $('leG').classList.toggle('hide', !e); $('leM').classList.toggle('hide', !(e && e.need)); $('leDl').classList.toggle('hide', !(e && e.dial)); $('leN').classList.toggle('hide', !e);
+  if (!e) { L.q = 0; L.miss = 0; $('leC').innerHTML = ''; lesAsk(); return; }
+  $('leT').textContent = e.t; $('leX').textContent = grown() ? e.p : e.s; $('leN').textContent = n === L.all.length - 1 ? 'Quick quiz' : 'Next'; lesGoal(); lesUI(e); say(`${e.t}. ${grown() ? e.p : e.s} ${goalOf(e)}`.replace(/μ/g, 'mew').replace('DRIFT', 'drift').replace(/°F/g, ' degrees').replace(/°/g, ' degrees').replace('×', 'times')); focusOn('leN');
+}
+const goalOf = e => !grown() && e.gs || e.g;
+function lesGoal() { const e = LS.all[LS.n]; $('leG').textContent = LS.done ? '✓ ' + e.d : 'Try it: ' + goalOf(e); $('leG').classList.toggle('ok', LS.done); $('leN').classList.toggle('pulse', LS.done); }
+function lesDone() { if (LS.done) return; LS.done = true; SFX.bank(); lesGoal(); if (!grown()) say(LS.all[LS.n].d); }
+const chips = (list, cur) => `<div class="seg">${list.map(([k, t]) => `<button data-c="${k}" class="${k === cur ? 'sel' : ''}" aria-pressed="${k === cur}">${t}</button>`).join('')}</div>`;
+function lesUI(e) {
+  const L = LS, C = $('leC'); if (e.ui === 'hold') C.innerHTML = `<button id="leH">${e.hold}</button>`;
+  else if (e.ui === 'speed') C.innerHTML = `<label>Speed <b id="leV"></b><input type="range" id="leS" min="10" max="45" step="1" value="${e.v}" aria-label="Speed in miles per hour"></label>`;
+  else if (e.ui === 'road') C.innerHTML = chips(ROADS, L.pick || 'dry'); else if (e.ui === 'turn') C.innerHTML = chips([['9', 'Tight'], ['16', 'Medium'], ['24', 'Wide']], '16');
+  else C.innerHTML = `<label>Temperature <b id="leV"></b><input type="range" id="leS" min="0" max="110" step="1" value="${L.F}" aria-label="Temperature"></label>`; lesRead();
+}
+function lesPick(k) {
+  const L = LS, e = L.all[L.n]; SFX.click(); for (const b of $('leC').querySelectorAll('[data-c]')) { const on = b.dataset.c === k; b.classList.toggle('sel', on); b.setAttribute('aria-pressed', on); }
+  L.tried[k] = 1; if (e.ui === 'road') { L.cond = ROADS.find(r => r[0] === k)[2]; lesRoad(L.cond); } else { L.R = +k; L.wait = 0; lesPlace(); clearSkids(); if (L.tried[9] && L.tried[24]) L.both = 1; } lesPlace(); S.v = L.v; L.wait = 0; lesRead(); // same speed on every road, so only the road (or the turn) changes
+}
+$('leC').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) lesPick(b.dataset.c); });
+$('leC').addEventListener('input', e => { const x = +e.target.value, L = LS; if (L.all[L.n].ui === 'speed') L.v = x / MPH; else { L.F = x; const was = S.C.wx; L.cond = { surf: 'pave', wx: 'wet', F: x }; const c = settle(L.cond); if (c.wx !== was) { lesRoad(L.cond); } else { S.C = c; S.mu = muOf(c, c.F); S.tire = c.F; } } lesRead(); });
+$('leC').addEventListener('pointerdown', e => { if (e.target.id === 'leH') { e.preventDefault(); lesHold(true); } });
+$('leC').addEventListener('touchstart', e => { if (e.target.id === 'leH') e.preventDefault(); }, { passive: false });
+for (const k of ['pointerup', 'pointercancel', 'blur']) addEventListener(k, () => { if (LS) lesHold(false); });
+function lesHold(on) { if (LS.hold === on) return; LS.hold = on; const b = $('leH'); if (b) b.classList.toggle('dn', on); }
+function lesRead() { // the numbers and the push bar
+  const L = LS, e = L.all[L.n]; if (!e) return; if ($('leV')) $('leV').textContent = e.ui === 'speed' ? Math.round(mph(L.v)) + ' mph' : `${L.F}°F, ${S.C.wx === 'ice' ? 'ice' : 'wet'}`;
+  if (!e.need) return; const need = L.v * L.v / L.R / G9, over = need > S.mu, X = 1.6; $('leB').style.width = clamp(need / X, 0, 1) * 100 + '%'; $('leB').style.background = over ? '#e0393e' : '#ff9a2e'; $('leK').style.left = clamp(S.mu / X, 0, 1) * 100 + '%';
+  $('le1').textContent = grown() ? `Push needed: ${need.toFixed(2)} × weight` : 'Push needed'; $('le2').textContent = grown() ? `Most grip: μ = ${S.mu.toFixed(2)}` : 'Most grip'; $('le3').textContent = grown() ? (over ? `Too fast. ` : `Holding on. `) + `This turn holds up to ${Math.floor(topMph())} mph.` : over ? 'Too fast! It slides.' : 'It holds on.';
+}
+function lesPlace() { const a = Math.atan2(S.z, S.x), R = LS.R; S.x = Math.cos(a) * R; S.z = Math.sin(a) * R; S.ph = a + Math.PI; S.wash = 0; }
+function lesTow(word) { SFX.tow(); pop(word); for (const q of [0, 1]) { for (let i = 0; i < 8; i++) puff({ x: S.x, y: .6, z: S.z, vx: Math.sin(i * .8) * 5, vz: Math.cos(i * .8) * 5, vy: 1.5, r: .8, gr: 2, life: .6, c: [1, 1, 1], a: .8 }); if (!q) lesPlace(); } S.be = S.bw = 0; S.v = Math.min(LS.v, .7 * Math.sqrt(S.mu * G9 * LS.R)); LS.wait = 1.2; sk = [null, null]; }
+function lesTick(h) {
+  const L = LS, e = L.all[L.n], drift = !!(e && e.dial), none = !!(e && e.id === 'why' && L.hold), mu = none ? 0 : S.mu, lim = mu * G9;
+  // speed: a drift is driven right at the limit of the grip
+  const goal = drift ? .97 * Math.sqrt(S.mu * G9 * L.R) : L.v; L.wait -= h; if (L.wait <= 0) { const a = Math.min(4.5, Math.max(lim * .5, 1.5)); if (!none) S.v += clamp(goal - S.v, -Math.max(1, lim * .7) * h, a * h); }
+  // the driver steers to stay on the circle, and the road gives what it can
+  const r = Math.hypot(S.x, S.z) || 1, ox = S.x / r, oz = S.z / r, out = S.v * (Math.sin(S.ph) * ox - Math.cos(S.ph) * oz), want = S.v * S.v / L.R + 1.5 * (r - L.R) + 2.2 * out, a = clamp(want, -lim, lim), turn = a / Math.max(S.v, 2);
+  S.wash += ((want > lim * 1.03 && r > L.R + .6 ? 1 : 0) - S.wash) * Math.min(1, h * 6); S.ph += turn * h; S.x += Math.sin(S.ph) * S.v * h; S.z -= Math.cos(S.ph) * S.v * h;
+  S.need = S.v * S.v / L.R / G9; S.fLat += (a / G9 - S.fLat) * Math.min(1, h * 12); S.fLong = 0; S.st = S.wash > .5 ? .9 : .35; S.dr = drift && (L.hold || S.be > .1);
+  // the tail
+  if (drift) { const free = e.id === 'keep', most = free ? 9 : .72, t = L.hold ? (S.be < most ? .85 : 0) : -.75; S.bw += (t - S.bw) * Math.min(1, h * 5); S.be = Math.max(0, S.be + S.bw * h); if (!free) S.be = Math.min(S.be, .74); if (S.be === 0) S.bw = Math.max(0, S.bw); if (S.be > 1.4) { lesTow('Spun out!'); L.zone = 0; } const d = S.be * 180 / Math.PI;
+    if (free) { if (d >= GREEN[0] && d <= GREEN[1]) L.zone += h; else if (!L.done) L.zone = Math.max(0, L.zone - h * 1.5); if (L.zone >= 3) lesDone(); } else if (d >= GREEN[0]) lesDone(); }
+  if (e) { if (e.id === 'why' && L.hold && r > L.R + 4) lesDone(); const slid = r > L.R + 1.6 && S.wash > .4; if (slid) L.slid = 1; if (e.id === 'speed' && slid) lesDone(); if (e.id === 'temp' && slid && S.C.wx === 'ice') lesDone(); if (e.id === 'road' && slid && (!grown() || Object.keys(L.tried).length >= 3)) lesDone(); if (e.id === 'turn' && L.tried[9] && L.tried[24]) { L.look = (L.look || 0) + h; if (L.look > 1.5) lesDone(); } }
+  if (r > Math.max(27.5, L.R + 3.5) || none && r > 27) { L.hold && none && lesHold(false); lesTow(none ? 'Straight on!' : 'Too wide!'); }
+}
+// where the circle goes: the part of the screen the cards leave free
+function lesCam(w, H, asp) {
+  const a = $('leTop').getBoundingClientRect(), b = $('leBot').getBoundingClientRect(), side = a.width < w * .6, x0 = side ? a.right : 0, x1 = w, y0 = side ? 0 : a.bottom, y1 = side ? H : b.top, fw = Math.max(80, x1 - x0), fh = Math.max(80, y1 - y0);
+  const tilt = 1.0, f = .5, half = 31, D = half / Math.tan(f / 2) * Math.max(H / fw, H / fh * .92); CAM.t = [0, 0, 0]; CAM.e = [0, Math.sin(tilt) * D, Math.cos(tilt) * D]; const P = persp(f, asp, 2, 1200), sx = (x0 + x1) / w - 1, sy = 1 - (y0 + y1) / H; P[8] -= sx; P[9] -= sy; CAM.V = mul(P, lookAt(CAM.e, CAM.t)); LS.free = [(x0 + x1) / 2, y0 + fh * .3];
+  $('pop').style.left = LS.free[0] + 'px'; $('pop').style.top = LS.free[1] + 'px';
+}
+function lesDraw() {
+  const e = LS.all[LS.n]; if (!e || !e.dial || ++sciT % 2) return; dial($('leDi'), S.be, e.id === 'keep' ? GREEN : 0); $('leDg').textContent = DEG(S.be) + '°'; $('leZ').textContent = e.id === 'keep' ? `${Math.min(3, LS.zone).toFixed(1)} of 3 seconds` : 'drift angle';
+}
+
+// ----- the quiz: the first answer counts for the stars, wrong ones can be tried again -----
+function lesAsk() {
+  const L = LS, q = L.Q[L.q]; L.hit = false; $('leT').textContent = `Quiz: ${L.q + 1} of ${L.Q.length}`; $('leX').textContent = q.q; const o = q.a.map((t, i) => [Math.random(), i, t]).sort((a, b) => a[0] - b[0]); $('leA').innerHTML = o.map(([, i, t]) => `<button data-a="${i}">${t}</button>`).join('') + '<p id="leF"></p>'; say(q.q + ' ' + o.map(x => x[2]).join(', or ') + '?'); focusOn('leA'); if (document.body.classList.contains('keys')) $('leA').firstElementChild.focus();
+}
+$('leA').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return; const L = LS; if (b.id === 'leGo') { SFX.click(); tracks(); return; } if (b.id === 'leAg') { SFX.click(); school(); return; } if (b.id === 'leQn') { L.q++; if (L.q < L.Q.length) lesAsk(); else lesEnd(); return; } if (L.hit) return; const q = L.Q[L.q];
+  if (+b.dataset.a) { if (!L.bad) L.miss++; L.bad = true; b.disabled = true; $('leF').textContent = 'Not quite. ' + q.w; SFX.tow(); say(q.w); if (document.body.classList.contains('keys')) $('leA').querySelector('button:not([disabled])').focus(); return; }
+  L.hit = true; L.bad = false; b.classList.add('yes'); SFX.star(1); $('leF').textContent = q.y; say(q.y.replace('μ', 'mew').replace(/×/g, 'times')); for (const x of $('leA').querySelectorAll('[data-a]')) x.disabled = x !== b; $('leF').insertAdjacentHTML('afterend', `<button class="big" id="leQn">${L.q < L.Q.length - 1 ? 'Next question' : 'Finish'}</button>`); focusOn('leQn');
+};
+function lesEnd() {
+  const L = LS, st = L.miss === 0 ? 3 : L.miss === 1 ? 2 : 1, id = 'school' + (grown() ? 1 : 0), was = SAVE.st[id] | 0; if (st > was) { SAVE.st[id] = st; save(); prStars(st - was); } // only new stars pay, so repeating the quiz earns nothing extra
+  $('leT').textContent = 'You know how drifts work!'; $('leX').textContent = grown() ? 'A car slides when a turn needs more push than the grip can give. Speed, tight turns, slippery roads and cold weather all bring that closer.' : 'Fast cars and slippery roads make a car slide.'; $('leA').innerHTML = `<div id="leSt">${stars(st)}</div>${st < 3 ? '<p>Get every answer right the first time for 3 stars.</p>' : ''}<button class="big" id="leGo">Try it on a track</button><button id="leAg">Do it again</button>`; $('leP').classList.add('hide'); SFX.win(); say($('leT').textContent); focusOn('leGo');
+}
+$('leN').onclick = () => { SFX.click(); lesStep(LS.n + 1); }; $('leP').onclick = () => { SFX.click(); lesStep(Math.max(0, LS.n - 1)); }; $('leQ').onclick = () => { SFX.click(); tracks(); }; $('schB').onclick = () => { SFX.click(); school(); };
+
 // ----- loop: fixed small steps for driving, picture size drops by itself on slow devices -----
 let last = 0, acc = 0, q = 1, slow = 0, vw = 0, vh = 0, dead = false;
 function size() { const r = Math.min(devicePixelRatio || 1, 2, Math.sqrt(3.4e6 / Math.max(1, cv.clientWidth * cv.clientHeight))) * q, w = Math.round(cv.clientWidth * r), h = Math.round(cv.clientHeight * r); if (w && h && (cv.width !== w || cv.height !== h)) { cv.width = w; cv.height = h; } }
@@ -904,6 +1047,7 @@ function loop(now) {
   if (raw < .2) { slow += ((raw > .024 ? 1 : 0) - slow) * .02; if (slow > .7 && q > .5) { q *= .8; slow = 0; } } size();
   if (!paused) { acc += dt; let n = 0; while (acc >= 1 / 120 && n++ < 7) { acc -= 1 / 120; tick(1 / 120); } if (n > 6) acc = 0; }
   if (mode === 'race' && !paused) { hud(); meterDraw(); sciDraw(); const near = !S.over && count <= .4 && T.corner[wrapI(T, Math.round(S.idx || 0) + 4)]; $('cD').classList.toggle('pulse', !!near && !S.dr && (S.mode === 0 || S.mode === 1 && seenDrift < 5)); }
+  if (mode === 'les') lesDraw();
   if (S && !paused && mode !== 'home') engineSet(true, count > .4 ? 3 + 3 * Math.sin(clock * 9) : S.v, S.top, Math.abs(S.be), S.boost > 0, !!(W.H.cold || W.H.gravel || W.H.rain), !S.over); else engineSet(false); music(mode !== 'home' && !paused);
   frame();
 }
@@ -913,7 +1057,7 @@ try { if (matchMedia('(hover:hover) and (pointer:fine)').matches) document.body.
 paintMute();
 if (!gl) { document.body.innerHTML = '<div class="scr"><div class="card"><h2>This game needs a newer browser</h2></div></div>'; }
 else { setup(); home(); requestAnimationFrame(loop); }
-if (location.hash === '#test') window.DD = { get S() { return S; }, get T() { return T; }, get mode() { return mode; }, SAVE, start, home, tracks, tick, frame, IN, FX, CAM, hud, meterDraw, sciDraw, lab, settle, condName, muOf, get W() { return W; }, get last() { return lastR; }, stop() { dead = true; }, size, turnCar, paintHome, GOAL, wrapI, spot, angd };
+if (location.hash === '#test') window.DD = { get LS() { return LS; }, school, lesDraw, lesStep, lesPick, lesHold, get S() { return S; }, get T() { return T; }, get mode() { return mode; }, SAVE, start, home, tracks, tick, frame, IN, FX, CAM, hud, meterDraw, sciDraw, lab, settle, condName, muOf, get W() { return W; }, get last() { return lastR; }, stop() { dead = true; }, size, turnCar, paintHome, GOAL, wrapI, spot, angd };
 
 })();
 </script>
