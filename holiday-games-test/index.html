@@ -3481,10 +3481,10 @@ const boot = d => { useR(d && d.R ? d.R : load()); moveRubyPic(); openWho(); };
 if (HOT && HOT.ready) HOT.ready(boot); else boot((HOT && HOT.data) || {});
 })();
 </script>
-<script src="games.js?v=7384c45b81" defer></script>
+<script src="games.js?v=d3521a5705" defer></script>
 <script>
 (function () { // a newer version is out: load it, but never in the middle of a game
-  var V = '7384c45b81', busy = false;
+  var V = 'd3521a5705', busy = false;
   function look() {
     var s = document.querySelector('.screen.on'); if (busy || document.hidden || (s && s.id !== 'home' && s.id !== 'who')) return; busy = true;
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
