@@ -37,6 +37,23 @@
     };
     window.__fgSound = () => all.forEach(o => { o.gain.value = quiet() ? 0 : 1; });
   }
+  // ---- phones and iPads only let sound start when a finger lifts, not when it lands: wake any sound a game started too early ----
+  const ctxs = [];
+  for (const k of ['AudioContext', 'webkitAudioContext']) if (window[k]) {
+    window[k] = new Proxy(window[k], { construct(C, a, N) {
+      const c = Reflect.construct(C, a, N), hush = c.suspend; ctxs.push(c);
+      c.suspend = function () { c.fgOff = true; return hush.call(c); };   // a game that went quiet on purpose is left alone until it resumes by itself
+      const wake = c.resume; c.resume = function () { c.fgOff = false; return wake.call(c); };
+      return c;
+    } });
+  }
+  let spoke = !window.GestureEvent || !window.speechSynthesis;   // Safari also keeps the voice locked until speak() is called from a real tap
+  const wakeSound = e => {
+    if (!e.isTrusted || document.hidden) return;
+    for (const c of ctxs) if (c.state !== 'running' && c.state !== 'closed' && !c.fgOff) try { const p = c.resume(); if (p && p.catch) p.catch(() => {}); } catch (x) {}
+    if (!spoke && !quiet() && e.type !== 'pointerup') { spoke = true; try { if (!speechSynthesis.speaking && !speechSynthesis.pending) { const u = new SpeechSynthesisUtterance(''); u.volume = 0; SpeechSynthesis.prototype.speak.call(speechSynthesis, u); } } catch (x) {} }
+  };
+  for (const k of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(k, wakeSound, true);
   // ---- made-up taps from the keyboard hand need these two to be forgiving ----
   const cap = Element.prototype.setPointerCapture; Element.prototype.setPointerCapture = function (id) { try { cap.call(this, id); } catch (e) {} };
   const rel = Element.prototype.releasePointerCapture; Element.prototype.releasePointerCapture = function (id) { try { rel.call(this, id); } catch (e) {} };
@@ -118,7 +135,7 @@ h2{margin:0;font-weight:700;font-size:clamp(24px,4.6vmin,38px);line-height:1.1;t
 #pick{background:#fff;border-radius:28px;padding:12px 14px;width:min(560px,100%);display:flex;flex-direction:column;gap:10px;box-shadow:0 6px 0 rgba(42,33,64,.3);margin-bottom:14px}
 #pick .top{display:flex;align-items:center;gap:10px}
 #pick .top>div{flex:1;text-align:center;line-height:1.15}
-#carN{font-weight:700;font-size:26px}
+#carN{font-weight:700;font-size:26px;line-height:1.1}#carN small{display:block;font-size:14px;font-weight:600}
 #carS{font-size:16px;min-height:20px}
 .arr{width:58px;height:58px;padding:0;font-size:26px;background:var(--sun);border-radius:20px}
 .sw{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;align-items:center}
@@ -164,8 +181,17 @@ h2{margin:0;font-weight:700;font-size:clamp(24px,4.6vmin,38px);line-height:1.1;t
 #sci.ez .sx{display:none}#sci.ez #sMu{font-size:17px}
 @media (max-width:560px){#sci{top:calc(var(--t) + 140px);width:112px;padding:6px 7px 8px}#dial{width:96px;height:74px}#dg{font-size:26px}.sx{grid-template-columns:1fr}.sx b{text-align:left}#sMu{font-size:21px}}
 @media (max-height:520px){#sci{flex-flow:row wrap;width:250px;padding:6px 10px;column-gap:10px;justify-content:flex-start}#dial{width:78px;height:60px}#sci small{margin-right:auto}#dg{font-size:26px}.sx{margin-top:3px}#sMu{margin-top:2px;font-size:20px}.sx.one{width:auto;flex:1;text-align:left}}
+/* setup and switches */
+#setup{background:rgba(42,33,64,.72)}#setup .card{gap:10px}#setup p{margin:0;font-size:16px;line-height:1.3;text-align:center}#setup h3{margin:0;font-size:17px}#suL{width:100%;display:grid;gap:5px}#suL h3{margin-top:5px}#suL p{text-align:left;min-height:42px}#suL .seg button{font-size:17px}
+#suB{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;width:100%;align-items:center;font-size:16px}#suB div{height:14px;border-radius:7px;background:#f0edf6;overflow:hidden}#suB i{display:block;height:100%;border-radius:7px;background:var(--pink)}#suR,#setup .sel{background:#e8e4f1}#setup .seg .sel,#setB.sel{background:var(--sun)}
+.sws{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.sws button{display:flex;align-items:center;gap:10px;padding:0 14px}.sws i{width:44px;height:26px;border-radius:13px;background:#b9b2c8;position:relative;flex:none}.sws i:after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s}.sws [aria-checked=true] i{background:var(--go)}.sws [aria-checked=true] i:after{transform:translateX(18px)}#pause .sws button{background:#e8e4f1;font-size:16px;padding:0 10px}
+#cal{position:fixed;right:var(--r);top:calc(var(--t) + 58px);width:236px;background:rgba(42,33,64,.86);color:#fff;border-radius:16px;padding:8px 12px;pointer-events:none;font-size:15px;line-height:1.25;font-variant-numeric:tabular-nums}#cal span{color:#cfc7e6;font-size:14px}#cal div{margin-bottom:4px}#cal div:last-child{margin:0}
+@media (max-width:560px){#cal{top:calc(var(--t) + 140px);width:204px;font-size:13.500px;padding:6px 9px}#cal span{font-size:12.500px}}
+@media (max-height:520px){#cal{font-size:12.500px;width:204px;line-height:1.15;padding:5px 9px}#cal span{font-size:12px}#cal div{margin-bottom:1px}}
+@media (max-width:360px){#cal{width:180px;font-size:12.500px}#cal span{font-size:11.500px}#tools button{font-size:16px}#pause .sws{gap:6px}#pause .sws button{font-size:14px;gap:6px;padding:0 6px}#suL .seg{gap:4px}#suL .seg button{font-size:15px}}
+@media (max-height:520px){#trk .sws button{min-height:40px;font-size:16px}#tools button{min-height:44px;font-size:16px;padding:3px}#tools small{font-size:13px}}
 /* drift school */
-#schB{width:100%;max-width:680px;display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap;justify-content:center;padding:6px 14px;font-size:20px;line-height:1.15}#schB small{font-weight:400;font-size:16px}
+#tools{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:680px}#tools button{padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:18px;font-weight:700;line-height:1.15}#tools small{font-weight:400;font-size:15px}#tools .st i{width:18px;height:18px}
 #les{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;gap:10px;padding:var(--t) var(--r) var(--b) var(--l);pointer-events:none}
 #leTop,#leBot{pointer-events:auto;width:100%;max-width:640px;background:#fff;border-radius:22px;padding:12px 14px;box-shadow:0 5px 0 rgba(42,33,64,.3)}#leTop{flex:none}
 #leBot{display:flex;flex-direction:column;gap:10px;min-height:0;overflow-y:auto}
@@ -198,7 +224,10 @@ h2{margin:0;font-weight:700;font-size:clamp(24px,4.6vmin,38px);line-height:1.1;t
 #pop{position:fixed;left:50%;top:33%;transform:translate(-50%,-50%);font-weight:700;font-size:clamp(38px,9vmin,80px);line-height:1;color:#fff;-webkit-text-stroke:10px var(--ink);paint-order:stroke fill;pointer-events:none;text-align:center;white-space:nowrap;opacity:0}
 #pop.go{animation:pop 1.1s ease-out both}
 @keyframes pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}30%{transform:translate(-50%,-50%) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-90%) scale(1)}}
+#ver{position:absolute;left:8px;bottom:6px;font-size:13px;font-weight:600;color:#fff;background:rgba(42,33,64,.7);border-radius:9px;padding:2px 8px;pointer-events:none}
 #tip{position:fixed;left:50%;top:calc(var(--t) + 62px);transform:translateX(-50%);background:#fff;border-radius:20px;padding:10px 18px;font-weight:600;font-size:clamp(18px,3.2vmin,26px);line-height:1.2;text-align:center;width:max-content;max-width:min(92vw,620px);pointer-events:none}
+@media (max-width:1100px) and (min-height:560px){#tip.low{top:calc(var(--t) + 290px)}}
+@media (max-width:560px) and (min-height:500px){#tip.low{top:calc(var(--t) + 306px);left:calc(var(--l) + 120px);right:var(--r);transform:none;width:auto;font-size:16px;padding:8px 10px}}
 #ctl{position:fixed;inset:auto 0 0 0;height:0;touch-action:none}
 #ctl>div{position:absolute;bottom:var(--b);touch-action:none;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;border:4px solid rgba(255,255,255,.9);box-shadow:0 6px 0 rgba(42,33,64,.5)}
 #ctl>div.dn{transform:translateY(4px);box-shadow:0 2px 0 rgba(42,33,64,.5)}
@@ -236,11 +265,12 @@ body.keys #ctl.m1,body.keys #ctl.m2{display:none}body:not(.keys) #keysH{display:
 <div id="home" class="scr"><h1>Donut Drift</h1><div class="grow"></div>
   <div id="pick"><div class="top"><button class="arr" id="cPrev" aria-label="Car before">◀</button><div><div id="carN"></div><div id="carS"></div></div><button class="arr" id="cNext" aria-label="Next car">▶</button></div>
     <div class="sw" id="paints"></div><div class="sw" id="smokes"></div></div>
-  <button class="big" id="drive">Drive!</button></div>
+  <button class="big" id="drive">Drive!</button><div id="ver">Version 5</div></div>
 <button id="mute" aria-label="Sound on or off"></button>
-<div id="trk" class="scr hide"><div class="in"><h2>Pick a track</h2><div id="modes"></div><button id="schB"></button><div id="tks"></div><div class="row"><button id="labB"></button><button id="tBack">Back to my car</button></div></div></div>
+<div id="trk" class="scr hide"><div class="in"><h2>Pick a track</h2><div id="modes"></div><div id="tools"><button id="schB"></button><button id="setB"></button><button id="labB"></button></div><div class="sws"><button data-sw="phys" role="switch"></button><button data-sw="calc" role="switch"></button></div><div id="tks"></div><div class="row"><button id="tBack">Back to my car</button></div></div></div>
 <div id="lab" class="scr hide"><div class="card"><h2>Road lab</h2><p>Friction is grip. The number for it is μ (say “mew”). A bigger μ means more grip.</p><div class="seg" id="lS"></div><div class="seg" id="lW"></div><label id="lFl">Temperature <b id="lFt"></b><input type="range" id="lF" min="0" max="110" step="1" aria-label="Temperature"></label><div id="lR"><b id="lMu"></b><span id="lN"></span></div><p id="lWhy"></p><h3>Stopping from 40 mph takes about</h3><div id="lB"></div><button class="big" id="lGo">Use this road</button><button id="lOff">Use each track’s own road</button></div></div>
 <div class="tag" id="tgS" style="color:#8bd6ff">speed</div><div class="tag" id="tgG" style="color:#ffbf78">grip force</div><div id="pop" role="status"></div>
+<div id="setup" class="scr hide"><div class="card"><h2>Car setup</h2><p>You are changing the <b id="suH"></b>. See how each part changes a drift.</p><div id="suL"></div><h3 id="suT"></h3><div id="suB"></div><button class="big" id="suGo">Use this setup</button><button id="suR">Back to normal</button></div></div>
 <div id="les" class="hide"><div id="leTop"><div class="hd"><div id="leD"></div><button id="leQ" aria-label="Leave drift school">✕</button></div><h2 id="leT"></h2><p id="leX"></p></div>
   <div id="leBot"><div id="leG" role="status"></div><div id="leDl"><canvas id="leDi" width="240" height="184"></canvas><div><b id="leDg">0°</b><small id="leZ">drift angle</small></div></div><div id="leC"></div>
     <div id="leM"><div class="lb"><span id="le1"></span><span id="le2"></span></div><div class="tr"><i id="leB"></i><u id="leK"></u></div><p id="le3"></p></div><div id="leA"></div>
@@ -248,10 +278,11 @@ body.keys #ctl.m1,body.keys #ctl.m2{display:none}body:not(.keys) #keysH{display:
 <div id="race" class="hide">
   <div id="hud"><div id="score">0</div><div id="lap"></div><button id="phy" aria-label="Show or hide the science" aria-pressed="true"><svg viewBox="0 0 24 24" width="30" height="30" style="display:block;margin:auto"><path d="M3 19h18M3 19A16 16 0 0 1 14 6.500L3 19" fill="#ffd93b" stroke="#2a2140" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round"/><path d="M3 19L17 4" stroke="#2a2140" stroke-width="2.200" stroke-linecap="round"/></svg></button><button id="pz" aria-label="Pause"><svg viewBox="0 0 24 24" width="26" height="26" style="display:block;margin:auto"><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="#2a2140"/></svg></button></div>
   <div id="sci"><canvas id="dial" width="240" height="184"></canvas><b id="dg">0°</b><small>drift angle</small><div class="sx"><span style="color:#6fcbff">Speed</span><b id="sV"></b><span style="color:#ffb35c">Grip used</span><div id="sFb"><i id="sF"></i></div></div><b id="sMu"></b><div class="sx one"><span id="sC"></span><span id="sT"></span></div></div>
+  <div id="cal" class="hide"></div>
   <div id="meter"><div id="mP"></div><div id="mB"><i></i></div></div><div id="tip" class="hide" role="status"></div><div id="keysH"></div>
   <div id="ctl"><div id="cS"><svg viewBox="0 0 24 24"><path d="M17 3v18L4 12z" fill="#fff"/></svg><svg viewBox="0 0 24 24"><path d="M7 3v18l13-9z" fill="#fff"/></svg><i></i></div><div id="cB">Brake</div><div id="cG">Go</div><div id="cD">DRIFT</div></div>
 </div>
-<div id="pause" class="scr hide"><div class="card"><h2>Paused</h2><ul id="key"><li><i style="background:#39b7ff"></i>Speed: the way the car is going</li><li><i style="background:#ffd93b"></i>Drift angle: how far it points away from that</li><li><i style="background:#ff9a2e"></i>Grip force: how the road pushes the car</li><li><i class="ds"></i>Most grip this road can give: μ × weight</li></ul><button class="big" id="pGo">Keep driving</button><div class="row"><button id="pRe">Start over</button><button id="pOut">Pick a track</button></div></div></div>
+<div id="pause" class="scr hide"><div class="card"><h2>Paused</h2><ul id="key"><li><i style="background:#39b7ff"></i>Speed: the way the car is going</li><li><i style="background:#ffd93b"></i>Drift angle: how far it points away from that</li><li><i style="background:#ff9a2e"></i>Grip force: how the road pushes the car</li><li><i class="ds"></i>Most grip this road can give: μ × weight</li></ul><div class="sws"><button data-sw="phys" role="switch"></button><button data-sw="calc" role="switch"></button></div><button class="big" id="pGo">Keep driving</button><div class="row"><button id="pRe">Start over</button><button id="pOut">Pick a track</button></div></div></div>
 <div id="end" class="scr hide"><div class="card"><img id="eV" class="hide" alt=""><h2 id="eT"></h2><div id="eS"></div><div id="eP"></div><div id="eL"></div><div id="eN" class="hide"></div><p id="eF"></p><button class="big" id="again">Drive again</button><div class="row"><button id="eTrk">Pick a track</button><button id="eCar">Change car</button></div></div></div>
 <script>
 (() => {
@@ -326,19 +357,46 @@ function muOf(c, tireF, off) {
 }
 const condName = c => c.wx === 'ice' ? 'Ice' : c.wx === 'snow' ? 'Packed snow' : (c.wx === 'wet' ? 'Wet ' : 'Dry ') + (c.surf === 'gravel' ? 'gravel' : 'pavement');
 
+// ===== car setup: weight, balance, power, wheelbase and tires, and what each one does to the slide =====
+// Tires: how much of the road's normal mu they keep. Snow, wet and dry follow measured tests (Edmunds: winter tires stop about 18% shorter on snow
+// and about 18% longer on dry road; summer tires about half the grip on snow) and HyperPhysics (slicks: more grip dry, very little wet). Ice and off-road are estimates.
+const TIRES = { street: { n: 'Street', dry: 1, wet: 1, gravel: 1, snow: 1, ice: 1, t: 'Good at a bit of everything. Grooves push water away.' }, slick: { n: 'Slicks', dry: 1.25, wet: .35, gravel: .85, snow: .5, ice: .7, t: 'Smooth racing tires. Great on dry road, but in rain they float on the water.' }, winter: { n: 'Winter', dry: .87, wet: 1, gravel: .95, snow: 1.2, ice: 1.3, t: 'Soft rubber with tiny cuts that bite into snow and ice.' }, off: { n: 'Off-road', dry: .9, wet: .92, gravel: 1.12, snow: 1.1, ice: 1, t: 'Big chunky blocks that dig into gravel and dirt.' } };
+const LBS = [2000, 3000, 4500], FRONT = [.4, .5, .6], INCH = [92, 100, 110], OWN = 'own', STOCK = { w: OWN, bal: OWN, drv: OWN, wb: OWN, tire: 'street' }; // own = as the chosen car really is
+const PLAIN = { lbs: 3000, F: .5, drv: 'awd', wb: 100 }; // the made-up cars
+const isStock = u => Object.keys(STOCK).every(k => u[k] === STOCK[k]);
+// one table of effects. A made-up car nobody changed is 1 everywhere, so it drives as it always did
+function tune(u, car) {
+  const b = car && car.b || PLAIN, lbs = u.w === OWN ? b.lbs : LBS[u.w], F = u.bal === OWN ? b.F : FRONT[u.bal], drv = u.drv === OWN ? b.drv : u.drv, wb = u.wb === OWN ? b.wb : INCH[u.wb];
+  const k = lbs / 3000, lean = .5 - F, s = 100 / wb; // lean > 0: more weight on the back. s > 1: a short car
+  return { u, lbs, F, drv, wb,
+    acc: (car && car.pw || 1) / Math.sqrt(k), // the same engine has more to push
+    load: Math.pow(k, -.18), // tires pressed harder grip a little worse per pound (about 12% less for twice the load)
+    trac: drv === 'awd' ? 1 : drv === 'rwd' ? 1 - F + .1 : F, // only the wheels with power can push, and only as hard as the weight on them allows. Speeding up leans the car back
+    ang: { awd: 1, rwd: 1.12, fwd: .7 }[drv] * (1 + lean * .9) * Math.pow(s, .8), // how far the tail comes out
+    quick: Math.pow(s, 2.8) * Math.pow(k, -.35) * (1 + lean * .6), // how fast the nose swings
+    nose: Math.pow(s, .8) * (1 + lean * .4) }; // how well it turns before it slides
+}
+const tireMul = (u, c, off) => { const t = TIRES[u.tire]; return c.wx === 'ice' ? t.ice : c.wx === 'snow' ? t.snow : off ? t.gravel : c.surf === 'gravel' ? t.gravel * (c.wx === 'wet' && u.tire === 'slick' ? .8 : 1) : t[c.wx]; };
+
 // ===== driving: how the car moves, slides and scores. No drawing here, so tests can run it on its own. =====
 // v = speed, ph = the way the car travels, be = slide angle (nose turned away from travel). heading = ph + be.
 // Modes: 0 Easy (drives itself, one button), 1 Medium (you steer, it helps), 2 Pro (you do it all).
 const TOP = [19, 23.5, 27.5];
 const CARS = [
   { id: 'zip', name: 'Zip', sp: 1, sl: 1, need: 0 }, { id: 'comet', name: 'Comet', sp: 1.05, sl: .94, need: 0 }, { id: 'boulder', name: 'Boulder', sp: .97, sl: 1.1, need: 0 },
-  { id: 'jingle', name: 'Jingle Sleigh', sp: 1, sl: 1.08, need: 0 }, { id: 'sprinkle', name: 'Sprinkle', sp: 1, sl: 1.03, need: 4 }, { id: 'rod', name: 'Hot Rod', sp: 1.07, sl: 1.03, need: 9 }, { id: 'sundae', name: 'Sundae Truck', sp: 1.02, sl: 1.12, need: 15 }
+  { id: 'jingle', name: 'Jingle Sleigh', sp: 1, sl: 1.08, need: 0 },
+  // famous drift cars. b = the real car: pounds, share of weight on the front, wheels with power, wheelbase in inches. pw = how strong the engine feels
+  { id: 'ae86', name: 'Toyota AE86', sp: .95, sl: 1, need: 0, pw: .85, b: { lbs: 2140, F: .52, drv: 'rwd', wb: 94.5 } }, { id: 's15', name: 'Nissan Silvia S15', sp: 1.02, sl: 1, need: 0, pw: 1.05, b: { lbs: 2734, F: .55, drv: 'rwd', wb: 99.4 } },
+  { id: 'rx7', name: 'Mazda RX-7', sp: 1.04, sl: 1, need: 0, pw: 1.1, b: { lbs: 2826, F: .5, drv: 'rwd', wb: 95.5 } }, { id: 'm3', name: 'BMW M3 (E30)', sp: 1, sl: 1, need: 0, pw: .95, b: { lbs: 2646, F: .52, drv: 'rwd', wb: 101 } },
+  { id: 'supra', name: 'Toyota Supra', sp: 1.06, sl: 1, need: 0, pw: 1.2, b: { lbs: 3480, F: .53, drv: 'rwd', wb: 100.4 } }, { id: 'stang', name: 'Ford Mustang GT', sp: 1.05, sl: 1, need: 0, pw: 1.25, b: { lbs: 3782, F: .54, drv: 'rwd', wb: 107.1 } },
+  { id: 'sprinkle', name: 'Sprinkle', sp: 1, sl: 1.03, need: 4 }, { id: 'rod', name: 'Hot Rod', sp: 1.07, sl: 1.03, need: 9 }, { id: 'sundae', name: 'Sundae Truck', sp: 1.02, sl: 1.12, need: 15 }
 ];
 const LV = [0, .9, 1.9, 3.3]; // seconds of sliding for a small, big and super boost
-function makeSim(T, mode, car, cond) {
+function makeSim(T, mode, car, cond, setup) {
+  const U = tune(setup || STOCK, car);
   const C = settle(cond || T.D.cond);
   const S = { T, mode, car, t: 0, x: T.x[0], z: T.z[0], ph: T.th[0], be: 0, bw: 0, v: 0, st: 0, dr: false, dir: 1, dt: 0, idx: 0, o: 0, prog: 0, lap: 0, boost: 0, boostV: 0, grip: 1, off: 0, over: false, laps: C.wx === 'ice' || mode === 0 && T.len > 950 ? 1 : T.D.laps,
-    score: 0, pend: 0, mult: 1, link: 0, bestDrift: 0, bestMult: 1, drifts: 0, got: 0, spin: 0, spins: 0, slowT: 0, wrong: 0, roll: 0, ev: [], brakeOn: false, taken: T.donuts.map(() => 0), top: TOP[mode] * car.sp, C, mu: muOf(C, C.F), tire: C.F, fLat: 0, fLong: 0, maxA: 0, maxV: 0 };
+    score: 0, pend: 0, mult: 1, link: 0, bestDrift: 0, bestMult: 1, drifts: 0, got: 0, spin: 0, spins: 0, slowT: 0, wrong: 0, roll: 0, ev: [], brakeOn: false, taken: T.donuts.map(() => 0), top: TOP[mode] * car.sp, C, U, mu: muOf(C, C.F) * tireMul(U.u, C) * U.load, tire: C.F, fLat: 0, fLong: 0, maxA: 0, maxV: 0 };
   const ev = (k, v) => S.ev.push([k, v]);
   const ahead = m => { let s = 0, n = 0; for (let j = 0; j <= m / T.ds; j++) { s += T.k[wrapI(T, Math.round(S.idx) + j)]; n++; } return s / n; };
   // the fastest the tires can hold for the bends coming up, counting the room there is to slow down
@@ -349,19 +407,19 @@ function makeSim(T, mode, car, cond) {
     if (bonk) { S.mult = 1; S.link = 0; } else if (lv) { S.boost = [0, .7, 1.1, 1.6][lv]; S.boostV = [0, 5, 8, 11][lv]; ev('boost', lv); }
     S.pend = 0; S.dt = 0; S.spin = 0; S.lv = 0;
   }
-  function startDrift(d) { S.dr = true; S.dir = d; S.dt = 0; S.pend = 0; S.spin = 0; S.lv = 0; S.bw += d * 2.4; if (S.link > 0 && S.mult < 5) { S.mult++; S.bestMult = Math.max(S.bestMult, S.mult); ev('link', S.mult); } ev('start', d); }
+  function startDrift(d) { S.dr = true; S.dir = d; S.dt = 0; S.pend = 0; S.spin = 0; S.lv = 0; S.bw += d * 2.4 * U.quick; if (S.link > 0 && S.mult < 5) { S.mult++; S.bestMult = Math.max(S.bestMult, S.mult); ev('link', S.mult); } ev('start', d); }
   S.step = (h, I) => {
     if (S.over) I = { steer: 0, drift: false, gas: 0, brake: 1 };
     S.t += h; const steerT = clamp(I.steer || 0, -1, 1); S.st += clamp(steerT - S.st, -h * 7, h * 7);
     const want = !!I.drift && !S.over; let top = S.top, turn = 0;
-    S.mu = muOf(C, S.tire, S.off > .5); const lim = S.mu * GRAV, v0 = S.v; let rocket = S.boost > 0;
+    S.mu = Math.min(1.2, muOf(C, S.tire, S.off > .5) * tireMul(U.u, C, S.off > .5) * U.load); const lim = S.mu * GRAV, v0 = S.v; let rocket = S.boost > 0;
     if (S.boost > 0) { S.boost -= h; top += S.boostV * clamp(S.boost / .5, 0, 1); }
     if (mode === 0) { // ---- Easy: runs along the road by itself, the button makes it slide ----
       const kA = ahead(9), c = T.corner[wrapI(T, Math.round(S.idx) + 2)] || 0, k = T.k[wrapI(T, Math.round(S.idx))];
       if (want && !S.dr && S.v > 7) startDrift(c || Math.sign(kA) || 1); if (!want && S.dr) endDrift();
-      if (S.dr) { if (c && c !== S.dir) S.dir = c; S.bend = c ? 1 : 0; const w = c ? .85 : .55 * Math.sin(S.dt * 4.2 + .6); S.bt = c ? S.dir * w : w; } else S.bt = 0;
+      if (S.dr) { if (c && c !== S.dir) S.dir = c; S.bend = c ? 1 : 0; const w = c ? .85 : .55 * Math.sin(S.dt * 4.2 + .6); S.bt = (c ? S.dir * w : w) * U.ang; } else S.bt = 0;
       top = S.over ? 0 : Math.min(S.dr ? top * (c ? .98 : .9) : top - Math.min(6, Math.abs(kA) * 170), safe(S.dr ? 1 : .8));
-      S.v += clamp(top - S.v, -h * Math.min(S.over ? 14 : 12, lim), h * (S.boost > 0 ? 26 : Math.min(9, lim * .8)));
+      S.v += clamp(top - S.v, -h * Math.min(S.over ? 14 : 12, lim), h * (S.boost > 0 ? 26 : Math.min(9 * U.acc, lim * .8 * U.trac)));
       const oT = S.dr && c ? -S.dir * 2.6 : 0; const od = clamp((oT - S.o) * 1.5, -4, 4); S.o += od * h * Math.min(1, S.v / 8);
       S.idx += S.v * h / T.ds / Math.max(.4, 1 - S.o * k); const p = spot(T, S.idx, S.o), ph0 = S.ph; S.x = p.x; S.z = p.z; S.ph += angd(p.h + Math.atan2(od, Math.max(6, S.v)), S.ph) * Math.min(1, h * 14); turn = angd(S.ph, ph0) / h;
       S.prog += S.v * h / Math.max(.4, 1 - S.o * k); if (S.idx >= T.n) S.idx -= T.n; S.brakeOn = S.over;
@@ -374,18 +432,18 @@ function makeSim(T, mode, car, cond) {
       const sf = .5 + .5 * 23 / Math.max(S.v, 7);
       if (S.dr) {
         const s = S.st * S.dir; if (s < -.55 && Math.abs(S.be) < .42) { S.dir = -S.dir; S.bw += S.dir * 1.2; ev('flick', S.dir); }
-        const s2 = S.st * S.dir; S.bt = S.dir * clamp((.68 + (s2 > 0 ? .44 : .62) * s2) * car.sl, .05, med ? 1.02 : 1.2);
+        const s2 = S.st * S.dir; S.bt = S.dir * clamp((.68 + (s2 > 0 ? .44 : .62) * s2) * car.sl * U.ang, .05, med ? 1.02 : 1.2);
         const bite = clamp(S.be * S.dir / .55, -.4, 1.2); turn = S.dir * (.92 + .78 * s2) * bite * sf; if (med) turn = lerp(turn, help, .42);
         const sl = Math.sin(clamp(Math.abs(S.be), 0, 1.5)) ** 2; top *= T.open ? 1 - .6 * sl : 1 - .3 * sl;
       } else {
-        const g = 1.32 * clamp(S.v / 9, 0, 1) * clamp(1.25 - S.v / 62, .6, 1); turn = S.st * g; if (med) turn = Math.abs(steerT) > .1 ? turn + help * .3 : help * .45;
+        const g = 1.32 * clamp(S.v / 9, 0, 1) * clamp(1.25 - S.v / 62, .6, 1); turn = S.st * g * U.nose; if (med) turn = Math.abs(steerT) > .1 ? turn + help * .3 : help * .45;
         S.bt = turn * lerp(.3, .1, clamp(S.mu / .8, 0, 1)); if (Math.abs(S.be) > .08 && !S.over) turn += clamp(S.be * (med ? 1.4 : 2.4), -1.6, 1.6);
       }
       S.off += ((Math.abs(S.o) > HW + .6 && !T.open ? 1 : 0) - S.off) * Math.min(1, h * 8); if (S.off > .5) top *= .62;
       if (med && !S.dr && !T.open) top -= Math.min(5, Math.abs(ahead(16)) * 110);
       if (med && !T.open) top = Math.min(top, safe(S.dr ? .95 : .72));
-      let a = 0; if (brk) { a = S.v > .3 ? -Math.min(19, lim * .95) : med ? 0 : -6; if (S.v <= .3 && !med) S.v = Math.max(-5, S.v - 6 * h); } else if (gas) a = S.v < top ? (S.boost > 0 ? 30 : 11.5 * clamp(1.35 - S.v / top, .25, 1)) : -Math.min(10, (S.v - top) * 2.2); else a = S.v > 0 ? -5 : 8;
-      if (!rocket) a = clamp(a, -lim, S.dr ? lim * .75 : lim); if (!(brk && S.v <= .3)) { const nv = S.v + a * h; S.v = a < 0 && S.v > 0 ? Math.max(gas ? nv : 0, nv, 0) : nv; if (!gas && !brk && Math.abs(S.v) < .15) S.v = 0; } if (S.over && S.v < .4) S.v = 0;
+      let a = 0; if (brk) { a = S.v > .3 ? -Math.min(19, lim * .95) : med ? 0 : -6; if (S.v <= .3 && !med) S.v = Math.max(-5, S.v - 6 * h); } else if (gas) a = S.v < top ? (S.boost > 0 ? 30 : 11.5 * U.acc * clamp(1.35 - S.v / top, .25, 1)) : -Math.min(10, (S.v - top) * 2.2); else a = S.v > 0 ? -5 : 8;
+      if (!rocket) a = clamp(a, -lim, (S.dr ? lim * .75 : lim) * U.trac); if (!(brk && S.v <= .3)) { const nv = S.v + a * h; S.v = a < 0 && S.v > 0 ? Math.max(gas ? nv : 0, nv, 0) : nv; if (!gas && !brk && Math.abs(S.v) < .15) S.v = 0; } if (S.over && S.v < .4) S.v = 0;
       S.brakeOn = brk; if (S.v < 0) turn = -S.st * .9;
       // tires can only push so hard: past mu x weight the car runs wide, however far the wheel is turned
       if (S.v > 1) turn = clamp(turn, -lim / S.v, lim / S.v);
@@ -400,7 +458,7 @@ function makeSim(T, mode, car, cond) {
       if (!T.open && !S.over) { const face = Math.cos(angd(S.ph, T.th[Math.round(S.idx) % T.n])); S.wrong = face < -.25 && S.v > 1 || med && S.v < 1.5 && S.t > 3 && !brk ? S.wrong + h : 0; if (S.wrong > 1.6) S.rescue(); }
     }
     // the nose swings like a spring, so slides build up and settle
-    const loose = lerp(.4, 1, clamp(S.mu / .8, 0, 1)), w = (S.dr ? 66 : 46) * loose, dm = (S.dr ? 12.5 : 11.5) * Math.sqrt(loose); S.bw += ((S.bt || 0) - S.be) * w * h - S.bw * dm * h; S.be += S.bw * h; S.turn = turn; S.roll += (clamp(-turn * S.v * .0045, -.13, .13) - S.roll) * Math.min(1, h * 9);
+    const loose = lerp(.4, 1, clamp(S.mu / .8, 0, 1)), w = (S.dr ? 66 : 46) * loose * U.quick, dm = (S.dr ? 12.5 : 11.5) * Math.sqrt(loose * U.quick); S.bw += ((S.bt || 0) - S.be) * w * h - S.bw * dm * h; S.be += S.bw * h; S.turn = turn; S.roll += (clamp(-turn * S.v * .0045, -.13, .13) - S.roll) * Math.min(1, h * 9);
     // what the road does to the car, in car weights: sideways bends the path, along it speeds up or slows down. A rocket boost is not grip
     let la = turn * S.v / GRAV, lo = rocket ? 0 : (S.v - v0) / h / GRAV; const f = Math.hypot(la, lo), m = f > S.mu ? S.mu / f : 1, e = Math.min(1, h * 10); S.fLat += (la * m - S.fLat) * e; S.fLong += (lo * m - S.fLong) * e;
     const icy = C.wx === 'snow' || C.wx === 'ice', rub = S.mu * Math.abs(S.v * Math.sin(S.be)); S.tire += h * (rub * (icy ? .8 : 3) * clamp((330 - S.tire) / 130, 0, 1) - (S.tire - C.F) * (icy ? .5 : C.wx === 'wet' ? .3 : .09)); // sliding heats rubber, air and water cool it
@@ -456,7 +514,7 @@ function carGeo(id, paint) {
   const g = Geo(), dk = mix(paint, '#000000', .22), lt = mix(paint, '#ffffff', .18), W = []; let tail = 2.1, tw = .62, ty = .72;
   // body section: [z, bottom half width, shoulder half width, top half width, low, shoulder height, top]
   const ring = s => [[-s[1], s[4], s[0]], [-s[2], s[5], s[0]], [-s[3], s[6], s[0]], [s[3], s[6], s[0]], [s[2], s[5], s[0]], [s[1], s[4], s[0]]];
-  const body = (S, stripe) => { const R = S.map(ring); g.loft(R, [dk, paint, lt, paint, dk], dk); if (stripe) for (let i = 0; i + 1 < S.length; i++) { const a = S[i], b = S[i + 1], w = .3; g.quad([-w, a[6] + .012, a[0]], [-w, b[6] + .012, b[0]], [w, b[6] + .012, b[0]], [w, a[6] + .012, a[0]], stripe); } };
+  const body = (S, stripe, low = dk) => { const R = S.map(ring); g.loft(R, [low, paint, lt, paint, low], low); if (stripe) for (let i = 0; i + 1 < S.length; i++) { const a = S[i], b = S[i + 1], w = .3; g.quad([-w, a[6] + .012, a[0]], [-w, b[6] + .012, b[0]], [w, b[6] + .012, b[0]], [w, a[6] + .012, a[0]], stripe); } };
   const cabin = (z0, z1, z2, z3, wb, wt, yb, yt, roof = lt) => { // z0 windscreen foot, z1 its top, z2 rear roof edge, z3 rear foot
     const A = [-wb, yb, z0], B = [wb, yb, z0], C = [wt, yt, z1], D = [-wt, yt, z1], E = [-wb, yb, z3], F = [wb, yb, z3], H = [wt, yt, z2], I = [-wt, yt, z2];
     g.quad(A, D, C, B, paint).quad(F, H, I, E, paint).quad(E, I, D, A, paint).quad(B, C, H, F, paint).quad(D, I, H, C, roof);
@@ -467,6 +525,7 @@ function carGeo(id, paint) {
   const wheels = (x, zf, zr, r, w, rw = w, rr = r) => { W.push([-x, r, zf, w, 1], [x, r, zf, w, 1], [-x, rr, zr, rw, 0], [x, rr, zr, rw, 0]); };
   const arches = (x, zf, zr, r, w) => { for (const s of [-1, 1]) for (const z of [zf, zr]) g.disc(s * x, r, z, r + .11, w, paint, 16, INK); };
   const wing = (z, y, w, h) => { for (const s of [-1, 1]) g.box(s * w * .32, y, z, .08, h, .24, INK); g.box(0, y + h, z, w, .07, .42, paint, { top: lt }); for (const s of [-1, 1]) g.box(s * w / 2, y + h - .1, z, .06, .26, .5, dk); };
+  const round = (x, y, z, r, c, k = '') => { for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, b = (i + 1) / 12 * TAU, P = (t, q, e) => [x + Math.cos(t) * q, y + Math.sin(t) * q, z + e]; g.tri([x, y, z + .01], P(a, r, .01), P(b, r, .01), c); if (k) g.tri([x, y, z + .02], P(a, r * .5, .02), P(b, r * .5, .02), k); } };
   if (id === 'zip' || id === 'sprinkle') {
     body([[-1.78, .66, .74, .56, .3, .5, .6], [-1.62, .8, .88, .7, .22, .55, .74], [-.8, .84, .93, .78, .2, .62, .88], [.9, .84, .93, .8, .2, .64, .92], [1.6, .8, .9, .74, .22, .62, .92], [1.78, .68, .8, .66, .34, .6, .86]], id === 'zip' ? '#ffffff' : 0);
     cabin(-.78, -.28, 1.18, 1.62, .78, .62, .88, 1.44); arches(.8, -1.12, 1.1, .36, .26); wheels(.86, -1.12, 1.1, .36, .28); lamps(-1.74, .52, .5, .28, .16); g.box(0, .3, -1.8, 1, .16, .1, INK); g.box(0, 1.42, 1.3, 1.1, .06, .34, dk); tail = 1.76; tw = .6; ty = .68;
@@ -487,6 +546,24 @@ function carGeo(id, paint) {
     body([[-1.94, .74, .86, .74, .34, .74, .96], [-1.7, .84, .94, .82, .28, .78, 1.04], [-1.1, .86, .95, .86, .26, .8, 1.1], [1.94, .86, .95, .88, .26, .8, 1.1]]);
     g.box(0, 1.08, .42, 1.76, 1.02, 3.02, '#fff7ea', { tx: .95, tz: .97, top: '#ffe3ef' }); cabin(-1.5, -1.2, -.9, -.9, .84, .74, 1.02, 1.84, '#fff7ea'); for (let i = 0; i < 6; i++) for (const s of [-1, 1]) g.box(s * .98, 1.72, -.72 + i * .44, .26, .07, .44, i % 2 ? '#ffffff' : '#ff5f8f', { sz: 0 }); for (const s of [-1, 1]) g.box(s * .87, 1.22, .38, .06, .5, 1.9, GLASS);
     g.at(0, 2.08, .35); g.cyl(0, 0, 0, .16, .4, .6, '#e0a04a', 10); g.ball(0, .72, 0, .48, '#ff8fb8', 10, .9); g.ball(0, 1.12, 0, .36, '#fff3da', 10, .9); g.ball(0, 1.46, 0, .13, '#e02a3a', 8); g.at(); arches(.84, -1.2, 1.2, .37, .26); wheels(.9, -1.2, 1.2, .37, .28); lamps(-1.9, .56, .72, .26, .2); tail = 1.96; tw = .72; ty = .62;
+  } else if (id === 'ae86') { // boxy little hatchback, black below and paint above, pop-up lights
+    body([[-2.0, .7, .77, .7, .3, .5, .6], [-1.9, .76, .81, .74, .22, .52, .68], [-.75, .78, .83, .76, .2, .56, .82], [1.2, .78, .83, .76, .2, .58, .88], [1.95, .75, .81, .73, .26, .58, .86], [2.02, .7, .77, .7, .34, .56, .8]], 0, INK);
+    cabin(-.72, -.12, .82, 1.72, .72, .58, .84, 1.31); arches(.74, -1.25, 1.15, .33, .22); wheels(.8, -1.25, 1.15, .33, .26); for (const s of [-1, 1]) { g.box(s * .5, .67, -1.72, .32, .17, .16, paint, { top: lt }); g.box(s * .5, .69, -1.81, .26, .12, .04, '#fff6cf', { glow: 1 }); g.box(s * .56, .42, -2.02, .2, .08, .06, '#ffb02e'); } g.box(0, .3, -2.03, 1.3, .13, .08, '#111116'); g.box(0, .52, 2.02, 1.42, .17, .05, '#3a0f14'); g.box(0, .84, 1.86, 1.36, .07, .22, INK); g.box(0, .3, 2.06, .5, .14, .04, '#e9ecf2'); tail = 2.03; tw = .55; ty = .6;
+  } else if (id === 's15') { // smooth coupe, thin lights, tall wing
+    body([[-2.2, .56, .68, .5, .26, .44, .5], [-2.02, .78, .86, .7, .15, .48, .62], [-1.2, .82, .9, .76, .14, .55, .76], [-.5, .82, .9, .78, .14, .58, .84], [1.1, .84, .92, .8, .15, .64, .9], [1.9, .8, .89, .76, .2, .64, .92], [2.14, .68, .8, .64, .32, .6, .84]]);
+    cabin(-.62, .1, .74, 1.5, .74, .56, .86, 1.27); arches(.82, -1.33, 1.2, .35, .26); wheels(.88, -1.33, 1.2, .35, .3); for (const s of [-1, 1]) { g.box(s * .56, .44, -2.1, .34, .1, .14, '#fff6cf', { glow: 1, tx: .8 }); g.box(s * .84, .16, 0, .06, .1, 1.9, dk); } g.box(0, .2, -2.16, 1.1, .16, .1, '#111116'); wing(1.86, .9, 1.62, .34); g.box(0, .4, 2.13, .5, .14, .06, '#e9ecf2'); for (const s of [-1, 1]) g.box(s * .46, .55, 2.08, .42, .17, .14, '#7d1420'); g.disc(.5, .24, 2.12, .09, .2, CHROME, 8); tail = 2.13; tw = .58; ty = .58;
+  } else if (id === 'rx7') { // low and round, bubble roof, one dark band of tail lights
+    body([[-2.12, .5, .62, .42, .24, .38, .44], [-1.94, .76, .86, .66, .14, .46, .58], [-1.2, .86, .95, .72, .13, .58, .8], [-.4, .8, .9, .74, .13, .58, .78], [.5, .8, .9, .76, .13, .6, .82], [1.2, .88, .97, .8, .14, .66, .92], [1.86, .8, .9, .7, .2, .62, .86], [2.12, .6, .72, .52, .32, .56, .74]]);
+    cabin(-.6, .06, .52, 1.52, .72, .5, .8, 1.2); arches(.86, -1.24, 1.18, .36, .26); wheels(.92, -1.24, 1.18, .36, .32); for (const s of [-1, 1]) { g.box(s * .52, .585, -1.72, .34, .02, .3, dk); g.box(s * .58, .32, -2.04, .24, .09, .08, '#fff6cf', { glow: 1 }); } g.box(0, .2, -2.1, .8, .16, .1, '#111116'); g.box(0, .5, 2.06, 1.3, .16, .14, '#23141a'); for (const s of [-1, 1]) g.box(s * .78, .82, 1.78, .08, .22, .3, paint); g.box(0, 1.02, 1.8, 1.64, .06, .32, paint, { top: lt }); g.box(0, .3, 2.12, .46, .13, .05, '#e9ecf2'); tail = 2.13; tw = .5; ty = .52;
+  } else if (id === 'm3') { // square touring car with wide box arches
+    body([[-2.12, .72, .79, .72, .28, .56, .72], [-2.0, .76, .82, .76, .16, .58, .8], [-.72, .78, .84, .78, .16, .62, .92], [1.2, .78, .84, .78, .16, .64, .96], [2.0, .76, .83, .76, .2, .64, .97], [2.1, .7, .79, .72, .32, .62, .9]]);
+    cabin(-.7, -.14, .82, 1.3, .73, .6, .93, 1.38); for (const s of [-1, 1]) for (const z of [-1.28, 1.28]) g.box(s * .84, .34, z, .2, .42, 1.0, paint, { tz: .74, top: lt }); arches(.86, -1.28, 1.28, .34, .18); wheels(.88, -1.28, 1.28, .34, .3); g.box(0, .53, -2.12, 1.42, .2, .05, '#111116'); for (const s of [-1, 1]) { for (const x of [.36, .58]) g.box(s * x, .555, -2.16, .15, .15, .05, '#fff6cf', { glow: 1 }); g.box(s * .1, .55, -2.16, .13, .16, .05, CHROME); g.box(s * .54, .58, 2.09, .42, .2, .06, '#7d1420'); } g.box(0, .22, -2.12, 1.4, .1, .22, INK); wing(1.86, .96, 1.5, .24); g.box(0, .56, 2.1, .5, .14, .05, '#e9ecf2'); tail = 2.1; tw = .56; ty = .62;
+  } else if (id === 'supra') { // big and round with a tall hoop wing and four round tail lights
+    body([[-2.24, .54, .68, .5, .24, .42, .5], [-2.04, .82, .92, .74, .14, .5, .64], [-1.2, .88, .98, .8, .13, .6, .82], [-.4, .84, .94, .8, .13, .6, .84], [.6, .84, .94, .82, .13, .62, .88], [1.3, .92, 1.01, .84, .14, .7, .98], [1.98, .84, .95, .76, .2, .68, .94], [2.24, .66, .8, .6, .32, .62, .84]]);
+    cabin(-.56, .12, .66, 1.68, .76, .56, .86, 1.26); arches(.9, -1.3, 1.25, .37, .26); wheels(.96, -1.3, 1.25, .37, .34); for (const s of [-1, 1]) { g.box(s * .58, .44, -2.12, .34, .13, .16, '#fff6cf', { glow: 1, tx: .7 }); g.box(s * .8, .9, 1.86, .1, .5, .3, paint); g.box(s * .47, .48, 2.2, .52, .24, .1, '#1c1216'); for (const x of [.34, .59]) round(s * x, .6, 2.27, .105, '#c32231', '#ff6a5e'); } g.box(0, .17, -2.2, 1.0, .2, .1, '#111116'); g.box(0, 1.38, 1.9, 1.7, .07, .36, paint, { top: lt }); g.box(0, .36, 2.24, .5, .14, .05, '#e9ecf2'); g.disc(.56, .22, 2.2, .11, .22, CHROME, 8); tail = 2.24; tw = .5; ty = .54;
+  } else if (id === 'stang') { // long hood, fastback, twin stripes and three-bar tail lights
+    body([[-2.36, .74, .86, .74, .3, .56, .72], [-2.2, .86, .95, .84, .18, .6, .82], [-.6, .88, .98, .86, .16, .64, .96], [1.1, .9, 1.01, .88, .17, .7, 1.0], [2.1, .86, .97, .84, .22, .72, 1.02], [2.3, .76, .9, .78, .36, .7, .94]]);
+    cabin(-.5, .16, .84, 1.86, .8, .62, .97, 1.4); arches(.92, -1.42, 1.3, .39, .26); wheels(.98, -1.42, 1.3, .39, .34); g.box(0, .44, -2.35, 1.36, .24, .06, '#111116'); for (const s of [-1, 1]) { g.box(s * .74, .58, -2.28, .26, .12, .1, '#fff6cf', { glow: 1 }); for (let i = 0; i < 3; i++) g.box(s * (.44 + i * .15), .62, 2.28, .1, .22, .08, '#7d1420'); const w = .12; g.quad([s * .19 - w, .835, -2.18], [s * .19 - w, .975, -.6], [s * .19 + w, .975, -.6], [s * .19 + w, .835, -2.18], '#ffffff').quad([s * .19 - w, 1.415, .18], [s * .19 - w, 1.415, .82], [s * .19 + w, 1.415, .82], [s * .19 + w, 1.415, .18], '#ffffff'); g.disc(s * .56, .26, 2.3, .1, .2, CHROME, 8); } g.box(0, 1.02, 2.12, 1.5, .06, .26, INK); g.box(0, .44, 2.32, .5, .14, .05, '#e9ecf2'); tail = 2.32; tw = .59; ty = .68;
   } else { // jingle: a sleigh on golden runners
     const gold = '#ffce3a'; body([[-1.5, .5, .62, .66, .62, .9, 1.24], [-1.25, .66, .82, .84, .44, .8, 1.02], [-.4, .72, .88, .9, .4, .74, .86], [.5, .72, .88, .9, .4, .78, .94], [1.3, .7, .86, .9, .42, .92, 1.34], [1.62, .6, .78, .84, .56, 1.02, 1.62]]);
     g.box(0, .84, -.42, 1.3, .1, 1.1, '#5b3420'); g.box(0, .9, .22, 1.34, .26, .5, '#8a2030'); g.box(0, 1.1, .5, 1.34, .52, .16, '#8a2030');
@@ -676,9 +753,35 @@ function tone(f, t = 0, d = .2, type = 'sine', v = .14, to) { if (SAVE.mute || !
 let nb = null; function hiss(t, d, f, v) { if (SAVE.mute || !AC) return; nb = nb || noiseBuf(.5); const n = AC.currentTime + t, s = AC.createBufferSource(), q = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = nb; q.type = f > 3000 ? 'highpass' : 'lowpass'; q.frequency.value = f; g.gain.setValueAtTime(v, n); g.gain.exponentialRampToValueAtTime(.0008, n + d); s.connect(q); q.connect(g); g.connect(AC.destination); s.start(n); s.stop(n + d + .02); }
 const SC = [523, 587, 659, 784, 880, 1047, 1175, 1319];
 const SFX = { click: () => tone(660, 0, .08, 'triangle', .12), donut: () => { tone(990, 0, .09, 'triangle', .12); tone(1480, .06, .16, 'triangle', .1); }, charge: l => { tone(SC[l * 2], 0, .16, 'triangle', .13); tone(SC[l * 2 + 1], .07, .2, 'triangle', .11); }, boost: l => { hiss(0, .5, 1800, .18); tone(180, 0, .45, 'sawtooth', .06, 520 + l * 120); }, bank: () => [784, 1047].forEach((f, i) => tone(f, i * .07, .18, 'triangle', .11)), link: n => [0, 1, 2].forEach(i => tone(SC[Math.min(7, n + i)], i * .06, .16, 'square', .045)), bonk: () => { tone(150, 0, .2, 'triangle', .3, 60); hiss(0, .16, 700, .25); }, spin: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .05, .16, 'triangle', .12)), beep: () => tone(440, 0, .18, 'square', .06), go: () => tone(880, 0, .45, 'square', .07), lap: () => [659, 784, 988].forEach((f, i) => tone(f, i * .1, .24, 'triangle', .13)), win: () => [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, i * .12, .34, 'triangle', .14)), star: i => tone(SC[2 + i * 2], 0, .35, 'triangle', .15), tow: () => tone(300, 0, .3, 'sine', .16, 700) };
-// tune: a bouncy bass, soft drums and little chords, made up here. One step = an eighth note
-let mT = 0, mI = 0; const BASS = [[0, 0, 7, 0, 0, 10, 7, 3], [5, 5, 12, 5, 5, 3, 0, 3], [8, 8, 15, 8, 8, 7, 3, 7], [10, 10, 5, 10, 10, 7, 5, 2]], CH = [[12, 15, 19], [17, 20, 24], [15, 20, 24], [14, 17, 22]];
-function music(on) { if (!AC || SAVE.mute || !on) { mT = 0; return; } const now = AC.currentTime; if (mT < now) { mT = now + .05; mI = 0; } while (mT < now + .25) { const b = (mI >> 3) % 4, k = mI % 8, t = mT - now, f = n => 110 * Math.pow(2, n / 12); if (k !== 3) tone(f(BASS[b][k]) / 2 * 1, t, .2, 'triangle', .11); if (k === 0 || k === 4) tone(120, t, .12, 'sine', .15, 45); if (k === 2 || k === 6) hiss(t, .09, 5200, .035); hiss(t, .03, 8000, .012); if (k === 2 || k === 5) CH[b].forEach(n => tone(f(n) * 2, t, .15, 'triangle', .022)); mT += .205 + (k % 2 ? -.022 : .022); mI++; } }
+// ----- music: "Midnight Donuts", an original street-racing beat written for this game: half-time drums, sliding bass, koto-like plucks -----
+// One step = a sixteenth note at 150 beats a minute. 32 bars, then round again. Notes count up a Japanese five-note scale on D (D E F A B-flat).
+const STEP = 60 / 150 / 4, HIRA = [0, 2, 3, 7, 8], note = n => 146.83 * Math.pow(2, (HIRA[((n % 5) + 5) % 5] + 12 * Math.floor(n / 5)) / 12);
+const PLK = [ // two-bar phrases: [step, note]
+  [[0, 5], [3, 7], [6, 8], [10, 7], [12, 5], [16, 4], [19, 3], [22, 5], [26, 2], [28, 3]], [[0, 5], [3, 7], [6, 8], [10, 9], [12, 10], [16, 9], [18, 8], [20, 7], [24, 5], [27, 4], [30, 3]],
+  [[0, 10], [2, 9], [4, 7], [8, 8], [14, 7], [16, 5], [18, 7], [20, 9], [24, 8], [28, 7]], [[0, 3], [2, 4], [4, 5], [6, 7], [8, 9], [12, 8], [16, 7], [22, 5], [24, 4], [26, 5]]];
+const LEAD = [[[0, 8, 7], [8, 7, 4], [12, 5, 10], [24, 7, 7]], [[0, 9, 7], [8, 8, 7], [16, 10, 14]]], ROOT = [0, 0, -4, -5], KICK = [[0, 6, 14], [0, 3, 10]], BEATS = 512;
+let mT = 0, mI = 0, MUS = null;
+function mus() { // everything in the tune goes through one volume knob, so it can step back when the game talks
+  if (MUS) return MUS; MUS = AC.createGain(); MUS.gain.value = .7; const c = AC.createDynamicsCompressor(); c.threshold.value = -16; c.ratio.value = 5; MUS.connect(c); c.connect(AC.destination); return MUS;
+}
+function mTone(f, t, d, type, v, o = {}) { const a = AC.createOscillator(), g = AC.createGain(); a.type = type; a.frequency.setValueAtTime(o.from || f, t); if (o.from) a.frequency.exponentialRampToValueAtTime(f, t + (o.slide || .06)); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + (o.in || .004)); if (o.hold) g.gain.setValueAtTime(v, t + d * o.hold); g.gain.exponentialRampToValueAtTime(.0008, t + d); let e = g; if (o.cut) { const q = AC.createBiquadFilter(); q.type = 'lowpass'; q.Q.value = o.q || 1; q.frequency.setValueAtTime(o.cut, t); q.frequency.exponentialRampToValueAtTime(Math.max(200, o.cut * .25), t + d); g.connect(q); e = q; } if (o.vib) { const w = AC.createOscillator(), k = AC.createGain(); w.frequency.value = 5.5; k.gain.setValueAtTime(0, t); k.gain.linearRampToValueAtTime(f * .009, t + d * .6); w.connect(k); k.connect(a.frequency); w.start(t); w.stop(t + d + .03); } a.connect(g); e.connect(mus()); a.start(t); a.stop(t + d + .03); }
+function mHit(t, d, f, type, v, q = .8) { nb = nb || noiseBuf(.5); const s = AC.createBufferSource(), b = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = nb; b.type = type; b.frequency.value = f; b.Q.value = q; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0008, t + d); s.connect(b); b.connect(g); g.connect(mus()); s.start(t, Math.random() * .2); s.stop(t + d + .02); }
+const pluck = (n, t, v) => { const f = note(n) * 2; mTone(f, t, .42, 'triangle', v); mTone(f * 1.004, t, .26, 'sawtooth', v * .34, { cut: 5200, q: 2 }); mHit(t, .025, f * 2.5, 'bandpass', v * .8, 3); };
+function beat(i, t) {
+  const s = i % 16, bar = (i >> 4) % 32, two = i % 32, part = bar < 4 ? 0 : bar < 12 ? 1 : bar < 20 ? 2 : bar < 28 ? 3 : 4, full = part > 0 && part < 4, fill = bar % 8 === 3 && s >= 10 || bar === 31 && s >= 6; // 0 opening, 1 tune, 2 lead, 3 tune again, 4 drums only
+  if (KICK[bar % 2].includes(s) && part) mTone(44, t, .3, 'sine', .42, { from: 190, slide: .09 }); if (KICK[bar % 2].includes(s) && part) mHit(t, .02, 2600, 'bandpass', .3);
+  if (s === 8 && part) { mHit(t, .19, 1900, 'bandpass', .85, .7); mTone(180, t, .11, 'triangle', .26, { from: 260 }); }
+  if (part && s % 2 === 0) mHit(t, s % 8 === 4 ? .1 : .035, 8500, 'highpass', s % 4 ? .16 : .24); if (full && bar % 4 === 1 && s >= 12) for (const q of [0, 1, 2]) mHit(t + q * STEP / 3, .025, 9000, 'highpass', .13);
+  if (fill || part === 4 && [0, 3, 6, 8, 11, 14].includes(s)) mTone(s % 4 === 2 ? 98 : 78, t, .34, 'sine', .42, { from: 190, slide: .05 }); // big drums
+  if (full) { const r = 36.71 * Math.pow(2, ROOT[bar % 4] / 12); for (const [at, len, up] of bar % 2 ? [[0, 3, 1], [3, 6, 1], [10, 4, 1], [14, 2, 2]] : [[0, 5, 1], [6, 6, 1], [14, 2, 1.5]]) if (s === at) { mTone(r * 2 * up, t, len * STEP, 'sawtooth', .22, { from: up > 1 ? r * 2 : 0, hold: .6, cut: 900, q: 3 }); mTone(r * up, t, len * STEP, 'sine', .17, { hold: .6 }); } }
+  if (part < 4 && part !== 2) for (const [at, n] of PLK[part === 3 ? [2, 1, 2, 3][(bar >> 1) % 4] : (bar >> 1) % 2]) if (at === two) { pluck(n, t, .3); if (part) pluck(n, t + STEP * 3, .08); }
+  if (part === 2) { for (const [at, n, len] of LEAD[(bar >> 1) % 2]) if (at === two) { mTone(note(n) * 2, t, len * STEP, 'sine', .2, { in: .05, hold: .7, vib: 1 }); mTone(note(n) * 4, t, len * STEP * .8, 'triangle', .06, { in: .04 }); } if (s % 4 === 2) pluck([0, 3, 5, 3][s >> 2], t, .12); }
+  if (part === 3 && bar % 2 === 0 && (s === 0 || s === 3)) for (const n of [0, 3, 5]) mTone(note(n), t, .16, 'sawtooth', .13, { cut: 3000 }); // short brassy stabs
+}
+function music(on) {
+  if (!AC || SAVE.mute || !on) { if (MUS && mT) MUS.gain.setTargetAtTime(0, AC.currentTime, .05); if (!on) mI = 0; mT = 0; return; }
+  const now = AC.currentTime; let talk = false; try { talk = !!window.speechSynthesis && speechSynthesis.speaking; } catch (e) {} mus().gain.setTargetAtTime(talk ? .16 : LS ? .4 : .7, now, talk ? .06 : .4); if (mT < now) mT = now + .05; while (mT < now + .25) { beat(mI, mT); mT += STEP; mI = (mI + 1) % BEATS; }
+}
 let voice = null; const pickVoice = () => { try { const l = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)); voice = l.find(v => /premium|enhanced|natural/i.test(v.name)) || l.find(v => /samantha|google us|aria|jenny/i.test(v.name)) || l.find(v => /US/.test(v.lang)) || l[0] || null; } catch (e) {} };
 if (window.speechSynthesis) { pickVoice(); try { speechSynthesis.addEventListener('voiceschanged', pickVoice); } catch (e) {} }
 function say(t) { if (SAVE.mute || !window.speechSynthesis) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); if (voice) { u.voice = voice; u.lang = voice.lang; } u.rate = 1; speechSynthesis.speak(u); } catch (e) {} }
@@ -687,9 +790,9 @@ function say(t) { if (SAVE.mute || !window.speechSynthesis) return; try { speech
 let PG = null; try { PG = parent !== window && parent.FG || null; } catch (e) {}
 const AGE = (() => { try { return +(PG.F && PG.F.age) || 7; } catch (e) { return 7; } })();
 function prStars(n) { try { const k = 'playroomStars', s = JSON.parse(localStorage.getItem(k) || '{}'); if (!(n > 0) || !s.now || !s.now.length) return; s.jar = s.jar || {}; s.now.forEach(w => { s.jar[w] = (s.jar[w] || 0) + n; }); localStorage.setItem(k, JSON.stringify(s)); } catch (e) {} }
-const KEY = 'donutDrift', PAINTS = ['#e5383b', '#ff8a1f', '#ffd02e', '#35b257', '#2f86eb', '#7d4fe0', '#ff5f9e', '#353a4a'];
+const KEY = 'donutDrift', PAINTS = ['#e5383b', '#ff8a1f', '#ffd02e', '#35b257', '#2f86eb', '#7d4fe0', '#ff5f9e', '#353a4a', '#f3f4f7'];
 const SMOKES = [{ c: ['#ffffff'], need: 0 }, { c: ['#ff9ccb'], need: 0 }, { c: ['#8fdcff'], need: 0 }, { c: ['#ffd24a'], need: 3 }, { c: ['#ff7b7b', '#ffc44d', '#fff07a', '#8be87f', '#7ccbff', '#c79bff'], need: 7 }];
-const SAVE = { car: 'zip', paint: { zip: 0, comet: 4, boulder: 1, jingle: 0, sprinkle: 5, rod: 7, sundae: 4 }, smoke: 0, mode: AGE <= 5 ? 0 : AGE <= 8 ? 1 : 2, track: 0, phys: 1, lab: { on: 0, surf: 'pave', wx: 'dry', F: 75 }, best: {}, st: {}, seen: {}, mute: 0 };
+const SAVE = { car: 'zip', paint: { zip: 0, comet: 4, boulder: 1, jingle: 0, sprinkle: 5, rod: 7, sundae: 4, ae86: 8, s15: 4, rx7: 2, m3: 0, supra: 1, stang: 7 }, smoke: 0, mode: AGE <= 5 ? 0 : AGE <= 8 ? 1 : 2, track: 0, phys: 1, calc: 0, setup: Object.assign({}, STOCK), lab: { on: 0, surf: 'pave', wx: 'dry', F: 75 }, best: {}, st: {}, seen: {}, mute: 0 };
 try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && typeof o === 'object') for (const k in SAVE) if (o[k] != null && typeof o[k] === typeof SAVE[k]) SAVE[k] = typeof SAVE[k] === 'object' ? Object.assign(SAVE[k], o[k]) : o[k]; } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(SAVE)); } catch (e) {} };
 if (!CARS.some(c => c.id === SAVE.car)) SAVE.car = 'zip'; SAVE.mode = clamp(SAVE.mode | 0, 0, 2); SAVE.smoke = clamp(SAVE.smoke | 0, 0, SMOKES.length - 1); SAVE.track = clamp(SAVE.track | 0, 0, TRACKS.length - 1);
@@ -719,12 +822,12 @@ const smokeC = () => { const s = SMOKES[SAVE.smoke].c; return hex(s[(smokeI++ >>
 const LVC = ['#ffffff', '#57c8ff', '#ff9a2e', '#ff5fd0'];
 const calm = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
 
-function show(id) { for (const s of ['home', 'trk', 'lab', 'les', 'race', 'pause', 'end']) $(s).classList.toggle('hide', s !== id && !(s === 'race' && (id === 'pause'))); $('mute').classList.toggle('hide', id === 'race' || id === 'end' || id === 'les'); if (id !== 'les') { LS = null; $('pop').style.left = $('pop').style.top = ''; } }
+function show(id) { for (const s of ['home', 'trk', 'lab', 'setup', 'les', 'race', 'pause', 'end']) $(s).classList.toggle('hide', s !== id && !(s === 'race' && (id === 'pause'))); $('mute').classList.toggle('hide', id === 'race' || id === 'end' || id === 'les' || id === 'setup'); if (id !== 'les') { LS = null; $('pop').style.left = $('pop').style.top = ''; } }
 function focusOn(id) { const e = $(id); if (e && document.body.classList.contains('keys')) try { e.focus({ preventScroll: true }); } catch (_) {} else if (document.activeElement) document.activeElement.blur(); }
 
 function home() { mode = 'home'; paused = false; tkI = 1; T = trackOf(1); W = worldOf(1); S = null; FX.length = 0; clearSkids(); show('home'); paintHome(); focusOn('drive'); }
 function paintHome() {
-  const c = CARS.find(q => q.id === SAVE.car), n = total(), lock = n < (view || c).need, q = view || c; $('carN').textContent = q.name; $('carS').innerHTML = lock ? `Get ${q.need} stars to drive it. You have ${n}.` : `${bar('Speed', (q.sp - .93) / .14)} ${bar('Slide', (q.sl - .9) / .22)}`;
+  const c = CARS.find(q => q.id === SAVE.car), n = total(), lock = n < (view || c).need, q = view || c; $('carN').innerHTML = `${q.name}<small>Car ${CARS.indexOf(q) + 1} of ${CARS.length}</small>`; $('carS').innerHTML = lock ? `Get ${q.need} stars to drive it. You have ${n}.` : q.b ? `${q.b.lbs.toLocaleString('en-US')} lb, ${{ rwd: 'back-wheel', awd: 'all-wheel', fwd: 'front-wheel' }[q.b.drv]} drive` : `${bar('Speed', (q.sp - .93) / .14)} ${bar('Slide', (q.sl - .9) / .22)}`;
   $('paints').innerHTML = '<span>Paint</span>' + PAINTS.map((p, i) => `<button data-p="${i}" class="${(SAVE.paint[q.id] | 0) === i ? 'sel' : ''}" style="background:${p}" aria-label="Paint ${i + 1}"></button>`).join('');
   $('smokes').innerHTML = '<span>Smoke</span>' + SMOKES.map((s, i) => n < s.need ? `<button class="lk" data-s="${i}" aria-label="Needs ${s.need} stars">${s.need}★</button>` : `<button data-s="${i}" class="${SAVE.smoke === i ? 'sel' : ''}" style="background:${s.c.length > 1 ? 'conic-gradient(' + s.c.concat(s.c[0]).join() + ')' : s.c[0]}" aria-label="Smoke ${i + 1}"></button>`).join('');
   $('drive').textContent = lock ? 'Not yet' : 'Drive!'; $('drive').style.opacity = lock ? .6 : 1;
@@ -742,8 +845,9 @@ function tracks() { mode = 'home'; paused = false; if (tkI !== 1 || LS) { T = tr
 function paintTracks() {
   $('modes').innerHTML = MODES.map((m, i) => `<button data-m="${i}" class="${i === SAVE.mode ? 'sel' : ''}" aria-pressed="${i === SAVE.mode}">${m[0]}<small>${m[1]}</small></button>`).join('');
   $('tks').innerHTML = TRACKS.map((t, i) => `<button id="tk${i}" data-t="${i}" class="${t.id === 'city' ? '' : 'nt'}" style="background:${THEMES[t.theme].id || { park: '#8fd866', lot: '#ffb3d1', snow: '#cfdcff', canyon: '#f3a765', city: '#474f94' }[t.id]}"><canvas width="220" height="200"></canvas>${t.name}<small>${(c => `${condName(c)}, ${c.F}°F`)(condOf(t))}</small><span class="st">${stars(SAVE.st[t.id + SAVE.mode] | 0)}</span></button>`).join('');
-  $('labB').innerHTML = SAVE.lab.on ? `Road lab: ${condName(settle(SAVE.lab))}` : 'Road lab: change the weather'; $('labB').classList.toggle('sel', !!SAVE.lab.on);
-  $('schB').innerHTML = `<b>Drift school</b><small>${SAVE.mode ? 'How drifts work, and what changes them' : 'What makes a car slide?'}</small><span class="st">${stars(SAVE.st['school' + (SAVE.mode ? 1 : 0)] | 0)}</span>`;
+  $('setB').innerHTML = `Car setup<small>${isStock(SAVE.setup) ? 'Weight, tires' : 'Changed'}</small>`; $('setB').classList.toggle('sel', !isStock(SAVE.setup)); paintSw();
+  $('labB').innerHTML = `Road lab<small>${SAVE.lab.on ? condName(settle(SAVE.lab)) : 'Weather'}</small>`; $('labB').classList.toggle('sel', !!SAVE.lab.on);
+  $('schB').innerHTML = `Drift school<span class="st">${stars(SAVE.st['school' + (SAVE.mode ? 1 : 0)] | 0)}</span>`;
   TRACKS.forEach((d, i) => { const t = trackOf(i), c = document.querySelector(`#tk${i} canvas`), x = c.getContext('2d'); if (innerWidth <= 700) { c.width = i ? 340 : 600; } const X0 = Math.min(...t.x) - 16, X1 = Math.max(...t.x) + 16, Z0 = Math.min(...t.z) - 16, Z1 = Math.max(...t.z) + 16, s = Math.min(c.width / (X1 - X0), c.height / (Z1 - Z0)); x.translate(c.width / 2, c.height / 2); x.scale(s, s); x.translate(-(X0 + X1) / 2, -(Z0 + Z1) / 2); x.lineJoin = 'round';
     if (d.open) { x.fillStyle = THEMES.lot.road; x.beginPath(); x.rect(-52, -52, 104, 104); x.fill(); t.posts.forEach((p, q) => { x.lineWidth = 9; x.strokeStyle = ['#ff7fb2', '#8a4a2c', '#7fd0ff', '#9be06f'][q]; x.beginPath(); x.arc(p.x, p.z, 11, 0, 7); x.stroke(); }); return; }
     x.beginPath(); t.x.forEach((a, j) => x.lineTo(a, t.z[j])); x.closePath(); x.lineWidth = 21; x.strokeStyle = '#fff'; x.stroke(); x.lineWidth = 15; x.strokeStyle = '#4a4660'; x.stroke(); });
@@ -754,12 +858,12 @@ $('tBack').onclick = () => { SFX.click(); home(); };
 
 const TIPS = ['Hold DRIFT when the road bends', 'Steer, and hold DRIFT in the bends', 'Hold DRIFT and steer. Long slides give a boost'], KEYS = ['Hold Space to drift', '◀ ▶ steer, hold Space to drift, ▼ brakes', '▲ go, ▼ brake, ◀ ▶ steer, hold Space to drift'];
 function start(i) {
-  SAVE.track = i; save(); tkI = i; T = trackOf(i); const cond = condOf(T.D); W = worldOf(i, cond); clearSkids(); FX.length = 0; S = makeSim(T, SAVE.mode, CARS.find(c => c.id === SAVE.car), cond); mode = 'race'; paused = false; count = 3.4; endT = 0; shake = 0; seenDrift = 0; shown = 0; hs = 1; for (const k in K) K[k] = 0; PT.clear(); readIn(); cyaw = S.ph; cd = 0; flash = 0;
-  show('race'); if (document.activeElement) document.activeElement.blur(); $('ctl').className = 'm' + SAVE.mode; $('meter').className = ''; $('cD').classList.remove('pulse'); $('pop').classList.remove('go'); const slick = S.C.wx === 'ice' ? 'Ice! Slow down early' : S.C.wx === 'snow' ? 'Snow is slippery. Slow down before bends' : ''; $('tip').textContent = SAVE.mode === 2 && slick ? slick : T.open && SAVE.mode ? 'Hold DRIFT and steer to spin donuts' : TIPS[SAVE.mode]; $('tip').classList.remove('hide'); $('keysH').textContent = KEYS[SAVE.mode]; $('keysH').classList.remove('hide'); hud(true); $('sci').className = SAVE.mode ? '' : 'ez'; sciDraw(true); say($('tip').textContent.replace('DRIFT', 'drift'));
+  SAVE.track = i; save(); tkI = i; T = trackOf(i); const cond = condOf(T.D); W = worldOf(i, cond); clearSkids(); FX.length = 0; S = makeSim(T, SAVE.mode, CARS.find(c => c.id === SAVE.car), cond, SAVE.setup); mode = 'race'; paused = false; count = 3.4; endT = 0; shake = 0; seenDrift = 0; shown = 0; hs = 1; for (const k in K) K[k] = 0; PT.clear(); readIn(); cyaw = S.ph; cd = 0; flash = 0;
+  show('race'); if (document.activeElement) document.activeElement.blur(); $('ctl').className = 'm' + SAVE.mode; $('meter').className = ''; $('cD').classList.remove('pulse'); $('pop').classList.remove('go'); const slick = S.C.wx === 'ice' ? 'Ice! Slow down early' : S.C.wx === 'snow' ? 'Snow is slippery. Slow down before bends' : ''; $('tip').textContent = SAVE.mode === 2 && slick ? slick : T.open && SAVE.mode ? 'Hold DRIFT and steer to spin donuts' : TIPS[SAVE.mode]; $('tip').classList.remove('hide'); $('keysH').textContent = KEYS[SAVE.mode]; $('keysH').classList.remove('hide'); hud(true); $('sci').className = SAVE.mode ? '' : 'ez'; sciDraw(true); calDraw(true); say($('tip').textContent.replace('DRIFT', 'drift'));
 }
 function hud(all) { const v = Math.round(S.score / 10) * 10; if (all || v !== shown) { shown = v; $('score').textContent = v.toLocaleString('en-US'); } const l = T.open ? Math.max(0, Math.ceil(T.D.secs - S.t)) + ' s' : S.laps > 1 ? `Lap ${Math.min(S.lap + 1, S.laps)} of ${S.laps}` : `${Math.min(100, Math.floor(S.prog / T.len * 100))}%`; if (l !== hud.l || all) { hud.l = l; $('lap').textContent = l; } }
 function pop(t, c = '#fff') { const p = $('pop'); p.textContent = t; p.style.color = c; p.classList.remove('go'); void p.offsetWidth; p.classList.add('go'); }
-function pause(on) { if (mode !== 'race' || S.over) return; paused = on; show(on ? 'pause' : 'race'); if (on) { engineSet(false); focusOn('pGo'); } else { last = 0; if (document.activeElement) document.activeElement.blur(); } for (const k in K) K[k] = 0; PT.clear(); readIn(); }
+function pause(on) { if (mode !== 'race' || S.over) return; paused = on; show(on ? 'pause' : 'race'); if (on) { engineSet(false); paintSw(); focusOn('pGo'); } else { last = 0; if (document.activeElement) document.activeElement.blur(); } for (const k in K) K[k] = 0; PT.clear(); readIn(); }
 $('pz').onclick = () => pause(true); $('pGo').onclick = () => { SFX.click(); pause(false); }; $('pRe').onclick = () => start(tkI); $('pOut').onclick = $('eTrk').onclick = () => { SFX.click(); tracks(); }; $('again').onclick = () => start(tkI); $('eCar').onclick = () => { SFX.click(); home(); };
 function finish() {
   mode = 'end'; const id = T.D.id + S.mode, bk = bestKey(), g = goals(), sc = Math.round(S.score / 10) * 10, st = sc >= g[1] ? 3 : sc >= g[0] ? 2 : 1, was = total(), pb = SAVE.best[bk] | 0, rec = sc > pb; if (rec) SAVE.best[bk] = sc; if (st > (SAVE.st[id] | 0)) SAVE.st[id] = st; save(); prStars(st); const now = total();
@@ -781,6 +885,7 @@ function readIn() {
 }
 const touchy = e => { if (e.pointerType !== 'mouse') document.body.classList.remove('keys'); };
 addEventListener('pointerdown', e => { ac(); touchy(e); }, true);
+for (const n of ['touchend', 'pointerup', 'click']) addEventListener(n, () => ac(), true); // a phone or iPad only lets sound start when a finger LIFTS, not when it lands
 $('ctl').addEventListener('pointerdown', e => { const b = e.target.closest('#ctl>div'); if (!b) return; e.preventDefault(); PT.set(e.pointerId, { x: e.clientX, y: e.clientY, own: b.id }); try { if (b.releasePointerCapture) b.releasePointerCapture(e.pointerId); } catch (_) {} readIn(); });
 addEventListener('pointermove', e => { const p = PT.get(e.pointerId); if (!p) return; p.x = e.clientX; p.y = e.clientY; readIn(); });
 for (const k of ['pointerup', 'pointercancel']) addEventListener(k, e => { if (PT.delete(e.pointerId)) readIn(); });
@@ -789,14 +894,14 @@ addEventListener('contextmenu', e => e.preventDefault());
 const KM = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', Space: 'p', ShiftLeft: 'p', ShiftRight: 'p' };
 addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return; ac(); document.body.classList.add('keys');
-  if (e.key === 'Escape') { e.preventDefault(); if (mode === 'race') pause(!paused); else if (mode === 'end') tracks(); else if (!$('lab').classList.contains('hide') || mode === 'les') tracks(); else if (!$('trk').classList.contains('hide')) home(); else try { parent.FGmini && parent.FGmini.leave(); } catch (_) {} return; }
+  if (e.key === 'Escape') { e.preventDefault(); if (mode === 'race') pause(!paused); else if (mode === 'end') tracks(); else if (!$('lab').classList.contains('hide') || !$('setup').classList.contains('hide') || mode === 'les') tracks(); else if (!$('trk').classList.contains('hide')) home(); else try { parent.FGmini && parent.FGmini.leave(); } catch (_) {} return; }
   if (e.target.type === 'range' && /Left|Right/.test(e.code)) return;
   const k = KM[e.code]; if (!k) return;
   if (mode === 'les' && k === 'p' && $('leH')) { e.preventDefault(); lesHold(true); return; }
   if (mode === 'race' && !paused) { e.preventDefault(); if (!e.repeat) { K[k] = 1; readIn(); } return; }
   if (k === 'p') return; e.preventDefault(); // menus: arrows walk through the buttons
   if (!$('home').classList.contains('hide') && (k === 'l' || k === 'r') && !document.activeElement.closest('.sw')) { turnCar(k === 'l' ? -1 : 1); return; }
-  const scr = ['end', 'pause', 'lab', 'les', 'trk', 'home'].map($).find(s => !s.classList.contains('hide')), all = [...scr.querySelectorAll('button,input')].filter(b => b.offsetWidth), cur = document.activeElement; if (!all.includes(cur)) { all[0].focus(); return; }
+  const scr = ['end', 'pause', 'lab', 'setup', 'les', 'trk', 'home'].map($).find(s => !s.classList.contains('hide')), all = [...scr.querySelectorAll('button,input')].filter(b => b.offsetWidth), cur = document.activeElement; if (!all.includes(cur)) { all[0].focus(); return; }
   const a = cur.getBoundingClientRect(), cx = a.left + a.width / 2, cy = a.top + a.height / 2; let best = null, bd = 1e9; for (const b of all) { if (b === cur) continue; const r = b.getBoundingClientRect(), dx = r.left + r.width / 2 - cx, dy = r.top + r.height / 2 - cy, m = { l: -dx, r: dx, u: -dy, d: dy }[k], o = k === 'l' || k === 'r' ? Math.abs(dy) : Math.abs(dx); if (m < 8 || (k === 'l' || k === 'r') && Math.abs(dy) > (r.height + a.height) / 2) continue; const d = m + o * (k === 'l' || k === 'r' ? 7 : 1.5); if (d < bd) { bd = d; best = b; } } if (!best) best = all[all.indexOf(cur) + (k === 'r' || k === 'd' ? 1 : -1)]; if (best) { best.focus(); best.scrollIntoView({ block: 'nearest' }); }
 });
 addEventListener('keyup', e => { const k = KM[e.code]; if (k === 'p' && LS && $('leH')) { e.preventDefault(); lesHold(false); } if (k && K[k]) { K[k] = 0; readIn(); } });
@@ -903,7 +1008,7 @@ function sciDraw(force) {
   if (S.mode === 0) { set('sMu', S.mu > .7 ? 'Grippy road' : S.mu > .3 ? 'A bit slippery' : 'Very slippery'); return; }
   set('sV', Math.round(Math.abs(S.v) * MPH) + ' mph'); set('sMu', 'μ ' + S.mu.toFixed(2)); set('sC', S.off > .5 && S.C.wx !== 'snow' && S.C.wx !== 'ice' ? 'Off the road' : condName(S.C)); const u = clamp(Math.hypot(S.fLat, S.fLong) / S.mu, 0, 1); $('sF').style.width = u * 100 + '%'; const t = Math.round(S.tire / 5) * 5; set('sT', `Tires ${t}°F`); $('sT').style.color = t > 215 ? '#ff8f7a' : t > 120 ? '#ffd93b' : '#a8dcff';
 }
-$('phy').onclick = () => { SAVE.phys = SAVE.phys ? 0 : 1; save(); SFX.click(); if (S) sciDraw(true); $('phy').setAttribute('aria-pressed', !!SAVE.phys); if (document.activeElement) document.activeElement.blur(); };
+$('phy').onclick = () => { SAVE.phys = SAVE.phys ? 0 : 1; save(); SFX.click(); if (S) sciDraw(true); paintSw(); if (mode === 'race') pop(SAVE.phys ? 'Physics on' : 'Physics off'); if (document.activeElement) document.activeElement.blur(); };
 
 // ----- Road lab: choose the road and see what happens to mu and to stopping -----
 const condOf = D => SAVE.lab.on ? settle(SAVE.lab) : settle(D.cond);
@@ -943,8 +1048,9 @@ const STEPS = [
   { id: 'start', t: 'How a drift starts', ui: 'hold', hold: 'DRIFT', dial: 1, s: 'The back tires slide, and the tail swings out.', p: 'Spin or lock the back wheels and they use up their grip, so nothing holds the tail and it swings out. The front tires still grip and steer. The gap between where the car points and where it goes is the drift angle.', g: `Hold DRIFT until the angle passes ${GREEN[0]}°.`, gs: 'Hold DRIFT to slide.', d: 'That is a drift: it points one way and goes another.' },
   { id: 'keep', t: 'Keeping a drift going', ui: 'hold', hold: 'DRIFT', dial: 1, big: 1, p: 'Watch the front wheels on the dial. They turn against the slide and point where the car is going. That is countersteering. Too much angle spins the car. Too little, and the back tires grip again.', g: `Tap and hold DRIFT to stay between ${GREEN[0]}° and ${GREEN[1]}° for 3 seconds.`, d: 'You balanced the slide. Drivers do that with the gas and the wheel.' },
   { id: 'road', t: 'The road', v: 20, ui: 'road', need: 1, s: 'Some roads are slippery. Tap them all!', p: 'μ is how grippy the road is. The car keeps the same speed here, so only the road changes. A smaller μ makes the ring smaller, and the car slides sooner.', g: 'Try three roads. Find one that makes it slide.', gs: 'Find a road that makes it slide.', d: 'Same car, same speed. Less grip made it slide.' },
+  { id: 'tires', t: 'The tires', v: 13.4, ui: 'tires', need: 1, big: 1, p: 'Tires change μ too. Smooth slicks are best on dry road and worst on wet or snow. Winter tires have soft rubber and tiny cuts that bite into snow.', g: 'This is snow. Find tires that hold the turn.', d: 'Same snow, same speed. Better tires kept the grip.' },
   { id: 'temp', t: 'The temperature', v: 17, ui: 'temp', need: 1, big: 1, p: 'Below 32°F, water on the road freezes into ice. Rubber changes too: warm tires grip best, and cold ones or very hot ones grip less.', g: 'Cool the wet road until it freezes.', d: 'Same water, but frozen. The ice lost most of the grip.' },
-  { id: 'turn', t: 'The turn', v: 23, ui: 'turn', need: 1, big: 1, p: 'A tight turn needs more push than a wide one at the same speed. Weight hardly matters: a heavy car needs more push, but the road grips it harder too.', g: 'Try the tight turn and the wide turn.', d: 'Tight turns slide sooner. That is why drivers slow down first.' }
+  { id: 'turn', t: 'The turn', v: 23, ui: 'turn', need: 1, big: 1, p: 'A tight turn needs more push than a wide one at the same speed. Weight matters less than you might think: a heavy car needs more push, but the road grips it harder too.', g: 'Try the tight turn and the wide turn.', d: 'Tight turns slide sooner. That is why drivers slow down first.' }
 ];
 const QUIZ = [
   { q: 'Which road is the easiest to slide on?', a: ['Ice', 'Wet pavement', 'Dry pavement'], w: 'Think about which road had the smallest ring.', y: 'Yes! Ice has a μ of only about 0.1.' },
@@ -964,13 +1070,14 @@ function school() {
   S = { mode: SAVE.mode, x: -16, z: 0, ph: 0, be: 0, bw: 0, v: 6, st: .3, dr: false, off: 0, over: false, lv: 0, boost: 0, roll: 0, C: settle(DRY), mu: .88, tire: 75, fLat: 0, fLong: 0, top: 20, brakeOn: false, need: 0, taken: [] };
   clearSkids(); FX.length = 0; cd = 0; $('pop').classList.remove('go'); show('les'); lesStep(0);
 }
-function lesRoad(c) { S.C = settle(c); W = worldOf(1, S.C); S.mu = muOf(S.C, S.C.F); S.tire = S.C.F; clearSkids(); }
+const lesMu = () => muOf(S.C, S.C.F) * TIRES[LS.tire || 'street'][S.C.surf === 'gravel' ? 'gravel' : S.C.wx];
+function lesRoad(c) { S.C = settle(c); W = worldOf(1, S.C); S.mu = lesMu(); S.tire = S.C.F; clearSkids(); }
 function lesStep(n) {
-  const L = LS; L.n = n; const e = L.all[n]; Object.assign(L, { hold: false, done: false, tried: {}, zone: 0, wait: 0, wide: 0, R: 16, cond: DRY, F: 50 }); if (e && e.ui === 'temp') L.cond = { surf: 'pave', wx: 'wet', F: L.F };
+  const L = LS; L.n = n; const e = L.all[n]; Object.assign(L, { hold: false, done: false, tried: {}, zone: 0, wait: 0, wide: 0, R: 16, cond: DRY, F: 50, tire: 'street', look: 0 }); if (e && e.ui === 'tires') L.cond = ROADS[3][2]; if (e && e.ui === 'temp') L.cond = { surf: 'pave', wx: 'wet', F: L.F };
   L.v = e && e.v ? e.v / MPH : 6.5; lesRoad(L.cond); lesPlace(); S.be = S.bw = 0; S.v = Math.min(L.v, 6.5);
   $('leD').innerHTML = L.all.concat(0).map((_, i) => `<i class="${i < n ? 'was' : i === n ? 'now' : ''}"></i>`).join(''); $('leP').classList.toggle('hide', n === 0); $('leN').classList.remove('pulse');
   $('leA').classList.toggle('hide', !!e); $('leG').classList.toggle('hide', !e); $('leM').classList.toggle('hide', !(e && e.need)); $('leDl').classList.toggle('hide', !(e && e.dial)); $('leN').classList.toggle('hide', !e);
-  if (!e) { L.q = 0; L.miss = 0; $('leC').innerHTML = ''; lesAsk(); return; }
+  if (!e) { L.q = 0; L.miss = 0; $('leC').innerHTML = ''; $('leP').classList.add('hide'); lesAsk(); return; }
   $('leT').textContent = e.t; $('leX').textContent = grown() ? e.p : e.s; $('leN').textContent = n === L.all.length - 1 ? 'Quick quiz' : 'Next'; lesGoal(); lesUI(e); say(`${e.t}. ${grown() ? e.p : e.s} ${goalOf(e)}`.replace(/μ/g, 'mew').replace('DRIFT', 'drift').replace(/°F/g, ' degrees').replace(/°/g, ' degrees').replace('×', 'times')); focusOn('leN');
 }
 const goalOf = e => !grown() && e.gs || e.g;
@@ -980,15 +1087,15 @@ const chips = (list, cur) => `<div class="seg">${list.map(([k, t]) => `<button d
 function lesUI(e) {
   const L = LS, C = $('leC'); if (e.ui === 'hold') C.innerHTML = `<button id="leH">${e.hold}</button>`;
   else if (e.ui === 'speed') C.innerHTML = `<label>Speed <b id="leV"></b><input type="range" id="leS" min="10" max="45" step="1" value="${e.v}" aria-label="Speed in miles per hour"></label>`;
-  else if (e.ui === 'road') C.innerHTML = chips(ROADS, L.pick || 'dry'); else if (e.ui === 'turn') C.innerHTML = chips([['9', 'Tight'], ['16', 'Medium'], ['24', 'Wide']], '16');
+  else if (e.ui === 'road') C.innerHTML = chips(ROADS, L.pick || 'dry'); else if (e.ui === 'tires') C.innerHTML = chips(Object.keys(TIRES).map(k => [k, TIRES[k].n]), 'street'); else if (e.ui === 'turn') C.innerHTML = chips([['9', 'Tight'], ['16', 'Medium'], ['24', 'Wide']], '16');
   else C.innerHTML = `<label>Temperature <b id="leV"></b><input type="range" id="leS" min="0" max="110" step="1" value="${L.F}" aria-label="Temperature"></label>`; lesRead();
 }
 function lesPick(k) {
   const L = LS, e = L.all[L.n]; SFX.click(); for (const b of $('leC').querySelectorAll('[data-c]')) { const on = b.dataset.c === k; b.classList.toggle('sel', on); b.setAttribute('aria-pressed', on); }
-  L.tried[k] = 1; if (e.ui === 'road') { L.cond = ROADS.find(r => r[0] === k)[2]; lesRoad(L.cond); } else { L.R = +k; L.wait = 0; lesPlace(); clearSkids(); if (L.tried[9] && L.tried[24]) L.both = 1; } lesPlace(); S.v = L.v; L.wait = 0; lesRead(); // same speed on every road, so only the road (or the turn) changes
+  L.tried[k] = 1; if (e.ui === 'road') { L.cond = ROADS.find(r => r[0] === k)[2]; lesRoad(L.cond); } else if (e.ui === 'tires') { L.tire = k; L.look = 0; S.mu = lesMu(); } else { L.R = +k; L.wait = 0; lesPlace(); clearSkids(); } lesPlace(); S.v = L.v; L.wait = 0; lesRead(); // same speed on every road, so only the road (or the turn) changes
 }
 $('leC').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) lesPick(b.dataset.c); });
-$('leC').addEventListener('input', e => { const x = +e.target.value, L = LS; if (L.all[L.n].ui === 'speed') L.v = x / MPH; else { L.F = x; const was = S.C.wx; L.cond = { surf: 'pave', wx: 'wet', F: x }; const c = settle(L.cond); if (c.wx !== was) { lesRoad(L.cond); } else { S.C = c; S.mu = muOf(c, c.F); S.tire = c.F; } } lesRead(); });
+$('leC').addEventListener('input', e => { const x = +e.target.value, L = LS; if (L.all[L.n].ui === 'speed') L.v = x / MPH; else { L.F = x; const was = S.C.wx; L.cond = { surf: 'pave', wx: 'wet', F: x }; const c = settle(L.cond); if (c.wx !== was) { lesRoad(L.cond); } else { S.C = c; S.mu = lesMu(); S.tire = c.F; } } lesRead(); });
 $('leC').addEventListener('pointerdown', e => { if (e.target.id === 'leH') { e.preventDefault(); lesHold(true); } });
 $('leC').addEventListener('touchstart', e => { if (e.target.id === 'leH') e.preventDefault(); }, { passive: false });
 for (const k of ['pointerup', 'pointercancel', 'blur']) addEventListener(k, () => { if (LS) lesHold(false); });
@@ -1011,7 +1118,7 @@ function lesTick(h) {
   // the tail
   if (drift) { const free = e.id === 'keep', most = free ? 9 : .72, t = L.hold ? (S.be < most ? .85 : 0) : -.75; S.bw += (t - S.bw) * Math.min(1, h * 5); S.be = Math.max(0, S.be + S.bw * h); if (!free) S.be = Math.min(S.be, .74); if (S.be === 0) S.bw = Math.max(0, S.bw); if (S.be > 1.4) { lesTow('Spun out!'); L.zone = 0; } const d = S.be * 180 / Math.PI;
     if (free) { if (d >= GREEN[0] && d <= GREEN[1]) L.zone += h; else if (!L.done) L.zone = Math.max(0, L.zone - h * 1.5); if (L.zone >= 3) lesDone(); } else if (d >= GREEN[0]) lesDone(); }
-  if (e) { if (e.id === 'why' && L.hold && r > L.R + 4) lesDone(); const slid = r > L.R + 1.6 && S.wash > .4; if (slid) L.slid = 1; if (e.id === 'speed' && slid) lesDone(); if (e.id === 'temp' && slid && S.C.wx === 'ice') lesDone(); if (e.id === 'road' && slid && (!grown() || Object.keys(L.tried).length >= 3)) lesDone(); if (e.id === 'turn' && L.tried[9] && L.tried[24]) { L.look = (L.look || 0) + h; if (L.look > 1.5) lesDone(); } }
+  if (e) { if (e.id === 'why' && L.hold && r > L.R + 4) lesDone(); const slid = r > L.R + 1.6 && S.wash > .4; if (slid) L.slid = 1; if (e.id === 'speed' && slid) lesDone(); if (e.id === 'temp' && slid && S.C.wx === 'ice') lesDone(); if (e.id === 'road' && slid && (!grown() || Object.keys(L.tried).length >= 3)) lesDone(); if (e.id === 'tires' && L.tire !== 'street' && !slid && S.need <= S.mu) { L.look += h; if (L.look > 2) lesDone(); } if (e.id === 'turn' && L.tried[9] && L.tried[24]) { L.look = (L.look || 0) + h; if (L.look > 1.5) lesDone(); } }
   if (r > Math.max(27.5, L.R + 3.5) || none && r > 27) { L.hold && none && lesHold(false); lesTow(none ? 'Straight on!' : 'Too wide!'); }
 }
 // where the circle goes: the part of the screen the cards leave free
@@ -1039,6 +1146,40 @@ function lesEnd() {
 }
 $('leN').onclick = () => { SFX.click(); lesStep(LS.n + 1); }; $('leP').onclick = () => { SFX.click(); lesStep(Math.max(0, LS.n - 1)); }; $('leQ').onclick = () => { SFX.click(); tracks(); }; $('schB').onclick = () => { SFX.click(); school(); };
 
+// ===== the car setup screen, and the two switches: physics (arrows and angle) and calculations (live sums) =====
+const SETS = [
+  ['w', 'Weight', [[OWN, 'Its own'], [0, 'Light'], [1, 'Medium'], [2, 'Heavy']], ['Speeds up fast and changes direction fast.', 'A usual car.', 'Slow to speed up and slow to swing. The road presses back harder too, so its grip is only a little worse.']],
+  ['bal', 'Balance', [[OWN, 'Its own'], [0, 'Back'], [1, 'Even'], [2, 'Front']], ['A heavy tail swings out like a pendulum.', 'Calm and even.', 'The nose runs wide and the tail stays in line.']],
+  ['drv', 'Power', [[OWN, 'Its own'], ['rwd', 'Back'], ['awd', 'All four'], ['fwd', 'Front']], { rwd: 'The back wheels push. Too much gas uses up their grip, so the tail slides out. Most drift cars do this.', awd: 'All four wheels push. The best at speeding up on snow.', fwd: 'The front wheels pull and steer. The back just follows, so it is hard to drift.' }],
+  ['wb', 'Wheelbase', [[OWN, 'Its own'], [0, 'Short'], [1, 'Medium'], [2, 'Long']], ['Front and back wheels close together. Turns quickly and spins easily.', 'Turns and slides evenly.', 'Wheels far apart. Slow to turn, but steady in a long slide.']],
+  ['tire', 'Tires', Object.keys(TIRES).map(k => [k, TIRES[k].n]), Object.fromEntries(Object.keys(TIRES).map(k => [k, TIRES[k].t]))]
+];
+// the words for the car as it is now: a number first, then what that does
+const near3 = (v, L) => L.reduce((b, x, i) => Math.abs(x - v) < Math.abs(L[b] - v) ? i : b, 0);
+const setSay = { w: U => [`${U.lbs.toLocaleString('en-US')} lb.`, near3(U.lbs, LBS)], bal: U => [`${Math.round(U.F * 100)}% front, ${100 - Math.round(U.F * 100)}% back.`, U.F < .47 ? 0 : U.F < .54 ? 1 : 2], drv: U => ['', U.drv], wb: U => [`${U.wb} inches.`, near3(U.wb, INCH)], tire: U => ['', U.u.tire] };
+{ const u = SAVE.setup; for (const [k, , o] of SETS) if (!o.some(x => x[0] === u[k])) u[k] = STOCK[k]; }
+function setup2() { mode = 'home'; show('setup'); setDraw(); focusOn('suGo'); }
+function setDraw() {
+  const u = SAVE.setup, c = condOf(TRACKS[SAVE.track]), car = CARS.find(q => q.id === SAVE.car), U = tune(u, car);
+  $('suL').innerHTML = SETS.map(([k, t, o, d]) => `<h3>${t}</h3><div class="seg" data-g="${k}">${o.map(([v, n]) => `<button data-v="${v}" class="${u[k] === v ? 'sel' : ''}" aria-pressed="${u[k] === v}">${n}</button>`).join('')}</div><p>${setSay[k](U)[0]} ${d[setSay[k](U)[1]]}</p>`).join('');
+  const m = muOf(c, c.F) * tireMul(u, c) * U.load, rows = [['Grip', m / .95], ['Speeding up', Math.min(U.acc * 11.5, m * GRAV * U.trac) / 14.5], ['Tail swing', (U.ang - .55) / .75], ['Spins easily', (U.quick * U.ang - .4) / 1.25]];
+  $('suB').innerHTML = rows.map(([n, v]) => `<span>${n}</span><div><i style="width:${clamp(v * 100, 4, 100)}%"></i></div>`).join(''); $('suT').textContent = `On ${TRACKS[SAVE.track].name}: ${condName(c)}, μ = ${m.toFixed(2)}`; $('suH').textContent = car.name; $('suR').classList.toggle('hide', isStock(u));
+}
+$('suL').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; const g = b.parentElement.dataset.g, o = SETS.find(s => s[0] === g)[2].find(x => String(x[0]) === b.dataset.v); SAVE.setup[g] = o[0]; save(); SFX.click(); setDraw(); if (document.body.classList.contains('keys')) document.querySelector(`[data-g="${g}"] [data-v="${b.dataset.v}"]`).focus(); };
+$('suGo').onclick = () => { SFX.click(); tracks(); }; $('suR').onclick = () => { Object.assign(SAVE.setup, STOCK); save(); SFX.click(); setDraw(); focusOn('suGo'); }; $('setB').onclick = () => { SFX.click(); setup2(); };
+
+// the switches sit on the track screen and the pause screen, and work the same in both places
+function paintSw() { for (const b of document.querySelectorAll('[data-sw]')) { const on = !!SAVE[b.dataset.sw]; b.setAttribute('aria-checked', on); b.innerHTML = `${b.dataset.sw === 'phys' ? 'Physics' : 'Calculations'}<i></i>`; } $('phy').setAttribute('aria-pressed', !!SAVE.phys); }
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-sw]'); if (!b) return; const k = b.dataset.sw; SAVE[k] = SAVE[k] ? 0 : 1; save(); SFX.click(); paintSw(); if (S && mode === 'race') { sciDraw(true); calDraw(true); } });
+let calT = 0;
+function calDraw(force) { // the sums behind the arrows, with the numbers of this very moment
+  const on = !!SAVE.calc && !S.over; $('cal').classList.toggle('hide', !on); $('tip').classList.toggle('low', on); if (!on || !force && ++calT % 8) return;
+  const W = S.U.lbs, n = v => Math.round(v / 10) * 10, f = v => n(v).toLocaleString('en-US'), g = clamp(Math.hypot(S.fLat, S.fLong), 0, S.mu), deg = a => ((Math.round(a * 180 / Math.PI) % 360) + 360) % 360, a = deg(S.ph), b = deg(S.ph + S.be); let d = b - a; if (d > 180) d -= 360; if (d < -180) d += 360;
+  const r = Math.abs(S.fLat) > .04 && S.v > 2 ? S.v * S.v / (Math.abs(S.fLat) * GRAV) : 0;
+  $('cal').innerHTML = [['Most grip = μ × weight', `${S.mu.toFixed(2)} × ${f(W)} = <b>${f(S.mu * W)} lb</b>`], ['Grip used now', `<b>${f(g * W)} lb</b>, ${Math.round(g / S.mu * 100)}% of the most`], ['Turn push = v² ÷ (r × g)', r && r < 400 ? `${S.v.toFixed(0)}² ÷ (${r.toFixed(0)} × ${GRAV}) = <b>${(Math.round(S.v) ** 2 / (Math.round(r) * GRAV)).toFixed(2)}</b>` : 'going straight = <b>0</b>'], ['Drift angle = points − goes', `${b}° − ${a}° = <b>${Math.abs(d)}°</b>`]].map(([t, v]) => `<span>${t}</span><div>${v}</div>`).join('');
+}
+paintSw();
+
 // ----- loop: fixed small steps for driving, picture size drops by itself on slow devices -----
 let last = 0, acc = 0, q = 1, slow = 0, vw = 0, vh = 0, dead = false;
 function size() { const r = Math.min(devicePixelRatio || 1, 2, Math.sqrt(3.4e6 / Math.max(1, cv.clientWidth * cv.clientHeight))) * q, w = Math.round(cv.clientWidth * r), h = Math.round(cv.clientHeight * r); if (w && h && (cv.width !== w || cv.height !== h)) { cv.width = w; cv.height = h; } }
@@ -1046,7 +1187,7 @@ function loop(now) {
   requestAnimationFrame(loop); if (dead || document.hidden) return; const raw = last ? (now - last) / 1000 : .016; last = now; const dt = Math.min(.05, raw);
   if (raw < .2) { slow += ((raw > .024 ? 1 : 0) - slow) * .02; if (slow > .7 && q > .5) { q *= .8; slow = 0; } } size();
   if (!paused) { acc += dt; let n = 0; while (acc >= 1 / 120 && n++ < 7) { acc -= 1 / 120; tick(1 / 120); } if (n > 6) acc = 0; }
-  if (mode === 'race' && !paused) { hud(); meterDraw(); sciDraw(); const near = !S.over && count <= .4 && T.corner[wrapI(T, Math.round(S.idx || 0) + 4)]; $('cD').classList.toggle('pulse', !!near && !S.dr && (S.mode === 0 || S.mode === 1 && seenDrift < 5)); }
+  if (mode === 'race' && !paused) { hud(); meterDraw(); sciDraw(); calDraw(); const near = !S.over && count <= .4 && T.corner[wrapI(T, Math.round(S.idx || 0) + 4)]; $('cD').classList.toggle('pulse', !!near && !S.dr && (S.mode === 0 || S.mode === 1 && seenDrift < 5)); }
   if (mode === 'les') lesDraw();
   if (S && !paused && mode !== 'home') engineSet(true, count > .4 ? 3 + 3 * Math.sin(clock * 9) : S.v, S.top, Math.abs(S.be), S.boost > 0, !!(W.H.cold || W.H.gravel || W.H.rain), !S.over); else engineSet(false); music(mode !== 'home' && !paused);
   frame();
@@ -1057,7 +1198,7 @@ try { if (matchMedia('(hover:hover) and (pointer:fine)').matches) document.body.
 paintMute();
 if (!gl) { document.body.innerHTML = '<div class="scr"><div class="card"><h2>This game needs a newer browser</h2></div></div>'; }
 else { setup(); home(); requestAnimationFrame(loop); }
-if (location.hash === '#test') window.DD = { get LS() { return LS; }, school, lesDraw, lesStep, lesPick, lesHold, get S() { return S; }, get T() { return T; }, get mode() { return mode; }, SAVE, start, home, tracks, tick, frame, IN, FX, CAM, hud, meterDraw, sciDraw, lab, settle, condName, muOf, get W() { return W; }, get last() { return lastR; }, stop() { dead = true; }, size, turnCar, paintHome, GOAL, wrapI, spot, angd };
+if (location.hash === '#test') window.DD = { get mus() { return MUS && [AC.state, +MUS.gain.value.toFixed(2), mI]; }, set hs(v) { hs = v; }, calDraw, setup2, tune, STOCK, get LS() { return LS; }, school, lesDraw, lesStep, lesPick, lesHold, get S() { return S; }, get T() { return T; }, get mode() { return mode; }, SAVE, start, home, tracks, tick, frame, IN, FX, CAM, hud, meterDraw, sciDraw, lab, settle, condName, muOf, get W() { return W; }, get last() { return lastR; }, stop() { dead = true; }, size, turnCar, paintHome, GOAL, wrapI, spot, angd };
 
 })();
 </script>
