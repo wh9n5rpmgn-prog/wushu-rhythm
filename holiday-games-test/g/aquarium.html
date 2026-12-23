@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head>
 <script>/* loud.js */
-// Lets the games be heard on an iPhone or iPad in silent mode. Goes first in <head> of the page and of every mini game (loud-put.py).
+// Lets the games be heard on an iPhone or iPad in silent mode. Goes first in <head> of the page and of every mini game (loud_put.py).
 // iOS files sound made by code (Web Audio) under "ambient", which silent mode mutes. Asking for "playback" puts it with music and video, which play anyway.
 // iOS 17 and up: navigator.audioSession. Older ones, or where the frame isn't allowed to ask: a silent looping <audio> does the same.
 // Only while our own sound switch is on and the page is showing, so 🔇 still means quiet and nothing plays on in the background.
@@ -139,6 +139,116 @@
     addEventListener('keyup', e => { for (const h of H) { const a = h.m[e.code]; if (!a) continue; e.preventDefault(); if (a === 'p') lift(h); else h.k[a] = 0; } }, true);
     addEventListener('blur', () => H.forEach(h => { h.k = {}; lift(h); }));
     addEventListener('pointerdown', e => { if (e.isTrusted) { H.forEach(h => { h.on = false; }); kick(); } }, true);
+  });
+})();
+</script><script>// First-try rewards, the same in every game, with a combo you can see and hear.
+// kit.js carries this into each mini game and index.html has its own copy; both make one window.FT. On its own a game has no FT, so games call it as window.FT && FT.right(...).
+//   FT.ask(id, {p})       a question appears. id = the same question gives the same id, because each one pays bells once a day
+//   FT.right(at, {p, of}) the right tap. at = the button, or [x, y] on the screen. p = which player, of = how many share the screen
+//   FT.wrong(at, {p, box}) a wrong tap. box = the choices, which rest for a moment so tapping everything doesn't work. Gives back the rest in ms
+//   FT.resting(p)         true while the choices rest (for games drawn on a canvas)
+// First try: a light on the string, the next note up, favorites falling, 2 bells (1 for a question missed earlier today). After a miss: a small "you found it" and no bells.
+window.makeCheer = function (o) {
+  const NOTES = [523, 587, 659, 784, 880, 1047, 1175, 1319, 1568, 1760], STEPS = { 3: 2, 5: 3, 10: 5 }, CAP = 40;
+  const PARTY = ['⭐', '🎈', '🍪', '🌈', '🎵', '🚀'], COL = ['#ff6b5e', '#ffcf5a', '#6fdc9a', '#7cc4ff', '#ff9ad0'];
+  const LINES = { first: ['First try!', 'You knew it!', 'Good thinking!', 'You got it!'], later: ['You found it!', 'You stuck with it!'], back: ['You remembered!'], 3: '3 in a row!', 5: '5 in a row! Wow!', 10: 'All 10 lights!' };
+  const pick = a => a[Math.floor(Math.random() * a.length)], calm = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+  const S = [], of = p => S[p] || (S[p] = { combo: 0, best: 0, q: null, rest: 0 });
+
+  // ---- what already paid today, so doing one question over and over doesn't fill the purse ----
+  const day = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+  function book() { let b = null; try { b = o.load(); } catch (e) {} return b && b.d === day() && b.g ? b : { d: day(), g: {} }; }
+  function mine(b) { return b.g[o.game] || (b.g[o.game] = { n: 0, paid: {}, miss: {} }); }
+  function note(f) { const b = book(), r = f(mine(b)); try { o.save(b); } catch (e) {} return r; }
+  const pay = (g, id, n) => { if (g.paid[id] || g.n >= CAP) return 0; n = Math.min(n, CAP - g.n); g.paid[id] = 1; g.n += n; return n; };
+
+  // ---- sound ----
+  let AC = null;
+  function tone(f, at, d, v, type) {
+    if (o.quiet && o.quiet()) return;
+    try {
+      AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended' && AC.resume) { const p = AC.resume(); if (p && p.catch) p.catch(() => {}); }
+      const t = AC.currentTime + at, a = AC.createOscillator(), g = AC.createGain(); a.type = type || 'triangle'; a.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0008, t + d); a.connect(g); g.connect(AC.destination); a.start(t); a.stop(t + d + 0.02);
+    } catch (e) {}
+  }
+  const ring = n => { const f = NOTES[Math.min(n, 10) - 1]; tone(f, 0.05, 0.5, 0.14); tone(f * 2, 0.05, 0.35, 0.045, 'sine'); };
+  const fanfare = n => { n = Math.min(n, 10); for (let i = 0; i < n; i++) tone(NOTES[i], 0.15 + i * 0.07, 0.3, 0.1); [523, 659, 784].forEach(f => tone(f, 0.22 + n * 0.07, 0.9, 0.075)); };
+
+  // ---- the string of lights and the words, over the top of the game for a moment ----
+  const el = (css, html) => { const d = document.createElement('div'); d.setAttribute('aria-hidden', 'true'); d.style.cssText = css; d.innerHTML = html || ''; document.body.appendChild(d); return d; };
+  const bulbs = Array.from({ length: 10 }, (_, i) => [20 + i * 40, 10 + 13 * Math.sin((i % 5 + 0.5) / 5 * Math.PI)]), bars = [];
+  function show(p, n, k, words, bells, ms) {
+    const b = bars[p] || (bars[p] = { t: 0, el: el('position:fixed;top:calc(6px + env(safe-area-inset-top,0px));z-index:99990;pointer-events:none;text-align:center;opacity:0;transition:opacity .25s') }), wide = innerWidth / n, w = Math.min(400, wide - 16);
+    b.el.style.width = w + 'px'; b.el.style.left = wide * p + (wide - w) / 2 + 'px';
+    b.el.innerHTML = '<svg viewBox="0 0 400 54" style="display:block;width:100%;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))"><polyline fill="none" stroke="#173b2c" stroke-width="3" points="0,6 ' + bulbs.map(q => q.join(',')).join(' ') + ' 400,6"/>' +
+      bulbs.map((q, i) => '<g transform="translate(' + q[0] + ' ' + q[1] + ')"><rect x="-4" y="-2" width="8" height="7" rx="2" fill="#173b2c"/><path d="M-5 5Q-13 17 0 28Q13 17 5 5Z" stroke="#173b2c" stroke-width="1.5" fill="' + (i < k ? COL[i % 5] : '#5d6f67') + '"' + (i === Math.min(k, 10) - 1 ? ' class="ftnew"' : '') + '/></g>').join('') + '</svg>' +
+      '<span class="ftsay" style="display:inline-block;margin-top:2px;background:#0e3527;color:#ffcf5a;border-radius:20px;padding:5px 18px 7px;font:700 ' + Math.max(19, Math.min(32, w / 13)) + 'px/1.15 Fredoka,\'Trebuchet MS\',system-ui,sans-serif;box-shadow:0 4px 0 rgba(0,0,0,.3)"></span>';
+    b.el.lastChild.textContent = words + (bells ? '  +' + bells + ' 🔔' : ''); b.el.style.opacity = 1; clearTimeout(b.t); b.t = setTimeout(() => { b.el.style.opacity = 0; }, ms);
+    if (!calm() && b.el.animate) { b.el.lastChild.animate([{ transform: 'scale(.4)' }, { transform: 'scale(1.12)', offset: 0.6 }, { transform: 'scale(1)' }], { duration: 380, easing: 'ease-out' }); const g = b.el.querySelector('.ftnew'); if (g) g.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.8)' }, { transform: 'scale(1)' }], { duration: 480 }); }
+  }
+
+  // ---- favorites falling, on one canvas that is only there while something falls ----
+  let cv = null, cx, R = 1, W = 0, H = 0, P = [], last = 0; const art = {};
+  const sprite = e => { if (art[e]) return art[e]; const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 112; g.font = '84px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(e, 56, 60); return (art[e] = c); };
+  function frame(now) {
+    const dt = Math.min(0.04, Math.max(0, now - last) / 1000); last = now; cx.setTransform(R, 0, 0, R, 0, 0); cx.clearRect(0, 0, W, H);
+    P = P.filter(p => {
+      p.t += dt; if (p.t < 0) return true; p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.a += p.va * dt; const k = p.t / p.life; if (k >= 1 || p.y > H + 60) return false;
+      cx.save(); cx.translate(p.x, p.y); cx.rotate(p.a); cx.globalAlpha = k > 0.75 ? (1 - k) * 4 : 1;
+      if (p.e) cx.drawImage(sprite(p.e), -p.s / 2, -p.s / 2, p.s, p.s);
+      else { cx.fillStyle = p.c; cx.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? p.s * 0.45 : p.s, b = i * Math.PI / 5; cx.lineTo(Math.sin(b) * r, -Math.cos(b) * r); } cx.fill(); }
+      cx.restore(); return true;
+    });
+    if (P.length) requestAnimationFrame(frame); else { cv.remove(); cv = null; }
+  }
+  function go() {
+    if (cv || !P.length) return; cv = document.createElement('canvas'); cv.setAttribute('aria-hidden', 'true'); cv.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:99989'; cx = cv.getContext('2d');
+    R = Math.min(1.5, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * R; cv.height = H * R; document.body.appendChild(cv); last = performance.now(); requestAnimationFrame(frame);
+  }
+  function sparks(at, n) {
+    if (!at || calm()) return; const b = at.getBoundingClientRect ? at.getBoundingClientRect() : null, x = b ? b.left + b.width / 2 : at[0], y = b ? b.top + b.height / 2 : at[1];
+    for (let i = 0; i < n; i++) { const a = Math.random() * 6.3, v = 120 + Math.random() * 260; P.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 80, g: 500, a: a, va: 4, s: 5 + Math.random() * 7, c: pick(['#ffcf5a', '#ff7d6b', '#7ee0b0', '#8ec9ff', '#fff']), t: 0, life: 0.8 }); } go();
+  }
+  function drop(n, p, of) {
+    let L = []; try { L = (o.likes() || []).filter(e => typeof e === 'string' && e); } catch (e) {} if (!L.length) L = o.extra && o.extra.length ? o.extra : PARTY;
+    const w = innerWidth / of, x0 = w * p, still = calm(); n = Math.min(still ? 5 : n, 80 - P.length);
+    for (let i = 0; i < n; i++) P.push(still ? { e: L[i % L.length], x: x0 + w * (i + 1) / (n + 1), y: innerHeight * 0.3, vx: 0, vy: 0, g: 0, a: 0, va: 0, s: 50, t: 0, life: 1.6 }
+      : { e: pick(L), x: x0 + Math.random() * w, y: -50, vx: (Math.random() - 0.5) * 60, vy: 90 + Math.random() * 160, g: 260, a: Math.random() * 6, va: (Math.random() - 0.5) * 4, s: 36 + Math.random() * 24, t: -Math.random() * (n > 20 ? 1.3 : 0.5), life: 6 });
+    go();
+  }
+
+  return {
+    state: of,
+    ask(id, a) { const s = of(a && a.p || 0); s.q = { id: String(id), wrong: 0, t: performance.now(), back: note(g => !!g.miss[id]) }; s.rest = 0; },
+    right(at, a) {
+      a = a || {}; const p = a.p || 0, n = a.of || 1, s = of(p), q = s.q || { id: 'x', wrong: 0 }, lv = o.level(), first = !q.wrong; let bells = 0, words; s.q = null; s.rest = 0;
+      if (!first) { tone(659, 0.05, 0.3, 0.09); sparks(at, 6); show(p, n, s.combo, pick(LINES.later), 0, 1500); return { first: false, bells: 0, combo: s.combo }; }
+      s.combo++; s.best = Math.max(s.best, s.combo); const step = STEPS[s.combo], big = step || (s.combo > 10 && s.combo % 5 === 0);
+      bells = note(g => pay(g, q.id, q.back ? 1 : 2) + (step ? pay(g, '#' + s.combo, step) : 0)); if (bells) o.earn(bells);
+      words = step ? LINES[s.combo] : q.back ? LINES.back[0] : pick(LINES.first);
+      ring(s.combo); sparks(at, 14 + Math.min(s.combo, 10) * 2); if (big) fanfare(s.combo);
+      drop(Math.ceil((big ? (s.combo >= 10 ? 56 : s.combo >= 5 ? 38 : 24) : [14, 9, 6][lv]) * (a.few || n > 1 ? 0.5 : 1)), p, n); show(p, n, s.combo, words, bells, big ? 2800 : 2000);
+      return { first: true, bells: bells, combo: s.combo, words: words };
+    },
+    wrong(at, a) {
+      a = a || {}; const p = a.p || 0, s = of(p), q = s.q || (s.q = { id: 'x', wrong: 0, t: 0 }), lv = o.level(), now = performance.now(), rest = now - q.t < 1000 ? 2600 : 1300;
+      if (!q.wrong++) { s.combo = lv === 0 ? s.combo : lv === 2 ? 0 : s.combo > 5 ? 5 : s.combo > 3 ? 3 : 0; note(g => { g.miss[q.id] = 1; }); }
+      q.t = now + rest; s.rest = now + rest; const b = a.box; if (b) { b.style.pointerEvents = 'none'; b.style.opacity = 0.55; clearTimeout(b.ftT); b.ftT = setTimeout(() => { b.style.pointerEvents = ''; b.style.opacity = ''; }, rest); }
+      return rest;
+    },
+    resting(p) { return performance.now() < of(p || 0).rest; }
+  };
+};
+
+// The rewards inside a mini game: the player's level, favorites, bells and sound switch come from the page around it. build.py adds this after kit.js and cheer.js.
+(() => {
+  let FG = null; try { FG = parent !== window && parent.FG || null; } catch (e) {}
+  window.FT = makeCheer({
+    game: "aquarium", extra: ["🐚", "🐠", "⭐", "💗"],
+    level: () => { let a = 0; try { a = +FG.F.age; } catch (e) {} return !a ? 1 : a <= 4 ? 0 : a >= 8 ? 2 : 1; },
+    likes: () => FG && FG.F && FG.F.likes, quiet: () => !!FG && !FG.sound, earn: n => { if (FG && FG.earn) FG.earn(n); },
+    load: () => JSON.parse(localStorage.getItem('firstTry')), save: b => localStorage.setItem('firstTry', JSON.stringify(b)) // kit.js files it under the player's name
   });
 })();
 </script>
@@ -1535,17 +1645,20 @@ function jobBar(row) {   // the job being counted, under the shells; row = circl
 }
 function jobGo(i) {
   for (const j of st.jobs) if (counts(j) && j.on) { j.on = false; j.have = 0; }
-  const j = st.jobs[i]; j.on = true; j.have = 0;
+  const j = st.jobs[i]; j.on = true; j.have = 0; if (window.FT) FT.ask(j.k + j.n);
   if (st.night) { st.night = false; }   // sleeping axolotls can't be fed
   $('jobBar').innerHTML = ''; $('book').classList.remove('on'); SFX.yay(); save(); hud();
   say(`${jobText(j)}! ${j.k === 'pop' ? 'Tap the bubble wand to make bubbles. ' : ''}Count out loud. When you have ${j.n}, tap the green button.`);
 }
+// window.FT = the first-try rewards that Friend gift games adds (friend-gift/more/cheer.js); on its own this game plays without them
 function jobCheck() {
   const j = jobOn(); if (!j) return;
   if (j.have < j.n) {   // the circles show how far they got; working out how many more is the child's job
+    if (window.FT) FT.wrong(null);
     SFX.tap(); jobBar(`<div class="dots">${Array.from({length: j.n}, (_, k) => `<i class="${k < j.have ? 'on' : ''}"></i>`).join('')}</div>`);
     say(j.have ? `Not ${j.n} yet. Count the empty circles. That's how many more you need!` : `Not yet! ${jobText(j)}, and count them out loud.`); return;
   }
+  if (window.FT) j.have === j.n ? FT.right([innerWidth / 2, innerHeight * 0.4]) : FT.wrong(null);
   const exact = j.have === j.n, over = j.have, pay = exact ? j.r : Math.ceil(j.r / 2);
   st.jobs.splice(st.jobs.indexOf(j), 1, newJob());
   st.coins += pay; exact ? (SFX.star(), SFX.yay()) : SFX.shell();
