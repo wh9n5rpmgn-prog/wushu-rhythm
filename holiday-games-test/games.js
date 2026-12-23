@@ -67,7 +67,7 @@
     const home = document.getElementById('home'); scroll = home.scrollTop;
     FG.stopAll(); cur = g;
     const s = stars(); s.jar = s.jar || {}; s.now = ['me']; stars0 = s.jar.me || 0; try { localStorage.setItem(starKey(), JSON.stringify(s)); } catch (e) {}
-    frame = document.createElement('iframe'); frame.title = g.t; frame.allow = 'autoplay; fullscreen'; frame.src = 'g/' + id + '.html?v=5b32234a42';
+    frame = document.createElement('iframe'); frame.title = g.t; frame.allow = 'autoplay; fullscreen'; frame.src = 'g/' + id + '.html?v=404e6a4216';
     frame.onload = () => { try { frame.contentWindow.focus(); } catch (e) {} };
     scr.replaceChildren(frame); app.classList.add('mini'); app.classList.toggle('side', !!g.side); FG.show('mini', g.t); label = back.textContent; FG.say(g.t);
     if (matchMedia('(hover:hover) and (pointer:fine)').matches) { const k = document.createElement('span'); k.className = 'mgKeys'; k.textContent = '⌨️ ' + g.keys; document.getElementById('title').append(k); }
