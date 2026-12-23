@@ -1,5 +1,37 @@
 <!DOCTYPE html>
 <html lang="en"><head>
+<script>/* loud.js */
+// Lets the games be heard on an iPhone or iPad in silent mode. Goes first in <head> of the page and of every mini game (loud-put.py).
+// iOS files sound made by code (Web Audio) under "ambient", which silent mode mutes. Asking for "playback" puts it with music and video, which play anyway.
+// iOS 17 and up: navigator.audioSession. Older ones, or where the frame isn't allowed to ask: a silent looping <audio> does the same.
+// Only while our own sound switch is on and the page is showing, so 🔇 still means quiet and nothing plays on in the background.
+(() => {
+  if (!window.GestureEvent || !navigator.maxTouchPoints) return;   // only iPhones and iPads
+  const AS = navigator.audioSession;
+  let hum = null, src = '';
+  const on = () => { if (document.hidden) return false; try { const F = window.FG || parent.FG; return !F || F.sound !== false; } catch (e) { return true; } };
+  const silence = () => { // half a second of nothing, as a WAV
+    const n = 4000, b = new Uint8Array(44 + n).fill(128), v = new DataView(b.buffer), s = (o, t) => { for (let i = 0; i < t.length; i++) b[o + i] = t.charCodeAt(i); };
+    s(0, 'RIFF'); v.setUint32(4, 36 + n, true); s(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); s(36, 'data'); v.setUint32(40, n, true);
+    let t = ''; for (const x of b) t += String.fromCharCode(x); return 'data:audio/wav;base64,' + btoa(t);
+  };
+  const stop = () => { if (!hum) return; const a = hum; hum = null; try { a.pause(); a.removeAttribute('src'); a.load(); } catch (e) {} };   // fully gone, so no player shows on the lock screen
+  const start = () => {
+    if (hum) { if (hum.paused) { const p = hum.play(); if (p) p.catch(() => {}); } return; }
+    const a = hum = document.createElement('audio'); a.setAttribute('x-webkit-airplay', 'deny'); a.disableRemotePlayback = true; a.loop = true; a.preload = 'auto'; a.src = src = src || silence();
+    const p = a.play(); if (p) p.catch(() => { if (hum === a) stop(); });   // refused: the next tap tries again
+  };
+  const set = tap => {
+    const go = on(); let ok = false;
+    if (AS) try { const w = go ? 'playback' : 'auto'; if (AS.type !== w) AS.type = w; ok = AS.type === 'playback'; } catch (e) {}
+    if (!go || ok) stop(); else if (tap || hum) start();
+  };
+  for (const k of ['touchend', 'pointerup', 'click', 'keydown']) addEventListener(k, e => { if (e.isTrusted) set(true); }, true);
+  document.addEventListener('visibilitychange', () => set(false)); addEventListener('pagehide', stop);
+  addEventListener('click', () => setTimeout(() => set(false), 0));   // after the sound button itself was tapped
+  document.addEventListener('DOMContentLoaded', () => { const f = window.__fgSound; if (f) window.__fgSound = () => { f(); set(false); }; });   // the page's sound button, for a game
+})();
+/* end of loud.js */</script>
 <script>// Added to every mini game inside Friend gift games (build.py puts it first in <head>).
 // Gives each friend their own saves, the page's voice and sound switch, and keyboard play on laptops. CFG comes from build.py.
 (() => {
