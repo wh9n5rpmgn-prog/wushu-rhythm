@@ -310,7 +310,7 @@ input{-webkit-user-select:text;user-select:text}
 .gcar{position:relative}
 .gpick{width:100%;background:#f4f8f6;border:3px solid #cfdcd5;border-radius:18px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--ink);min-height:100%}
 .gcar.sel .gpick{border-color:var(--gold);background:#fff8e1}
-.gpick canvas{width:80px;height:120px}
+.gpick canvas{width:100%;max-width:140px;height:auto;aspect-ratio:8/7}
 .gpick canvas.kod{width:100%;max-width:200px;height:auto;aspect-ratio:2;margin:10px 0}.gfsd{display:block;text-align:center;font-size:13px;font-weight:600;color:#0d5fa8}.gpick .plus{flex:none;height:120px}
 .fsd{grid-column:1/-1;display:block;width:100%;box-sizing:border-box;background:#e3f0fc;border:3px solid #2f7fc9;border-radius:18px;padding:10px 12px;color:#0c3c68;font-size:18px;text-align:center}.fsd b,.fsd small{display:block}.fsd small{font-size:14px;margin-top:2px}.fsd.no{background:#eef1f3;border-color:#b5c0c8;color:#4a5660}.fsd.on{font-weight:600}
 #dmap .fsd{width:min(460px,94vw);color:#0c3c68;flex:none}#dmap .fsd.no{color:#4a5660}
@@ -673,7 +673,7 @@ function load() {
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && typeof s === 'object') r.list[0] = Object.assign(clone(DEF), s); } catch (e) {}
   return r;
 }
-const APPV = 18;
+const APPV = 19;
 try { const was = localStorage.getItem('friendGames.app'), raw = localStorage.getItem(RKEY); if (raw && was !== String(APPV)) localStorage.setItem('friendGames.backup', JSON.stringify({ from: was || 'before 8', at: new Date().toISOString(), roster: raw })); localStorage.setItem('friendGames.app', String(APPV)); } catch (e) {}
 function save() { try { localStorage.setItem(RKEY, JSON.stringify(R)); } catch (e) {} }
 // Shared library: photos of the host kids and the kids' drawn obstacles.
@@ -1826,6 +1826,15 @@ const FSDCOST = 99, today = () => { const d = new Date(); return `${d.getFullYea
 const isTesla = c => !!c && (c.rear === 'm3' || /tesla/i.test(c.name || '')), fsdOn = () => F.fsd === today();
 const canAuto = c => !!c && (!!(c.robo && c.kind === 'semi') || (isTesla(c) && fsdOn()));
 const purse = () => F.bells | 0;
+// One play money for every game: jingle bells. Stars and studs also pay bells, once each (F.paid remembers).
+const earn = n => { n = Math.floor(+n) || 0; if (n > 0) { F.bells = purse() + n; save(); } return purse(); };
+const spend = n => { n = Math.floor(+n) || 0; if (n < 0 || purse() < n) return false; F.bells = purse() - n; save(); return true; };
+function settle() {
+  const pre = `friendGames.p.${(F.name || '').trim().toLowerCase() || 'friend'}.`, rd = k => { try { return JSON.parse(localStorage.getItem(pre + k)) || {}; } catch (e) { return {}; } };
+  const paid = F.paid = F.paid || {}; let n = 0;
+  [['stars', (rd('playroomStars').jar || {}).me, 1, 5], ['studs', rd('brickRacerSave').studs, 5, 1]].forEach(([k, v, per, pay]) => { const was = paid[k] | 0, q = Math.floor((Math.floor(+v) - was) / per); if (!(q > 0)) return; n += q * pay; paid[k] = was + q * per; }); // never goes down, so a missing save can't pay twice
+  if (n) { F.bells = purse() + n; save(); } return n;
+}
 function buyFsd() { if (fsdOn() || purse() < FSDCOST) { beep(220, 0.1, 'square'); say(`F S D costs ${FSDCOST} jingle bells. You have ${purse()}. Drive over bells to get more!`); return false; } F.bells = purse() - FSDCOST; F.fsd = today(); save(); tune([659, 784, 988, 1319]); say('F S D is on! Your Tesla drives itself until the end of today.'); return true; }
 const fsdHtml = id => fsdOn() ? '<div class="fsd on">🤖 FSD is on. It ends tonight at midnight.</div>' : `<button type="button" class="fsd${purse() < FSDCOST ? ' no' : ''}" id="${id}"><b>🤖 Turn on FSD for today: ${FSDCOST} 🔔</b><small>${purse() < FSDCOST ? `You have ${purse()} 🔔. Get ${FSDCOST - purse()} more on the road!` : `You have ${purse()} 🔔. The car drives itself until midnight tonight.`}</small></button>`;
 // the Kodiak K and name, h tall from the top of the K to the bottom of the name
@@ -1849,201 +1858,241 @@ function kodiakArt(cv) {
   kodiak(x, 90, 44, 48, '#fff');
   [30, 122, 146, 262, 284].forEach(a => { x.fillStyle = '#17191b'; x.beginPath(); x.arc(a, 119, 13, 0, 7); x.fill(); x.fillStyle = '#c3cad0'; x.beginPath(); x.arc(a, 119, 6, 0, 7); x.fill(); });
 }
-const allCars = () => BASECARS.concat(Array.isArray(F.cars) ? F.cars : [], LIB.unlocks && LIB.unlocks.semi ? [SEMI()] : []);
+const allCars = () => BASECARS.map(c => F.paint && F.paint[c.name] ? Object.assign({}, c, { color: F.paint[c.name] }) : c).concat(Array.isArray(F.cars) ? F.cars : [], LIB.unlocks && LIB.unlocks.semi ? [SEMI()] : []);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const dots5 = n => '●'.repeat(n) + '○'.repeat(5 - n);
 function rr(x, X, Y, W, H, r) { r = Math.min(r, W / 2, H / 2); x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + W, Y, X + W, Y + H, r); x.arcTo(X + W, Y + H, X, Y + H, r); x.arcTo(X, Y + H, X, Y, r); x.arcTo(X, Y, X + W, Y, r); x.closePath(); }
 function carDims(car, laneW) { const k = KINDS[car.kind] || KINDS.racer; const w = laneW * (0.36 + 0.05 * k.size); return [w, w * k.len]; }
-function drawCar(x, cx, cy, w, h, car, img) {
-  const X = cx - w / 2, Y = cy - h / 2, k = car.kind;
-  x.fillStyle = '#1d1d1d';
-  const ww = w * 0.16, wh = h * 0.17;
-  [Y + h * 0.12, Y + h * 0.7].forEach(yy => { x.fillRect(X - ww * 0.45, yy, ww, wh); x.fillRect(X + w - ww * 0.55, yy, ww, wh); });
-  x.fillStyle = car.color; rr(x, X, Y, w, h, w * 0.24); x.fill();
-  x.strokeStyle = 'rgba(0,0,0,.35)'; x.lineWidth = 2; x.stroke();
-  if (k === 'truck') { x.fillStyle = 'rgba(0,0,0,.2)'; rr(x, X + w * 0.1, Y + h * 0.5, w * 0.8, h * 0.44, w * 0.08); x.fill(); }
-  x.fillStyle = '#bfe6ff'; rr(x, X + w * 0.14, Y + h * 0.16, w * 0.72, h * 0.13, w * 0.08); x.fill();
-  if (k !== 'truck') { rr(x, X + w * 0.18, Y + h * 0.8, w * 0.64, h * 0.08, w * 0.06); x.fill(); }
-  const ry = Y + h * 0.31, rh = k === 'truck' ? h * 0.17 : h * 0.46, rw = w * 0.72, side = Math.min(rh, rw);
-  if (img && img.complete && img.naturalWidth) {
-    x.save(); rr(x, cx - side / 2, ry + (rh - side) / 2, side, side, w * 0.08); x.clip();
-    x.imageSmoothingEnabled = false; x.drawImage(img, cx - side / 2, ry + (rh - side) / 2, side, side); x.restore();
-  } else { x.fillStyle = 'rgba(255,255,255,.2)'; rr(x, X + w * 0.14, ry, rw, rh, w * 0.1); x.fill(); }
-  if (k === 'sedan' && !(img && img.complete && img.naturalWidth)) { x.fillStyle = 'rgba(30,40,50,.75)'; rr(x, X + w * 0.14, ry, rw, rh, w * 0.1); x.fill(); }
-  if (k === 'racer') { x.fillStyle = 'rgba(255,255,255,.75)'; x.fillRect(cx - w * 0.06, Y + h * 0.01, w * 0.12, h * 0.13); }
-  if (car.robo) { x.fillStyle = '#2b3440'; x.beginPath(); x.arc(cx, Y + h * 0.39, w * 0.13, 0, 7); x.fill(); x.fillStyle = '#5fd0ff'; x.beginPath(); x.arc(cx, Y + h * 0.39, w * 0.06, 0, 7); x.fill(); x.fillStyle = '#2b3440'; x.fillRect(X - w * 0.08, Y + h * 0.14, w * 0.1, h * 0.05); x.fillRect(X + w * 0.98, Y + h * 0.14, w * 0.1, h * 0.05); }
-  x.fillStyle = '#ffe680'; x.fillRect(X + w * 0.12, Y + 1, w * 0.2, h * 0.035); x.fillRect(X + w * 0.68, Y + 1, w * 0.2, h * 0.035);
-}
 function shade(hex, f) { const n = parseInt((hex || '#888888').slice(1), 16); const c = [n >> 16, (n >> 8) & 255, n & 255].map(v => Math.max(0, Math.min(255, Math.round(v + (f < 0 ? v * f : (255 - v) * f))))); return `rgb(${c.join(',')})`; }
-// Car seen from just above and behind: the roof squashed, then the back end. by = bottom of the bumper.
-function drawCarBack(x, cx, by, w, h, car, img, lit) {
-  const rh = h * 0.42, bh = w * 0.42;
-  x.fillStyle = 'rgba(0,0,0,.25)'; x.beginPath(); x.ellipse(cx, by, w * 0.62, w * 0.12, 0, 0, Math.PI * 2); x.fill();
-  x.save(); x.translate(cx, by - bh - rh / 2 + 1); x.scale(1, rh / h); drawCar(x, 0, 0, w, h, car, img); x.restore();
-  x.fillStyle = '#1d1d1d'; x.fillRect(cx - w * 0.5, by - bh * 0.32, w * 0.16, bh * 0.36); x.fillRect(cx + w * 0.34, by - bh * 0.32, w * 0.16, bh * 0.36);
-  x.fillStyle = shade(car.color, -0.22); rr(x, cx - w * 0.47, by - bh, w * 0.94, bh * 0.9, w * 0.12); x.fill(); x.strokeStyle = 'rgba(0,0,0,.35)'; x.lineWidth = 1.5; x.stroke();
-  if (car.kind !== 'truck') { x.fillStyle = 'rgba(30,45,60,.85)'; rr(x, cx - w * 0.34, by - bh * 0.96, w * 0.68, bh * 0.3, w * 0.06); x.fill(); }
-  x.fillStyle = lit ? '#ff2a2a' : '#a51d1d'; x.fillRect(cx - w * 0.44, by - bh * 0.6, w * 0.17, bh * 0.2); x.fillRect(cx + w * 0.27, by - bh * 0.6, w * 0.17, bh * 0.2);
-  if (lit) { x.fillStyle = 'rgba(255,60,60,.35)'; x.beginPath(); x.arc(cx - w * 0.355, by - bh * 0.5, w * 0.2, 0, 7); x.arc(cx + w * 0.355, by - bh * 0.5, w * 0.2, 0, 7); x.fill(); }
-  x.fillStyle = '#f4f4f0'; x.fillRect(cx - w * 0.12, by - bh * 0.42, w * 0.24, bh * 0.16);
-  x.fillStyle = '#2a2a2a'; x.fillRect(cx - w * 0.47, by - bh * 0.2, w * 0.94, bh * 0.14);
-}
-// Cars as simple 3D shapes, seen from just above and behind.
-const SHAPE = {
-  racer: { c0: .36, c1: .64, bh: 0.29, ch: 0.24, cw: .74 },
-  sedan: { c0: .22, c1: .7, bh: 0.41, ch: 0.36, cw: .84 },
-  mini: { c0: .14, c1: .8, bh: 0.43, ch: 0.43, cw: .86 },
-  suv: { c0: .06, c1: .78, bh: 0.53, ch: 0.43, cw: .9 },
-  van: { c0: .03, c1: .88, bh: 0.58, ch: 0.55, cw: .94 },
-  truck: { c0: .5, c1: .8, bh: 0.53, ch: 0.46, cw: .9, bed: true },
-  brick: { c0: .4, c1: .62, bh: 0.36, ch: 0.5, cw: .5, brick: true },
-  semi: { c0: .76, c1: .95, bh: 0.60, ch: 0.55, cw: .92, trailer: true },
+// Cars seen from just above and behind. Each model is a smooth body built from slices along its length (t 0 = back bumper, 1 = nose),
+// and the back is drawn in a 100-wide space: x -50..50, y 0 at the road, going up as minus numbers.
+// slice: [t, width, belt height, roof width, roof height]; without a roof the last two are the top of the bonnet or boot.
+const BODY = {
+  suv: { s: [[1, .84, .46, .74, .5], [.95, .95, .53, .86, .57], [.74, 1, .57, .88, .61], [.6, 1, .58, .78, .87], [.3, 1, .58, .79, .9], [.07, 1, .58, .78, .885], [.015, .99, .57, .87, .59], [0, .97, .54, .88, .565]], g: [6, 5] },
+  van: { s: [[1, .84, .44, .74, .48], [.95, .95, .5, .88, .54], [.82, 1, .55, .9, .6], [.66, 1, .55, .8, .86], [.3, 1, .55, .82, .9], [.05, 1, .55, .81, .89], [.012, .99, .54, .9, .56], [0, .98, .52, .9, .545]], g: [6, 5] },
+  sedan: { s: [[1, .82, .4, .72, .43], [.95, .94, .45, .84, .48], [.74, 1, .5, .88, .52], [.58, 1, .52, .7, .74], [.42, 1, .53, .71, .765], [.36, 1, .53, .71, .755], [.1, .99, .53, .8, .56], [0, .95, .52, .84, .55]], g: [6, 5] },
+  mini: { s: [[1, .8, .44, .7, .48], [.94, .93, .5, .82, .54], [.76, 1, .55, .86, .58], [.62, 1, .56, .78, .84], [.3, 1, .56, .8, .87], [.09, 1, .56, .78, .85], [.015, .98, .55, .84, .57], [0, .95, .52, .84, .55]], g: [6, 5] },
+  racer: { s: [[1, .8, .3, .66, .33], [.94, .95, .36, .8, .4], [.7, 1, .42, .84, .44], [.56, 1, .44, .62, .62], [.44, 1, .45, .64, .645], [.4, 1, .45, .63, .635], [.13, 1, .47, .74, .49], [0, .97, .46, .84, .49]], g: [6, 5] },
+  truck: { s: [[1, .86, .52, .78, .56], [.95, .97, .58, .88, .62], [.78, 1, .6, .9, .64], [.7, 1, .61, .8, .93], [.56, 1, .61, .82, .96], [.49, 1, .61, .81, .95], [.47, 1, .6, .93, .61], [0, .99, .59, .93, .6]], g: [6, 5], bed: true },
+};
+const CAMRY = { ody: 'van', pac: 'van', ev9: 'suv', rav4: 'suv', cx50: 'suv', m3: 'sedan' }; // which body a real model sits on
+const modelOf = c => c.rear || (c.kind === 'van' && { '#f4f5f2': 'ody', '#d9dde1': 'pac' }[c.color]) || (BODY[c.kind] ? c.kind : 'sedan');
+// The backs. a = art helpers: p(path, fill, line, width) draws a shape, m() draws it on both sides, light() a tail light, sig() the turn signal shape.
+// low: on the bumper plane. up: on the back window plane. win: the glass.
+const HANDLE = 'M-9-35h18v2.4h-18z';
+const REAR = {
+  suv: { win: 'M-37-62L-33-82Q-32-84-30-84H30Q32-84 33-82L37-62Q37-60 35-60H-35Q-37-60-37-62Z', plate: -39,
+    low: a => { a.trim(-24); a.line('M-38-25Q-39-50-37-55', 1); a.light('M-49-50Q-48-54-44-54L-34-52V-44L-47-41Q-49-44-49-50Z', 'M-47-50L-36-49'); a.sig('M-47-46L-36-47.500V-45L-46.500-42.500Z'); a.refl(-19); a.skid(-13, 26); }, up: a => a.spoiler() },
+  van: { win: 'M-40-60L-36-83Q-35-85-33-85H33Q35-85 36-83L40-60Q40-58 38-58H-38Q-40-58-40-60Z', plate: -38,
+    low: a => { a.trim(-19); a.line('M-41-20Q-42-46-41-53', 1); a.p('M-22-46H22V-43.500H-22Z', a.c(-.3)); a.light('M-49-52L-42.500-53V-31L-48-29Q-49.500-40-49-52Z', 'M-46-50V-34'); a.sig('M-48-40L-43-40V-34L-47.500-33Z'); a.refl(-14); }, up: a => a.spoiler() },
+  ody: { win: 'M-42-60L-37-83Q-36-85-34-85H34Q36-85 37-83L42-60Q42-58 40-58H-40Q-42-58-42-60Z', plate: -34,
+    // long lights that wrap the corners and run up beside the glass, joined by a chrome bar
+    low: a => { a.trim(-13); a.line('M-39-17Q-41-42-39-54', 1); a.light('M-49-54L-27-52Q-25-50-26-46.500L-40-44Q-43-40-48-39Q-50-46-49-54Z', 'M-47-50Q-37-50.500-29-49.500'); a.sig('M-47.500-45L-40-46.500Q-42.500-42-47-41Z'); a.p('M-27-51H27V-47.500H-27Z', '#d9dee2', '#8b949b'); a.line('M-25-49.800H25', .8, '#fff'); a.line('M-37-20H37', 1); a.refl(-15); },
+    up: a => { a.spoiler(); a.light('M-47-57L-43-58L-40-70L-42-72Z'); } },
+  pac: { win: 'M-40-60L-35-82Q-34-84-32-84H32Q34-84 35-82L40-60Q40-58 38-58H-38Q-40-58-40-60Z', plate: -33,
+    // slim lights joined right across by a thin red line
+    low: a => { a.trim(-13); a.line('M-39-16Q-41-40-39-54', 1); a.p('M-49-53.500Q0-49 49-53.500V-50Q0-45.500-49-50Z', '#3a0e12'); a.bar('M-46-51.500Q0-47.200 46-51.500', 1.3); a.light('M-49.500-54L-33-52Q-31-50-33-47.500L-46-45Q-49-46-49.500-54Z', 'M-47-51.500L-34-50'); a.sig('M-47-48.700L-35-49V-47.500L-46-45.500Z'); a.p('M-30-18H30L27-15H-27Z', '#c9ced2'); a.refl(-20); }, up: a => a.spoiler() },
+  ev9: { win: 'M-37-63L-34-82Q-33-84-31-84H31Q33-84 34-82L37-63Q37-60 34-60H-34Q-37-60-37-63Z', plate: -20,
+    // tall thin lights at the very edges, a plain upright tailgate, black lower body
+    low: a => { a.trim(-27); a.p('M-39-54H39L37-30H-37Z', a.c(.06), 'rgba(0,0,0,.25)', .7); a.line('M-34-40H34', .8); a.light('M-49-55H-43.500L-44-46L-46-44V-30L-48.500-27Q-50-40-49-55Z', 'M-47.300-54V-31'); a.light('M-43.500-55L-35-53.500V-51.500L-43.800-50.500Z'); a.sig('M-48-38H-46V-31L-48-28.500Z'); a.skid(-12, 32); a.refl(-16); },
+    up: a => { a.spoiler(); a.light('M-47-57H-43L-40.500-74L-43-76Z', 'M-45-59L-42-73'); } },
+  rav4: { win: 'M-36-62L-33-81Q-32-83-30-83H30Q32-83 33-81L36-62Q36-60 34-60H-34Q-36-60-36-62Z', plate: -34,
+    // wide pointed lights joined by a dark bar, black bumper, two exhausts
+    low: a => { a.trim(-25); a.p('M-30-52H30V-47H-30Z', '#33373b'); a.line('M-36-27L-38-46', 1); a.light('M-49-54L-29-52.500L-25-49.500L-29-46.500L-42-45L-48-40Q-50-46-49-54Z', 'M-47-51.500L-29-50V-48.500L-45-47L-47.500-43'); a.p('M-40-47.500L-30-48.300V-46.800L-40-45.500Z', '#e9ecee', null, 0, 1); a.sig('M-48-46L-42-47L-43-44.500L-47.500-41.500Z'); a.skid(-12, 24); a.refl(-20); a.pipe(-31, -13, 3.6); }, up: a => a.spoiler() },
+  cx50: { win: 'M-34-62L-30-79Q-29-81-27-81H27Q29-81 30-79L34-62Q34-60 32-60H-32Q-34-60-34-62Z', plate: -36,
+    // slim dark lights, each with two glowing rings, black bumper with corner vents, big round exhausts
+    low: a => { a.trim(-24); a.line('M-34-49Q0-45.500 34-49', 1.2); a.line('M-36-26L-38-45', 1); a.p('M-49-54L-29-52Q-26-50-28-47.500L-44-45.500Q-49-46-49-54Z', '#1b1b1e', '#000', .5, 1); a.ring(-44, -50, 3.3); a.ring(-35, -49.600, 2.9); a.sig('M-48-47.500L-30-48.500V-47L-45-45.200Z'); a.p('M-49-37L-44-34V-22H-49Z', '#141416', null, 0, 1); a.skid(-12, 34); a.refl(-19); a.pipe(-32, -13, 4.4); }, up: a => a.spoiler() },
+  m3: { win: 'M-35-58L-29-73Q-28-75-26-75H26Q28-75 29-73L35-58Q35-56 33-56H-33Q-35-56-35-58Z', plate: -39, glassRoof: true,
+    // hook-shaped lights, a lip on the boot, dark bottom, one sheet of glass over the top
+    low: a => { a.trim(-17, 1); a.p('M-42-54.500Q0-57.500 42-54.500L41-52Q0-55 -41-52Z', a.c(-.28)); a.line('M-33-51L-31-33Q-30-31-28-31H28Q30-31 31-33L33-51', 1); a.light('M-48.500-50Q-47-52-42-51.500L-25-49.500Q-24-47-27-46L-40-46.500Q-43-46-42.500-41L-46-38.500Q-49-43-48.500-50Z', 'M-46.500-41V-47.500Q-46-49.300-42-49L-27-47.800'); a.sig('M-47-46H-43.500L-43.500-41L-46-39.500Z'); a.p('M-22-14L-18-20H18L22-14Z', '#15181b'); a.refl(-22); }, up: () => 0 },
+  sedan: { win: 'M-34-58L-29-72Q-28-74-26-74H26Q28-74 29-72L34-58Q34-56 32-56H-32Q-34-56-34-58Z', plate: -39,
+    low: a => { a.trim(-15); a.line('M-32-52L-31-32H31L32-52', 1); a.light('M-48-51L-28-50V-41L-46-39Q-49-44-48-51Z', 'M-46-48L-30-47.500'); a.sig('M-47-44L-37-44.500V-41L-45.500-40Z'); a.refl(-21); a.pipe(-34, -13, 3); }, up: () => 0 },
+  mini: { win: 'M-34-60L-31-78Q-30-81-27-81H27Q30-81 31-78L34-60Q34-58 32-58H-32Q-34-58-34-60Z', plate: -30,
+    low: a => { a.trim(-17); a.line('M-33-21L-36-52', 1); a.p('M-14-43H14V-40.500H-14Z', '#d6dbdf', '#8b949b'); a.p('M-41-53a5.500 9.500 0 1 0 .01 0Z', '#d6dbdf', '#8b949b', .7, 1); a.light('M-41-51.500a4.200 8 0 1 0 .01 0Z', 'M-41-49V-39'); a.sig('M-44.500-41H-37.500Q-38-36-41-35.700Q-44-36-44.500-41Z'); a.pipe(-6, -13, 3); a.refl(-20); }, up: a => a.spoiler() },
+  racer: { win: 'M-30-51L-24-61Q-23-63-21-63H21Q23-63 24-61L30-51Q30-49 28-49H-28Q-30-49-30-51Z', plate: -29, wing: true,
+    low: a => { a.trim(-19, 1); a.p('M-47-46H47L45-37H-45Z', '#17191c'); [-39, -28].forEach(c => a.round(c, -41.500, 3.700)); a.p('M-14-13L-12-19H12L14-13Z', '#0f1113'); a.sig('M-46.500-45H-43.500V-38H-45.500Z'); [-20, -9].forEach(c => a.line(`M${c}-12V-18`, 1, '#000')); a.pipe(-29, -14, 4.200); a.pipe(-20, -14, 4.200); }, up: () => 0 },
+  truck: { win: 'M-33-68L-31-88Q-30-90-28-90H28Q30-90 31-88L33-68Q33-66 31-66H-31Q-33-66-33-68Z', plate: -18, chrome: true,
+    low: a => { a.p('M-39-58H39V-27H-39Z', a.c(.05), 'rgba(0,0,0,.4)', 1); a.p('M-34-51H34V-46H-34Z', a.c(-.12)); a.p('M-8-54H8V-50.500H-8Z', '#22262a'); a.light('M-49-58H-41V-32H-48.500Q-49.500-45-49-58Z', 'M-45-56V-36'); a.p('M-48-43H-41.500V-38.500H-48Z', '#eef0f1', null, 0, 1); a.sig('M-48-37.500H-41.500V-33H-48Z'); a.p('M-50-26H50L49-10H-49Z', '#c8ced3', '#7d868d', .8); a.p('M-48-26H48V-23.500H-48Z', '#565d63'); }, up: a => a.stop(-92.500) },
 };
 const carLen = car => { const KD = KINDS[car.kind] || KINDS.racer, wu = (0.36 + 0.05 * KD.size) / 3; return [wu, wu * ROADU * KD.len]; };
+// o: yaw (nose to the right is plus), roll (leaning right is plus), pitch, steer (front wheels), sig (-1, 1 or 0, on right now), lag (how far the trailer's back is behind, in road widths), lit, me, img, cop, flip
 function drawCar3D(x, P, u, z0, car, o) {
   o = o || {};
-  const S = SHAPE[car.kind] || SHAPE.sedan, [wu, L] = carLen(car), Wpx = wu * P.rw, hw = wu / 2, z1 = z0 + L, col = car.color || '#888888';
-  const pt = (uu, z, h) => [P.PX(uu, z), P.PY(z) - h * Wpx * P.K(z)];
-  const poly = (pts, fill, line) => { x.beginPath(); pts.forEach((q, i) => i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1])); x.closePath(); x.fillStyle = fill; x.fill(); if (line) { x.strokeStyle = line; x.lineWidth = 1; x.stroke(); } };
-  const box = (ua, ub, za, zb, h0, h1, c, rear, top, side) => {
-    if (ub < 0.5) poly([pt(ub, za, h0), pt(ub, zb, h0), pt(ub, zb, h1), pt(ub, za, h1)], side || shade(c, -0.32), 'rgba(0,0,0,.25)');
-    if (ua > 0.5) poly([pt(ua, za, h0), pt(ua, zb, h0), pt(ua, zb, h1), pt(ua, za, h1)], side || shade(c, -0.32), 'rgba(0,0,0,.25)');
-    poly([pt(ua, za, h1), pt(ub, za, h1), pt(ub, zb, h1), pt(ua, zb, h1)], top || shade(c, 0.14), 'rgba(0,0,0,.18)');
-    poly([pt(ua, za, h0), pt(ub, za, h0), pt(ub, za, h1), pt(ua, za, h1)], rear || shade(c, -0.1), 'rgba(0,0,0,.35)');
+  const [wu, L] = carLen(car), Wpx = wu * P.rw, W = wu * ROADU, col = car.color || '#888888', near = Wpx * P.K(z0), tiny = near < 34;
+  // a frame turns car points (x -1..1 across, height in car widths, t along) into the screen
+  const frame = (yaw, roll, tp, du, pit) => {
+    const cy = Math.cos(yaw || 0), sy = Math.sin(yaw || 0), sr = Math.sin(roll || 0);
+    return (X, h, t) => { const lift = h > 0.02 ? 1 : 0, a = (X * 0.5 + lift * (h - 0.2) * sr) * W, hh = h - lift * X * 0.5 * sr + lift * (tp - t) * (pit || 0), d = (t - tp) * L, z = z0 + tp * L + d * cy - a * sy; return [P.PX(u + (du || 0) + (a * cy + d * sy) / ROADU, z), P.PY(z) - hh * Wpx * P.K(z)]; };
   };
-  poly([pt(u - hw * 1.08, z0 - L * 0.04, 0), pt(u + hw * 1.08, z0 - L * 0.04, 0), pt(u + hw * 1.08, z1, 0), pt(u - hw * 1.08, z1, 0)], 'rgba(0,0,0,.28)');
-  const ww = wu * 0.17, wl = Math.min(L * 0.16, 30);
-  const axles = S.trailer ? [z0 + L * 0.06, z0 + L * 0.2, z1 - L * 0.12] : [z0 + L * 0.1, z1 - L * 0.26];
-  axles.forEach(az => [u - hw - ww * 0.15, u + hw - ww * 0.85].forEach(a => box(a, a + ww, az, az + wl, 0, 0.24, '#1b1b1b', '#151515', '#2b2b2b', '#222')));
-  const lift = 0.1, roofH = S.bh + S.ch, cz0 = z0 + L * S.c0, cz1 = z0 + L * S.c1, roofZ = (cz0 + cz1) / 2;
-  if (S.brick) {
-    // the Zoomer from Brick Racer, brick by brick: 8 studs long, 4 wide, drawn front to back
-    const n = f => z0 + L * f / 8, su = hw / 2;
-    const studs = (cols, rows, h, c) => rows.forEach(rz => cols.forEach(k => { const a = u + (k - 1.5) * su; box(a - su * 0.3, a + su * 0.3, n(rz + 0.2), n(rz + 0.8), h, h + 0.09, c, shade(c, -0.18), shade(c, 0.35)); }));
-    const ALL = [0, 1, 2, 3];
-    box(u - hw, u + hw, z0, z1, lift, S.bh, '#546e7a');
-    studs(ALL, [4, 2], S.bh, '#607d8b');
-    box(u - hw * 0.96, u + hw * 0.96, n(5), n(8), S.bh, 0.6, col);
-    poly([pt(u - hw * 0.96, n(7), 0.84), pt(u + hw * 0.96, n(7), 0.84), pt(u + hw * 0.96, n(8), 0.66), pt(u - hw * 0.96, n(8), 0.66)], shade(col, 0.3), 'rgba(0,0,0,.25)');
-    box(u - hw * 0.96, u + hw * 0.96, n(6), n(7), 0.6, 0.84, col); studs(ALL, [6], 0.84, col); studs(ALL, [5], 0.6, col);
-    const dr = friendImg(), a = pt(u, n(3.7), 0.5), sz = Wpx * P.K(n(3.7)) * 0.74;
-    if (dr.complete && dr.naturalWidth) { x.save(); x.imageSmoothingEnabled = !isPix(); x.drawImage(dr, a[0] - sz / 2, a[1] - sz, sz, sz); x.restore(); }
-    box(u - hw * 0.5, u + hw * 0.5, n(3), n(3.4), S.bh, 0.78, col);
-    box(u - hw * 0.9, u + hw * 0.9, n(0.1), n(2), S.bh, 0.52, '#607d8b', null, null, null);
-    [1.15, 0.3].forEach(rz => [-0.62, 0.22].forEach(k => box(u + hw * k, u + hw * (k + 0.4), n(rz), n(rz + 0.6), 0.52, 0.66, '#cfd8dc')));
-    [-0.72, 0.6].forEach(k => box(u + hw * k, u + hw * (k + 0.12), n(0.2), n(0.5), 0.52, 0.86, '#555555'));
-    box(u - hw * 1.08, u + hw * 1.08, n(-0.2), n(1), 0.86, 0.95, col); studs(ALL, [0], 0.95, col);
-    box(u - hw * 0.96, u + hw * 0.96, n(0), n(0.3), S.bh, 0.54, '#fdd835');
-  } else if (S.trailer) {
-    // the cab is farther away than the trailer, so draw it first
-    box(u - hw * 0.94, u + hw * 0.94, z0 + L * 0.72, z1, lift, S.bh, col);
-    box(u - hw * S.cw, u + hw * S.cw, cz0, cz1, S.bh, roofH, col, 'rgba(35,55,75,.92)', shade(col, 0.18));
-    if (car.robo) {
-      if (car.chev) box(u - hw * S.cw, u + hw * S.cw, z0 + L * 0.72, cz1 - L * 0.06, roofH, 1.3, col, shade(col, 0.08), shade(col, 0.24));
-      [u - hw * 1.22, u + hw * 1.02].forEach(a => box(a, a + hw * 0.2, cz1 - L * 0.04, cz1, S.bh + 0.1, S.bh + 0.45, '#1e2226', '#15181b', '#2b3036', '#22262b'));
-      const a = pt(u, roofZ, roofH), r = Wpx * P.K(cz0) * 0.13;
-      x.fillStyle = '#2b3440'; x.beginPath(); x.ellipse(a[0], a[1], r, r * 0.6, 0, 0, 7); x.fill(); x.fillStyle = '#5fd0ff'; x.beginPath(); x.ellipse(a[0], a[1] - r * 0.15, r * 0.5, r * 0.3, 0, 0, 7); x.fill();
+  const poly = (pts, fill, line, lw) => { x.beginPath(); pts.forEach((q, i) => i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1])); x.closePath(); if (fill) { x.fillStyle = fill; x.fill(); } if (line) { x.strokeStyle = line; x.lineWidth = lw || 1; x.stroke(); } };
+  const seen = p => { let s = 0; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length]; s += a[0] * b[1] - b[0] * a[1]; } return s; };
+  const face = (pts, fill, line) => { if (seen(pts) > 0) poly(pts, fill, line || fill, line ? 1 : 0.8); };
+  const box = (T, xa, xb, ta, tb, h0, h1, c, rear, top, side) => {
+    const e = 'rgba(0,0,0,.25)', sd = side || shade(c, -0.32);
+    face([T(xb, h1, ta), T(xb, h1, tb), T(xb, h0, tb), T(xb, h0, ta)], sd, e); face([T(xa, h1, tb), T(xa, h1, ta), T(xa, h0, ta), T(xa, h0, tb)], sd, e);
+    face([T(xa, h1, tb), T(xb, h1, tb), T(xb, h1, ta), T(xa, h1, ta)], top || shade(c, 0.14), 'rgba(0,0,0,.18)');
+    face([T(xa, h1, ta), T(xb, h1, ta), T(xb, h0, ta), T(xa, h0, ta)], rear || shade(c, -0.1), 'rgba(0,0,0,.35)');
+  };
+  // run f with the canvas laid on a flat part of the car: 100 units = the car's width
+  const lay = (A, B, C, f) => { x.save(); x.transform((B[0] - A[0]) / 50, (B[1] - A[1]) / 50, (A[0] - C[0]) / 50, (A[1] - C[1]) / 50, A[0], A[1]); x.lineJoin = 'round'; f(); x.restore(); };
+  const plane = (T, t0, h0, t1, h1, f) => { const k = (t1 - t0) / (h1 - h0), at = h => t0 + (h - h0) * k, A = T(0, h0, t0), B = T(1, h0, t0), C = T(0, h0 + 0.5, at(h0 + 0.5)); x.save(); lay(A, B, C, () => { x.translate(0, h0 * 100); f(); }); x.restore(); };
+  const tire = (T, X, t, st, vis) => { // a wheel standing at side X; st turns it
+    const r = 0.17, w = vis ? 0.03 : 0.11, s = Math.sin(st || 0), c = Math.cos(st || 0), n = tiny ? 8 : 14, sg = Math.sign(X), ring = (off, rr) => Array.from({ length: n }, (_, i) => { const a = i / n * 6.2832, d = Math.cos(a) * rr * W; return T(X + sg * off * c + d * s / (W / 2), Math.max(0, r + Math.sin(a) * rr), t + (d * c - sg * off * W / 2 * s) / L); });
+    const back = -r * W, q = (off, h) => T(X + sg * off * c + back * s / (W / 2), h, t + (back * c - sg * off * W / 2 * s) / L);
+    poly(ring(-w * 2, r), '#141516'); poly([q(-w * 2, 0.015), q(0, 0.015), q(0, r * 1.5), q(-w * 2, r * 1.5)], '#1c1e20', '#1c1e20'); poly(ring(0, r), '#202326');
+    if (vis && !tiny) { poly(ring(0.01, r * 0.66), '#b9c0c6', '#6f777e'); poly(ring(0.015, r * 0.2), '#5a6168'); const hub = T(X + sg * 0.02, r, t), rm = ring(0.015, r * 0.6); x.strokeStyle = '#5f676e'; x.lineWidth = Math.max(1, near * 0.012); x.beginPath(); for (let i = 0; i < n; i += 2) { x.moveTo(hub[0], hub[1]); x.lineTo(rm[i][0], rm[i][1]); } x.stroke(); }
+  };
+  const glow = (T, X, h, t, c, r) => { const g = T(X, h, t), R = near * r, q = x.createRadialGradient(g[0], g[1], 0, g[0], g[1], R); q.addColorStop(0, c); q.addColorStop(1, 'rgba(255,60,40,0)'); x.fillStyle = q; x.fillRect(g[0] - R, g[1] - R, R * 2, R * 2); };
+  const shadow = T => { poly([T(-1.12, 0, -0.04), T(1.12, 0, -0.04), T(1.1, 0, 1), T(-1.1, 0, 1)], 'rgba(0,0,0,.2)'); poly([T(-1, 0, -0.015), T(1, 0, -0.015), T(1, 0, 0.98), T(-1, 0, 0.98)], 'rgba(0,0,0,.25)'); };
+  const RED = o.lit ? '#ff2b2b' : '#b5171c', HOT = o.lit ? '#ffd0c4' : '#e8474a', AMB = '#ffa51e';
+  const paths = drawCar3D.c || (drawCar3D.c = new Map()), pth = d => paths.get(d) || (paths.set(d, new Path2D(d)), paths.get(d));
+  const both = f => { f(); x.save(); x.scale(-1, 1); f(); x.restore(); };
+  const art = { c: k => shade(col, k),
+    p: (d, f, l, w, two) => { const go = () => { x.fillStyle = f; x.fill(pth(d)); if (l) { x.strokeStyle = l; x.lineWidth = w || 0.6; x.stroke(pth(d)); } }; two ? both(go) : go(); },
+    line: (d, w, c) => { if (tiny) return; both(() => { x.strokeStyle = c || 'rgba(0,0,0,.32)'; x.lineWidth = w; x.stroke(pth(d)); }); },
+    bar: (d, w) => { x.strokeStyle = o.lit ? '#ff3b3b' : '#e0252b'; x.lineWidth = w; x.stroke(pth(d)); },
+    light: (d, hot) => both(() => { x.fillStyle = RED; x.fill(pth(d)); x.strokeStyle = '#4d0a0d'; x.lineWidth = 0.7; x.stroke(pth(d)); if (hot && !tiny) { x.strokeStyle = HOT; x.lineWidth = 1.3; x.lineCap = 'round'; x.stroke(pth(hot)); } }),
+    ring: (cx, cy, r) => both(() => { x.strokeStyle = o.lit ? '#ff4a3a' : '#e0452f'; x.lineWidth = 1.3; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.stroke(); }),
+    round: (cx, cy, r) => both(() => { x.fillStyle = RED; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); x.fillStyle = HOT; x.beginPath(); x.arc(cx, cy, r * 0.4, 0, 7); x.fill(); }),
+    sig: d => { if (!o.sig) return; x.save(); if (o.sig > 0) x.scale(-1, 1); x.fillStyle = AMB; x.fill(pth(d)); x.strokeStyle = '#ffe2a0'; x.lineWidth = 0.8; x.stroke(pth(d)); x.restore(); },
+    trim: (y, s) => { x.fillStyle = '#25282c'; x.beginPath(); x.moveTo(-50, y + (s ? 3 : 0)); if (s) x.quadraticCurveTo(0, y - 3, 50, y + 3); else x.lineTo(50, y); x.lineTo(48, -10); x.lineTo(-48, -10); x.fill(); },
+    refl: y => { if (!tiny) both(() => { x.fillStyle = '#c0262a'; x.fillRect(-45, y - 1, 9, 2); }); },
+    skid: (y, w) => { if (tiny) return; x.fillStyle = '#b9bec3'; x.beginPath(); x.moveTo(-w, y - 5); x.lineTo(w, y - 5); x.lineTo(w - 4, y); x.lineTo(4 - w, y); x.fill(); },
+    pipe: (cx, cy, r) => both(() => { x.fillStyle = '#cdd2d6'; x.beginPath(); x.ellipse(cx, cy, r, r * 0.8, 0, 0, 7); x.fill(); x.fillStyle = '#17181a'; x.beginPath(); x.ellipse(cx, cy, r * 0.66, r * 0.5, 0, 0, 7); x.fill(); }),
+    stop: y => { x.fillStyle = o.lit ? '#ff3b3b' : '#8d1a1d'; x.fillRect(-9, y, 18, 1.8); },
+    spoiler: () => { x.fillStyle = shade(col, -0.16); x.strokeStyle = 'rgba(0,0,0,.35)'; x.lineWidth = 0.7; x.beginPath(); x.moveTo(-39, -89); x.lineTo(39, -89); x.lineTo(37, -84.500); x.quadraticCurveTo(0, -82.500, -37, -84.500); x.closePath(); x.fill(); x.stroke(); art.stop(-87.500); } };
+  const K0 = car.kind, S0 = frame(o.yaw, 0, 0.3, 0);
+  if (K0 === 'semi') return drawSemi();
+  const T = frame(o.yaw, o.roll, 0.3, 0, o.pitch);
+  const right = seen([T(1, 0.5, 0.1), T(1, 0.5, 0.8), T(1, 0.2, 0.8), T(1, 0.2, 0.1)]) > 0, left = seen([T(-1, 0.5, 0.8), T(-1, 0.5, 0.1), T(-1, 0.2, 0.1), T(-1, 0.2, 0.8)]) > 0;
+  shadow(S0);
+  const AX = [0.8, 0.17];
+  AX.forEach((t, i) => [-0.93, 0.93].forEach(X => tire(S0, X, t, i ? 0 : o.steer)));
+  if (K0 === 'brick') return drawBrick();
+  const mk = modelOf(car), B = BODY[K0] || BODY.sedan, R = REAR[mk] || REAR.sedan, lift = 0.12, S = B.s, gi = B.g;
+  const prof = s => { const [, w, b, rw, rh] = s, cab = rh - b > 0.12; return [[w * 0.94, lift], [w, b * 0.62], [w * (cab ? 0.97 : 0.965), b], [w * (cab ? 0.945 : 0.94), b + (cab ? 0.02 : 0.012)], [cab ? rw : rw * 1.03, cab ? rh - 0.045 : rh - 0.008], [rw * 0.88, rh], [0, rh + 0.012]]; };
+  const PR = S.map(prof), cols = [-0.34, -0.2, -0.02, 0.04, 0.02, 0.16].map(k => shade(col, k)), roofC = shade(col, 0.24), GL = '#26333f', GL2 = '#31424f';
+  for (let i = 0; i < S.length - 1; i++) {
+    const A = PR[i], C = PR[i + 1], ta = S[i][0], tb = S[i + 1][0], ca = S[i][4] - S[i][2] > 0.12, cb = S[i + 1][4] - S[i + 1][2] > 0.12, back = ca && !cb, bed = B.bed && i === S.length - 2;
+    for (let k = 0; k < 6; k++) for (const sd of [-1, 1]) {
+      if (!A[k] || (k === 5 && sd < 0)) continue;
+      const a = A[k], b = A[k + 1], c = C[k + 1], d = C[k];
+      let f = cols[k]; if (k === 3 && ca && cb) f = GL; else if (back && k === 5) f = GL2; else if (k === 5) f = R.glassRoof && ca && cb ? '#1d262e' : roofC;
+      if (k === 5) { const q = [T(-b[0] || -a[0], b[0] ? b[1] : a[1], ta), T(a[0], a[1], ta), T(d[0], d[1], tb), T(-d[0], d[1], tb)]; q[0] = T(-a[0], a[1], ta); face(q, f, tiny ? null : 'rgba(0,0,0,.12)'); continue; }
+      const q = sd > 0 ? [T(b[0], b[1], ta), T(a[0], a[1], ta), T(d[0], d[1], tb), T(c[0], c[1], tb)] : [T(-a[0], a[1], ta), T(-b[0], b[1], ta), T(-c[0], c[1], tb), T(-d[0], d[1], tb)];
+      face(q, f);
     }
-    box(u - hw, u + hw, z0, z0 + L * 0.7, lift, 1.15, '#e9edf0', '#dde3e7', '#f7f9fa', '#c7cfd5');
-    if (car.chev) { // red chevrons on the trailer's visible side, pointing forward, then the words
-      const sideU = u + hw < 0.5 ? u + hw : u - hw > 0.5 ? u - hw : null;
-      if (sideU != null) [0.1, 0.26].forEach(f => { const zc = z0 + L * f, dz = L * 0.07, w = L * 0.06; poly([pt(sideU, zc, 0.22), pt(sideU, zc + dz, 0.66), pt(sideU, zc, 1.1), pt(sideU, zc - w, 1.1), pt(sideU, zc + dz - w, 0.66), pt(sideU, zc - w, 0.22)], col); });
-      poly([pt(u - hw, z0, 0.16), pt(u + hw, z0, 0.16), pt(u + hw, z0, 0.24), pt(u - hw, z0, 0.24)], col);
-      if (sideU != null) { // words laid along the side; they read from the back on one side and from the front on the other
-        const zs = [z0 + L * 0.33, z0 + L * 0.67], [zl, zr] = sideU < 0.5 ? zs : zs.reverse(), a = pt(sideU, zl, 0.86), b = pt(sideU, zr, 0.86), c = pt(sideU, zl, 0.5), wd = Math.abs(b[0] - a[0]);
-        if (wd > 16) { x.save(); x.transform((b[0] - a[0]) / 100, (b[1] - a[1]) / 100, (c[0] - a[0]) / 30, (c[1] - a[1]) / 30, a[0], a[1]); x.fillStyle = col; x.font = '600 17px Fredoka, Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('Self-driving', 50, 7, 96); x.fillText('truck', 50, 24, 96); x.restore(); }
+    if (bed) { // the open bed: dark floor with the front and side walls showing
+      const e = 0.8, y = S[i][4], f0 = 0.3, tA = ta - 0.01, tB = 0.05;
+      poly([T(-e, y, tA), T(e, y, tA), T(e, y, tB), T(-e, y, tB)], shade(col, -0.55)); x.save(); x.beginPath(); [T(-e, y, tA), T(e, y, tA), T(e, y, tB), T(-e, y, tB)].forEach((p, n) => n ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.clip();
+      poly([T(-e, f0, tA), T(e, f0, tA), T(e, f0, 0), T(-e, f0, 0)], '#2c3135'); if (!tiny) for (let g = -3; g < 4; g++) poly([T(g * 0.22, f0, tA), T(g * 0.22, f0, 0)], null, '#1b1f22'); poly([T(-e, y, tA), T(e, y, tA), T(e, f0, tA), T(-e, f0, tA)], shade(col, -0.42)); x.restore();
+    }
+  }
+  // the side you can see: window posts, dark sill, arches and wheels
+  for (const sd of [right && 1, left && -1]) if (sd) {
+    const at = (k, t) => { let i = 0; while (i < S.length - 2 && S[i + 1][0] > t) i++; const f = (S[i][0] - t) / (S[i][0] - S[i + 1][0]), a = PR[i][k], b = PR[i + 1][k]; return T(sd * (a[0] + (b[0] - a[0]) * f) * 1.004, a[1] + (b[1] - a[1]) * f, t); };
+    if (!tiny) { const c0 = S[gi[1]][0], c1 = S[3][0]; [c0 + 0.025, (c0 + c1) / 2, c1 - 0.02].forEach((t, n) => poly([at(3, t - 0.018), at(3, t + 0.018), at(4, t + 0.014), at(4, t - 0.014)], n === 1 ? '#15191c' : cols[2])); [at(1, (c0 + c1) / 2)].forEach(() => { x.strokeStyle = 'rgba(0,0,0,.3)'; x.lineWidth = 1; x.beginPath(); [c0 + 0.06, (c0 + c1) / 2, c1 + 0.03].forEach(t => { const a = at(3, t), b = at(1, t), c = at(0, t); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); x.lineTo(c[0], c[1]); }); x.stroke(); }); }
+    const clad = car.arches || mk === 'cx50' || mk === 'ev9';
+    if (clad) poly([at(0, 0.02), at(0, 0.97), T(sd * 0.985, 0.2, 0.97), T(sd * 0.985, 0.2, 0.02)], '#25282c');
+    AX.forEach((t, i) => { const r = 0.205 + (clad ? 0.02 : 0); poly(Array.from({ length: 15 }, (_, n) => { const a = n / 14 * 3.1416; return T(sd * 1.006, Math.max(lift, 0.17 + Math.sin(a) * r), t + Math.cos(a) * r * W / L); }), clad ? '#25282c' : '#101214'); tire(T, sd * (i ? 0.955 : 0.9), t, i ? 0 : o.steer, true); });
+    const m = S[2][0] - 0.06, mh = S[2][2] + 0.05; if (!tiny) { box(T, sd > 0 ? 0.98 : -1.17, sd > 0 ? 1.17 : -0.98, m, m + 0.03, mh, mh + 0.085, col, '#1d2226'); }
+    const wr = mk === 'racer' ? 0 : 0.05; if (wr) poly([T(sd * 0.985, S[7][2] - 0.02, 0.002), T(sd * 1.004, S[6][2] - 0.02, wr), T(sd * 1.004, S[6][2] - 0.1, wr), T(sd * 0.985, S[7][2] - 0.12, 0.002)], o.sig === sd ? AMB : RED);
+  }
+  // back panel
+  const cap = PR[S.length - 1], cp = []; cap.forEach(q => cp.push([q[0], q[1]])); for (let i = cap.length - 2; i >= 0; i--) cp.push([-cap[i][0], cap[i][1]]);
+  plane(T, 0, 0.1, 0, 0.5, () => {
+    const pw = cap[1][0] * 50, tw = cap[4][0] * 50, th = cap[5][1] * 100, bh = cap[2][1] * 100;
+    x.beginPath(); x.moveTo(-pw + 5, -10.500); x.lineTo(pw - 5, -10.500); x.quadraticCurveTo(pw - 1, -11, pw, -17); x.lineTo(pw + 0.4, -bh * 0.6); x.quadraticCurveTo(pw, -bh, pw - 3, -bh - 1); x.quadraticCurveTo(tw, -th, tw - 5, -th - 0.5); x.lineTo(5 - tw, -th - 0.5); x.quadraticCurveTo(-tw, -th, 3 - pw, -bh - 1); x.quadraticCurveTo(-pw, -bh, -pw - 0.4, -bh * 0.6); x.lineTo(-pw, -17); x.quadraticCurveTo(1 - pw, -11, 5 - pw, -10.500); x.closePath();
+    const g = x.createLinearGradient(0, -th, 0, -10); g.addColorStop(0, shade(col, 0.12)); g.addColorStop(0.35, shade(col, -0.04)); g.addColorStop(1, shade(col, -0.3)); x.fillStyle = g; x.fill(); x.strokeStyle = 'rgba(0,0,0,.4)'; x.lineWidth = 0.9; x.stroke();
+    x.save(); x.clip(); R.low(art); x.restore();
+    if (!tiny) { const y = R.plate; x.fillStyle = 'rgba(0,0,0,.28)'; rr(x, -13, y - 1.500, 26, 12, 2); x.fill(); x.fillStyle = '#f6f6f1'; rr(x, -11, y, 22, 9, 1.4); x.fill(); x.strokeStyle = '#8d949a'; x.lineWidth = 0.6; x.stroke(); }
+  });
+  // back window, with the player looking out
+  const ga = S[gi[0]], gb = S[gi[1]];
+  plane(T, ga[0], ga[4], gb[0], gb[4], () => {
+    x.fillStyle = '#1f2b36'; x.fill(pth(R.win));
+    x.save(); x.clip(pth(R.win));
+    if (o.me && o.me.complete && o.me.naturalWidth) { const h = (gb[4] - ga[4]) * 100, a = T(0, ga[4], ga[0]), b = T(0, gb[4], gb[0]), flat = Math.hypot(b[0] - a[0], b[1] - a[1]) / (h / 100 * near), sz = h * 1.16, ih = sz * Math.min(1.6, 0.94 / Math.max(0.45, flat)) * Math.max(0.8, flat), iw = ih * flat; x.imageSmoothingEnabled = !isPix(); x.drawImage(o.me, -iw / 2, -ga[4] * 100 + ih * 0.03 - ih, iw, ih); }
+    if (!tiny) { x.fillStyle = 'rgba(190,225,245,.16)'; x.beginPath(); x.moveTo(-34, -100); x.lineTo(-14, -100); x.lineTo(-30, -50); x.lineTo(-50, -50); x.fill(); x.beginPath(); x.moveTo(-9, -100); x.lineTo(-4, -100); x.lineTo(-20, -50); x.lineTo(-25, -50); x.fill(); }
+    x.restore(); x.strokeStyle = 'rgba(0,0,0,.55)'; x.lineWidth = 1.2; x.stroke(pth(R.win));
+    R.up(art); if (mk === 'sedan' || mk === 'm3') { x.fillStyle = o.lit ? '#ff3b3b' : '#7a1d1d'; x.fillRect(-8, -ga[4] * 100 - 4, 16, 1.6); }
+  });
+  if (o.img && o.img.complete && o.img.naturalWidth && !B.bed) { const n = S.findIndex(s => s[4] - s[2] > 0.12), t0 = gb[0] + 0.03, t1 = S[n][0] - 0.02, h = gb[4] + 0.01, a = T(-0.5, h, t1), b = T(0.5, h, t1), c = T(-0.5, h, t0), ih = Math.min(c[1] - a[1], b[0] - a[0]); x.save(); x.imageSmoothingEnabled = false; x.drawImage(o.img, (a[0] + b[0]) / 2 - ih / 2, a[1], ih, ih); x.restore(); }
+  if (R.wing) { [-0.62, 0.62].forEach(a => box(T, a - 0.04, a + 0.04, 0.03, 0.07, 0.48, 0.57, '#22262a')); box(T, -0.98, 0.98, 0.0, 0.08, 0.57, 0.6, col); }
+  const top = Math.max(...S.map(s => s[4]));
+  if (car.robo) { const a = T(0, top, 0.35), r = near * 0.13; x.fillStyle = '#2b3440'; x.beginPath(); x.ellipse(a[0], a[1], r, r * 0.6, 0, 0, 7); x.fill(); x.fillStyle = '#5fd0ff'; x.beginPath(); x.ellipse(a[0], a[1] - r * 0.15, r * 0.5, r * 0.3, 0, 0, 7); x.fill(); }
+  if (o.cop) { const A = o.flip ? '#ff2d2d' : '#2d6bff', C = o.flip ? '#2d6bff' : '#ff2d2d'; box(T, -0.68, -0.01, 0.3, 0.38, top, top + 0.09, A, A, A); box(T, 0.01, 0.68, 0.3, 0.38, top, top + 0.09, C, C, C); }
+  ends(T, (S[7][2] + 0.4) / 2);
+  return L;
+  function ends(F, h) { if (o.lit) [-0.82, 0.82].forEach(a => glow(F, a, h, 0, 'rgba(255,50,40,.5)', 0.24)); if (o.sig) glow(F, o.sig * 0.9, h - 0.02, 0, 'rgba(255,175,40,.75)', 0.3); }
+  function drawBrick() {
+    // the Zoomer from Brick Racer, brick by brick: 8 studs long, 4 wide, drawn front to back
+    const n = f => f / 8, bx = (a, b, ta, tb, h0, h1, c, r, tp) => box(T, a, b, ta, tb, h0, h1, c, r, tp), ALL = [0, 1, 2, 3];
+    const studs = (cs, rows, h, c) => rows.forEach(rz => cs.forEach(k => { const a = (k - 1.5) * 0.5; bx(a - 0.15, a + 0.15, n(rz + 0.2), n(rz + 0.8), h, h + 0.09, c, shade(c, -0.18), shade(c, 0.35)); }));
+    bx(-1, 1, 0, 1, 0.1, 0.36, '#546e7a'); studs(ALL, [4, 2], 0.36, '#607d8b');
+    bx(-0.96, 0.96, n(5), n(8), 0.36, 0.6, col); poly([T(-0.96, 0.84, n(7)), T(0.96, 0.84, n(7)), T(0.96, 0.66, n(8)), T(-0.96, 0.66, n(8))], shade(col, 0.3), 'rgba(0,0,0,.25)');
+    bx(-0.96, 0.96, n(6), n(7), 0.6, 0.84, col); studs(ALL, [6], 0.84, col); studs(ALL, [5], 0.6, col);
+    const dr = o.me || friendImg(), a = T(0, 0.5, n(3.7)), sz = Wpx * P.K(z0 + n(3.7) * L) * 0.74;
+    if (dr.complete && dr.naturalWidth) { x.save(); x.translate(a[0], a[1]); x.rotate(o.roll || 0); x.imageSmoothingEnabled = !isPix(); x.drawImage(dr, -sz / 2, -sz, sz, sz); x.restore(); }
+    bx(-0.5, 0.5, n(3), n(3.4), 0.36, 0.78, col); bx(-0.9, 0.9, n(0.1), n(2), 0.36, 0.52, '#607d8b');
+    [1.15, 0.3].forEach(rz => [-0.62, 0.22].forEach(k => bx(k, k + 0.4, n(rz), n(rz + 0.6), 0.52, 0.66, '#cfd8dc')));
+    [-0.72, 0.6].forEach(k => bx(k, k + 0.12, n(0.2), n(0.5), 0.52, 0.86, '#555555')); bx(-1.08, 1.08, n(-0.2), n(1), 0.86, 0.95, col); studs(ALL, [0], 0.95, col); bx(-0.96, 0.96, 0, n(0.3), 0.36, 0.54, '#fdd835');
+    for (const sd of [right && 1, left && -1]) if (sd) AX.forEach((t, i) => tire(T, sd * (i ? 1 : 0.94), t, i ? 0 : o.steer, true));
+    [-1, 1].forEach(sd => { const c = o.sig === sd ? AMB : RED, e = sd * 0.94, i = sd * 0.62; poly([T(e, 0.31, 0), T(i, 0.31, 0), T(i, 0.2, 0), T(e, 0.2, 0)], c, 'rgba(0,0,0,.35)'); });
+    poly([T(-0.24, 0.24, 0), T(0.24, 0.24, 0), T(0.24, 0.13, 0), T(-0.24, 0.13, 0)], '#f4f4ee'); ends(T, 0.27); return L;
+  }
+  function drawSemi() {
+    // the cab leads into a turn; the trailer's back follows a moment later
+    const lag = Math.max(-0.12, Math.min(0.12, o.lag || 0)), ty = Math.asin(Math.max(-0.4, Math.min(0.4, -lag * ROADU / (L * 0.72)))), T = frame(ty, (o.roll || 0) * 0.8, 0.72, 0, 0), G = frame(ty, 0, 0.72, 0, 0), C = frame((o.yaw || 0) * 1.1, (o.roll || 0) * 0.5, 0.78, 0, 0), Cg = frame((o.yaw || 0) * 1.1, 0, 0.78, 0, 0);
+    const vis = F => [[1, seen([F(1, 1, 0.1), F(1, 1, 0.6), F(1, 0.4, 0.6), F(1, 0.4, 0.1)]) > 0], [-1, seen([F(-1, 1, 0.6), F(-1, 1, 0.1), F(-1, 0.4, 0.1), F(-1, 0.4, 0.6)]) > 0]].filter(q => q[1]).map(q => q[0]);
+    const TH = 1.26, F0 = 0.3;
+    poly([Cg(-1.1, 0, 0.66), Cg(1.1, 0, 0.66), Cg(1.05, 0, 1), Cg(-1.05, 0, 1)], 'rgba(0,0,0,.3)'); poly([G(-1.12, 0, -0.02), G(1.12, 0, -0.02), G(1.1, 0, 0.74), G(-1.1, 0, 0.74)], 'rgba(0,0,0,.34)');
+    [-0.93, 0.93].forEach(X => tire(Cg, X, 0.92, o.steer)); box(C, -0.94, 0.94, 0.74, 1, 0.14, 0.56, col); box(C, -0.92, 0.92, 0.76, 0.95, 0.56, 1.1, col, shade(col, -0.2), shade(col, 0.18)); if (car.chev) box(C, -0.88, 0.88, 0.76, 0.9, 1.1, 1.32, col, shade(col, 0.02), shade(col, 0.24));
+    for (const sd of vis(C)) { poly([C(sd * 0.925, 1.02, 0.82), C(sd * 0.925, 1.02, 0.93), C(sd * 0.925, 0.7, 0.94), C(sd * 0.925, 0.7, 0.82)], '#26323c'); tire(Cg, sd * 0.955, 0.92, o.steer, true); if (o.sig === sd) poly([C(sd * 0.95, 0.5, 0.95), C(sd * 0.95, 0.5, 0.99), C(sd * 0.95, 0.42, 0.99), C(sd * 0.95, 0.42, 0.95)], AMB); }
+    [-1.24, 1.04].forEach(a => box(C, a, a + 0.2, 0.93, 0.96, 0.66, 1.02, '#1e2226', '#15181b', '#2b3036', '#22262b')); // the mirror pods with the sensors
+    [0.23, 0.08].forEach(t => [-0.9, 0.9].forEach(X => { tire(G, X, t, 0); tire(G, X * 0.62, t, 0); }));
+    box(T, -0.98, 0.98, 0.01, 0.7, F0 - 0.05, F0, '#5b6268'); box(T, -1, 1, 0, 0.72, F0, TH, '#e9edf0', '#dde3e7', '#f7f9fa', '#d3dade');
+    const sv = vis(T);
+    for (const sd of sv) { // red arrows, the words and the wheels on the side you can see
+      const q = (t, h) => T(sd * 1.002, h, t); tire(G, sd * 0.985, 0.23, 0, true); tire(G, sd * 0.985, 0.08, 0, true);
+      poly([q(0, F0 + 0.02), q(0.72, F0 + 0.02), q(0.72, F0 + 0.06), q(0, F0 + 0.06)], '#c0262a');
+      if (car.chev) {
+        [0.1, 0.26].forEach(c => { const dz = 0.07, w = 0.06; poly([q(c, 0.42), q(c + dz, 0.8), q(c, 1.18), q(c - w, 1.18), q(c + dz - w, 0.8), q(c - w, 0.42)], col); });
+        const zs = [0.36, 0.7], [zl, zr] = sd < 0 ? zs : [zs[1], zs[0]], [l, r] = q(zl, 1)[0] < q(zr, 1)[0] ? [zl, zr] : [zr, zl], a = q(l, 1), b = q(r, 1), c = q(l, 0.6);
+        if (Math.abs(b[0] - a[0]) > 16) { x.save(); x.transform((b[0] - a[0]) / 100, (b[1] - a[1]) / 100, (c[0] - a[0]) / 30, (c[1] - a[1]) / 30, a[0], a[1]); x.fillStyle = col; x.font = '600 17px Fredoka, Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('Self-driving', 50, 7, 96); x.fillText('truck', 50, 24, 96); x.restore(); }
       }
     }
-    poly([pt(u - 0.004, z0, lift + 0.1), pt(u + 0.004, z0, lift + 0.1), pt(u + 0.004, z0, 1.1), pt(u - 0.004, z0, 1.1)], 'rgba(0,0,0,.25)');
-    if (car.chev) { const a = pt(u, z0, 1.07), b = pt(u, z0, 0.34), hh = b[1] - a[1]; if (hh > 6) kodiak(x, a[0], a[1], hh, col, hh > 24 ? undefined : false); }
-  } else {
-    box(u - hw, u + hw, z0, z1, lift, S.bh, col);
-    if (car.arches) { // dark lower trim and wheel arches
-      poly([pt(u - hw, z0, lift), pt(u + hw, z0, lift), pt(u + hw, z0, lift + 0.12), pt(u - hw, z0, lift + 0.12)], '#24282c');
-      const sideU = u + hw < 0.5 ? u + hw : u - hw > 0.5 ? u - hw : null;
-      if (sideU != null) { poly([pt(sideU, z0, lift), pt(sideU, z1, lift), pt(sideU, z1, lift + 0.1), pt(sideU, z0, lift + 0.1)], '#24282c'); [z0 + L * 0.1, z1 - L * 0.26].forEach(az => poly([pt(sideU, az - L * 0.04, lift), pt(sideU, az - L * 0.02, lift + 0.2), pt(sideU, az + L * 0.18, lift + 0.2), pt(sideU, az + L * 0.2, lift)], '#24282c')); }
-    }
-    if (S.bed) poly([pt(u - hw * 0.8, z0 + L * 0.05, S.bh), pt(u + hw * 0.8, z0 + L * 0.05, S.bh), pt(u + hw * 0.8, z0 + L * 0.46, S.bh), pt(u - hw * 0.8, z0 + L * 0.46, S.bh)], 'rgba(0,0,0,.4)');
-    box(u - hw * S.cw, u + hw * S.cw, cz0, cz1, S.bh, roofH, col, 'rgba(35,55,75,.92)', shade(col, 0.18), 'rgba(45,65,85,.88)');
-    if (o.img && o.img.complete && o.img.naturalWidth) {
-      const a = pt(u, roofZ, roofH), sz = Wpx * P.K(roofZ) * S.cw * 0.62;
-      x.save(); x.imageSmoothingEnabled = false; x.drawImage(o.img, a[0] - sz / 2, a[1] - sz * 0.32, sz, sz * 0.64); x.restore();
-    }
-  }
-  const tH = S.trailer ? 0.9 : S.bh;
-  const tl = (ua, ub) => poly([pt(ua, z0, tH * 0.55), pt(ub, z0, tH * 0.55), pt(ub, z0, tH * 0.85), pt(ua, z0, tH * 0.85)], o.lit ? '#ff2a2a' : '#b3221f');
-  if (car.rear === 'ev9') { // tall C-shaped taillights, a thin light bar up top, a silver skid plate
-    const red = o.lit ? '#ff2a2a' : '#c0262a', q = (ua, ub, z, ha, hb, c) => poly([pt(ua, z, ha), pt(ub, z, ha), pt(ub, z, hb), pt(ua, z, hb)], c);
-    q(u - hw * 0.97, u - hw * 0.85, z0, S.bh * 0.42, S.bh, red); q(u + hw * 0.85, u + hw * 0.97, z0, S.bh * 0.42, S.bh, red);
-    q(u - hw * 0.97, u - hw * 0.62, z0, S.bh * 0.86, S.bh, red); q(u + hw * 0.62, u + hw * 0.97, z0, S.bh * 0.86, S.bh, red);
-    q(u - hw * S.cw, u - hw * (S.cw - 0.1), cz0, S.bh, S.bh + S.ch * 0.62, red); q(u + hw * (S.cw - 0.1), u + hw * S.cw, cz0, S.bh, S.bh + S.ch * 0.62, red);
-    q(u - hw * 0.42, u + hw * 0.42, cz0, roofH - 0.045, roofH - 0.02, red);
-    q(u - hw * 0.8, u + hw * 0.8, z0 - 1.5, lift + 0.01, lift + 0.055, '#b9bdc1');
-  } else if (car.rear === 'rav4') { // wide wraparound taillights joined by a dark bar, spoiler brake light, wiper, dark bumper, twin exhaust tips
-    const red = o.lit ? '#ff2a2a' : '#c0262a', q = (ua, ub, z, ha, hb, c) => poly([pt(ua, z, ha), pt(ub, z, ha), pt(ub, z, hb), pt(ua, z, hb)], c);
-    q(u - hw * 0.62, u + hw * 0.62, z0, S.bh * 0.8, S.bh * 0.9, '#3a3d40');
-    q(u - hw * 0.99, u - hw * 0.6, z0, S.bh * 0.72, S.bh * 0.96, red); q(u + hw * 0.6, u + hw * 0.99, z0, S.bh * 0.72, S.bh * 0.96, red);
-    q(u - hw * 0.86, u - hw * 0.64, z0, S.bh * 0.74, S.bh * 0.82, '#e8e8e8'); q(u + hw * 0.64, u + hw * 0.86, z0, S.bh * 0.74, S.bh * 0.82, '#e8e8e8');
-    q(u - hw * S.cw, u + hw * S.cw, cz0, roofH - 0.03, roofH + 0.02, shade(col, -0.35)); q(u - hw * 0.22, u + hw * 0.22, cz0, roofH - 0.02, roofH + 0.005, red);
-    poly([pt(u - hw * 0.05, cz0, S.bh + S.ch * 0.18), pt(u + hw * 0.32, cz0, S.bh + S.ch * 0.26), pt(u + hw * 0.32, cz0, S.bh + S.ch * 0.3), pt(u - hw * 0.05, cz0, S.bh + S.ch * 0.22)], '#111');
-    q(u - hw, u + hw, z0 - 1.2, lift, lift + 0.16, '#2b2e31');
-    q(u - hw * 0.72, u - hw * 0.5, z0 - 1.4, lift + 0.11, lift + 0.135, '#c0262a'); q(u + hw * 0.5, u + hw * 0.72, z0 - 1.4, lift + 0.11, lift + 0.135, '#c0262a');
-    [u - hw * 0.62, u + hw * 0.62].forEach(a => { const c = pt(a, z0 - 2, lift + 0.03), r = Wpx * P.K(z0) * 0.05; x.fillStyle = '#b9bdc1'; x.beginPath(); x.ellipse(c[0], c[1], r, r * 0.6, 0, 0, 7); x.fill(); x.fillStyle = '#222'; x.beginPath(); x.ellipse(c[0], c[1], r * 0.6, r * 0.35, 0, 0, 7); x.fill(); });
-  } else if (car.rear === 'cx50') { // slim dark taillights with two glowing rings, corner vents, black bumper, silver skid plate, twin round exhausts
-    const q = (ua, ub, z, ha, hb, c) => poly([pt(ua, z, ha), pt(ub, z, ha), pt(ub, z, hb), pt(ua, z, hb)], c), ring = o.lit ? '#ff4a3a' : '#e0452f';
-    q(u - hw * S.cw, u + hw * S.cw, cz0, roofH - 0.03, roofH + 0.02, shade(col, -0.2));
-    poly([pt(u - hw * 0.4, cz0, S.bh + S.ch * 0.2), pt(u + hw * 0.05, cz0, S.bh + S.ch * 0.28), pt(u + hw * 0.05, cz0, S.bh + S.ch * 0.32), pt(u - hw * 0.4, cz0, S.bh + S.ch * 0.24)], '#111');
-    [[-1, 1], [1, 1]].forEach(([sd]) => {
-      const a = u + sd * hw * 0.99, b = u + sd * hw * 0.56; q(Math.min(a, b), Math.max(a, b), z0, S.bh * 0.78, S.bh * 0.94, '#1c1c1e');
-      [0.88, 0.68].forEach(f => { const c = pt(u + sd * hw * f, z0, S.bh * 0.86), r = Wpx * P.K(z0) * 0.055; x.strokeStyle = ring; x.lineWidth = Math.max(1, r * 0.45); x.beginPath(); x.ellipse(c[0], c[1], r, r * 0.7, 0, 0, 7); x.stroke(); });
-      const v1 = u + sd * hw * 0.97, v2 = u + sd * hw * 0.84; q(Math.min(v1, v2), Math.max(v1, v2), z0 - 0.5, S.bh * 0.3, S.bh * 0.62, '#151517');
+    plane(T, 0, F0, 0, TH, () => { // two back doors with hinges and lock bars, marker lights, striped tape and the safety bumper
+      const t = -TH * 100, R2 = (X, Y, w, h, c) => { x.fillStyle = c; x.fillRect(X, Y, w, h); };
+      R2(-50, t, 100, 96, '#c3cbd1'); R2(-46.500, t + 5, 46, 85, '#f6f8f9'); R2(0.5, t + 5, 46, 85, '#f6f8f9');
+      if (!tiny) { both(() => { [12, 32, 52, 72].forEach(y => R2(-49.500, t + y, 7, 3, '#8e979d')); [-37, -9].forEach(X => { R2(X, t + 4, 1.6, 87, '#a3acb2'); [6, 86].forEach(y => R2(X - 1, t + y, 3.6, 3, '#79828a')); }); R2(-37, t + 74, 13, 2, '#79828a'); R2(-22, t + 74, 13, 2, '#79828a'); }); }
+      if (car.chev) kodiak(x, 0, t + 13, 54, col); 
+      R2(-0.5, t + 5, 1, 85, 'rgba(0,0,0,.35)');
+      [-6, 0, 6, -45, 45].forEach(X => R2(X - 1.500, t + 1.300, 3, 2.200, o.lit ? '#ff5a4a' : '#c0262a'));
+      for (let i = 0; i < 10; i++) R2(-50 + i * 10, -36.500, 10, 3.500, i % 2 ? '#f4f4f0' : '#c0262a'); R2(-50, -33, 100, 5, '#4b5257');
+      both(() => { [-44, -37].forEach((X, i) => { x.fillStyle = i && o.sig === -1 ? RED : RED; x.beginPath(); x.arc(X, -30.500, 2.700, 0, 7); x.fill(); x.fillStyle = HOT; x.beginPath(); x.arc(X, -30.500, 1.100, 0, 7); x.fill(); }); R2(-47, -27, 21, 19, '#1a1c1e'); R2(-24, -28, 3, 12, '#6a7278'); });
+      R2(-42, -18, 84, 4.500, '#8d969c'); for (let i = 0; i < 7; i++) R2(-42 + i * 12, -17, 6, 2.500, '#c0262a');
+      if (o.sig) { x.fillStyle = AMB; x.beginPath(); x.arc(o.sig * 44, -30.500, 3.600, 0, 7); x.fill(); x.fillRect(o.sig * 45 - 3, t + 0.8, 6, 3.400); }
+      x.strokeStyle = 'rgba(0,0,0,.4)'; x.lineWidth = 0.8; x.strokeRect(-50, t, 100, 96);
     });
-    q(u - hw, u + hw, z0 - 1.2, lift, lift + 0.15, '#26282b');
-    q(u - hw * 0.8, u - hw * 0.5, z0 - 1.4, lift + 0.12, lift + 0.14, '#c0262a'); q(u + hw * 0.5, u + hw * 0.8, z0 - 1.4, lift + 0.12, lift + 0.14, '#c0262a');
-    q(u - hw * 0.72, u + hw * 0.72, z0 - 1.6, lift + 0.01, lift + 0.06, '#b9bdc1');
-    [u - hw * 0.6, u + hw * 0.6].forEach(a => { const c = pt(a, z0 - 2, lift + 0.04), r = Wpx * P.K(z0) * 0.055; x.fillStyle = '#c9cdd1'; x.beginPath(); x.ellipse(c[0], c[1], r, r * 0.7, 0, 0, 7); x.fill(); x.fillStyle = '#1a1a1a'; x.beginPath(); x.ellipse(c[0], c[1], r * 0.62, r * 0.42, 0, 0, 7); x.fill(); });
-  } else if (car.rear === 'm3') { // slim wraparound taillights, thin brake light on the rear glass, trunk lip, dark diffuser
-    const red = o.lit ? '#ff2a2a' : '#c0262a', q = (ua, ub, z, ha, hb, c) => poly([pt(ua, z, ha), pt(ub, z, ha), pt(ub, z, hb), pt(ua, z, hb)], c);
-    q(u - hw * 0.98, u - hw * 0.58, z0, S.bh * 0.74, S.bh * 0.9, red); q(u + hw * 0.58, u + hw * 0.98, z0, S.bh * 0.74, S.bh * 0.9, red);
-    q(u - hw * 0.98, u + hw * 0.98, z0, S.bh * 0.97, S.bh, shade(col, -0.3));
-    q(u - hw * 0.3, u + hw * 0.3, cz0, S.bh + S.ch * 0.22, S.bh + S.ch * 0.3, o.lit ? '#ff3a3a' : '#7a1d1d');
-    q(u - hw * 0.86, u + hw * 0.86, z0 - 1.5, lift, lift + 0.07, '#25292d');
-    q(u - hw * 0.8, u - hw * 0.62, z0 - 1.6, lift + 0.03, lift + 0.05, '#c0262a'); q(u + hw * 0.62, u + hw * 0.8, z0 - 1.6, lift + 0.03, lift + 0.05, '#c0262a');
-  } else { tl(u - hw * 0.94, u - hw * 0.62); tl(u + hw * 0.62, u + hw * 0.94); }
-  if (o.lit) { x.fillStyle = 'rgba(255,50,50,.22)'; [u - hw * 0.8, u + hw * 0.8].forEach(a => { const q = pt(a, z0, tH * 0.7); x.beginPath(); x.arc(q[0], q[1], Wpx * P.K(z0) * 0.13, 0, 7); x.fill(); }); }
-  if (!car.chev) poly([pt(u - hw * 0.22, z0, tH * 0.28), pt(u + hw * 0.22, z0, tH * 0.28), pt(u + hw * 0.22, z0, tH * 0.48), pt(u - hw * 0.22, z0, tH * 0.48)], '#f4f4ee');
-  poly([pt(u - hw, z0 - 1, lift), pt(u + hw, z0 - 1, lift), pt(u + hw, z0 - 1, lift + 0.09), pt(u - hw, z0 - 1, lift + 0.09)], '#2a2a2a');
-  if (car.robo && !S.trailer) {
-    const a = pt(u, roofZ, roofH), r = Wpx * P.K(cz0) * 0.13;
-    x.fillStyle = '#2b3440'; x.beginPath(); x.ellipse(a[0], a[1], r, r * 0.6, 0, 0, 7); x.fill(); x.fillStyle = '#5fd0ff'; x.beginPath(); x.ellipse(a[0], a[1] - r * 0.15, r * 0.5, r * 0.3, 0, 0, 7); x.fill();
+    ends(T, F0); return L;
   }
-  if (o.cop) {
-    const A = o.flip ? '#ff2d2d' : '#2d6bff', B = o.flip ? '#2d6bff' : '#ff2d2d';
-    box(u - hw * 0.7, u - 0.002, cz0 + L * 0.1, cz0 + L * 0.2, roofH, roofH + 0.09, A, A, A);
-    box(u + 0.002, u + hw * 0.7, cz0 + L * 0.1, cz0 + L * 0.2, roofH, roofH + 0.09, B, B, B);
-  }
-  if (o.me && o.me.complete && o.me.naturalWidth && car.kind !== 'brick' && !S.trailer) {
-    const k = Wpx * P.K(cz0), c = pt(u, cz0, S.bh), z = S.ch * k * 1.12;
-    x.save(); x.beginPath(); x.rect(c[0] - hw * P.rw * P.K(cz0) * S.cw * 0.86, c[1] - S.ch * k * 0.94, hw * P.rw * P.K(cz0) * S.cw * 1.72, S.ch * k * 0.92); x.clip();
-    x.imageSmoothingEnabled = !isPix(); x.drawImage(o.me, c[0] - z / 2, c[1] - z * 0.98, z, z); x.restore();
-  }
-  return L;
 }
 const FIMG = {};
 function friendImg() { const a = !heroOf(F) && avOf(F), k = a ? avStill(a, true) : pic(); if (FIMG.k !== k) { FIMG.k = k; FIMG.i = new Image(); FIMG.i.src = k; } return FIMG.i; }
 function carImg(car) { if (!car.pic) return null; const i = new Image(); i.src = car.pic; return i; }
 function previewCar(cv, car) {
   const x = cv.getContext('2d'); x.clearRect(0, 0, cv.width, cv.height);
-  const img = carImg(car), [wu] = carLen(car), Z0 = 620, HY = cv.height * 0.1, BY = cv.height * 0.9, rw = cv.width * 0.62 / wu;
+  const img = carImg(car), [wu] = carLen(car), Z0 = 620, rw = Math.min(cv.width * 0.6, cv.height * 0.74) / wu, BY = cv.height * 0.9, HY = BY - rw * 0.4;
   const Kf = z => Z0 / (z + Z0), P = { rw, K: Kf, PX: (u, z) => cv.width / 2 + (u - 0.5) * rw * Kf(z), PY: z => HY + (BY - HY) * Kf(z) };
-  const go = () => { x.clearRect(0, 0, cv.width, cv.height); drawCar3D(x, P, 0.5, 0, car, { img }); };
+  const go = () => { x.clearRect(0, 0, cv.width, cv.height); drawCar3D(x, P, 0.5, 0, car, { img, yaw: 0.3, steer: 0.2 }); };
   go(); if (img) img.onload = go;
   if (car.kind === 'brick') { const d = friendImg(); if (!d.complete) d.addEventListener('load', go); }
 }
 function openGarage() {
   openPanel('Pick your car');
   const list = allCars(), nb = BASECARS.length;
-  $('tbody').innerHTML = `<div class="garage" id="gar">${list.map((c, i) => `<div class="gcar${i === (F.carSel | 0) ? ' sel' : ''}"><button class="gpick" data-i="${i}" aria-label="Drive this car"><canvas width="${c.unlock ? 480 : 100}" height="${c.unlock ? 240 : 150}"${c.unlock ? ' class="kod"' : ''}></canvas><b class="gn"></b><span class="gs">${c.unlock ? '🤖 It drives itself!<br>' : isTesla(c) ? `<b class="gfsd">🤖 FSD ${fsdOn() ? 'on today' : FSDCOST + ' 🔔 a day'}</b>` : ''}${STATS.map(([k, l]) => `${l} ${dots5(KINDS[c.kind][k])}`).join('<br>')}</span></button>${i >= nb && i < nb + (F.cars || []).length ? `<button class="gx" data-x="${i - nb}" aria-label="Remove this car">✕</button><button class="gx ge" data-ed="${i - nb}" aria-label="Change this car">✏️</button>` : ''}</div>`).join('')}${LIB.unlocks && LIB.unlocks.semi ? '' : `<div class="gcar locked"><div class="gpick" aria-disabled="true"><canvas width="480" height="240" class="kod" id="kodlock"></canvas><b class="gn">🔒 Kodiak truck</b><span class="gs">Finish a trip with no tickets, or do every errand, to unlock it</span></div></div>`}<div class="gcar"><button class="gpick add" id="gadd"><span class="plus">➕</span><b class="gn">Add a car</b><span class="gs">Like the car ${esc(nm())}'s family drives</span></button></div></div>`;
+  $('tbody').innerHTML = `<div class="garage" id="gar">${list.map((c, i) => `<div class="gcar${i === (F.carSel | 0) ? ' sel' : ''}"><button class="gpick" data-i="${i}" aria-label="Drive this car"><canvas width="${c.unlock ? 480 : 240}" height="${c.unlock ? 240 : 210}"${c.unlock ? ' class="kod"' : ''}></canvas><b class="gn"></b><span class="gs">${c.unlock ? '🤖 It drives itself!<br>' : isTesla(c) ? `<b class="gfsd">🤖 FSD ${fsdOn() ? 'on today' : FSDCOST + ' 🔔 a day'}</b>` : ''}${STATS.map(([k, l]) => `${l} ${dots5(KINDS[c.kind][k])}`).join('<br>')}</span></button>${i >= nb && i < nb + (F.cars || []).length ? `<button class="gx" data-x="${i - nb}" aria-label="Remove this car">✕</button><button class="gx ge" data-ed="${i - nb}" aria-label="Change this car">✏️</button>` : ''}</div>`).join('')}${LIB.unlocks && LIB.unlocks.semi ? '' : `<div class="gcar locked"><div class="gpick" aria-disabled="true"><canvas width="480" height="240" class="kod" id="kodlock"></canvas><b class="gn">🔒 Kodiak truck</b><span class="gs">Finish a trip with no tickets, or do every errand, to unlock it</span></div></div>`}<div class="gcar"><button class="gpick add" id="gadd"><span class="plus">➕</span><b class="gn">Add a car</b><span class="gs">Like the car ${esc(nm())}'s family drives</span></button></div></div>`;
   $('gar').querySelectorAll('.gpick[data-i]').forEach(b => { const c = list[+b.dataset.i]; b.querySelector('.gn').textContent = c.name || 'My car'; c.unlock ? kodiakArt(b.querySelector('canvas')) : previewCar(b.querySelector('canvas'), c); }); if ($('kodlock')) kodiakArt($('kodlock'));
   say('Pick your car!');
   $('gar').onclick = e => {
@@ -2503,7 +2552,7 @@ function runSeg(edge) {
     for (let i = decor.length; i--;) if (spots.some(p => p.side === decor[i].side && decor[i].d > p.d - 330 && decor[i].d < p.d + 110)) decor.splice(i, 1); }
   if (!T.told) T.told = {};
   const flakes = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), s: 0.5 + Math.random() }));
-  let dist = 0, v = 0, cu = 0.5, tu = 0.5, vu = 0, braking = false, gas = false, steerHold = 0, steerT = 0, wheelA = 0, idleT = 0, goSaid = 0, quietT = 0, shake = 0, running = true, last = performance.now();
+  let dist = 0, v = 0, cu = 0.5, tu = 0.5, vu = 0, braking = false, gas = false, steerHold = 0, steerT = 0, wheelA = 0, idleT = 0, goSaid = 0, quietT = 0, shake = 0, yaw = 0, yawV = 0, lean = 0, leanV = 0, dip = 0, dipV = 0, wheelT = 0, tail = 0.5, blinkD = 0, blinkT = 0, blinkN = 0, running = true, last = performance.now();
   let gust = 0, gustDir = 1, gustT = 0, gustMax = 1, offT = 0, msgT = 0, msg = '', cop = null, paused = false, sirenT = 0, sirenHi = false;
   const land = { d: LEN * 0.93, seen: false };
   let honkT = 0, honked = 0, fire = null;
@@ -2744,6 +2793,17 @@ function runSeg(edge) {
     { const want = steerHold ? steerHold * 80 : Math.max(-60, Math.min(60, (tu - cu) * 260)) + (tipT > 0 && wId === null ? Math.sin(now / 380) * 16 : 0); // sways a little at first to show it turns
       wheelA += (want - wheelA) * Math.min(1, dt * 11); wheel.firstElementChild.style.transform = `rotate(${wheelA.toFixed(1)}deg)`; }
     bits.forEach(b => { b.x += b.vx * dt; b.y += b.vy * dt; b.vy += 900 * dt; b.r += 7 * dt; b.t -= dt; }); bits = bits.filter(b => b.t > 0);
+    // how the car moves: it points into the turn, the body leans out and settles, the front wheels turn, the signal blinks and a trailer follows late
+    {
+      const off = tu - cu, k = car.kind, soft = k === 'semi' ? 0.7 : k === 'van' || k === 'truck' ? 1.15 : k === 'suv' ? 1 : 0.7, go = Math.min(1, 0.35 + v / 220);
+      const want = Math.max(-0.3, Math.min(0.3, off * 0.9 + vu * 0.2)) * go * (k === 'semi' ? 0.6 : 1);
+      yawV += ((want - yaw) * 130 - yawV * 17) * dt; yaw += yawV * dt;
+      leanV += ((-want * 0.3 * soft - lean) * 110 - leanV * 8) * dt; lean += leanV * dt;
+      const push = (braking || (auto() && aStop)) && v > 1 ? -0.07 : gas && v < MAXV * vM * 0.9 ? 0.04 : 0;
+      dipV += ((push - dip) * 90 - dipV * 9) * dt; dip += dipV * dt;
+      wheelT += (Math.max(-0.38, Math.min(0.38, off * 2.4)) - wheelT) * Math.min(1, dt * 14); tail += (cu - tail) * Math.min(1, dt * 4.5);
+      if (Math.abs(off) > 0.05) { const d = Math.sign(off); if (d !== blinkD || blinkT <= 0) blinkN = 0; blinkD = d; blinkT = 0.75; } blinkT -= dt; blinkN += dt;
+    }
     draw(rl, rw, laneW, s, PY, rl + cu * rw, pw, ph, now);
     hud();
     requestAnimationFrame(frame);
@@ -2877,7 +2937,7 @@ function runSeg(edge) {
     }
     items.push({ z: 0, me: true, f: () => {
       const sh = shake > 0 ? Math.sin(now / 25) * 6 : 0;
-      drawCar3D(x, P3, (px - rl + sh) / rw, 0, car, { me: friendImg(), img: cimg, lit: (braking || (auto() && aStop)) && v > 1 });
+      drawCar3D(x, P3, (px - rl + sh) / rw, 0, car, { me: friendImg(), img: cimg, lit: (braking || (auto() && aStop)) && v > 1, yaw, roll: lean, pitch: dip, steer: wheelT, lag: tail - cu, sig: blinkT > 0 && blinkN % 0.5 < 0.28 ? blinkD : 0 });
     } });
     items.sort((a, b) => b.z - a.z || (a.me ? 1 : -1));
     items.forEach(it => it.f());
@@ -3463,7 +3523,7 @@ $('newadm').onclick = () => askPw({ title: 'New admin password', text: 'Write it
 $('fpw').onclick = () => { delete F.lock; save(); beep(880); $('fpw').hidden = true; $('fpwnote').textContent = `${nm()}'s password is gone and all their progress is still here. They can make a new one from the game page.`; };
 
 /* ---------- for games.js, which adds more games beside this page ---------- */
-window.FG = { avatar: { of: f => heroOf(f || F) ? null : avOf(f || F), options: AVO, poses: AVPOSE, draw: avDraw, face: avFace, full: avFull, frame: avFrame, still: avStill, clean: avClean }, get F() { return F; }, get R() { return R; }, grab, drawA, asCanvas, get sound() { return sound; }, nm, say, beep, show, goHome, stopAll, spoken, voice: () => VOICE || pickVoice() };
+window.FG = { save, earn, spend, settle, get bells() { return purse(); }, openAvatar, cars: { list: allCars, preview: previewCar, kodiak: kodiakArt, get locked() { return !(LIB.unlocks && LIB.unlocks.semi); } }, avatar: { of: f => heroOf(f || F) ? null : avOf(f || F), options: AVO, poses: AVPOSE, draw: avDraw, face: avFace, full: avFull, frame: avFrame, still: avStill, clean: avClean }, get F() { return F; }, get R() { return R; }, grab, drawA, asCanvas, get sound() { return sound; }, nm, say, beep, show, goHome, stopAll, spoken, voice: () => VOICE || pickVoice() };
 window.bestVoice = window.FG.voice;
 
 /* ---------- boot ---------- */
@@ -3481,10 +3541,10 @@ const boot = d => { useR(d && d.R ? d.R : load()); moveRubyPic(); openWho(); };
 if (HOT && HOT.ready) HOT.ready(boot); else boot((HOT && HOT.data) || {});
 })();
 </script>
-<script src="games.js?v=d3521a5705" defer></script>
+<script src="games.js?v=62425cc913" defer></script>
 <script>
 (function () { // a newer version is out: load it, but never in the middle of a game
-  var V = 'd3521a5705', busy = false;
+  var V = '62425cc913', busy = false;
   function look() {
     var s = document.querySelector('.screen.on'); if (busy || document.hidden || (s && s.id !== 'home' && s.id !== 'who')) return; busy = true;
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
