@@ -462,6 +462,14 @@ button:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
 @media (max-height:480px){.step{width:46px;height:46px;bottom:12px;font-size:18px}}
 .gpic{width:220px!important;height:170px!important}#card .ask{gap:12px}#card .ask button{flex:1;min-height:84px;font-size:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}.ask i{font-style:normal;font-size:30px;line-height:1.1}#card .ask #cyes{background:#2b7a4b;color:#fff}
 @media (max-height:480px){.gpic{width:150px!important;height:116px!important}#card .ask button{min-height:60px;flex-direction:row;gap:8px;font-size:17px}.ask i{font-size:22px}}
+/* the minimap in the corner, and the big map it opens */
+#mmap{position:absolute;right:8px;top:8px;z-index:1;width:104px;padding:0;border-radius:10px;background:none;box-shadow:0 3px 0 rgba(0,0,0,.3);line-height:0}
+#mmap.left{right:auto;left:8px}#mmap canvas,#bigmap canvas{width:100%;display:block;border-radius:10px}
+#mmap i{position:absolute;left:0;top:0;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#e8443c;border:3px solid #fff;box-shadow:0 0 0 2px var(--ink);pointer-events:none;box-sizing:border-box}
+#bigmap{position:relative;width:min(100%,64vh);margin:0 auto}#bigmap button{position:absolute;padding:0;background:none;box-shadow:none;min-width:0;min-height:0;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:clamp(12px,2.1vh,18px);line-height:1.05}
+#bigmap button span{font-size:clamp(20px,4.4vh,40px);line-height:1}#bigmap button b{background:rgba(255,255,255,.93);border-radius:99px;padding:2px 7px}#bigmap button.here b{background:var(--gold)}#bigmap button:disabled{opacity:.45}
+@media (min-width:700px) and (min-height:600px){#mmap{width:150px;top:12px}#mmap i{width:18px;height:18px;margin:-9px 0 0 -9px}}
+@media (max-height:480px){#mmap{width:78px;top:6px}}
 /* the open house: every room at once, with its games showing */
 #open{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;gap:7px;padding:7px 8px max(8px,env(safe-area-inset-bottom));background:linear-gradient(#a9d2ea,#e6f3fa 70%,#f4f9fc);overflow:hidden}
 #open button{padding:0;background:#fff}
@@ -497,7 +505,7 @@ button:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
 <body>
 <div id="app">
   <div id="bar"><button id="mapb" aria-label="House map"></button><button data-m="deco">🎨 Decorate</button><button data-m="play" hidden>✓ Done</button><button data-go="home" hidden>🚗 Drive home</button><div id="purse" role="status">🔔 0</div></div>
-  <div id="stage"><canvas id="cv" role="img" aria-label="Your place. Walk with the arrow keys."></canvas><div id="msg" role="status"></div><div id="tools" hidden></div><button id="act" hidden></button><button class="step" id="prev" aria-label="The game to the left" hidden>◀</button><button class="step" id="next" aria-label="The game to the right" hidden>▶</button></div>
+  <div id="stage"><canvas id="cv" role="img" aria-label="Your place. Walk with the arrow keys."></canvas><div id="msg" role="status"></div><div id="tools" hidden></div><button id="mmap" aria-label="Map of the house" hidden><canvas></canvas><i></i></button><button id="act" hidden></button><button class="step" id="prev" aria-label="The game to the left" hidden>◀</button><button class="step" id="next" aria-label="The game to the right" hidden>▶</button></div>
   <div id="panel"><div id="cats"></div><div id="list"></div></div>
 </div>
 <div id="open" hidden></div>
@@ -1221,7 +1229,7 @@ function push(m, a, b, s, v) {
 }
 function frame() {
   requestAnimationFrame(frame); const t = now(); if (document.hidden || t - lastFrame < .031) return; const dt = Math.min(.08, t - lastFrame); lastFrame = t; if (doll) return; if (mode === 'play' && !shut) step(t, dt); else moving = false; if (mode !== 'play') pan(dt);
-  size(); look2(dt); if (!thru) showNear(t); if (near && said && t > said && !moving) { said = 0; say(near.n); }
+  size(); look2(dt); mini(); if (!thru) showNear(t); if (near && said && t > said && !moving) { said = 0; say(near.n); }
   g = cx; g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; const sky = GROUND[lk('sky', look('sky'))[0]] || GROUND.day; g.fillStyle = sky[0]; g.fillRect(0, 0, cv.width, cv.height); g.setTransform(K, 0, 0, K, Math.round(-cam.x * K), Math.round(-cam.y * K)); marks = []; const z = [];
   ROOMS.forEach(s => {
     const x = OX(s), y = OY(s); if (x + WW(s) + 60 < cam.x || x - 60 > cam.x + vw || y + ROOMH + 60 < cam.y || y - 60 > cam.y + vh) return; showArt(roomArt(s), x - SIDE, y - SIDE);
@@ -1236,6 +1244,30 @@ function frame() {
   fx = fx.filter(f => t - f.t < 1.1); fx.forEach(f => { const u = (t - f.t) / 1.1; g.globalAlpha = 1 - u; if (f.k === 'heart') HE(f.x + Math.sin(u * 6 + f.r) * 14, f.y - u * 90, 13, '#ff5f8f', 3); else if (f.k === 'note') TX(f.r > 3 ? '♪' : '♫', f.x + Math.sin(u * 7 + f.r) * 22, f.y - u * 100, 44, RAIN[f.r | 0]); else ST(f.x + Math.cos(f.r) * u * 100, f.y + Math.sin(f.r) * u * 80 - 20, 12 * (1 - u * .5), RAIN[(f.r * 3 | 0) % 6], 2); g.globalAlpha = 1; }); g.restore();
 }
 function burst(x, y, k, n = 8) { const t = now(); for (let i = 0; i < n; i++) fx.push({ k, x: x + (k === 'star' ? 0 : (Math.random() - .5) * 70), y, r: k === 'star' ? i * TAU / n : Math.random() * 6, t: t + (k === 'star' ? 0 : i * .09) }); fx = fx.slice(-60); }
+
+// ===== the minimap: the same floor plan, very small, with a dot for the player =====
+const MAPW = PLAN.x1 - PLAN.x0, MAPH = PLAN.y1 - PLAN.y0; let mapKey = '', mapAt = 0;
+function drawMap(c, w) {
+  c.width = w; c.height = Math.round(w * MAPH / MAPW); const g0 = g; g = c.getContext('2d'); g.scale(w / MAPW, w / MAPW); g.translate(-PLAN.x0, -PLAN.y0);
+  try {
+    fr(PLAN.x0, PLAN.y0, MAPW, MAPH, CAP); ROOMS.forEach(s => { const c = s === 'yard' ? (GROUND[lk('sky', look('sky'))[0]] || GROUND.day)[0] : lk(WF[s][0], look(WF[s][0]))[3]; fr(OX(s), OY(s), WW(s), ROOMH, s === S ? c : mixc(c, .86)); });
+    LINKS.forEach(([a, b, x]) => { const c = '#f0d9ae'; x ? fr(OX(a) + x - 130, OY(a) + ROOMH - 30, 260, OY(b) - OY(a) - ROOMH + 60, c) : fr(OX(a) + WW(a) - 30, OY(a) + ROOMH * .55, OX(b) - OX(a) - WW(a) + 60, 260, c); });
+    g.strokeStyle = '#ffcf5a'; g.lineWidth = 80; g.lineJoin = 'round'; g.strokeRect(OX(S) + 20, OY(S) + 20, WW(S) - 40, ROOMH - 40);
+  } finally { g = g0; }
+}
+const dotAt = d => { const p = meAt(); d.style.left = (p[0] - PLAN.x0) / MAPW * 100 + '%'; d.style.top = (p[1] - PLAN.y0) / MAPH * 100 + '%'; };
+function mini() {
+  const M = $('mmap'), on = mode === 'play' && !doll; if (M.hidden === on) M.hidden = !on; if (!on) return; const k = S + (V ? V.n : '') + JSON.stringify(place().look); if (k !== mapKey) { mapKey = k; drawMap(M.firstChild, 300); } dotAt(M.lastChild);
+  // it steps to the other corner when it would cover a game (looked at when the player stands still)
+  if (moving || thru || trip || now() - mapAt < .3) return; mapAt = now(); const W2 = $('stage').clientWidth, e = vw / W2, w = M.offsetWidth, h = (M.offsetHeight + 16) * e, l = targets().filter(o => !o.kid && o.id !== 'host').map(o => { const f = !o.q && (FIXED[S] || []).find(f => f[0] === o.id), b = o.q ? box(o.q) : f ? [o.x - o.r, f[4], o.x + o.r, f[6]] : null; return b && [OX(S) + b[0] - cam.x, OY(S) + b[1] - cam.y, OX(S) + b[2] - cam.x, OY(S) + b[3] - cam.y]; }).filter(b => b && b[1] < h && b[3] > 0);
+  const over = a => l.reduce((n, b) => n + Math.max(0, Math.min(b[2], (a + w + 8) * e) - Math.max(b[0], (a - 8) * e)), 0), L0 = over(8), R0 = over(W2 - w - 8), left = M.classList.contains('left'); if (left ? L0 > R0 + 4 || !R0 : R0 > L0 + 4) M.classList.toggle('left', left ? L0 > 0 || !R0 : true);
+}
+$('mmap').onclick = () => {
+  if (going || shut) return; ac(); $('mmap').blur(); play('mail'); say('Where do you want to go?'); trip = null; plan = [];
+  const pc = (v, t) => v / t * 100 + '%', shutG = s => V && s === 'garage'; card(`<h2>Where to?</h2><div id="bigmap"><canvas></canvas>${ROOMS.map(s => `<button data-go="${s}" class="${s === S ? 'here' : ''}" ${shutG(s) ? 'disabled' : ''} style="left:${pc(OX(s) - PLAN.x0, MAPW)};top:${pc(OY(s) - PLAN.y0, MAPH)};width:${pc(WW(s), MAPW)};height:${pc(ROOMH, MAPH)}"><span>${RN[s][0]}</span><b>${RN[s][1]}</b></button>`).join('')}</div><div class="row"><button id="cno">Close</button></div>`, c => drawMap(c, 900));
+  $('cno').onclick = () => { play('tap'); if (shut) shut(); };
+  $('bigmap').onclick = e => { const b = e.target.closest('button'); if (!b || !shut) return; const s = b.dataset.go; shut(); if (s !== S) { say('To the ' + SAY[s]); walkTo(s, s === 'yard' ? 2265 : WW(s) / 2, s === 'yard' ? 640 : s === 'garage' ? 815 : 750); } };
+};
 
 // ===== touching the scene. x and y here are steps from the room's own corner on the plan =====
 const toRoom = (sx, sy) => { const r = cv.getBoundingClientRect(); return [(sx - r.left) / r.width * vw + cam.x - OX(S), (sy - r.top) / r.height * vh + cam.y - OY(S)]; }, pt = e => toRoom(e.clientX, e.clientY);
