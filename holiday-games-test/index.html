@@ -4527,10 +4527,10 @@ const boot = d => { useR(d && d.R ? d.R : load()); moveRubyPic(); openWho(); };
 if (HOT && HOT.ready) HOT.ready(boot); else boot((HOT && HOT.data) || {});
 })();
 </script>
-<script src="games.js?v=93f365749f" defer></script>
+<script src="games.js?v=d4ef56fa95" defer></script>
 <script>
 (function () { // a newer version is out: load it, but never in the middle of a game
-  var V = '93f365749f', busy = false;
+  var V = 'd4ef56fa95', busy = false;
   function look() {
     var s = document.querySelector('.screen.on'); if (busy || document.hidden || (s && s.id !== 'home' && s.id !== 'who')) return; busy = true;
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {

@@ -487,6 +487,9 @@ const bl = t => t % 3.7 < .13;
 const glow = (x, y, r, c) => { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, c); q.addColorStop(1, c.replace(/[\d.]+\)$/, '0)')); g.fillStyle = q; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); };
 const shadow = (w, h = 10) => E(0, -1, w, h, 'rgba(30,20,40,.18)', 0);
 
+let TREE; // undefined: not looked for yet, null: none
+function treePic() { if (TREE === undefined) { TREE = null; try { const s = localStorage.getItem('trimTreePic'); if (s && /^data:image\/png;base64,/.test(s) && s.length < 400000) { TREE = new Image(); TREE.src = s; } } catch (e) {} } return TREE && TREE.complete && TREE.naturalWidth ? TREE : null; }
+
 // ===== everything you can put in your place =====
 // [id, name, price, place, kind, width, height, draw(t, on), extras]. Ids are for keeps: saves use them. Never rename one.
 // place: r room, g garage, y yard (more than one letter is fine). kind: f stands on the floor, w hangs on the wall, u is flat and lies under everything.
@@ -622,6 +625,12 @@ const ITEMS = [
   ['bathmat', 'Fluffy bath mat', 0, 'b', 'u', 240, 80, () => { E(0, 0, 118, 36, '#ffd98a'); g.setLineDash([9, 9]); g.beginPath(); g.ellipse(0, 0, 98, 25, 0, 0, TAU); g.strokeStyle = '#fff'; g.lineWidth = 5; g.stroke(); g.setLineDash([]); [-34, 0, 34].forEach(x => E(x, 0, 9, 5, '#ff9b2e', 0)); }, { cat: 'rug' }],
   ['towels', 'Towels', 0, 'b', 'w', 170, 120, () => { L('M-78-48H78', '#c98d54', 7); [[-62, '#e8443c'], [-14, '#ffd93b'], [34, '#4d93e0']].forEach(([x, c]) => { B(x, -54, 38, 98, 5, c); fr(x + 3, 18, 32, 7, '#fff'); }); }, { cat: 'wall' }],
   ['blueprint', 'Robot plans', 0, 'c', 'w', 200, 130, () => { B(-96, -60, 192, 120, 6, '#2f6fb0'); const w = '#d9eefb'; g.strokeStyle = w; D('M-60-30h50v40h-50ZM-46-30v-12M-24-30v-12M-60 24h50M-35 10v14M30-34h44M30-14h44M30 6h30', 0, 4, w); C(-46, -12, 6, w, 0); C(-24, -12, 6, w, 0); C(48, 34, 11, 0, 0); g.beginPath(); g.arc(48, 34, 11, 0, TAU); g.lineWidth = 4; g.stroke(); [[-90, -54], [90, -54]].forEach(([x, y]) => C(x, y, 5, '#ffd93b', 2.5)); }, { cat: 'wall' }],
+  // the tree this player trimmed in Trim the Tree (a small see-through picture it leaves in the save), or a plain one with lights
+  ['g_tree', 'Christmas tree', 0, 'l', 'f', 230, 310, t => {
+    shadow(70, 9); const im = treePic(); if (im) { const k = Math.min(240 / im.width, 310 / im.height); g.drawImage(im, -im.width * k / 2, -im.height * k, im.width * k, im.height * k); return; }
+    B(-15, -44, 30, 38, 3, '#8a5a35'); B(-34, -14, 68, 12, 5, '#e8443c'); [[104, -40, -138], [84, -104, -206], [62, -172, -274]].forEach(([w, y, top]) => D(`M0 ${top}Q${w * .4} ${y - 34} ${w} ${y}Q${w * .5} ${y + 13} 0 ${y + 8}Q${-w * .5} ${y + 13} ${-w} ${y}Q${-w * .4} ${y - 34} 0 ${top}Z`, '#3f9a5c'));
+    [[-62, -56], [-20, -48], [28, -52], [68, -60], [-42, -120], [4, -112], [46, -124], [-24, -188], [22, -186]].forEach(([x, y], i) => C(x, y, 6 + Math.sin(t * 3 + i * 2) * 1.6, RAIN[i % 6], 2.5)); ST(0, -282, 21, '#ffd93b'); }, { game: 'm:tree' }],
+  ['g_orn', 'Box of ornaments', 0, 'l', 'f', 160, 110, () => { shadow(68, 7); [[-44, '#e8443c', 19], [-6, '#4d93e0', 22], [36, '#ffd93b', 19]].forEach(([x, c, r]) => { B(x - 5, -62 - r * 2, 10, 9, 2, '#d9a068', 2.5); C(x, -56 - r * .6, r, c); D(`M${x - r * .8} ${-56 - r * .6}q${r * .4} -7 ${r * .8} 0t${r * .8} 0`, 0, 3.5, '#fff'); }); B(-70, -58, 140, 52, 6, '#b5713c'); D('M-70-40H70', 0, 3); B(-22, -50, 44, 34, 5, '#fff3dc', 3); ST(0, -32, 11, '#e8443c', 2.5); }, { game: 'm:ornaments' }],
   ['g_farm', 'Little farm', 0, 'y', 'f', 210, 100, t => { E(0, -10, 100, 18, '#8a5a35'); [-76, -46, -16].forEach((x, i) => { D(`M${x}-14q-10-16-14-20M${x}-14V-40M${x}-14q10-16 14-20`, 0, 5, '#43b05c'); E(x, -12, 8, 9, ['#ff8a2e', '#e8443c', '#8a4fd0'][i], 3); }); const k = Math.max(0, Math.sin(t * 2.2)) * 7; g.save(); g.translate(46, -14); D('M-24-22Q-44-40-36-56Q-20-40-10-40Z', '#fff'); E(0, -26, 30, 24, '#fff'); D('M-8-2v-6M8-2v-6', 0, 5, '#ff9b2e'); g.translate(0, k); C(22, -56, 17, '#fff'); [14, 23, 31].forEach(x => C(x, -74, 5.5, '#e8443c', 2.5)); P([36, -60, 50, -54, 36, -48], '#ff9b2e', 3); C(26, -59, 3, INK, 0); g.restore(); }, { game: 'm:farm' }],
   ['g_dig', 'Dinosaur dig', 0, 'y', 'f', 210, 90, () => { D('M-100-8Q-86-44-40-42Q-10-56 30-44Q86-48 100-8Q60 4 0 2Q-60 4-100-8Z', '#d9b27a'); E(-6, -20, 70, 16, '#b98a52', 3); D('M-52-24Q-50-42-28-42Q-6-42-4-28L8-26V-16H-44Q-54-16-52-24Z', '#fffaf0', 3.5); C(-34, -31, 5, INK, 0); D('M-10-16v5M-20-16v5M-30-16v5', 0, 3); L('M22-22h34', '#fffaf0', 7, 5); [[20, -26], [20, -17], [58, -26], [58, -17]].forEach(([x, y]) => C(x, y, 5, '#fffaf0', 2.5)); L('M82-12L66-76', '#c98d54', 6, 5); D('M52-76h28l-4 12h-22Z', '#e8443c', 3); }, { game: 'm:dino' }],
   ['g_rocket', 'Rocket', 0, 'y', 'f', 120, 210, t => { shadow(46, 7); const u = Math.sin(t * 14) * 5; D(`M-12-30Q0 ${6 + u} 12-30Z`, '#ff9b2e', 3); D('M-26-74L-50-18V-4L-22-30ZM26-74L50-18V-4L22-30Z', '#e8443c'); D('M0-204Q44-150 26-28H-26Q-44-150 0-204Z', '#fff'); D('M0-204Q22-178 28-146Q0-134-28-146Q-22-178 0-204Z', '#e8443c'); C(0, -108, 16, '#8fd0f7'); D('M-30-62H30', 0, 4); ST(0, -46, 9, '#ffd93b', 2.5); }, { game: 'm:space' }],
@@ -933,7 +942,7 @@ const doors = s => !DOORS[s] ? [{ to: 'living', k: 'h', x: X(330, s) }, { to: 'g
 const START = { living: [['window', 900, 200, 1, 1], ['rugred', 480, 745, 1, 1], ['couch', 470, 645, 1, 1]], kitchen: [['windowk', 385, 190, 1, 1], ['cupboard', 720, 190, 1, 1], ['fridgek', 90, 630, 1, 1], ['counter', 385, 625, 1, 1]], room: [['window', 220, 230, 1, 1], ['rugoval', 540, 715, 1, 1], ['bed', 770, 640, 1, 1], ['mirror', 480, 270, 1, 1], ['plant', 80, 640, 1, 1]], garage: [['tools', 170, 180, 1, 1], ['toolbox', 90, 610, 1, 1]], yard: [['mailbox', 610, 690, 1, 1], ['tree', 75, 640, 1, 1], ['flowers', 205, 610, 1, 1]],
   play: [['window', 500, 220, 1, 1], ['picrain', 790, 220, 1, 1], ['rugoval', 480, 745, 1, 1], ['chair', 480, 620, 1, 1]], bath: [['mirror', 330, 260, 1, 1], ['window', 640, 210, 1, 1], ['towels', 890, 260, 1, 1], ['sinkb', 330, 620, 1, 1], ['toilet', 890, 625, 1, 1], ['bathmat', 620, 760, 1, 1]], studio: [['window', 480, 220, 1, 1], ['picrain', 180, 230, 1, 1], ['rugoval', 480, 760, 1, 1], ['plant', 930, 630, 1, 1]], cellar: [['blueprint', 480, 230, 1, 1], ['plant', 60, 630, 1, 1]] };
 // the things that open a game, and where they start
-const GSPOT = { room: [['g_bear', 345, 625]], living: [['g_tv', 480, 250], ['g_photos', 180, 230], ['g_book', 110, 640], ['g_axo', 880, 640], ['g_cards', 190, 810]], kitchen: [['g_oven', 640, 625], ['g_fruit', 130, 815], ['g_mix', 370, 815], ['g_ginger', 850, 800]], yard: [['g_story', 160, 725], ['g_farm', 130, 835], ['g_dig', 545, 835], ['g_fort', 800, 720], ['g_rocket', 935, 830]], garage: [['g_tank', 640, 625], ['g_donut', 110, 790], ['g_track', 830, 780]],
+const GSPOT = { room: [['g_bear', 345, 625]], living: [['g_tv', 480, 250], ['g_photos', 180, 230], ['g_book', 110, 640], ['g_axo', 880, 640], ['g_cards', 190, 810], ['g_tree', 690, 640], ['g_orn', 800, 800]], kitchen: [['g_oven', 640, 625], ['g_fruit', 130, 815], ['g_mix', 370, 815], ['g_ginger', 850, 800]], yard: [['g_story', 160, 725], ['g_farm', 130, 835], ['g_dig', 545, 835], ['g_fort', 800, 720], ['g_rocket', 935, 830]], garage: [['g_tank', 640, 625], ['g_donut', 110, 790], ['g_track', 830, 780]],
   play: [['g_toys', 150, 640], ['g_town', 800, 640], ['g_chess', 190, 815], ['g_pads', 760, 815]], bath: [['g_tub', 610, 650]], studio: [['g_easel', 190, 640], ['g_type', 480, 630], ['g_band', 760, 660]], cellar: [['g_lab', 260, 640], ['g_robot', 520, 640], ['g_monster', 800, 650], ['g_clue', 180, 820], ['g_map', 640, 825]] };
 // these started in another room before the house got its upstairs and basement. They move, unless a player had put them somewhere special.
 const MOVED = { g_lab: ['kitchen', 875, 635], g_clue: ['kitchen', 830, 820], g_robot: ['room', 905, 720], g_monster: ['room', 110, 815], g_toys: ['room', 800, 815], g_easel: ['room', 215, 650], g_band: ['living', 820, 810], g_pads: ['living', 510, 822] };
@@ -1065,7 +1074,11 @@ let lastFrame = 0;
 function meArt(t) {
   const u = t - hop, jump = u >= 0 && u < .7; let i = 0; const w = t % 7;
   if (air > t) i = 6; else if (jump) i = 6; else if (t % 3.4 < .13) i = 1; else if (w > 4.6 && w < 6.2) i = Math.sin(t * 11) > 0 ? 3 : 4; else if (w > 2 && w < 2.6) i = 2;
-  try { if (!TEST) { const a = FG.avatar.of() || FG.avatar.clean(F().avatar || {}); const w8 = moving && !jump && air <= t && FG.avatar.walk; if (w8) return [FG.avatar.walk(a, (t * 11 | 0) % 8), 0, 1]; return [FG.avatar.frame(a, i), jump ? Math.sin(u / .7 * Math.PI) * 46 : 0]; } } catch (e) {}
+  try { if (!TEST) {
+    // me(): whoever the child plays as, a chosen character or their own avatar (null until its picture is there)
+    const A = FG.avatar, step8 = moving && !jump && air <= t, k = (t * 11 | 0) % 8, up = jump ? Math.sin(u / .7 * Math.PI) * 46 : 0, hero = A.me && A.me(step8 ? 'walk' : 'frame', step8 ? k : i); if (hero) return [hero, up, step8];
+    const a = A.of() || A.clean(F().avatar || {}); return step8 && A.walk ? [A.walk(a, k), 0, 1] : [A.frame(a, i), up];
+  } } catch (e) {}
   return [null, 0];
 }
 // a friend who came to play, in the friends' pack only (window.CREW, from friend-gift/more/crew.js). They stroll around one of the rooms.
@@ -1199,7 +1212,7 @@ $('bar').onclick = e => { const b = e.target.closest('button'); if (!b) return; 
 function map() {
   const row = (c, l) => `<div class="${c}">${l.map(k => `<button data-s="${k}" class="${k === S ? 'sel' : ''}"><span>${RN[k][0]}</span>${RN[k][1]}</button>`).join('')}</div>`, g1 = V ? ['living', 'kitchen'] : ['living', 'kitchen', 'garage']; play('mail'); say('Where in the house?');
   card(`<h2>${V ? esc(V.n) + "'s house" : 'My house'}</h2><div class="map"><div class="roof"></div>${row('up', ['room', 'play', 'bath'])}${row('', g1)}${row('down', ['cellar', 'studio'])}${row('out', ['yard'])}</div>${V ? '' : '<div class="row"><button data-w="1">🚗 Go somewhere</button><button data-w="2">🙂 My character</button></div>'}<div class="row"><button id="cno">Close</button></div>`);
-  $('cno').onclick = () => { play('tap'); shut(); }; const c = $('card').firstElementChild; c.querySelector('.map').onclick = e => { const b = e.target.closest('button'); if (!b) return; shut(); go(b.dataset.s); }; c.querySelectorAll('[data-w]').forEach(b => { b.onclick = () => { shut(); b.dataset.w === '1' ? where() : character(); }; });
+  $('cno').onclick = () => { play('tap'); if (shut) shut(); }; const c = $('card').firstElementChild; c.querySelector('.map').onclick = e => { const b = e.target.closest('button'); if (!b || !shut) return; shut(); go(b.dataset.s); }; c.querySelectorAll('[data-w]').forEach(b => { b.onclick = () => { if (!shut) return; shut(); b.dataset.w === '1' ? where() : character(); }; });
 }
 function cats() { $('cats').innerHTML = CATS[S].map(c => `<button data-c="${c[0]}" class="${c[0] === cat ? 'sel' : ''}" aria-pressed="${c[0] === cat}"><span>${c[1]}</span>${c[2]}</button>`).join(''); const b = $('cats').querySelector('.sel'); if (b) $('cats').scrollLeft = b.offsetLeft - 60; }
 $('cats').onclick = e => { const b = e.target.closest('button'); if (!b) return; play('tap'); pickCat(b.dataset.c); say(CATS[S].find(c => c[0] === cat)[2]); };
@@ -1258,8 +1271,8 @@ function where() {
   if (!l.length) return launch('n:drive');
   say('Where do you want to go?');
   card(`<h2>Where do you want to go?</h2><div class="dest"><button class="far" data-to=""><span>🎄</span>The Christmas party</button>${l.map((f, i) => `<button data-to="${i}">${face(f)}${esc(f.name.trim())}'s house</button>`).join('')}</div><div class="row"><button id="cno">Stay home</button></div>`);
-  $('cno').onclick = () => { play('tap'); shut(); };
-  $('card').querySelector('.dest').onclick = e => { const b = e.target.closest('button'); if (!b) return; play('train'); shut(); if (!b.dataset.to) return leaveTo('n:drive'); save(); FG.driveTo(l[+b.dataset.to].name.trim()); };
+  $('cno').onclick = () => { play('tap'); if (shut) shut(); };
+  $('card').querySelector('.dest').onclick = e => { const b = e.target.closest('button'); if (!b || !shut) return; play('train'); shut(); if (!b.dataset.to) return leaveTo('n:drive'); save(); FG.driveTo(l[+b.dataset.to].name.trim()); };
 }
 // ===== at a friend's house =====
 // If that friend plays on this device it is their own place. If they haven't made one yet, a house is made up from the things they love, the same one every time.
@@ -1323,20 +1336,20 @@ function buy(o, done) {
     if (!lv) { say(`${o.n} costs ${o.p} bells. You need ${short} more. Play games to get bells!`); card(`<canvas></canvas><h2>${o.n}: ${o.p} 🔔</h2><p>You have ${have} 🔔. You need ${short} more!</p>${how}<div class="row"><button class="yes" id="cno">OK</button></div>`, o.draw); }
     else { say(`${o.n} costs ${o.p} bells. You have ${have}. How many more do you need?`); card(`<canvas></canvas><h2>${o.n}: ${o.p} 🔔</h2><p>You have ${have} 🔔. How many more do you need?</p>${ansRow(o.p, have)}${no('Close')}`, o.draw);
       sum(o.p, have, () => { play('twinkle'); say(`Yes! ${short} more bells. Play games to get them!`); $('card').querySelector('.ans').outerHTML = `<h2>Yes! Save up ${short} more 🔔</h2>`; $('card').querySelector('.hint').outerHTML = how; }); }
-    $('cno').onclick = () => { play('tap'); shut(); }; return;
+    $('cno').onclick = () => { play('tap'); if (shut) shut(); }; return;
   }
   const pay = () => { if (!shut) return; if (!spend(o.p)) { play('no'); return; } shut(); play('coin'); purse(true); done(); save(); }, sub = o.sub ? o.sub + ' ' : '';
   play('tap');
   if (!lv) { say(`${o.n}. ${o.p} bells. Do you want it?`); card(`<canvas></canvas><h2>${o.n}</h2><p>${sub}You have ${have} 🔔. After this you will have ${have - o.p}.</p><div class="row"><button id="cno">Not now</button><button class="yes" id="cyes">Buy ${o.p} 🔔</button></div>`, o.draw); $('cyes').onclick = pay; }
   else { say(`${o.n}. You have ${have} bells. It costs ${o.p}. How many will be left?`); card(`<canvas></canvas><h2>${o.n}: ${o.p} 🔔</h2><p>${sub}You have ${have} 🔔. How many will be left? Tap the answer to buy it.</p>${ansRow(have, o.p)}${no('Not now')}`, o.draw);
     sum(have, o.p, () => { pay(); msg(`${have} − ${o.p} = ${have - o.p}. You got it!`, 3600); }); }
-  $('cno').onclick = () => { play('tap'); shut(); };
+  $('cno').onclick = () => { play('tap'); if (shut) shut(); };
 }
 // a thing that is already out: get another, or give it back for all its bells
 function owned(it) {
   const mine = place().put[S].filter(q => q[0] === it.id); play('tap'); say(it.n);
   card(`<canvas></canvas><h2>${it.n}</h2><p>You have ${count(it.id)}. Giving one back returns all ${it.p} 🔔.</p><div class="row"><button id="cback">↩️ Give back</button><button class="yes" id="cmore">One more ${it.p} 🔔</button></div><div class="row"><button id="cno">Close</button></div>`, c => { c.width = 240; c.height = 200; icon(c, it); });
-  $('cno').onclick = () => { play('tap'); shut(); };
+  $('cno').onclick = () => { play('tap'); if (shut) shut(); };
   $('cmore').onclick = () => { shut(); buy({ n: it.n, p: it.p, draw: c => { c.width = 240; c.height = 200; icon(c, it); } }, () => { place().own[it.id] = count(it.id) + 1; add(it); }); };
   $('cback').onclick = e => { const b = e.currentTarget; if (!b.dataset.s) { b.dataset.s = 1; b.textContent = 'Sure? Tap again'; play('tap'); return; } shut(); const p = place(); let gone = mine[mine.length - 1], where = S; if (!gone) where = ROOMS.find(k => (gone = p.put[k].filter(q => q[0] === it.id).pop())); if (gone) p.put[where].splice(p.put[where].indexOf(gone), 1); if (sel === gone) { sel = null; tools(); } p.own[it.id]--; if (!p.own[it.id]) delete p.own[it.id]; earn(it.p); save(); play('coin'); purse(true); list(); };
 }
