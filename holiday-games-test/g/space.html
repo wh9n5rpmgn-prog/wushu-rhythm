@@ -701,11 +701,11 @@ const art = s => s.a ? alienSVG(s.a) : `<span>${s.e}</span>`;
 
 // ---------- planets ----------
 // Real places, with the kids' fun names kept as nicknames. ids stay the old ones (moon, jelly, ice, volcano, rings, nebula) so saves keep working.
-// dist = fuel tanks needed (farther from Earth = more tanks; the order is real, the rings are not to scale). sun = order from the Sun.
+// dist = fuel tanks a trip from Earth needs (closer to Earth = fewer). sun = order from the Sun, which is also its orbit on the map.
 // stickers[0] is the planet's host: a PRETEND friend. facts and quiz are real, checked against NASA (Dec 2026).
 // quiz: c[0] is the right answer (shuffled when asked). lv = lowest age level that gets it (0 = 4 and under, 1 = 5 to 7, 2 = 8 and up).
 const PLANETS = [
-  { id: 'moon', name: 'The Moon', nick: 'Crater Moon', kind: "Earth's moon", dist: 1, ang: -78, r: 6, col: '#c9c9d6', col2: '#8d8d9e', look: 'craters', sky: '#1b1e3a', ground: '#a5a5b5', paint: 'silver', game: 'moon',
+  { id: 'moon', name: 'The Moon', nick: 'Crater Moon', kind: "Earth's moon", dist: 1, r: 6, col: '#c9c9d6', col2: '#8d8d9e', look: 'craters', sky: '#1b1e3a', ground: '#a5a5b5', paint: 'silver', game: 'moon',
     land: 'We landed on the Moon!',
     stickers: [
       { id: 'hoppy', name: 'Hoppy the Moon Bunny', a: { c: '#eeeef6', body: 'round', ears: 1, eyes: 2 }, fact: 'Hoppy can hop over a whole crater in one jump!' },
@@ -717,7 +717,7 @@ const PLANETS = [
       { q: 'What made the round craters on the Moon?', c: ['Space rocks crashing', 'Giant bunnies digging', 'Rain'] },
       { q: 'Why can footprints stay on the Moon for so long?', c: ['There is no wind', 'The ground is sticky', 'Robots guard them'], lv: 1 },
       { q: 'How many astronauts have walked on the Moon?', c: ['12', '2', '100'], lv: 2 }] },
-  { id: 'mercury', name: 'Mercury', nick: 'Toasty Planet', kind: 'Planet', sun: 1, dist: 3, ang: -62, r: 6, col: '#b5aca0', col2: '#7d746a', look: 'craters', sky: '#2b1a10', ground: '#9a9086', paint: 'copper', game: 'moon',
+  { id: 'mercury', name: 'Mercury', nick: 'Toasty Planet', kind: 'Planet', sun: 1, dist: 3, r: 6, col: '#b5aca0', col2: '#7d746a', look: 'craters', sky: '#2b1a10', ground: '#9a9086', paint: 'copper', game: 'moon',
     land: 'We landed on Mercury! The Sun looks much bigger from here.',
     stickers: [
       { id: 'zippy', name: 'Zippy', a: { c: '#c9b48a', body: 'tall', eyes: 2, ant: 1, tip: '#ff8a2b' }, fact: 'Zippy runs fast, just like Mercury zips around the Sun.' },
@@ -729,7 +729,7 @@ const PLANETS = [
       { q: 'Which planet is the smallest?', c: ['Mercury', 'Jupiter', 'Saturn'] },
       { q: 'How long is one year on Mercury?', c: ['88 days', '1 day', '100 years'], lv: 1 },
       { q: 'Why are Mercury’s nights freezing cold?', c: ['No air to hold the heat', 'It has snow clouds', 'The Sun goes out'], lv: 2 }] },
-  { id: 'volcano', name: 'Venus', nick: 'Sizzle Planet', kind: 'Planet', sun: 2, dist: 2, ang: -38, r: 8, col: '#f0c27a', col2: '#c98a3a', look: 'cloudy', sky: '#3a2010', ground: '#a8693a', paint: 'lava', game: 'ice',
+  { id: 'volcano', name: 'Venus', nick: 'Sizzle Planet', kind: 'Planet', sun: 2, dist: 2, r: 8, col: '#f0c27a', col2: '#c98a3a', look: 'cloudy', sky: '#3a2010', ground: '#a8693a', paint: 'lava', game: 'ice',
     land: 'Our rocket has a super heat shield, because Venus is HOT!',
     cnt: { item: '⛱️', start: '🧢', noun: 'sun umbrellas', thanks: 'Ahhh, shade! Thank you!', give: 'Give ⛱️', ask: n => `It's so hot here! Can you give me ${n} sun umbrellas?`, tap: 'Tap umbrellas to put them in the basket.' },
     stickers: [
@@ -742,7 +742,7 @@ const PLANETS = [
       { q: 'What traps the heat on Venus like a blanket?', c: ['Thick clouds', 'Big trees', 'Ice'], lv: 1 },
       { q: 'Which planet has the most volcanoes?', c: ['Venus', 'Earth', 'Saturn'], lv: 1 },
       { q: 'Venus spins backwards. Where does the Sun come up there?', c: ['In the west', 'In the east', 'It never comes up'], lv: 2 }] },
-  { id: 'mars', name: 'Mars', nick: 'Rusty Planet', kind: 'Planet', sun: 4, dist: 2, ang: 28, r: 7, col: '#d0623a', col2: '#8a3a20', look: 'mars', sky: '#3a1a14', ground: '#b5532e', paint: 'rust', game: 'volcano',
+  { id: 'mars', name: 'Mars', nick: 'Rusty Planet', kind: 'Planet', sun: 4, dist: 2, r: 7, col: '#d0623a', col2: '#8a3a20', look: 'mars', sky: '#3a1a14', ground: '#b5532e', paint: 'rust', game: 'volcano',
     land: 'We landed on Mars!',
     pipe: { src: '🧊', goal: '🌱', after: '🪴', say: 'Mars has ice under the ground. Turn the pipes to bring water to our space garden!', win: 'The space garden is growing!' },
     stickers: [
@@ -755,8 +755,8 @@ const PLANETS = [
       { q: 'How many moons does Mars have?', c: ['2', '0', '50'] },
       { q: 'What drives around on Mars taking pictures?', c: ['Robot rovers', 'Buses', 'Horses'], lv: 1 },
       { q: 'Going out from the Sun, which planet comes right after Earth?', c: ['Mars', 'Venus', 'Saturn'], lv: 2 }] },
-  { id: 'jelly', name: 'Jupiter', nick: 'Jelly Planet', kind: 'Planet', sun: 5, dist: 3, ang: 40, r: 11, col: '#e3b98a', col2: '#b0764a', look: 'bands', sky: '#3a2214', ground: '#e8c49a', paint: 'pink', game: 'jelly', gas: 1,
-    land: 'Jupiter is made of gas, so there is no ground. We float on our cloud boat!',
+  { id: 'jelly', name: 'Jupiter', nick: 'Jelly Planet', kind: 'Planet', sun: 5, dist: 3, r: 11, col: '#e3b98a', col2: '#b0764a', look: 'bands', sky: '#3a2214', ground: '#e8c49a', paint: 'pink', game: 'jelly', gas: 1,
+    land: 'Jupiter is made of gas, so there is no ground. We float on our pretend cloud boat!',
     patSay: "Jupiter's cloud stripes make a pattern. What color comes next?",
     stickers: [
       { id: 'wobble', name: 'Wobble', a: { c: '#ff8fc8', body: 'blob', eyes: 2, ant: 2, tip: '#7dff9c' }, fact: 'Wobble jiggles when it laughs. It laughs a lot!' },
@@ -768,8 +768,8 @@ const PLANETS = [
       { q: 'What is the Great Red Spot?', c: ['A giant storm', 'A red lake', 'A painted dot'], lv: 1 },
       { q: 'Could you stand on Jupiter?', c: ['No, it is made of gas', 'Yes, it is rocky', 'Only in boots'], lv: 1 },
       { q: 'About how many Earths could fit inside Jupiter?', c: ['More than 1,000', 'About 2', 'About 10'], lv: 2 }] },
-  { id: 'rings', name: 'Saturn', nick: 'Wobbly Rings', kind: 'Planet', sun: 6, dist: 4, ang: -16, r: 10, col: '#ead39a', col2: '#c4a25a', look: 'rings', sky: '#2c2410', ground: '#e8c66a', paint: 'gold', game: 'rings', gas: 1,
-    land: 'Saturn is made of gas, so we parked on a big icy rock in its rings!',
+  { id: 'rings', name: 'Saturn', nick: 'Wobbly Rings', kind: 'Planet', sun: 6, dist: 4, r: 10, col: '#ead39a', col2: '#c4a25a', look: 'rings', sky: '#2c2410', ground: '#e8c66a', paint: 'gold', game: 'rings', gas: 1,
+    land: 'Saturn is made of gas, so we parked on a chunk of ice in its rings. Pretend parking!',
     stickers: [
       { id: 'ringo', name: 'Ringo', a: { c: '#ffd86b', body: 'round', eyes: 2, ring: '#c27cff' }, fact: 'Ringo spins a ring like a hula hoop all day long.' },
       { id: 'tilt', name: 'Tilt', a: { c: '#6fd6c2', body: 'tall', eyes: 2, ant: 2, tip: '#ffd86b' }, fact: 'Tilt is very good at balancing. Watch it stand on one foot!' },
@@ -780,9 +780,9 @@ const PLANETS = [
       { q: "What are Saturn's rings made of?", c: ['Ice and rock', 'Candy', 'Rope'] },
       { q: 'What could Saturn do in a giant bathtub?', c: ['Float', 'Sink', 'Melt'], lv: 1 },
       { q: 'Which planet has the most moons we know of?', c: ['Saturn', 'Earth', 'Mercury'], lv: 2 }] },
-  { id: 'uranus', name: 'Uranus', nick: 'Sideways Planet', kind: 'Planet', sun: 7, dist: 5, ang: -45, r: 9, col: '#9fe3e3', col2: '#5fb8c0', look: 'tilt', sky: '#0f2a33', ground: '#bdeef0', paint: 'teal', game: 'jelly', gas: 1,
+  { id: 'uranus', name: 'Uranus', nick: 'Sideways Planet', kind: 'Planet', sun: 7, dist: 5, r: 9, col: '#9fe3e3', col2: '#5fb8c0', look: 'tilt', sky: '#0f2a33', ground: '#bdeef0', paint: 'teal', game: 'jelly', gas: 1,
     patSay: "Spin's sideways ice lights make a pattern. What color comes next?",
-    land: 'Uranus is made of gas and ice, so we float on our cloud boat!',
+    land: 'Uranus is made of gas and ice, so we float on our pretend cloud boat!',
     stickers: [
       { id: 'tumble', name: 'Tumble', a: { c: '#7fe0dc', body: 'round', eyes: 2, ring: '#ffffff' }, fact: 'Tumble rolls around sideways, just like Uranus.' },
       { id: 'spin', name: 'Spin', a: { c: '#5fb8d8', body: 'blob', eyes: 1, ant: 2, tip: '#e8f6ff' }, fact: 'Spin can twirl a hundred times without getting dizzy.' },
@@ -792,8 +792,8 @@ const PLANETS = [
     quiz: [{ q: 'Which planet spins on its side?', c: ['Uranus', 'Earth', 'Mars'] },
       { q: 'Which planet has the coldest air?', c: ['Uranus', 'Venus', 'Mercury'], lv: 1 },
       { q: 'How long is one year on Uranus?', c: ['84 Earth years', '1 Earth year', '1 day'], lv: 2 }] },
-  { id: 'ice', name: 'Neptune', nick: 'Brrr Planet', kind: 'Planet', sun: 8, dist: 5, ang: 40, r: 9, col: '#4a78e0', col2: '#2a4aa8', look: 'cloudy', sky: '#0d1c40', ground: '#cfe6ff', paint: 'ice', game: 'ice', gas: 1,
-    land: 'Neptune is made of gas and ice, so we float on our cloud boat!',
+  { id: 'ice', name: 'Neptune', nick: 'Brrr Planet', kind: 'Planet', sun: 8, dist: 5, r: 9, col: '#4a78e0', col2: '#2a4aa8', look: 'cloudy', sky: '#0d1c40', ground: '#cfe6ff', paint: 'ice', game: 'ice', gas: 1,
+    land: 'Neptune is made of gas and ice, so we float on our pretend cloud boat!',
     cnt: { item: '💎', start: '🧊', noun: 'ice crystals', thanks: 'Brrr-illiant! Thank you!', give: 'Give 💎', ask: n => `Can you give me ${n} ice crystals?`, tap: 'Tap crystals to put them in the basket.' },
     stickers: [
       { id: 'brrr', name: 'Brrr the Snow Alien', a: { c: '#bfeaff', body: 'tall', eyes: 1, ant: 1, tip: '#ffffff' }, fact: 'Brrr loves ice cream for breakfast, lunch and dinner.' },
@@ -804,7 +804,7 @@ const PLANETS = [
     quiz: [{ q: 'Which planet is farthest from the Sun?', c: ['Neptune', 'Mercury', 'Mars'] },
       { q: 'Which planet has the fastest winds?', c: ['Neptune', 'Earth', 'Mercury'], lv: 1 },
       { q: 'How did people first find Neptune?', c: ['With math', 'By landing on it', 'With a fishing net'], lv: 2 }] },
-  { id: 'nebula', name: 'Orion Nebula', nick: 'Twinkle Nebula', kind: 'Nebula, far outside our solar system', dist: 5, ang: 4, r: 9, col: '#b57bff', col2: '#ff7ab8', look: 'nebula', sky: '#160c2e', ground: '#3a2766', paint: 'purple', game: 'nebula', gas: 1,
+  { id: 'nebula', name: 'Orion Nebula', nick: 'Twinkle Nebula', kind: 'Nebula, far outside our solar system', dist: 5, r: 9, col: '#b57bff', col2: '#ff7ab8', look: 'nebula', sky: '#160c2e', ground: '#3a2766', paint: 'purple', game: 'nebula', gas: 1,
     land: 'A nebula is a cloud, so we float right inside it!',
     stickers: [
       { id: 'twinkle', name: 'Twinkle', a: { c: '#b57bff', body: 'blob', eyes: 3, ant: 1, tip: '#fff27a' }, fact: 'Twinkle names every star it sees. It has named a million!' },
@@ -848,7 +848,7 @@ function planetSVG(p, r = 10, cx = 0, cy = 0) {
 const PAINTS = [
   { id: 'red', name: 'Red', c: '#e8433a' }, { id: 'white', name: 'White', c: '#f2f4fa' }, { id: 'blue', name: 'Blue', c: '#3a7be8' },
   { id: 'green', name: 'Green', c: '#3cbf5a' }, { id: 'yellow', name: 'Yellow', c: '#ffd23f' }, { id: 'black', name: 'Night', c: '#2b2f45' },
-  { id: 'silver', name: 'Moon Silver', c: '#b8bccc', from: 'moon' }, { id: 'pink', name: 'Jupiter Pink', c: '#ff8fc8', from: 'jelly' },
+  { id: 'silver', name: 'Moon Silver', c: '#b8bccc', from: 'moon' }, { id: 'pink', name: 'Jelly Pink', c: '#ff8fc8', from: 'jelly' },
   { id: 'ice', name: 'Neptune Ice', c: '#9fe0ff', from: 'ice' }, { id: 'lava', name: 'Venus Orange', c: '#ff7a2e', from: 'volcano' },
   { id: 'gold', name: 'Saturn Gold', c: '#e8b72e', from: 'rings' }, { id: 'purple', name: 'Nebula Purple', c: '#9b5cf0', from: 'nebula' },
   { id: 'rust', name: 'Mars Red', c: '#c1440e', from: 'mars' }, { id: 'copper', name: 'Mercury Copper', c: '#b87333', from: 'mercury' }, { id: 'teal', name: 'Uranus Teal', c: '#5fd3d0', from: 'uranus' },
@@ -935,7 +935,7 @@ function drawRocket() {
   if (!s.win) { st.textContent = 'Add a window for your pilot!'; st.className = 'bad'; }
   else if (s.p < s.w) { st.textContent = `Too heavy! Push ${s.p} is less than weight ${s.w}.`; st.className = 'bad'; }
   else if (!s.fuel) { st.textContent = 'No fuel tank! Add one to fly.'; st.className = 'bad'; }
-  else { st.textContent = `Ready! Push ${s.p} beats weight ${s.w}. Fuel for ${s.fuel} ring${s.fuel > 1 ? 's' : ''}.`; st.className = 'ok'; }
+  else { st.textContent = `Ready! Push ${s.p} beats weight ${s.w}. Fuel for trips up to ⛽${s.fuel}.`; st.className = 'ok'; }
   store();
 }
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { click(); tab = b.dataset.t; document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b)); drawBin(); });
@@ -1011,31 +1011,48 @@ $('launch').onclick = async () => {
 };
 
 // ---------- star map ----------
-const HOME = { x: 100, y: 112 }, RING = 20, MAXD = 5;
-function pPos(p) { const a = p.ang * Math.PI / 180; return { x: HOME.x + RING * p.dist * Math.sin(a), y: HOME.y - RING * p.dist * Math.cos(a) }; }
+// The map is the solar system seen from above: the Sun in the middle, each planet on its own orbit, in real order (sizes and gaps are not to scale).
+// The Moon goes around Earth. The Orion Nebula is far outside, so it sits in the corner. ⛽ by each place = fuel tanks a trip from Earth needs.
+const SUNXY = { x: 106, y: 68 };
+const ORBIT = k => ({ rx: 14 + k * 11, ry: (14 + k * 11) * .56 });
+const MAPAT = { mercury: 200, volcano: 300, mars: 160, jelly: 330, rings: 222, uranus: 118, ice: 22 }, EARTH_AT = 68;
+let TALL = false;   // a tall screen (phone held upright) gets the same map turned on its side, so the planets stay big enough to tap
+const T = q => TALL ? { x: q.y, y: q.x } : q;
+function onOrbit(k, deg) { const o = ORBIT(k), a = deg * Math.PI / 180; return T({ x: SUNXY.x + o.rx * Math.cos(a), y: SUNXY.y + o.ry * Math.sin(a) }); }
+function pPos(p) {
+  if (p.id === 'moon') { const e = onOrbit(3, EARTH_AT); return TALL ? { x: e.x + 9, y: e.y - 9 } : { x: e.x + 10, y: e.y - 6 }; }
+  if (p.id === 'nebula') return { x: 7, y: 9 };   // top left corner either way
+  return onOrbit(p.sun, MAPAT[p.id]);
+}
+const MAPR = p => p.id === 'moon' ? 3.2 : p.id === 'nebula' ? 7 : Math.max(4, p.r * .78);
 function openMap(fromLaunch) {
-  show('map'); const s = stats(), map = $('map');
-  let g = `<svg viewBox="0 -2 200 132" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">`;
-  g += `<circle cx="${HOME.x}" cy="${HOME.y}" r="${RING * Math.min(MAXD, s.fuel) + 6}" fill="#7dff9c" opacity=".08"/>`;
-  for (let d = 1; d <= MAXD; d++) g += `<circle cx="${HOME.x}" cy="${HOME.y}" r="${RING * d}" fill="none" stroke="${d <= s.fuel ? '#7dff9c' : '#fff'}" stroke-opacity="${d <= s.fuel ? .55 : .2}" stroke-width=".7" stroke-dasharray="2 2"/><text x="${HOME.x + RING * d * .99 - 3}" y="${HOME.y - RING * d * .139 + 1}" font-size="5" fill="#fff" opacity=".6">⛽${d}</text>`;
-  g += `<g class="pl" data-c="earth"><circle cx="${HOME.x}" cy="${HOME.y}" r="12" fill="transparent"/>${planetSVG(EARTH, 9, HOME.x, HOME.y)}<text x="${HOME.x}" y="${HOME.y + 1.8}" font-size="5" text-anchor="middle" fill="#fff" font-weight="bold" stroke="#123" stroke-width=".25">Earth</text></g>`;
-  g += `<g class="pl" data-c="sun"><circle cx="13" cy="11" r="13" fill="transparent"/>${planetSVG(SUN, 8, 13, 11)}<text x="13" y="25" font-size="4.5" text-anchor="middle" fill="#ffd23f" font-weight="bold">The Sun</text></g>`;
+  show('map'); const s = stats(), map = $('map'), box = map.getBoundingClientRect(); TALL = box.height > box.width * 1.15; const SX = T(SUNXY);
+  let g = `<svg viewBox="${TALL ? '-4 -4 140 228' : '-4 -2 224 136'}" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">`;
+  for (let k = 1; k <= 8; k++) { const o = ORBIT(k); g += `<ellipse cx="${SX.x}" cy="${SX.y}" rx="${TALL ? o.ry : o.rx}" ry="${TALL ? o.rx : o.ry}" fill="none" stroke="#fff" stroke-opacity="${k === 3 ? .45 : .2}" stroke-width=".6" stroke-dasharray="${k === 3 ? '' : '2 2'}"/>`; }
+  const e = onOrbit(3, EARTH_AT), mo = pPos(PL.moon);
+  g += `<ellipse cx="${e.x}" cy="${e.y}" rx="${TALL ? 7.5 : 11.7}" ry="${TALL ? 11.7 : 7.5}" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width=".4" stroke-dasharray="1 1"/>`;   // the Moon's path around Earth
+  g += `<g class="pl" data-c="sun"><circle cx="${SX.x}" cy="${SX.y}" r="11" fill="transparent"/>${planetSVG(SUN, 8, SX.x, SX.y)}<text x="${SX.x}" y="${SX.y + 1.6}" font-size="4.2" text-anchor="middle" fill="#7a3b00" font-weight="bold">Sun</text></g>`;
+  g += `<g class="pl" data-c="earth"><circle cx="${e.x}" cy="${e.y}" r="9" fill="transparent"/>${planetSVG(EARTH, 6.2, e.x, e.y)}<text x="${e.x}" y="${e.y + 11}" font-size="4.5" text-anchor="middle" fill="#fff" font-weight="bold">Earth 🏠</text></g>`;
   PLANETS.forEach(p => {
-    const q = pPos(p), far = p.dist > s.fuel, got = p.stickers.filter(t => SAVE.album[t.id]).length;
-    g += `<g class="pl${far ? ' far' : ''}" data-p="${p.id}"><circle cx="${q.x}" cy="${q.y}" r="14" fill="transparent"/>${planetSVG(p, p.r, q.x, q.y)}`
-      + `<text x="${q.x}" y="${q.y + 15}" font-size="5" text-anchor="middle" fill="#fff" font-weight="bold">${p.name}</text>`
-      + p.stickers.map((t, i) => `<circle cx="${q.x - 4 + i * 4}" cy="${q.y + 18.5}" r="1.5" fill="${SAVE.album[t.id] ? '#ffd23f' : '#fff3'}"/>`).join('')
-      + (far ? `<text x="${q.x}" y="${q.y + 2}" font-size="6" text-anchor="middle">🔒</text>` : '') + `</g>`;
+    const q = pPos(p), r = MAPR(p), far = p.dist > s.fuel, side = p.id === 'nebula' || p.id === 'moon', neb = side, ly = p.id === 'moon' ? q.y + 1.2 : neb ? q.y + r + 5 : q.y + r + 5.2;
+    g += `<g class="pl${far ? ' far' : ''}" data-p="${p.id}"><circle cx="${q.x}" cy="${q.y}" r="${Math.max(9, r + 3)}" fill="transparent"/>${planetSVG(p, r, q.x, q.y)}`
+      + `<text x="${p.id === 'moon' ? q.x + 4.5 : neb ? q.x - 6 : q.x}" y="${ly}" font-size="4.5" text-anchor="${neb ? 'start' : 'middle'}" fill="#fff" font-weight="bold">${p.id === 'moon' ? 'Moon' : p.name}</text>`
+      + (p.id === 'nebula' ? `<text x="${q.x - 6}" y="${ly + 4.5}" font-size="3.4" fill="#d9c8ff">far outside our solar system</text>` : '')
+      + `<text x="${p.id === 'moon' ? q.x + 4.5 : q.x + r + 1}" y="${p.id === 'moon' ? q.y - 3.5 : q.y - r + 2}" font-size="3.6" fill="${far ? '#ffb35c' : '#7dff9c'}" font-weight="bold">⛽${p.dist}</text>`
+      + p.stickers.map((t, i) => `<circle cx="${(p.id === 'moon' ? q.x + 6 : neb ? q.x - 2 : q.x - 3.5) + i * 3.5}" cy="${ly + (p.id === 'moon' ? 3.4 : neb ? 8 : 3.2)}" r="1.2" fill="${SAVE.album[t.id] ? '#ffd23f' : '#fff3'}"/>`).join('')
+      + (far ? `<text x="${q.x}" y="${q.y + 1.8}" font-size="${Math.min(5.5, r * 1.2)}" text-anchor="middle">🔒</text>` : '') + `</g>`;
   });
+  g += TALL ? `<text x="134" y="16" font-size="3.4" text-anchor="end" fill="#fff" opacity=".55"><tspan x="134">Sizes and gaps are not to scale.</tspan><tspan x="134" dy="4.4">⛽ = fuel tanks for the trip.</tspan></text>`
+    : `<text x="216" y="131" font-size="3.4" text-anchor="end" fill="#fff" opacity=".55">Sizes and gaps are not to scale. ⛽ = fuel tanks for the trip.</text>`;
   map.innerHTML = g + '</svg>';
   map.querySelectorAll('.pl').forEach(el => el.onclick = () => el.dataset.c ? showCard(el.dataset.c === 'sun' ? SUN : EARTH) : tapPlanet(PL[el.dataset.p]));
-  if (fromLaunch) mc(`You can fly ${s.fuel} ring${s.fuel > 1 ? 's' : ''} out. Pick a planet!`);
+  if (fromLaunch) mc(`Your rocket has ${s.fuel} fuel tank${s.fuel > 1 ? 's' : ''}. Pick a place with ⛽${s.fuel} or less!`);
   else if (!SAVE.everFlew) mc('Build a rocket in the workshop, then launch!');
 }
 function tapPlanet(p) {
   const s = stats();
   if (!s.win || !s.fuel || !R.eng.length || s.p < s.w) { boop(); mc(`Fix your rocket first! Tap the wrench.`); return; }
-  if (p.dist > s.fuel) { boop(); mc(`${p.name} is ${p.dist} rings away from Earth. Your rocket has ${s.fuel} fuel tank${s.fuel > 1 ? 's' : ''}. Add ${p.dist - s.fuel} more, and more push to lift it!`, 7000); return; }
+  if (p.dist > s.fuel) { boop(); mc(`A trip from Earth to ${p.name} takes ${p.dist} fuel tanks. Your rocket has ${s.fuel} fuel tank${s.fuel > 1 ? 's' : ''}. Add ${p.dist - s.fuel} more, and more push to lift it!`, 7000); return; }
   click(); startFlight(p);
 }
 
@@ -1058,7 +1075,7 @@ function startFlight(p) {
 }
 function fmsg(t) { if (!F) return; F.msg = t; F.msgT = 3; speak(t); }
 function resize() { const r = cv.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1); cv.width = r.width * d; cv.height = r.height * d; }
-window.addEventListener('resize', () => { if (screen === 'flight') resize(); });
+window.addEventListener('resize', () => { if (screen === 'flight') resize(); else if (screen === 'map') { const b = $('map').getBoundingClientRect(); if ((b.height > b.width * 1.15) !== TALL) openMap(); } });
 const steerTo = e => { if (!F) return; const r = cv.getBoundingClientRect(); F.tx = Math.max(.08, Math.min(.92, (e.clientX - r.left) / r.width)); };
 cv.addEventListener('pointerdown', e => { steerTo(e); ac(); });
 cv.addEventListener('pointermove', e => { if (e.buttons || e.pointerType !== 'mouse') steerTo(e); });
@@ -1128,7 +1145,7 @@ function land(p, flightStars) {
 function visit(p, pre) {
   P = p; show('planet'); $('title').textContent = p.name;
   $('planet').style.background = `linear-gradient(${p.sky}, ${shade(p.sky, 25)})`;
-  $('ground').style.background = p.ground;
+  $('ground').style.background = p.gas ? `linear-gradient(${p.ground}00, ${p.ground}b0 45%, ${p.ground})` : p.ground;   // gas planets and the nebula have no ground: soft clouds instead
   $('pilotPic').src = pilotOf(R.pilot).img;
   $('hostPic').innerHTML = alienSVG(host(p).a);
   const v = SAVE.visits[p.id] || 0, fact = p.facts[v % p.facts.length], first = !SAVE.cards[p.id];
