@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>(() => { const P = Storage.prototype, g = P.getItem, s = P.setItem, r = P.removeItem, x = 'house-preview-test.'; P.getItem = function (k) { return g.call(this, x + k); }; P.setItem = function (k, v) { s.call(this, x + k, v); }; P.removeItem = function (k) { r.call(this, x + k); }; })();</script>
+
+<script>/* loud.js */
+// Lets the games be heard on an iPhone or iPad in silent mode. Goes first in <head> of the page and of every mini game (loud_put.py).
+// iOS files sound made by code (Web Audio) under "ambient", which silent mode mutes. Asking for "playback" puts it with music and video, which play anyway.
+// iOS 17 and up: navigator.audioSession. Older ones, or where the frame isn't allowed to ask: a silent looping <audio> does the same.
+// Only while our own sound switch is on and the page is showing, so 🔇 still means quiet and nothing plays on in the background.
+(() => {
+  if (!window.GestureEvent || !navigator.maxTouchPoints) return;   // only iPhones and iPads
+  const AS = navigator.audioSession;
+  let hum = null, src = '';
+  const on = () => { if (document.hidden) return false; try { const F = window.FG || parent.FG; return !F || F.sound !== false; } catch (e) { return true; } };
+  const silence = () => { // half a second of nothing, as a WAV
+    const n = 4000, b = new Uint8Array(44 + n).fill(128), v = new DataView(b.buffer), s = (o, t) => { for (let i = 0; i < t.length; i++) b[o + i] = t.charCodeAt(i); };
+    s(0, 'RIFF'); v.setUint32(4, 36 + n, true); s(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); s(36, 'data'); v.setUint32(40, n, true);
+    let t = ''; for (const x of b) t += String.fromCharCode(x); return 'data:audio/wav;base64,' + btoa(t);
+  };
+  const stop = () => { if (!hum) return; const a = hum; hum = null; try { a.pause(); a.removeAttribute('src'); a.load(); } catch (e) {} };   // fully gone, so no player shows on the lock screen
+  const start = () => {
+    if (hum) { if (hum.paused) { const p = hum.play(); if (p) p.catch(() => {}); } return; }
+    const a = hum = document.createElement('audio'); a.setAttribute('x-webkit-airplay', 'deny'); a.disableRemotePlayback = true; a.loop = true; a.preload = 'auto'; a.src = src = src || silence();
+    const p = a.play(); if (p) p.catch(() => { if (hum === a) stop(); });   // refused: the next tap tries again
+  };
+  const set = tap => {
+    const go = on(); let ok = false;
+    if (AS) try { const w = go ? 'playback' : 'auto'; if (AS.type !== w) AS.type = w; ok = AS.type === 'playback'; } catch (e) {}
+    if (!go || ok) stop(); else if (tap || hum) start();
+  };
+  for (const k of ['touchend', 'pointerup', 'click', 'keydown']) addEventListener(k, e => { if (e.isTrusted) set(true); }, true);
+  document.addEventListener('visibilitychange', () => set(false)); addEventListener('pagehide', stop);
+  addEventListener('click', () => setTimeout(() => set(false), 0));   // after the sound button itself was tapped
+  document.addEventListener('DOMContentLoaded', () => { const f = window.__fgSound; if (f) window.__fgSound = () => { f(); set(false); }; });   // the page's sound button, for a game
+})();
+/* end of loud.js */</script>
+<script>// Added to every mini game inside Friend gift games (build.py puts it first in <head>).
+// Gives each friend their own saves, the page's voice and sound switch, and keyboard play on laptops. CFG comes from build.py.
+(() => {
+  const CFG = {"wide": 1, "hands": 1};
+  let P = null; try { P = parent !== window && parent.FG ? parent : null; } catch (e) {}
+  const FG = P && P.FG;
+  const who = (() => { try { return String(FG.nm() || '').trim(); } catch (e) { return ''; } })();
+  // Any name can be typed in, and games put it into their HTML: drop the characters that could become markup, and keep it short enough to fit.
+  window.FRIEND = who.replace(/[<>&"`]/g, '').trim().slice(0, 16);
+  // ---- own progress per friend: every save key becomes friendGames.p.<friend>.<key> ----
+  const pre = 'friendGames.p.' + (who.toLowerCase() || 'friend') + '.';
+  const SP = Storage.prototype, g0 = SP.getItem, s0 = SP.setItem, r0 = SP.removeItem;
+  SP.getItem = function (k) { return g0.call(this, pre + k); };
+  SP.setItem = function (k, v) { return s0.call(this, pre + k, v); };
+  SP.removeItem = function (k) { return r0.call(this, pre + k); };
+  // ---- voice and sound: same voice as the page, and quiet when the page is quiet ----
+  const quiet = () => { try { return !!FG && !FG.sound; } catch (e) { return false; } };
+  if (window.speechSynthesis) {
+    const S = speechSynthesis, speak = S.speak.bind(S);
+    S.speak = u => {
+      if (quiet()) { if (u.onend) setTimeout(() => u.onend({}), 400); return; }
+      try { const v = P && P.bestVoice && P.bestVoice(); if (v) { const m = S.getVoices().find(x => x.voiceURI === v.voiceURI) || v; u.voice = m; u.lang = m.lang; } } catch (e) {}
+      try { if (FG.spoken) u.text = FG.spoken(u.text); } catch (e) {}
+      u.pitch = 1 + (u.pitch - 1) * .6; speak(u);
+    };
+  }
+  if (window.AudioNode) {
+    const con = AudioNode.prototype.connect, outs = new WeakMap(), all = [];
+    AudioNode.prototype.connect = function (d, ...a) {
+      if (window.AudioDestinationNode && d instanceof AudioDestinationNode) {
+        let o = outs.get(d.context); if (!o) { o = d.context.createGain(); o.gain.value = quiet() ? 0 : 1; con.call(o, d); outs.set(d.context, o); all.push(o); }
+        con.call(this, o, ...a); return d;
+      }
+      return con.call(this, d, ...a);
+    };
+    window.__fgSound = () => all.forEach(o => { o.gain.value = quiet() ? 0 : 1; });
+  }
+  // ---- phones and iPads only let sound start when a finger lifts, not when it lands: wake any sound a game started too early ----
+  const ctxs = [];
+  for (const k of ['AudioContext', 'webkitAudioContext']) if (window[k]) {
+    window[k] = new Proxy(window[k], { construct(C, a, N) {
+      const c = Reflect.construct(C, a, N), hush = c.suspend; ctxs.push(c);
+      c.suspend = function () { c.fgOff = true; return hush.call(c); };   // a game that went quiet on purpose is left alone until it resumes by itself
+      const wake = c.resume; c.resume = function () { c.fgOff = false; return wake.call(c); };
+      return c;
+    } });
+  }
+  let spoke = !window.GestureEvent || !window.speechSynthesis;   // Safari also keeps the voice locked until speak() is called from a real tap
+  const wakeSound = e => {
+    if (!e.isTrusted || document.hidden) return;
+    for (const c of ctxs) if (c.state !== 'running' && c.state !== 'closed' && !c.fgOff) try { const p = c.resume(); if (p && p.catch) p.catch(() => {}); } catch (x) {}
+    if (!spoke && !quiet() && e.type !== 'pointerup') { spoke = true; try { if (!speechSynthesis.speaking && !speechSynthesis.pending) { const u = new SpeechSynthesisUtterance(''); u.volume = 0; SpeechSynthesis.prototype.speak.call(speechSynthesis, u); } } catch (x) {} }
+  };
+  for (const k of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(k, wakeSound, true);
+  // ---- made-up taps from the keyboard hand need these two to be forgiving ----
+  const cap = Element.prototype.setPointerCapture; Element.prototype.setPointerCapture = function (id) { try { cap.call(this, id); } catch (e) {} };
+  const rel = Element.prototype.releasePointerCapture; Element.prototype.releasePointerCapture = function (id) { try { rel.call(this, id); } catch (e) {} };
+  const gce = window.PointerEvent && PointerEvent.prototype.getCoalescedEvents;
+  if (gce) PointerEvent.prototype.getCoalescedEvents = function () { const l = gce.call(this); return l.length ? l : [this]; };
+
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !CFG.esc && P && P.FGmini) { e.preventDefault(); P.FGmini.leave(); } }, true);
+
+  addEventListener('DOMContentLoaded', () => {
+    const add = (css, html) => { const d = document.createElement('div'); d.style.cssText = css; d.innerHTML = html; document.body.appendChild(d); return d; };
+    // wide games: ask a phone held upright to turn sideways
+    if (CFG.wide) {
+      const r = add('position:fixed;inset:0;z-index:99999;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:#17503b;color:#fff;font:600 24px/1.3 Fredoka,"Trebuchet MS",system-ui,sans-serif',
+        '<style>@keyframes fgturn{0%,20%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}</style><div style="font-size:84px;line-height:1;animation:fgturn 1.8s ease-in-out infinite alternate">📱</div><div>Turn your phone sideways to play</div><button style="font:600 18px Fredoka,sans-serif;border:0;border-radius:14px;padding:12px 18px;background:rgba(255,255,255,.2);color:#fff;min-height:44px">Play this way</button>');
+      let ok = false; const chk = () => { r.style.display = !ok && innerWidth < 560 && innerHeight > innerWidth ? 'flex' : 'none'; };
+      r.querySelector('button').onclick = () => { ok = true; chk(); }; addEventListener('resize', chk); chk();
+    }
+    if (!CFG.hands) return;
+    // ---- keyboard hands: arrows (or WASD) move a hand, Space or Enter taps and holds ----
+    const two = CFG.hands === 2;
+    const SETS = two ? [{ KeyA: 'l', KeyD: 'r', KeyW: 'u', KeyS: 'd', Space: 'p', KeyF: 'p' }, { ArrowLeft: 'l', ArrowRight: 'r', ArrowUp: 'u', ArrowDown: 'd', Enter: 'p', NumpadEnter: 'p' }]
+      : [{ ArrowLeft: 'l', ArrowRight: 'r', ArrowUp: 'u', ArrowDown: 'd', KeyA: 'l', KeyD: 'r', KeyW: 'u', KeyS: 'd', Space: 'p', Enter: 'p' }];
+    const H = SETS.map((m, i) => { const el = add('position:fixed;left:0;top:0;z-index:99997;pointer-events:none;display:none;font-size:44px;line-height:1;margin:-6px 0 0 -20px;filter:drop-shadow(0 3px 2px rgba(0,0,0,.45))' + (two && !i ? ' hue-rotate(170deg) saturate(2)' : ''), '👆'); return { el, m, k: {}, v: 0, x: innerWidth * (two ? .25 + .5 * i : .5), y: innerHeight * .55, id: 901 + i, on: false, down: null }; });
+    const at = h => document.elementFromPoint(h.x, h.y) || document.body;
+    const fire = (h, t, type) => { const o = { bubbles: true, cancelable: true, composed: true, clientX: h.x, clientY: h.y, button: 0, buttons: h.down ? 1 : 0, view: window };
+      t.dispatchEvent(type === 'click' ? new MouseEvent('click', o) : new PointerEvent(type, Object.assign(o, { pointerId: h.id, pointerType: 'touch', isPrimary: true, pressure: h.down ? .5 : 0 }))); };
+    let raf = 0, last = 0;
+    const tick = now => {
+      const dt = Math.min(.05, (now - last) / 1000 || .016); last = now; let busy = false;
+      for (const h of H) {
+        const dx = (h.k.r ? 1 : 0) - (h.k.l ? 1 : 0), dy = (h.k.d ? 1 : 0) - (h.k.u ? 1 : 0);
+        if (dx || dy) {
+          busy = true; h.v = Math.min(1, h.v + dt * 1.8); const s = (170 + 780 * h.v) * dt * (dx && dy ? .72 : 1);
+          h.x = Math.max(4, Math.min(innerWidth - 4, h.x + dx * s)); h.y = Math.max(4, Math.min(innerHeight - 4, h.y + dy * s));
+          fire(h, h.down || at(h), 'pointermove');
+          if (!h.down) { const sc = at(h).closest('*'); let q = sc; const edge = h.y > innerHeight - 40 ? 1 : h.y < 40 ? -1 : 0; if (edge) while (q && q !== document.documentElement) { if (q.scrollHeight > q.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(q).overflowY)) { q.scrollTop += edge * 500 * dt; break; } q = q.parentElement; } }
+        } else h.v = 0;
+        h.el.style.display = h.on ? 'block' : 'none'; h.el.style.transform = `translate(${h.x}px,${h.y}px) scale(${h.down ? .85 : 1})`;
+      }
+      raf = busy ? requestAnimationFrame(tick) : 0;
+    };
+    const kick = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+    const typing = e => e.target.matches && e.target.matches('input:not([type=range]):not([type=checkbox]),textarea,select');
+    const lift = h => { if (!h.down) return; const t = h.down; fire(h, t, 'pointerup'); h.down = null; const u = at(h); if (t.isConnected && (u === t || t.contains(u) || u.contains(t))) fire(h, u.contains(t) ? t : u, 'click'); kick(); };
+    addEventListener('keydown', e => {
+      if (typing(e) || e.ctrlKey || e.metaKey || e.altKey) return;
+      for (const h of H) { const a = h.m[e.code]; if (!a) continue;
+        e.preventDefault(); e.stopPropagation(); if (e.repeat) return;
+        h.on = true; if (a === 'p') { if (!h.down) { const t = at(h); h.down = t; fire(h, t, 'pointerdown'); } } else h.k[a] = 1; kick(); return; }
+    }, true);
+    addEventListener('keyup', e => { for (const h of H) { const a = h.m[e.code]; if (!a) continue; e.preventDefault(); if (a === 'p') lift(h); else h.k[a] = 0; } }, true);
+    addEventListener('blur', () => H.forEach(h => { h.k = {}; lift(h); }));
+    addEventListener('pointerdown', e => { if (e.isTrusted) { H.forEach(h => { h.on = false; }); kick(); } }, true);
+  });
+})();
+</script><script>// The players' avatars as characters in the mini games. build.py puts this after kit.js in every game; crew.py says where each game uses it.
+// Who shows up: the other players on this device who made an avatar, then made-up kids. Nothing is saved or sent, and other players' saves are only read.
+// Without the page around it (a game opened by itself) the cast is empty and every call draws nothing.
+(() => {
+  let A = null, FG = null; try { FG = parent !== window && parent.FG || null; A = FG && FG.avatar && FG.avatar.frame ? FG.avatar : null; } catch (e) {}
+  // Made-up kids: invented names and looks, none of them a real friend.
+  const MADE = [
+    ['Juno', { size: 'kid', skin: 'deep', hair: 'puffs', hairColor: 'black', eyes: 'sparkle', mouth: 'grin', glasses: 'star', top: 'overalls', topColor: 'yellow', shoes: 'boots', jewel: 'earrings' }],
+    ['Otto', { size: 'kid', skin: 'fair', hair: 'curly', hairColor: 'red', eyes: 'round', eyeColor: 'green', mouth: 'gap', face: 'freckles', top: 'stripes', topColor: 'green', legs: 'shorts', legsColor: 'navy', shoes: 'redsneakers' }],
+    ['Tulip', { size: 'toddler', skin: 'golden', hair: 'buns', hairColor: 'brown', eyes: 'lashes', eyeColor: 'brown', mouth: 'smile', top: 'dress', topColor: 'orange', legs: 'tights', legsColor: 'white', shoes: 'greenclogs', hat: 'flower' }],
+    ['Kenji', { size: 'teen', skin: 'light', hair: 'spiky', hairColor: 'blue', eyes: 'round', mouth: 'smile', top: 'hoodie', topColor: 'orange', legs: 'pants', legsColor: 'grey', shoes: 'sneakers', hat: 'headphones' }],
+    ['Zuri', { size: 'kid', skin: 'dark', hair: 'braids', hairColor: 'black', eyes: 'happy', mouth: 'laugh', top: 'star', topColor: 'mint', legs: 'stars', legsColor: 'navy', shoes: 'redsneakers' }],
+    ['Bodhi', { size: 'toddler', skin: 'caramel', hair: 'short', hairColor: 'darkbrown', eyes: 'round', eyeColor: 'brown', mouth: 'tongue', top: 'rocket', topColor: 'red', legs: 'shorts', legsColor: 'yellow', shoes: 'boots', hat: 'dino' }],
+    ['Mabel', { size: 'teen', skin: 'light', hair: 'wavy', hairColor: 'green', eyes: 'lashes', eyeColor: 'grey', mouth: 'smile', glasses: 'round', top: 'sweater', topColor: 'red', legs: 'skirt', legsColor: 'black', shoes: 'snowboots' }],
+    ['Rocco', { size: 'kid', skin: 'honey', hair: 'buzz', hairColor: 'black', eyes: 'round', mouth: 'grin', glasses: 'black', top: 'cape', topColor: 'blue', legs: 'pants', legsColor: 'red', shoes: 'boots' }],
+    ['Wren', { size: 'kid', skin: 'brown', hair: 'afro', hairColor: 'lightbrown', eyes: 'sparkle', eyeColor: 'hazel', mouth: 'smile', top: 'longtee', topColor: 'lilac', legs: 'flares', legsColor: 'gold', shoes: 'sneakers', hat: 'bow' }],
+    ['Pippin', { size: 'toddler', skin: 'fair', hair: 'bob', hairColor: 'blonde', eyes: 'round', eyeColor: 'blue', mouth: 'small', top: 'tee', topColor: 'green', jacket: 'rain', legs: 'leggings', legsColor: 'blue', shoes: 'boots', hat: 'frog' }],
+  ];
+  const tidy = s => String(s || '').replace(/[<>&"'`\\]/g, '').trim().slice(0, 14), mix_ = l => { l = l.slice(); for (let i = l.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [l[i], l[j]] = [l[j], l[i]]; } return l; };
+  const list = [], by = {};
+  if (A) {
+    const seen = {}, add = (name, look) => {
+      const n = tidy(name), k = n.toLowerCase(); if (!n || seen[k] || list.length >= 10) return;
+      try { const c = { id: 'av_' + encodeURIComponent(k).replace(/[^\w]/g, '_'), n, a: A.clean(look), ph: list.length * 1.7 }; if (by[c.id] || !A.frame(c.a, 0)) return; seen[k] = 1; list.push(c); by[c.id] = c; } catch (e) {}
+    };
+    let me = null; try { me = FG.F; seen[tidy(me.name).toLowerCase()] = 1; } catch (e) {}
+    // a friend who is only listed, with no avatar made yet, never shows up
+    try { mix_(FG.R.list.filter(f => f && f !== me && f.avatar && A.of(f) && !(FG.isSample && FG.isSample(f)))).slice(0, 6).forEach(f => add(f.name, A.of(f))); } catch (e) {}
+    mix_(MADE).forEach(m => add(m[0], m[1]));
+  }
+  const frames = {}, frame = (c, i) => { const k = c.id + i; return frames[k] || (frames[k] = A.frame(c.a, i)); };
+  const now = () => performance.now() / 1000;
+  // which of the page's eight poses: 0 still, 1 blink, 3 and 4 wave, 5 to 7 jump
+  const pose = (c, o) => { const t = now() + c.ph; if (o.up) return [5, 6, 6, 7][(t * 7 | 0) % 4]; if (o.wave || (!o.still && t % 8 < 1.3)) return Math.sin(t * 11) > 0 ? 3 : 4; return t % 3.7 < .13 ? 1 : 0; };
+  const pics = {};
+  let nth = 0, said = 0;
+  const CREW = window.CREW = {
+    list, by, me: window.FRIEND || '',
+    next() { return list[nth++ % list.length] || null; },
+    some(n, from) { return list.length ? Array.from({ length: Math.min(n, list.length) }, (_, i) => list[((from | 0) + i) % list.length]) : []; },
+    // a character for a game's own [name, picture, ...] list: mostly avatars, sometimes one of the game's own
+    mix(own, more) { const o = own[Math.random() * own.length | 0]; if (!list.length || Math.random() < .3) return o; const c = CREW.next(); return [c.n, CREW.pic(c)].concat(more ? more[Math.random() * more.length | 0] : o.slice(2)); },
+    // draws one, feet at x, y and s tall
+    draw(g, c, x, y, s, o) {
+      if (!c || !A) return; o = o || {};
+      try { const sm = g.imageSmoothingEnabled, im = frame(c, pose(c, o)); g.imageSmoothingEnabled = true; g.save(); g.translate(x, y); if (o.flip) g.scale(-1, 1); if (o.walk) { g.translate(0, -Math.abs(Math.sin((now() + c.ph) * 7)) * s * .05); g.rotate(Math.sin((now() + c.ph) * 7) * .04); } g.drawImage(im, -s / 2, -s * .985, s, s); g.restore(); g.imageSmoothingEnabled = sm; } catch (e) {}
+    },
+    // as a picture; the #av at the end tells the style below to draw it smooth, not as pixel art
+    pic(c, i) { const k = c.id + (i | 0); try { return pics[k] || (pics[k] = frame(c, i | 0).toDataURL('image/png') + '#av'); } catch (e) { return ''; } },
+    // a row of them for a page or an end card; tap one and it says something
+    row(n, o) { o = o || {}; const l = o.who || CREW.some(n, nth); if (!o.who) nth += n; return l.length ? `<div class="crewRow${o.cls ? ' ' + o.cls : ''}" style="--cw:${o.h || 64}px">${l.map((c, i) => `<button type="button" class="crewK" data-crew="${c.id}" style="--cd:${-i * .23}s"><img alt="" src="${CREW.pic(c, o.up === 0 ? 0 : 6)}"><b>${c.n}</b></button>`).join('')}</div>` : ''; },
+    // the same row, right after an element; calling it again replaces the old one
+    put(el, n, o) { if (!el) return; const old = el.nextElementSibling; if (old && old.classList.contains('crewRow')) old.remove(); el.insertAdjacentHTML('afterend', CREW.row(n, o)); },
+    hi(c, lines) { const l = lines || HI; return l[(said++) % l.length].replace('{n}', c.n).replace('{you}', CREW.me ? ', ' + CREW.me : ''); },
+    // a friend's own idea next to a question. It is a real guess, so it can be wrong.
+    guess(opts) { const c = CREW.next(); if (!c || !opts || !opts.length) return ''; const o = opts[Math.random() * opts.length | 0]; return `<span class="crewAsk"><img alt="" src="${CREW.pic(c, 3)}">${c.n} guesses: ${tidy(o.label).toLowerCase()}. What do you think?</span>`; },
+    // one friend now and then pops up at the bottom edge, says something and leaves. Taps go through everything but the friend.
+    visit(o) {
+      if (!list.length) return; const lines = mix_(o.lines);
+      let k = 0; const come = () => {
+        if (document.hidden || (o.when && !o.when())) return setTimeout(come, 4000);
+        const c = CREW.next(), d = document.createElement('div'); d.className = 'crewVisit ' + (o.side || 'left'); d.style.cssText = o.css || '';
+        d.innerHTML = `<button type="button" class="crewK" data-crew="${c.id}"><img alt="" src="${CREW.pic(c, 3)}"></button><p></p>`; d.lastChild.textContent = `${c.n}: ${lines[k++ % lines.length]}`; document.body.appendChild(d);
+        setTimeout(() => d.classList.add('on'), 60); setTimeout(() => d.classList.remove('on'), 7000); setTimeout(() => { d.remove(); setTimeout(come, (o.every || 40) * 1000); }, 7700);
+      };
+      setTimeout(come, (o.first || 6) * 1000);
+    },
+    speak(t) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.pitch = 1.2; speechSynthesis.speak(u); } catch (e) {} },
+  };
+  const HI = ["Hi{you}! I'm {n}.", 'You did great{you}!', 'This is my favorite game!', 'Can I play too?', 'High five!', "Let's do another one!"];
+  const css = document.createElement('style'); css.textContent = `img[src$="#av"]{image-rendering:auto!important;object-fit:contain}
+.crewRow{display:flex;justify-content:center;align-items:flex-end;gap:4px;margin:2px 0}
+.crewK{all:unset;box-sizing:border-box;display:inline-flex;flex-direction:column;align-items:center;cursor:pointer;min-width:44px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.crewK:focus-visible{outline:3px solid #ffb300;border-radius:12px}
+.crewRow .crewK img{width:var(--cw)!important;height:var(--cw)!important;background:none!important;border:0!important;animation:crewHop 1.1s ease-in-out infinite;animation-delay:var(--cd)}
+.crewK b{font:600 14px/1.1 Fredoka,"Baloo 2","Trebuchet MS",sans-serif;color:#2b2027;background:rgba(255,255,255,.88);border-radius:9px;padding:1px 7px;max-width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crewK.boing img{animation:crewBoing .5s 2!important}
+@keyframes crewHop{0%,55%,100%{transform:none}75%{transform:translateY(-9%)}}@keyframes crewBoing{50%{transform:translateY(-22%) rotate(4deg)}}
+.crewAsk{display:inline-flex;align-items:center;gap:6px}.crewAsk img{width:46px;height:46px;margin:-8px 0;flex:none}
+.crewVisit{position:fixed;bottom:0;z-index:4;display:flex;align-items:flex-end;pointer-events:none;transform:translateY(110%);transition:transform .6s cubic-bezier(.3,1.4,.5,1)}
+.crewVisit.left{left:max(6px,env(safe-area-inset-left))}.crewVisit.right{right:max(6px,env(safe-area-inset-right));flex-direction:row-reverse}
+.crewVisit.on{transform:none}.crewVisit .crewK{pointer-events:auto}.crewVisit img{width:clamp(84px,17vmin,130px);height:clamp(84px,17vmin,130px);margin-bottom:-8px}
+.crewVisit p{margin:0 0 44px;max-width:min(210px,44vw);background:#fff;color:#2b2027;border-radius:16px;padding:7px 12px;font:600 16px/1.2 Fredoka,"Baloo 2","Trebuchet MS",sans-serif;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+@media (max-height:430px){.crewRow{--cw:44px!important;margin:0}.crewRow .crewK b{display:none}.crewRow.tall{display:none}}
+@media (prefers-reduced-motion:reduce){.crewRow .crewK img{animation:none}}`;
+  document.head.appendChild(css);
+  addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('[data-crew]'), c = b && by[b.dataset.crew]; if (!c) return; e.stopPropagation(); e.preventDefault();
+    b.classList.remove('boing'); void b.offsetWidth; b.classList.add('boing'); CREW.speak(CREW.hi(c));
+  }, true);
+})();
+</script><script>// First-try rewards, the same in every game, with a combo you can see and hear.
+// kit.js carries this into each mini game and index.html has its own copy; both make one window.FT. On its own a game has no FT, so games call it as window.FT && FT.right(...).
+//   FT.ask(id, {p})       a question appears. id = the same question gives the same id, because each one pays bells once a day
+//   FT.right(at, {p, of}) the right tap. at = the button, or [x, y] on the screen. p = which player, of = how many share the screen
+//   FT.wrong(at, {p, box}) a wrong tap. box = the choices, which rest for a moment so tapping everything doesn't work. Gives back the rest in ms
+//   FT.resting(p)         true while the choices rest (for games drawn on a canvas)
+//   FT.quick(at, {id, ms, rain}) one good catch or word in a fast game: only a small string of lights, so nothing is covered. id = pays 1 bell once a day (leave it out for none),
+//                         ms = how long the combo waits for the next one (left out: by age, 0: no clock), rain = false where falling favorites would look like part of the game
+//   FT.slip()             a mistake in a fast game: the combo drops the same way as after a wrong answer
+// First try: a light on the string, the next note up, favorites falling, 2 bells (1 for a question missed earlier today). After a miss: a small "you found it" and no bells.
+window.makeCheer = function (o) {
+  const NOTES = [523, 587, 659, 784, 880, 1047, 1175, 1319, 1568, 1760], STEPS = { 3: 2, 5: 3, 10: 5 }, CAP = 40;
+  const PARTY = ['⭐', '🎈', '🍪', '🌈', '🎵', '🚀'], COL = ['#ff6b5e', '#ffcf5a', '#6fdc9a', '#7cc4ff', '#ff9ad0'];
+  const LINES = { first: ['First try!', 'You knew it!', 'Good thinking!', 'You got it!'], later: ['You found it!', 'You stuck with it!'], back: ['You remembered!'], 3: '3 in a row!', 5: '5 in a row! Wow!', 10: 'All 10 lights!' };
+  const pick = a => a[Math.floor(Math.random() * a.length)], calm = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+  const S = [], of = p => S[p] || (S[p] = { combo: 0, best: 0, q: null, rest: 0 });
+
+  // ---- what already paid today, so doing one question over and over doesn't fill the purse ----
+  const day = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+  function book() { let b = null; try { b = o.load(); } catch (e) {} return b && b.d === day() && b.g ? b : { d: day(), g: {} }; }
+  function mine(b) { return b.g[o.game] || (b.g[o.game] = { n: 0, paid: {}, miss: {} }); }
+  function note(f) { const b = book(), r = f(mine(b)); try { o.save(b); } catch (e) {} return r; }
+  const pay = (g, id, n) => { if (g.paid[id] || g.n >= CAP) return 0; n = Math.min(n, CAP - g.n); g.paid[id] = 1; g.n += n; return n; };
+
+  // ---- sound ----
+  let AC = null;
+  function tone(f, at, d, v, type) {
+    if (o.quiet && o.quiet()) return;
+    try {
+      AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended' && AC.resume) { const p = AC.resume(); if (p && p.catch) p.catch(() => {}); }
+      const t = AC.currentTime + at, a = AC.createOscillator(), g = AC.createGain(); a.type = type || 'triangle'; a.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0008, t + d); a.connect(g); g.connect(AC.destination); a.start(t); a.stop(t + d + 0.02);
+    } catch (e) {}
+  }
+  const ring = n => { const f = NOTES[Math.min(n, 10) - 1]; tone(f, 0.05, 0.5, 0.14); tone(f * 2, 0.05, 0.35, 0.045, 'sine'); };
+  const fanfare = n => { n = Math.min(n, 10); for (let i = 0; i < n; i++) tone(NOTES[i], 0.15 + i * 0.07, 0.3, 0.1); [523, 659, 784].forEach(f => tone(f, 0.22 + n * 0.07, 0.9, 0.075)); };
+
+  // ---- the string of lights and the words, over the top of the game for a moment ----
+  const el = (css, html) => { const d = document.createElement('div'); d.setAttribute('aria-hidden', 'true'); d.style.cssText = css; d.innerHTML = html || ''; document.body.appendChild(d); return d; };
+  const bulbs = Array.from({ length: 10 }, (_, i) => [20 + i * 40, 10 + 13 * Math.sin((i % 5 + 0.5) / 5 * Math.PI)]), bars = [];
+  function show(p, n, k, words, bells, ms) {
+    const b = bars[p] || (bars[p] = { t: 0, el: el('position:fixed;top:calc(6px + env(safe-area-inset-top,0px));z-index:99990;pointer-events:none;text-align:center;opacity:0;transition:opacity .25s') }), wide = innerWidth / n, w = Math.min(400, wide - 16);
+    b.el.style.width = w + 'px'; b.el.style.left = wide * p + (wide - w) / 2 + 'px';
+    b.el.innerHTML = '<svg viewBox="0 0 400 54" style="display:block;width:100%;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))"><polyline fill="none" stroke="#173b2c" stroke-width="3" points="0,6 ' + bulbs.map(q => q.join(',')).join(' ') + ' 400,6"/>' +
+      bulbs.map((q, i) => '<g transform="translate(' + q[0] + ' ' + q[1] + ')"><rect x="-4" y="-2" width="8" height="7" rx="2" fill="#173b2c"/><path d="M-5 5Q-13 17 0 28Q13 17 5 5Z" stroke="#173b2c" stroke-width="1.5" fill="' + (i < k ? COL[i % 5] : '#5d6f67') + '"' + (i === Math.min(k, 10) - 1 ? ' class="ftnew"' : '') + '/></g>').join('') + '</svg>' +
+      '<span class="ftsay" style="display:inline-block;margin-top:2px;background:#0e3527;color:#ffcf5a;border-radius:20px;padding:5px 18px 7px;font:700 ' + Math.max(19, Math.min(32, w / 13)) + 'px/1.15 Fredoka,\'Trebuchet MS\',system-ui,sans-serif;box-shadow:0 4px 0 rgba(0,0,0,.3)"></span>';
+    b.el.lastChild.textContent = words + (bells ? '  +' + bells + ' 🔔' : ''); b.el.style.opacity = 1; clearTimeout(b.t); b.t = setTimeout(() => { b.el.style.opacity = 0; }, ms);
+    if (!calm() && b.el.animate) { b.el.lastChild.animate([{ transform: 'scale(.4)' }, { transform: 'scale(1.12)', offset: 0.6 }, { transform: 'scale(1)' }], { duration: 380, easing: 'ease-out' }); const g = b.el.querySelector('.ftnew'); if (g) g.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.8)' }, { transform: 'scale(1)' }], { duration: 480 }); }
+  }
+
+  // ---- favorites falling, on one canvas that is only there while something falls ----
+  let cv = null, cx, R = 1, W = 0, H = 0, P = [], last = 0; const art = {};
+  const sprite = e => { if (art[e]) return art[e]; const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 112; g.font = '84px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(e, 56, 60); return (art[e] = c); };
+  function frame(now) {
+    const dt = Math.min(0.04, Math.max(0, now - last) / 1000); last = now; cx.setTransform(R, 0, 0, R, 0, 0); cx.clearRect(0, 0, W, H);
+    P = P.filter(p => {
+      p.t += dt; if (p.t < 0) return true; p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.a += p.va * dt; const k = p.t / p.life; if (k >= 1 || p.y > H + 60) return false;
+      cx.save(); cx.translate(p.x, p.y); cx.rotate(p.a); cx.globalAlpha = k > 0.75 ? (1 - k) * 4 : 1;
+      if (p.e) cx.drawImage(sprite(p.e), -p.s / 2, -p.s / 2, p.s, p.s);
+      else { cx.fillStyle = p.c; cx.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? p.s * 0.45 : p.s, b = i * Math.PI / 5; cx.lineTo(Math.sin(b) * r, -Math.cos(b) * r); } cx.fill(); }
+      cx.restore(); return true;
+    });
+    if (P.length) requestAnimationFrame(frame); else { cv.remove(); cv = null; }
+  }
+  function go() {
+    if (cv || !P.length) return; cv = document.createElement('canvas'); cv.setAttribute('aria-hidden', 'true'); cv.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:99989'; cx = cv.getContext('2d');
+    R = Math.min(1.5, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * R; cv.height = H * R; document.body.appendChild(cv); last = performance.now(); requestAnimationFrame(frame);
+  }
+  function sparks(at, n) {
+    if (!at || calm()) return; const b = at.getBoundingClientRect ? at.getBoundingClientRect() : null, x = b ? b.left + b.width / 2 : at[0], y = b ? b.top + b.height / 2 : at[1];
+    for (let i = 0; i < n; i++) { const a = Math.random() * 6.3, v = 120 + Math.random() * 260; P.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 80, g: 500, a: a, va: 4, s: 5 + Math.random() * 7, c: pick(['#ffcf5a', '#ff7d6b', '#7ee0b0', '#8ec9ff', '#fff']), t: 0, life: 0.8 }); } go();
+  }
+  function drop(n, p, of) {
+    let L = []; try { L = (o.likes() || []).filter(e => typeof e === 'string' && e); } catch (e) {} if (!L.length) L = o.extra && o.extra.length ? o.extra : PARTY;
+    const w = innerWidth / of, x0 = w * p, still = calm(); n = Math.min(still ? 5 : n, 80 - P.length);
+    for (let i = 0; i < n; i++) P.push(still ? { e: L[i % L.length], x: x0 + w * (i + 1) / (n + 1), y: innerHeight * 0.3, vx: 0, vy: 0, g: 0, a: 0, va: 0, s: 50, t: 0, life: 1.6 }
+      : { e: pick(L), x: x0 + Math.random() * w, y: -50, vx: (Math.random() - 0.5) * 60, vy: 90 + Math.random() * 160, g: 260, a: Math.random() * 6, va: (Math.random() - 0.5) * 4, s: 36 + Math.random() * 24, t: -Math.random() * (n > 20 ? 1.3 : 0.5), life: 6 });
+    go();
+  }
+
+  // ---- fast games: the small string and the bar that runs down ----
+  const lose = (s, lv) => { s.combo = lv === 0 ? s.combo : lv === 2 ? 0 : s.combo > 5 ? 5 : s.combo > 3 ? 3 : 0; };
+  let mini = null;
+  function strip(k, words, ms) {
+    const w = Math.min(230, innerWidth * 0.5); if (!mini) mini = { t: 0, el: el('position:fixed;left:50%;z-index:99990;pointer-events:none;text-align:center;opacity:0;transition:opacity .25s;transform:translateX(-50%);top:calc(2px + env(safe-area-inset-top,0px))') };
+    mini.el.style.width = w + 'px';
+    mini.el.innerHTML = '<svg viewBox="0 0 400 46" style="display:block;width:100%;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))">' + bulbs.map((q, i) => '<g transform="translate(' + q[0] + ' ' + q[1] + ')"><path d="M-7 1Q-17 15 0 28Q17 15 7 1Z" stroke="#173b2c" stroke-width="2" fill="' + (i < k ? COL[i % 5] : '#5d6f67') + '"/></g>').join('') + '</svg>' +
+      '<div style="height:6px;border-radius:3px;background:rgba(14,53,39,.55);overflow:hidden;margin-top:1px;visibility:' + (ms ? 'visible' : 'hidden') + '"><i style="display:block;height:100%;background:#ffcf5a;transform-origin:0 0"></i></div>' +
+      (words ? '<span style="display:inline-block;white-space:nowrap;margin:2px -60px 0;background:#0e3527;color:#ffcf5a;border-radius:16px;padding:3px 13px 4px;font:700 18px/1.15 Fredoka,\'Trebuchet MS\',system-ui,sans-serif">' + words + '</span>' : '');
+    mini.el.style.opacity = 1; const bar = mini.el.querySelector('i'); if (ms && bar.animate) bar.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: ms, fill: 'forwards' });
+    clearTimeout(mini.t); mini.t = setTimeout(() => { mini.el.style.opacity = 0; }, ms || 2000);
+  }
+
+  return {
+    state: of,
+    quick(at, a) {
+      a = a || {}; const s = of(0), lv = o.level(), now = performance.now(), ms = a.ms === undefined ? [5000, 3500, 2500][lv] : a.ms; if (s.till && now > s.till) s.combo = 0;
+      s.till = ms ? now + ms : 0; s.combo++; s.best = Math.max(s.best, s.combo); const step = STEPS[s.combo], big = step || (s.combo > 10 && s.combo % 5 === 0);
+      const bells = a.id || step ? note(g => (a.id ? pay(g, a.id, 1) : 0) + (step ? pay(g, '#' + s.combo, step) : 0)) : 0; if (bells) o.earn(bells);
+      ring(s.combo); sparks(at, big ? 34 : 8); if (big) { fanfare(s.combo); if (a.rain !== false) drop(12, 0, 1); }
+      strip(s.combo, step ? LINES[s.combo] + (bells ? '  +' + bells + ' 🔔' : '') : big ? s.combo + ' in a row!' : '', ms); return { bells: bells, combo: s.combo };
+    },
+    slip() { lose(of(0), o.level()); if (mini) mini.el.style.opacity = 0; },
+    ask(id, a) { const s = of(a && a.p || 0); s.q = { id: String(id), wrong: 0, t: performance.now(), back: note(g => !!g.miss[id]) }; s.rest = 0; },
+    right(at, a) {
+      a = a || {}; const p = a.p || 0, n = a.of || 1, s = of(p), q = s.q || { id: 'x', wrong: 0 }, lv = o.level(), first = !q.wrong; let bells = 0, words; s.q = null; s.rest = 0;
+      if (!first) { tone(659, 0.05, 0.3, 0.09); sparks(at, 6); show(p, n, s.combo, pick(LINES.later), 0, 1500); return { first: false, bells: 0, combo: s.combo }; }
+      s.combo++; s.best = Math.max(s.best, s.combo); const step = STEPS[s.combo], big = step || (s.combo > 10 && s.combo % 5 === 0);
+      bells = note(g => pay(g, q.id, q.back ? 1 : 2) + (step ? pay(g, '#' + s.combo, step) : 0)); if (bells) o.earn(bells);
+      words = step ? LINES[s.combo] : q.back ? LINES.back[0] : pick(LINES.first);
+      ring(s.combo); sparks(at, 14 + Math.min(s.combo, 10) * 2); if (big) fanfare(s.combo);
+      drop(Math.ceil((big ? (s.combo >= 10 ? 56 : s.combo >= 5 ? 38 : 24) : [14, 9, 6][lv]) * (a.few || n > 1 ? 0.5 : 1)), p, n); show(p, n, s.combo, words, bells, big ? 2800 : 2000);
+      return { first: true, bells: bells, combo: s.combo, words: words };
+    },
+    wrong(at, a) {
+      a = a || {}; const p = a.p || 0, s = of(p), q = s.q || (s.q = { id: 'x', wrong: 0, t: 0 }), lv = o.level(), now = performance.now(), rest = now - q.t < 1000 ? 2600 : 1300;
+      if (!q.wrong++) { lose(s, lv); note(g => { g.miss[q.id] = 1; }); }
+      q.t = now + rest; s.rest = now + rest; const b = a.box; if (b) { b.style.pointerEvents = 'none'; b.style.opacity = 0.55; clearTimeout(b.ftT); b.ftT = setTimeout(() => { b.style.pointerEvents = ''; b.style.opacity = ''; }, rest); }
+      return rest;
+    },
+    resting(p) { return performance.now() < of(p || 0).rest; }
+  };
+};
+
+// The rewards inside a mini game: the player's level, favorites, bells and sound switch come from the page around it. build.py adds this after kit.js and cheer.js.
+(() => {
+  let FG = null; try { FG = parent !== window && parent.FG || null; } catch (e) {}
+  window.FT = makeCheer({
+    game: "band", extra: [],
+    level: () => { let a = 0; try { a = +FG.F.age; } catch (e) {} return !a ? 1 : a <= 4 ? 0 : a >= 8 ? 2 : 1; },
+    likes: () => FG && FG.F && FG.F.likes, quiet: () => !!FG && !FG.sound, earn: n => { if (FG && FG.earn) FG.earn(n); },
+    load: () => JSON.parse(localStorage.getItem('firstTry')), save: b => localStorage.setItem('firstTry', JSON.stringify(b)) // kit.js files it under the player's name
+  });
+})();
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Melody's Band</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#2a2350;font-family:"Trebuchet MS",system-ui,sans-serif;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;color:#fff}
+button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;color:inherit}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 0%,#4a3c8c,#2a2350 70%)}
+#top{display:flex;align-items:center;gap:8px;padding:max(8px,env(safe-area-inset-top)) 10px 6px}
+.round{width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.18);font-size:22px;flex:none}
+#tabs{flex:1;display:flex;justify-content:center;gap:8px}
+#tabs button{border:0;border-radius:22px;padding:9px 16px;font-size:clamp(14px,3vmin,20px);font-weight:bold;background:rgba(255,255,255,.14)}
+#tabs button.on{background:#ffd23d;color:#3a2a00}
+.screen{flex:1;display:none;flex-direction:column;min-height:0;padding:0 8px max(8px,env(safe-area-inset-bottom))}
+.screen.on{display:flex}
+/* ---- make music ---- */
+#gridWrap{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
+#grid{display:grid;gap:4px}
+.who{display:flex;align-items:center;justify-content:center;border-radius:12px;background:rgba(255,255,255,.1);transition:transform .1s}
+.who img{width:90%;height:90%;image-rendering:pixelated;object-fit:contain}
+.who span{font-size:150%}
+.who{position:relative}
+.who i{position:absolute;right:1px;bottom:1px;font:bold max(10px,.7em)/1 "Trebuchet MS",system-ui,sans-serif;background:#fff;color:#2a2350;border-radius:6px;padding:1px 4px}
+.st{font-size:inherit;font-weight:bold;color:#2a2350 !important;line-height:1}
+.who.sing{transform:translateY(-18%) scale(1.15)}
+.st{border:0;border-radius:9px;padding:0;background:rgba(255,255,255,.12);transition:transform .08s}
+.st.beat{background:rgba(255,255,255,.2)}
+.st.on{box-shadow:inset 0 -4px 0 rgba(0,0,0,.25)}
+.st.col{outline:3px solid rgba(255,255,255,.65)}
+.st.on.col{transform:scale(1.15)}
+#bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding-top:6px}
+#bar button{border:0;border-radius:14px;height:clamp(48px,9.5vmin,62px);min-width:clamp(48px,9.5vmin,62px);font-size:clamp(20px,4.5vmin,28px);background:rgba(255,255,255,.16);padding:0 12px;font-weight:bold}
+#play{background:#2fbf4a !important;min-width:120px !important}
+#play.on{background:#ff6b3d !important}
+#songsBtn{background:#d6409f !important}
+#popBtn.on,#instBtn{background:#8b5cf6 !important}
+#bar button{white-space:nowrap}
+#parts{display:flex;gap:6px;justify-content:center;padding:0 0 5px}
+#parts button{border:0;border-radius:12px;min-width:44px;height:38px;padding:0 12px;font-size:17px;font-weight:bold;background:rgba(255,255,255,.14)}
+#parts button.on{background:#ffd23d;color:#3a2a00}
+#parts button.all{background:rgba(255,255,255,.14)}
+#parts button.all.on{background:#2fbf4a;color:#fff}
+#pick{position:fixed;inset:0;z-index:20;background:rgba(20,14,50,.82);display:none;align-items:center;justify-content:center;padding:10px}
+#pick.on{display:flex}
+#pickBox{background:#3a2f78;border-radius:22px;padding:12px 14px 16px;width:min(720px,100%);max-height:100%;overflow:auto;-webkit-overflow-scrolling:touch}
+#pickBox .hd{display:flex;align-items:center;justify-content:space-between;font-size:20px;font-weight:bold}
+#pickBox h3{margin:8px 2px 6px;font-size:16px;opacity:.9}
+#pickBox .row{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px}
+#pickBox .row button{border:0;border-radius:16px;padding:9px 8px;min-height:54px;font-size:16px;font-weight:bold;background:rgba(255,255,255,.15);display:flex;align-items:center;gap:8px;text-align:left}
+#pickBox .row button span{font-size:26px;flex:none}
+#pickBox h3 small{display:block;font-weight:normal;font-size:14px;opacity:.85}
+#pickBox p{margin:2px 2px 10px;font-size:15px}
+#pickBox .row small{display:block;font-weight:normal;font-size:13px;opacity:.9;margin-top:2px}
+#pickBox .row button.k{background:linear-gradient(120deg,#d6409f,#7c4dff)}
+#echoBar #echoPick{background:#d6409f}
+/* ---- copy the song ---- */
+#echoTop{text-align:center;padding:4px 0}
+#bird{font-size:clamp(48px,13vmin,96px);display:inline-block;transition:transform .15s}
+#bird.sing{transform:rotate(-12deg) scale(1.15)}
+#echoMsg{font-size:clamp(17px,3.6vmin,26px);min-height:1.4em;margin:2px 0}
+#dots{font-size:clamp(16px,3vmin,22px);letter-spacing:3px;min-height:1.3em}
+#bells{flex:1;display:flex;align-items:center;justify-content:center;gap:clamp(8px,2.2vw,22px);min-height:0}
+.bell{border:0;border-radius:50% 50% 18px 18px;width:clamp(64px,16vw,150px);height:clamp(80px,22vmin,170px);font-size:clamp(28px,7vmin,60px);box-shadow:0 8px 0 rgba(0,0,0,.25);transition:transform .08s,filter .08s;filter:saturate(.8) brightness(.85)}
+.bell b{display:block;font-size:.62em;line-height:1.1;color:#2a2350}
+.bell.lit{transform:translateY(-10px) scale(1.08);filter:saturate(1.2) brightness(1.25);box-shadow:0 0 30px 8px rgba(255,255,255,.6)}
+#echoBar{display:flex;justify-content:center;gap:10px;padding:6px}
+#echoBar button{border:0;border-radius:16px;font-size:20px;font-weight:bold;padding:12px 20px;background:#2fbf4a;box-shadow:0 5px 0 rgba(0,0,0,.25)}
+#echoBar button.alt{background:rgba(255,255,255,.18)}
+#best{text-align:center;font-size:15px;opacity:.85}
+/* ---- find the tune ---- */
+@media (max-width:560px){#tabs{gap:5px}#tabs button{padding:8px 8px;font-size:13px}}
+#findMsg{text-align:center;font-size:clamp(17px,3.6vmin,26px);font-weight:bold;min-height:1.4em;padding:4px 0}
+#findWrap{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
+#findGrid{display:grid;gap:7px}
+#findGrid .nm{display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:clamp(16px,3.4vmin,26px);border-radius:12px;background:rgba(255,255,255,.1)}
+#findGrid button{border:0;border-radius:14px;padding:0;background:rgba(255,255,255,.16)}
+#findGrid button.on{box-shadow:inset 0 -5px 0 rgba(0,0,0,.25)}
+#findGrid button.fix{outline:3px solid rgba(255,255,255,.7)}
+#findGrid button.bad{outline:5px solid #ff5c5c}
+#findGrid button.lit{transform:scale(1.12);filter:brightness(1.3)}
+#findBar{display:flex;justify-content:center;gap:10px;padding:6px}
+#findBar button{border:0;border-radius:16px;font-size:20px;font-weight:bold;padding:12px 18px;background:rgba(255,255,255,.18);box-shadow:0 5px 0 rgba(0,0,0,.25)}
+#findBar #findMine,#findBar #findNext{background:#2fbf4a}
+</style>
+<style>@media (min-height:501px){#mute,#muteBtn,#muteBtn2,#soundBtn{display:none!important}}#crowd{flex:none;height:84px;overflow:hidden}#crowd .crewK b{display:none}#crowd.go .crewK img{animation-duration:.5s!important}@media (max-height:700px){#crowd{display:none}}</style>
+</head>
+<body>
+<div id="app">
+  <div id="top">
+    <div style="width:46px"></div>
+    <div id="tabs"><button id="tMake" class="on">🎶 Make music</button><button id="tEcho">🐦 Copy the song</button><button id="tFind">🧩 Find the tune</button></div>
+    <button class="round" id="muteBtn" aria-label="Sound">🔊</button>
+  </div>
+
+  <div class="screen on" id="sMake">
+    <div id="parts"></div>
+    <div id="gridWrap"><div id="grid"></div></div>
+    <div id="bar">
+      <button id="play">▶ Play</button>
+      <button id="speed" aria-label="Speed">🐢</button>
+      <button id="dice" aria-label="Surprise song">🎲</button>
+      <button id="clear" aria-label="Clear">🗑️</button>
+      <button id="popBtn">🥁 Style</button>
+      <button id="instBtn">🎵 Sound</button>
+      <button id="songsBtn">🎵 Songs</button>
+    </div>
+  </div>
+
+  <div class="screen" id="sEcho">
+    <div id="echoTop"><span id="bird">🐦</span><div id="echoMsg">Melody sings, then you copy her!</div><div id="dots"></div></div>
+    <div id="bells"></div>
+    <div id="echoBar"><button id="echoGo">▶ Start</button><button id="echoAgain" class="alt">👂 Hear it again</button><button id="echoPick">🎵 Pick a song</button></div>
+    <div id="best"></div>
+  </div>
+
+  <div class="screen" id="sFind">
+    <div id="findMsg"></div>
+    <div id="findWrap"><div id="findGrid"></div></div>
+    <div id="findBar"><button id="findHear">👂 Hear it</button><button id="findMine">▶ Play mine</button><button id="findNext" hidden>Next tune ▶</button></div>
+  </div>
+
+  <div id="crowd"></div>
+  <div id="pick"><div id="pickBox"></div></div>
+</div>
+<script>
+(() => {
+const KEY = 'melodyBandSave';
+let SAVE = {}; try { SAVE = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+SAVE.songs = SAVE.songs || [null, null, null]; SAVE.best = SAVE.best || 0;
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify(SAVE)); } catch (e) {} };
+function prStars(n) { try { n = Math.round(n); if (!(n > 0)) return; var k = 'playroomStars', s = JSON.parse(localStorage.getItem(k) || '{}'); if (!s.now || !s.now.length) return; s.jar = s.jar || {}; s.now.forEach(function (w) { s.jar[w] = (s.jar[w] || 0) + n; }); localStorage.setItem(k, JSON.stringify(s)); } catch (e) {} }
+
+// ---------- audio ----------
+let muted = !!SAVE.muted, AC = null, master = null, echoBus = null, noise = null;
+const muteBtn = document.getElementById('muteBtn');
+const showMute = () => muteBtn.textContent = muted ? '🔇' : '🔊'; showMute();
+muteBtn.onclick = () => { muted = !muted; SAVE.muted = muted; store(); showMute(); if (muted && window.speechSynthesis) speechSynthesis.cancel(); };
+function ac() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = .5; const cp = AC.createDynamicsCompressor(); cp.threshold.value = -14; cp.ratio.value = 6; master.connect(cp); cp.connect(AC.destination);
+  echoBus = AC.createDelay(1); echoBus.delayTime.value = .25; const fb = AC.createGain(), wet = AC.createGain(); fb.gain.value = .28; wet.gain.value = .3; echoBus.connect(fb); fb.connect(echoBus); echoBus.connect(wet); wet.connect(master); } catch (e) {} } if (AC && AC.state === 'suspended') AC.resume(); return AC; }
+// 5 notes of a pentatonic scale: any mix of them sounds nice together
+const NOTES = [880, 784, 659.25, 587.33, 523.25];   // A5 G5 E5 D5 C5 (top row = highest)
+function tone(f, when, kind) {
+  if (muted) return; const a = ac(); if (!a) return; const t = when || a.currentTime;
+  const o = a.createOscillator(), o2 = a.createOscillator(), g = a.createGain();
+  o.type = kind || 'triangle'; o.frequency.value = f; o2.type = 'sine'; o2.frequency.value = f * 2;
+  const g2 = a.createGain(); g2.gain.value = .25; o2.connect(g2); g2.connect(g);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.35, t + .01); g.gain.exponentialRampToValueAtTime(.001, t + .55);
+  o.connect(g); g.connect(master); o.start(t); o2.start(t); o.stop(t + .6); o2.stop(t + .6);
+}
+function drum(when) {
+  if (muted) return; const a = ac(); if (!a) return; const t = when || a.currentTime;
+  const o = a.createOscillator(), g = a.createGain(); o.type = 'sine';
+  o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(45, t + .25);
+  g.gain.setValueAtTime(.9, t); g.gain.exponentialRampToValueAtTime(.001, t + .3); o.connect(g); g.connect(master); o.start(t); o.stop(t + .32);
+}
+function clap(when) {
+  if (muted) return; const a = ac(); if (!a) return; const t = when || a.currentTime;
+  const len = a.sampleRate * .15, buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+  const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); f.type = 'highpass'; f.frequency.value = 1200; g.gain.value = .5;
+  s.buffer = buf; s.connect(f); f.connect(g); g.connect(master); s.start(t);
+}
+// ---- the pop band: a bright synth for the tune, plus bass, chords and hi-hats that play along by themselves ----
+function synth(f, t, len, vol, type, cut, spread, wet) {
+  const a = ac(); if (!a) return;
+  const g = a.createGain(), lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 1;
+  lp.frequency.setValueAtTime(cut, t); lp.frequency.exponentialRampToValueAtTime(Math.max(200, cut * .35), t + len);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .008); g.gain.setValueAtTime(vol, t + len * .35); g.gain.exponentialRampToValueAtTime(.001, t + len);
+  (spread ? [-spread, spread] : [0]).forEach(c => { const o = a.createOscillator(); o.type = type; o.frequency.value = f; o.detune.value = c; o.connect(lp); o.start(t); o.stop(t + len + .02); });
+  lp.connect(g); g.connect(master); if (wet) g.connect(echoBus);
+}
+function lead(f, when) { if (muted) return; const a = ac(); if (!a) return; const t = when || a.currentTime; synth(f, t, .34, .15, 'sawtooth', 5200, 9, true); synth(f / 2, t, .28, .1, 'square', 2200, 0, false); }
+// ---- instruments: each one is made of simple waves. osc = [wave, times the note, loudness, how long it rings]
+// a = how slowly it starts, hold = keeps its loudness like a bow or a breath, cut = brightness from and to, vib = wobble, bend = slides up into the note, air = breath or pick noise, oct = an octave down
+const INST = {
+  box: { e: '🎵', n: 'Music box', d: 'Soft and simple' },
+  synth: { e: '🎛️', n: 'Synth', d: 'A keyboard that makes electric sounds' },
+  piano: { e: '🎹', n: 'Piano', d: 'Little hammers tap the strings', osc: [['triangle', 1, .26, .9], ['sine', 2, .08, .5], ['sine', 3, .03, .25]], air: [.05, .02, 2500], wet: 1 },
+  guitar: { e: '🪕', n: 'Guitar', d: 'You pluck its strings', osc: [['sawtooth', 1, .2, .7], ['triangle', 1, .16, .8]], cut: [3200, 500], air: [.06, .015, 3000], oct: 1 },
+  rock: { e: '🎸', n: 'Electric guitar', d: 'Loud, buzzy strings', osc: [['sawtooth', 1, .5, .5], ['sawtooth', 1.005, .4, .5], ['square', .5, .2, .4]], hold: .6, cut: [3000, 1800], fuzz: 1, oct: 1, wet: 1 },
+  banjo: { e: '🤠', n: 'Banjo', d: 'Twangy and quick', osc: [['sawtooth', 1, .2, .28], ['square', 2, .05, .16]], cut: [6500, 1200], q: 3, air: [.1, .015, 4200] },
+  violin: { e: '🎻', n: 'Violin', d: 'A bow slides on the strings', osc: [['sawtooth', 1, .17, .55], ['sawtooth', 1.003, .1, .55]], a: .06, hold: .7, cut: [3400, 2600], vib: .007, wet: 1 },
+  flute: { e: '🪈', n: 'Flute', d: 'You blow across it', osc: [['sine', 1, .26, .5], ['sine', 2, .05, .45], ['triangle', 1, .06, .5]], a: .045, hold: .7, vib: .005, air: [.04, .35, 1800], wet: 1 },
+  trumpet: { e: '🎺', n: 'Trumpet', d: 'Buzz your lips to play it', osc: [['sawtooth', 1, .2, .42], ['square', 1, .05, .42]], a: .03, hold: .7, cut: [1500, 3800], q: 2 },
+  sax: { e: '🎷', n: 'Saxophone', d: 'Smooth and jazzy', osc: [['sawtooth', 1, .2, .5], ['square', 1, .13, .5]], a: .035, hold: .7, cut: [1500, 1900], q: 4, vib: .006, bend: .95, air: [.03, .1, 1600], oct: 1, wet: 1 },
+  marimba: { e: '🪵', n: 'Marimba', d: 'Wooden bars you tap with sticks', osc: [['sine', 1, .4, .42], ['sine', 4, .08, .09], ['sine', 10, .02, .04]], air: [.05, .012, 1500] },
+  steel: { e: '🛢️', n: 'Steel drum', d: 'A shiny drum from the islands', osc: [['sine', 1, .3, .6], ['sine', 2.01, .16, .45], ['triangle', 3.01, .04, .2]], bend: 1.02, wet: 1 },
+  bell: { e: '🔔', n: 'Bells', d: 'They ring and ring', osc: [['sine', 1, .24, .9], ['sine', 3, .06, .3], ['sine', 5.4, .02, .15]], wet: 1 },
+  pluck: { e: '🪷', n: 'Koto', d: 'A long harp from Japan', osc: [['triangle', 1, .26, .42], ['sawtooth', 1.004, .07, .26]], cut: [6000, 1500], air: [.08, .02, 3200], wet: 1 },
+  chip: { e: '🕹️', n: 'Game beeps', d: 'Like an old video game', osc: [['square', 1, .1, .2], ['triangle', .5, .1, .18]] },
+};
+let fuzzBus = null;
+function fuzz() { if (fuzzBus) return fuzzBus; const a = AC, w = a.createWaveShaper(), lp = a.createBiquadFilter(), g = a.createGain(), c = new Float32Array(257); for (let i = 0; i < 257; i++) c[i] = Math.tanh((i / 128 - 1) * 5); w.curve = c; lp.type = 'lowpass'; lp.frequency.value = 3400; g.gain.value = .17; w.connect(lp); lp.connect(g); g.connect(master); return fuzzBus = w; }
+function noiseBuf() { if (!noise) { noise = AC.createBuffer(1, Math.floor(AC.sampleRate * .5), AC.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } return noise; }
+function puff(t, len, vol, type, freq, q) {   // a short bit of filtered noise
+  const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = noiseBuf(); f.type = type; f.frequency.value = freq; f.Q.value = q || .8;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + len); s.connect(f); f.connect(g); g.connect(master); s.start(t); s.stop(t + len + .01);
+}
+function sound(name, f, when, vol, len) {   // one note on one instrument. vol and len are for the backing band
+  if (muted) return; const a = ac(); if (!a) return; const t = when || a.currentTime, I = INST[name];
+  if (!I || !I.osc) return name === 'box' ? tone(f, t) : lead(f, t);
+  vol = vol || 1; if (I.oct && !len) f /= 2; const out = a.createGain(), long = Math.max(...I.osc.map(o => o[3])) * (len || 1); let head = out;
+  if (I.cut) { head = a.createBiquadFilter(); head.type = 'lowpass'; head.Q.value = I.q || 1; head.frequency.setValueAtTime(I.cut[0], t); head.frequency.exponentialRampToValueAtTime(I.cut[1], t + (I.a ? .12 : long)); head.connect(out); }
+  let wob = null; if (I.vib && !len) { const w = a.createOscillator(); wob = a.createGain(); w.frequency.value = 5.6; wob.gain.setValueAtTime(0, t); wob.gain.linearRampToValueAtTime(f * I.vib, t + long * .6); w.connect(wob); w.start(t); w.stop(t + long + .05); }
+  for (const [type, by, v, d0] of I.osc) {
+    const d = d0 * (len || 1), o = a.createOscillator(), g = a.createGain(), at = I.a || .005; o.type = type;
+    if (I.bend) { o.frequency.setValueAtTime(f * by * I.bend, t); o.frequency.exponentialRampToValueAtTime(f * by, t + .05); } else o.frequency.value = f * by;
+    if (wob) wob.connect(o.frequency);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * vol, t + at); if (I.hold) g.gain.setValueAtTime(v * vol, t + Math.max(at, d * I.hold)); g.gain.exponentialRampToValueAtTime(.001, t + d);
+    o.connect(g); g.connect(head); o.start(t); o.stop(t + d + .03);
+  }
+  if (I.air) puff(t, I.air[1], I.air[0] * vol, 'bandpass', I.air[2], 1);
+  out.connect(I.fuzz ? fuzz() : master); if (I.wet && !len) out.connect(echoBus);
+}
+// ---- drum kits: k = the Dino drum row, s = the Speedy row. k: [from, to, how long, loudness], s: [noise loudness, how long, filter, freq, tone, tone loudness]
+const KITS = {
+  rock: { k: [170, 48, .24, 1], s: [.5, .18, 'highpass', 1400, 200, .4] },
+  deep: { k: [120, 38, .5, 1], s: [.55, .16, 'bandpass', 1700, 0, 0] },
+  jazz: { k: [110, 55, .18, .45], s: [.28, .12, 'highpass', 3500, 0, 0] },
+  sticks: { k: [120, 48, .3, .8], s: [.12, .03, 'bandpass', 2600, 820, .35] },
+  hands: { k: [230, 150, .22, .7], s: [.12, .06, 'bandpass', 3000, 420, .5] },
+  chip: { k: [320, 60, .12, .5], s: [.22, .08, 'highpass', 3000, 0, 0] },
+};
+function kick(k, t) { const o = AC.createOscillator(), g = AC.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(k[0], t); o.frequency.exponentialRampToValueAtTime(k[1], t + k[2] * .7); g.gain.setValueAtTime(k[3], t); g.gain.exponentialRampToValueAtTime(.001, t + k[2]); o.connect(g); g.connect(master); o.start(t); o.stop(t + k[2] + .02); }
+function hit(row, when) {   // the clap and drum rows, on the song's own kit
+  const kit = pop && KITS[pop.kit]; if (!kit) return row === 'k' ? drum(when) : clap(when); if (muted || !ac()) return; const t = when || AC.currentTime;
+  if (row === 'k') kick(kit.k, t); else { const q = kit.s; puff(t, q[1], q[0], q[2], q[3]); if (q[5]) kick([q[4], q[4] * .75, .09, q[5]], t); }
+}
+function hat(t, open) {
+  const a = ac(); if (!a) return;
+  noiseBuf();
+  const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), len = open ? .12 : .04; f.type = 'highpass'; f.frequency.value = 7500; s.buffer = noise;
+  g.gain.setValueAtTime(open ? .13 : .08, t); g.gain.exponentialRampToValueAtTime(.001, t + len); s.connect(f); f.connect(g); g.connect(master); s.start(t); s.stop(t + len + .01);
+}
+// chords that all fit the five notes: bass note and three chord notes
+const CH = { C: [65.41, 261.63, 329.63, 392], F: [87.31, 261.63, 349.23, 440], G: [98, 246.94, 293.66, 392], Am: [110, 261.63, 329.63, 440], Dm: [73.42, 293.66, 349.23, 440], Bb: [116.54, 293.66, 349.23, 466.16], A: [110, 220, 293.66, 440],
+  Dm7: [73.42, 261.63, 349.23, 440], G7: [98, 246.94, 349.23, 392], C6: [65.41, 261.63, 329.63, 440], Am7: [110, 261.63, 329.63, 392] };
+const GROOVES = {   // one letter per step: B = bass, b = an octave up, 5 = the fifth, 1 2 3 = a note of the chord. x = whole chord, 1 2 3 = one note of it.
+  // Two strings take turns. hat 0 = no hi-hat, or x where it plays
+  bright: { bass: 'B--B--B-b--B--b-', chord: '--x---x---x---x-' },
+  bounce: { bass: 'B---b---B---b-B-', chord: '--x--x----x--x--' },
+  night: { bass: 'B-B---B-B-b---B-', chord: 'x-----x-----x---' },
+  disco: { bass: 'B-b-B-b-B-b-B-b-', chord: '--x---x---x---x-' },
+  drift: { bass: ['B-----B-------b-', 'B--B------B---b-'], chord: ['x--x------------', '----------------'] },
+  march: { bass: 'B---b---B---b---', chord: '--x---x---x---x-' },   // two steps to a beat
+  walk: { bass: 'B-b-B-b-B-b-B-b-', chord: '-x-x-x-x-x-x-x-x' },    // one step to a beat
+  soft: { bass: 'B-------b-------', chord: '----x-------x---', hat: 0 },
+  rock: { bass: 'B-B-B-B-B-B-B-B-', chord: 'x-----x-x-----x-' },
+  swing: { bass: 'B-1-2-3-B-3-2-1-', chord: '---x--x----x--x-', hat: 'x-xxx-xxx-xxx-xx' },
+  hiphop: { bass: 'B------B--B-----', chord: 'x-------x-------', hat: 'x-x-x-x-x-x-xxx-' },
+  reggae: { bass: 'B-----2-3---5---', chord: '--x---x---x---x-', hat: 'x-x-x-x-x-x-x-x-' },
+  country: { bass: 'B---5---B---5---', chord: '--x---x---x---xx', hat: 0 },
+  latin: { bass: 'B--5--b-B--5--b-', chord: 'x-xx-xx-x-xx-x--', hat: 'x--x--x---x-x---' },
+  arcade: { bass: 'B-b-B-b-B-b-B-b-', chord: '1231231231231232', hat: '--x---x---x---x-' },
+  flow: { bass: 'B-------B-------', chord: '1-2-3-2-1-2-3-2-', hat: 0 },
+};
+function backing(x, t) {
+  if (muted) return; const c = CH[pop.chords[Math.floor(x / (pop.per || 16)) % pop.chords.length]], gr = GROOVES[pop.groove], s = x % 16, turn = q => typeof q === 'string' ? q : q[Math.floor(x / 16) % q.length];
+  const b = turn(gr.bass)[s], ch = turn(gr.chord)[s], comp = INST[pop.comp] && INST[pop.comp].osc ? pop.comp : null, up = pop.kit === 'jazz' || pop.kit === 'hands' || pop.comp ? 'triangle' : 'sawtooth';
+  if (b !== '-') synth(b === 'b' ? c[0] * 2 : b === '5' ? c[0] * 1.5 : b > '0' && b < '4' ? c[+b] / (c[+b] / 4 < 62 ? 2 : 4) : c[0], t, up === 'triangle' ? .28 : .2, up === 'triangle' ? .42 : .34, up, 700, 0, false);
+  const one = f => comp ? sound(comp, f, t, ch === 'x' ? .3 : .42, .6) : synth(f, t, .2, .05, 'sawtooth', 2600, 7, false);
+  if (pop.comp === 'rock' && ch === 'x') [c[0] * 2, c[0] * 3].forEach(f => sound('rock', f, t, .5, .6)); else if (ch === 'x') [1, 2, 3].forEach(i => one(c[i])); else if (ch > '0' && ch < '4') one(c[+ch] * (pop.kit === 'chip' ? 2 : 1));
+  if (typeof gr.hat === 'string') { if (gr.hat[s] === 'x') { if (pop.kit === 'hands') puff(t, .05, .16, 'bandpass', 2400, 9); else hat(t, false); } } else if (gr.hat !== 0 && s % 2 === 0) hat(t, s % 4 === 2);
+}
+let voice = null;
+function pickVoice() { if (!window.speechSynthesis) return; const vs = speechSynthesis.getVoices(); voice = vs.find(v => /en[-_]US/i.test(v.lang) && /female|samantha|google us/i.test(v.name)) || vs.find(v => /^en/i.test(v.lang)) || null; }
+if (window.speechSynthesis) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function say(t) { if (muted || !window.speechSynthesis) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); if (voice) u.voice = voice; u.pitch = 1.2; speechSynthesis.speak(u); } catch (e) {} }
+
+// ---------- the band: one row each ----------
+let pop = null;   // the pop band for this song: { chords, groove, sp, per = steps to a chord (16), snd = lead sound } or null
+let keys = null, band = null;   // keys = this song's own five notes, or null for NOTES; band = its pop band, to come back when 🎹 is turned off and on
+const goodKeys = k => Array.isArray(k) && k.length === 5 && k.every(f => f > 100 && f < 2000) ? k : null;
+let inst = null;   // the instrument the child picked, or null for the song's own
+const ownInst = () => pop ? (INST[pop.snd] ? pop.snd : 'synth') : 'box', nowInst = () => inst || ownInst();
+const note = (i, w) => sound(nowInst(), (keys || NOTES)[i], w);
+const ABC = ['A', 'B♭', 'B', 'C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭'], nameOf = f => ABC[((Math.round(12 * Math.log2(f / 440)) % 12) + 12) % 12];   // the letter of a note
+const ROWS = [
+  { name: 'Melody', pic: '🐦', col: '#ff5c8a', play: (w) => note(0, w) },
+  { name: 'Axolotl', img: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAADpklEQVR4nO2av08bMRTHv1RdOnVAijpCK1Vii1CG/g1JBwbUgQFVGVCHKFMGxswVU5QBdUAoQxUhhixB/RMYEMqGVKnAiBAMnRjdAd7F8dk+352fa8F9ppPv/ON9897zswGoqKioqKioqHihLIWYpFlriCL9Tm7P2NfHOgEZPh0MC/VvdTsAeIVgGbis4SqcQjgPaHJjeVELhn98Zx/w943r1Ak6IVzWZSPzI5rgeONb6t3mZD+ZqFlrCCfDVQoKIc9rWhuQLcRr20sa/E39/UL7w+wy9Z0vd3dhOhii1e0I1Th5ndP6dzzMLrE52U99J2N8kWU8/fpG4xlCQIU8QfYC3XplT1WxegANIOPqWmTg2s5W0nTx42fWdIX6nNyeLW1O9h9DFelwsGH1ANNk8jc211/b2cLF3z+Pz28/AMg2KG8fOR+4rlvG6AEug7pChnD3UXHZCbQfqAbLWZZCALDv87Ibq5h+0SJ9gPn2CJjXCugFSTWo24otCWZlfp1BLiGQt0+r24EtCRK6ZPjKOrJHNj59DtInL2whQITYBbyGgA5ZkFTlFwFqZUjtLknQuAuUzfwx4CKGtRAy1NiCBmx1O2G8YHYO1Ne1r+RqEDCfWUxkVoJqVqVKi4QwLhgwLhp4XDiJJz9rx8kYM6sUtmHcBZ7Ky9QANAFNKCeghPq61Xhf0NxFzwFAhgckNfZE71pleDrRJc9aSERLCMioez6QnQi9XIj8jx1BjX3dulzG8XbFFFIE9QBUBq93bL7vAlU47garS1HfA8q82GtxmTIV5bP4w0jeX99ngnOB7ThcdFeYDoZBzyFsSVD7N4IcN8GhPCHzLBCEEkKVxbvChVzfIEAIL4jDAwL+4irB7gRjhVWAq/4hrvqHqeeYYBPgqn+I1e6X5FlujwleDxgccQ7vBe8CPN0VYrX/Vfve1K4Sqg5g9QDVWFfjiRAVIYsA5AXA3Og8xre6HYzaPYzaPXYRojwMTQdD3M+uk7btgz22cGC9EFExiSHfLI/aPSzXVwAgiAgspfCo3Vtoo8W7uDP1DSVC0FJYXbxJLLltub6yIIJvgoSA6VczCQAA01/HyRmB0wuC3byY0IWF6gHAXATOhBgNzVpD3O2ORbPWEOL8WojxqRDjU3G3O07afc0V9Wlw1O7h/uiUdY4oBTi5PVuiXADM3Z/CwWeBFKUAwKII2wd7+f8H2ZHok4lupwD8JcNoPYBQw8E30XsAoYv5Z78dVlTw8w/xqFm9BauQpwAAAABJRU5ErkJggg==', col: '#ff9a3d', play: (w) => note(1, w) },
+  { name: 'Mia', img: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAADwElEQVR4nO1aP2sbMRR/DkF08HRc3COUDsaTMSXcFDKGUDpmygfoZ8iQKUPmzP0Q+QQZQoYOoZMJxWQKHkIwF9t4MqWYgjo076pT7s76895dTPwDg056J+n99JOepDPAG0ej6gbDIJLLbKazpLJ+VdKQ6rQQYqn9YrFI09xksFaOjps4XQQkg4uIDY5KP+8fyjCIpBAChBDQ68aZcptnIQTEO7sQBpE0mT62IGcVHe91Yxjc9dN8qufFYkGqBlIFoPOcEEIYLaSmICNAd35w189ImfKZkgSWNWCVQEJAkfRXQQVvXgEkqylHeDJFlbvGUoRBJOWfX5lfXh5VfhhEcjv6WBvxGdg4X1Rua495vn0nnQKT8RAAALZa7TSNzwg9fzIeOtkjhBAwSh6c/dh0fVGH3jFT2L6jkuXSng7vKKDKcDIeZkbMBL726snRBV4EhEEkD1qnS+2QGFNnbewPWqdeUciZgDLnTaaDKmVbex0+JLBthMqcynPG1p4KzougEAKuxmdQNgWKnCpyxtYecTU+c750cQ4fuAlRF6HB7Q28345cqzTG0yiB3s5e+qw6bxsSvacA3vrUgeksafi27TQF8rag01nS6O3sySIVuMTsPOnj6FOdAUgWQZ+dGDVszwfWBJQ18KwCeBolL8qKFrJvzSb8aH8wss8bfV/yvRWgd6CMBB2q43kkqLCRvo0KrAkYJQ8N/BXZFJFgsxNUscz52g5DBiTIwe0NAEC6MC47yKjOI4GmI+9CBPvihVtUJALgPxlbrXYq/d3hI0zGw4xqMNZz3vpUQsCX5j5czq/TPJUMdBLz1A0OOh4GkeQigew+wAQXzWPoxN2MkwjMQ5v4+9dc8qjBSgA6oOOieQwAAJ24C/f9uxdphPoulwpW4lo8j0QqsBFQNPq+dZJWCCuiAAA+FbAQgKPf+eB/aanXQa0CVgXcP/rd4lzOrzN1cKiAnAAcITV0UYSxy/l1Wg+lCkjDShhEUv+Q4RPHp7OkoX90wXqpQiIZAbrzCNzzY+y3wdH8HADyD1FUJFQSBU42D9N0//e9VVp9lwOvOgy6qMYWZARMZ0lDP+JutdpwsnkI8bsOAPwbWZd0Xr1UawDpWeCZBJZv9ioJlGcCtuNwGESSYvQRR/NzlnuBV70GVAEWBXD+Z4haBWsFVNmYrgx1NMvKOPHmFbAmoO4O1I01AXV3oG6sCai7A3WjVgLKdoxV/QO9sk9jYRDJTxsv/wPwMwAJAFBUxr0hWk+BujtQN2o9CwBkP4EXla2xBh/+AgQH917xEL7sAAAAAElFTkSuQmCC', col: '#ffd23d', play: (w) => note(2, w) },
+  { name: 'Icy Hot', img: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAD+0lEQVR4nO2bvUsjQRTAn8dhZSUWQZYr9sBiCSJikSJFqhQSUgROLCz9A64MQSxEFkurqyzlOO46CccRrrgixRUiImERkS3CInLIckUqm70izmR29nNmZ2b3zP6q/Zi8mffmvTdvxhWgRA2apnuapnt5j4PmrUzhpMI3e4uwfv4sszsupBgAKX6ztyhDvFAWZAkOMwLyAMexQ/tlCZEoGaxICwE0wPVzNm+wO7XY9+PhLTT+/M04uhlScwBA0BBJjIe3cgdE8UZVR45jL4hyW5EoH5Cm6Z7j2Auil0Re40oPgTiWlpaEyJlMJty/VRYCCBmzn4VcPYBkqzsrki5PwleMNG1YKYQBtrrPsLG5MnvQfQoomKYND8pDAMCfsJBitXd1/H5jc8U322naoL0GHV5RzxG5GEAGnUYNOo1pEUUrjZ6HIS0ESIuzLFGn2w/w8ftqpjZnJ4f4er97FCtL6maIhyTl07Sx7+9T9yfcAEh5ctZpg/QODsE8jp8ZVShZBXoHh757UvnLk0WA7hMADPGz6yt/hk/Txif/7HPqsQkvhaM8gM4DmqZ7ZCWYpQ6gK8Eo7wvLRVL2ArTLh3VMGyALk8mEey8gZRks4q4vCukHInEMfg5gPHYy97W7s8P921dTCPGS616g3/+RZ/cAkMOBCKIoByKFS1aapntk3WAeH0lNqr4cUKSDClXMfRIMVGcA6eIpT28RGRJcq4Cm6V6r1RY1Bmb6/YtAac0LFvLpxvPM7fcAEG9hTdM9w6gCAMDj4wNUKrOtqcp7yxoJ8YSABxi9IYBZ57awZY18967rMt8jA6sgUyFUqaz6ZqVSWQXXdeHLiL803a1+jZVPe0VWQg2Q1Qt+j6f79uurJ3ySm/ZaNXgZ/LCmvO9CgA3w7e5l5hkR6Y5p5IvuL7IQMnrDuagM574SlLIdPt1+wNe/gO1aNb7Dw7AcYJn1wCGjzHUa1RFJfUgrhHydmPW414EB0SAlaKWilLSsEdid2vQ7IGukpCAKGIBUmtXC5CkvOqq2rBHcDaaZe605VZy8p5XM9Rshy6yDYVSVlqJ54/MAw6iCrutg23Zo42az7YW5OiLsUxXDqOKZR4al78m2jZQ5QBTYAC/ujtf9lwHgcrjZbPtqgriYT3pO3rPIkUHiMkhnfcOo4kG3Wm3sLXGekQSrHFErAECCAciBkUR96JTFCCxypJ0IoTBAMx6m/GBwEdv58vIyvnZdN3GwUeU2qxxeAh5A5wKAWUwmKf8/EhoCIdYWdgZXNFJthl6r8gDlbrA0QGmAvAeQN1zJjfWoTMT/CMXJyQL3iRBZqCBc1w08p//wIUsOL3MfAtweEDUjrDMlSk5JSUkJD/8AXgwZBzAxwvAAAAAASUVORK5CYII=', col: '#3dd68c', play: (w) => note(3, w) },
+  { name: 'Gray Tank', img: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAC3UlEQVR4nO2Zv2rjMBjAvxz3AH0CDzlIPeXWUvwIpYQbQulUSudOxni6oVMImW4upVOHDkcIeYQQusaTG0gGDZ37Br4hyKfIki1LiuTG+k2W9Sn59En6/sgADofD4XA4ZPkIguwjCDLbesjyzbYCR0G313c74KviDGBbAds4A9hWwDbOALYVsE3rDdCpO8BU0rNdJ7V1k+G7zKDHp+faY+5ub/bG0m2WrCysReIZtLYBtuukc3d7k4VRLCQ/GY8AAADLp2m618aTFf09UcIozv9rPpty5ZR9AP6TsmeAnSGwMVhtW0gdge066UzGI+FdsHlfwY/Tn8LvAcz5GikDYNI0Bd/3S59lkfEzmDo+RMkAovBWmfceoHiEDoW0AXZedVC5TXnHRLfTk0XaAPfh72w+m4Lvx9ztP/z8hNeTk0pnF0ZxLotp/A4A+O8MLy4HzH5yQpv3FVMGHwNSFqA8dOlE2gB/Jg95YkE6PJbzC6OYe955R0ElE6wTQZSdoGhIbMqZpxGyctMvPendcpBUuKkryHKwdY7PUe6AOhhxNLrRWSorOUGVdFUW1VKZRrkW+OpoqQVoR0Q6zEP06UTbneB0uYLh+K+xPl1oM8DLYmO0TxfayuHX6JfRPl0ohUEbydFkPNIaBlv/XaD1BqjcSk1Ng3UdA64TxBMfXl3D23KRvz87D5rSzgDUDcEc3O31M8/zVH7XGAghvcVQ2eQRQvlzE2RIWVkjFI4AveVJZci7P3xnh5UzKcPSefSQMPuq2IsC3V4/oyePubgcgO/7sLsJ9oF1EWpShuRtuZB21pWZIEIoV4hk1x7kq2NKRrdvEk6FcXX2+PSc1+T0ypiU0UXBAHTYwZCfs+lP3TZkaJ0ReuH2l1HIBOnJe54H89m0oECapvmWNCnDgue3RBAKg02PAiphsPV5QOszQWY1uF0nHYQQIITg7DzY62tKG+t3kFqA5NirQYfD4XC0mX+CEyVoWHZuvwAAAABJRU5ErkJggg==', col: '#3d9cff', play: (w) => note(4, w) },
+  { name: 'Speedy clap', img: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAADbElEQVR4nO1bu27iQBQ9rPYLViA5jSOkFKZxsaJMEVFSb0XNJ2ztgno/IXWqrSkRBSXaggYKpCgUiaWgVZQf8Ba7F40nY+x53Bmk9aliG8+cc+bOnTsDAVq0aPE/oxOagIwoiQv5Xr47sPH8zNVwFVQCRfzc/Chdf0u/s/JhNUAlNltOkH75WvnO5vcvTkofwB4BKsGyyNndw+mzvsGaA6IkLnREkRFA2YzZ3QNbHvjE0agJRPF0Ld/jwMUYAAAv26fStY8pcVEGhEBrAGfj+e7Q0ZnHV4NrRjZqXEwEZMtJ5ZzPlpPaAsoU3ivBKoSqBS7GgBBFEHBBBsjwUQMAgQxoIo5zByiCvZO67S099yVYRtDzANGcUAYEWwajJC5u7m9L1yF4eHedhIriCfvpCoDfaPDWkTjCJD7f5IjSqPS5t+d3HLPN3+cejPCyCkRJXHRnKQCcxKnw9vwOAKDPIkPBbYKXI7GToDMg8SK6sxTIwLpKsBkgjjrhmG2Uc5+eAR/N4o4G5wbojLoIMmY/XSnf5YoGpwaoRp1wbu6LuLm/Pa0GPqLBSR0QJXFRJ16XcL47dKpM687SU5/6bMtwYsA54SbiCWTCOSNs4cSAY7bBYr4uESXhtqFKbchty/2ZwioHUAgu5uvTPa4iJt8dOpQECYv5GqPx0CoxGkdAlMTFYr4uiae/udZsalfuczFfG+8ljAwg8SJG4yFG4yF7+ZrvDh3qS4SpCcZkoyQuXrZP2D6+agkXd4GqvcB+utJqazFfY9Dv4WpwbWS+VRLcPr7avO4MNjycTAHT8JNHPwQH7ZCRO6a5qBN+8mEIYHYWoFqFdPOQlgEq8aZJT64cbQomG16Np4Br8Tr360ArA0FnOjQ2gDoZ9HsGFNUQKzkXZS0ADPo9ngggUMa1KT4Ad4KBcnTqrghGpbBJ4iPUmRYlsfZW9190fkiITaCdAyi8bCo+Ofmp7uuCOI3GQ/c5QBZvSlImVSXYZmrpmtC45KTGTYlRO01G32ZJFPsC6jnXRgDNSe4dHke7+e7QqYuCWgNcEdQNa1dflVlHgEtUhb987XKJrEPQ3wjR6IT6Zhi4oB9JhUJrgI9Omuz85JNfOvvn5tZGQGgCodEaEJpAaLAboHP0FSIRsv/LjOr+ucLH5B0btFMgNIEWLcLiD19dJAWW1MUzAAAAAElFTkSuQmCC', col: '#b28cff', play: (w) => hit('s', w) },
+  { name: 'Dino drum', img: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAE1UlEQVR4nO1bPWgbMRh9Z0LxkCFThuOGIkII5chQOhSPHTqVDiF0CqYUk9F06BA8dOgQOnQIHo0pwWQqIZSSqUPH0KFkCKYEE44Ox1EyZcgQMuQ6pLJ1OulOdyfJ7s+b5DtZ0vf0fXr6ZBn4x+FMo1PPJbHoeRgF1sdjvUPPJXHw40T4jtxdTT0zTcpc1QZks6kKcncVLCHzm8vJ9nuITZJQmQAgPegsXPZGANKGTwtaCCgDajxPAiXIFrQQoDJo6iV53sK/N01IrWoDYRQ4Gzd3xp9l5VmF1hDYuLmDvdq1sPxRsY0/MgQAfbNtOwS0EUBnW/R5r3aNeV0daUaCAFbTy2ivihxe9kZAp2jL5iD1gCIbnD1c51diINrxAcB28widXiPxTNcmSGRPGAWOw1cKo8BhK9ef+0odXO0OCw1ofXmA4PwEZPGWjOD8BMcX7wq1URUJAqjRlHHPJTFrPFl2EYyiymXglqz15UFqQPujJnT3yU4M602eS+Lho2fZyRAlQafxr296WV0CAN7UNrWTIAulOWookGYI+O3a227uoFXxprY59gBRCKiGXBHUn/vwdidJFWtvymBbEIUAkA4DHeDDgK51AHMeYIuA7eZRbp3OoJFbRweUVKDV1Tsb/fZkAeRDgCyuYn/U1NpfFsIocOYuNrZiAPC/fEi88FwSs8b7hGAYBJXLLKjxfJn2q6PPfluuAp5L4lwVaHV9rcaTb/kqEDyYqIAuEkqrQL89xM4hyR20KjqDRm4ItB7oDbtW10e/PUMqIFMA4FYFTKw7FIVUQPdh5GDrpzLJNpRAqALGewVmSwVED8skQ4Da9pTdlMhUgPZpOhdIqEDVZEhlUCp5AAXNB0zmAhcbW/HYA/gKYRQ43i6UkyEVsAoAiEMA0L8dluUCC3tvnZQs0C+xYXBv+zG+dz5nllWRpQAUugmolAvoVIKZVoGqMqiqIKohYANaZbBdl8/Y6tIKWsP3Su5PsT9qou+/wMnZ6biNMuXu1ST7FIV4bjYoMqzIANiBqKTCFJ1BA+16o7ThPAmZuQDLCDBZKFjjeYNUB8Hi+OtZ4rMsBHSjXW+g64pzgUwZ7LqI+VnIAnW3PlYmrjeUz7psI8SC7bdsmY6FXf3HKsCeB8hksO+/QGv4XmoI26AMnkvioiFgGkrZYBkZlLXFL4JZIWBDCYS5AF9B9i5LMfh01icEL598StXLC4Gdw6d2T4SKyKAoZxcNgB1I0RDQdRqVeyLEQuVQNMtQ/j0LVRXQfSgiOxFK/DIkygZFh6KqzItcHlDPBXQSoHQiJILKoajMUJHLzVIukCAgLxvcOXwqNLSoQnguiVVzARN3A0X3H6xmgzwBMlAJtHF1trQMFkWRjdD9h0fWfh6zdldY5GH3F16NL0WwZQobHmCVgM7S5A7RaRjh4OoyIbuy9ybHZeWqrOeSeK0+j9NQfH5ISZC9N4nKN0XL4uDqclpdJ2DtsvSKN7llQmead29RHdMwTkCe+7P4Z0JA5v7887X6vPGf66yEgIr704XQdhgYJaCI+1PYDgPrITArqz+F8RBQcf+8+iZhbJdF3Z9H1u6OLnj890zuCK2GQJ77T+OPk8ZCIIwCp/u7zHrDNIycGahouu0ru0ZmI8uIskftf8Ua8B8ziF8v/p8T5cdREQAAAABJRU5ErkJggg==', col: '#c8845a', play: (w) => hit('k', w) },
+];
+const STEPS = 16;
+const MAXPARTS = 4;
+const blank = n => ROWS.map(() => Array(STEPS * (n || 1)).fill(0));
+let grid = blank(), page = 0, loopPart = false, edited = false;   // page = the part on screen; loopPart = play only that part
+const parts = () => grid[0].length / STEPS;
+const goodGrid = g => Array.isArray(g) && g.length === ROWS.length && g.every(row => Array.isArray(row) && row.length === g[0].length) && g[0].length >= STEPS && g[0].length <= STEPS * MAXPARTS && g[0].length % STEPS === 0;
+const goodPop = q => q && Array.isArray(q.chords) && q.chords.length && q.chords.every(c => CH[c]) && GROOVES[q.groove] && q.sp > .08 && q.sp < .5 && (!q.per || [4, 8, 16].includes(q.per)) ? q : null;
+const gridEl = document.getElementById('grid'), wrap = document.getElementById('gridWrap');
+let cellsEl = [], whoEl = [];
+function build() {
+  gridEl.innerHTML = ''; cellsEl = ROWS.map(() => []); whoEl = [];
+  ROWS.forEach((r, y) => {
+    const w = document.createElement('div'); w.className = 'who'; w.innerHTML = (r.img ? `<img alt="${r.name}" src="${r.img}">` : `<span>${r.pic}</span>`) + (y < 5 ? '<i></i>' : '');
+    w.onclick = () => { ac(); r.play(); sing(y); }; gridEl.appendChild(w); whoEl.push(w);
+    for (let x = 0; x < STEPS; x++) {
+      const b = document.createElement('button'); b.className = 'st' + (Math.floor(x / 4) % 2 ? ' beat' : '');
+      b.setAttribute('aria-label', r.name + ' step ' + (x + 1));
+      b.onclick = () => { ac(); const i = page * STEPS + x; grid[y][i] ^= 1; edited = true; diced = false; if (playing && parts() > 1 && !loopPart) { loopPart = true; drawParts(); } paint(y, x); if (grid[y][i]) { r.play(); sing(y); } autosave(); };
+      gridEl.appendChild(b); cellsEl[y][x] = b;
+    }
+  });
+  fit(); paintAll();
+}
+function paint(y, x) { const b = cellsEl[y][x]; const v = grid[y][page * STEPS + x]; b.classList.toggle('on', !!v); b.style.background = v ? ROWS[y].col : ''; b.textContent = v && y < 5 ? nameOf((keys || NOTES)[y]) : ''; }
+function paintAll() { whoEl.forEach((w, y) => { if (y < 5) w.querySelector('i').textContent = nameOf((keys || NOTES)[y]); }); ROWS.forEach((r, y) => { for (let x = 0; x < STEPS; x++) paint(y, x); }); }
+const partsEl = document.getElementById('parts');
+function drawParts() {
+  const n = parts(); let h = '';
+  for (let i = 0; i < n; i++) h += `<button data-i="${i}" class="${i === page ? 'on' : ''}" aria-label="Part ${i + 1}">${i + 1}</button>`;
+  if (n < MAXPARTS) h += '<button data-i="add" aria-label="Add a part">＋</button>';
+  if (n > 1) h += `<button data-i="all" class="all ${loopPart ? '' : 'on'}" aria-label="Play the whole song">🔁 All</button>`;
+  partsEl.innerHTML = h;
+}
+function showPage(i) { if (i === page) return; page = i; paintAll(); partsEl.querySelectorAll('button:not(.all)').forEach(b => b.classList.toggle('on', +b.dataset.i === page)); }
+partsEl.onclick = e => {
+  const b = e.target.closest('button'); if (!b) return; const i = b.dataset.i;
+  if (i === 'all') loopPart = false;
+  else if (i === 'add') {   // a new part keeps the same drum beat, so it already grooves
+    const last = (parts() - 1) * STEPS; grid.forEach((row, y) => { const add = y > 4 ? row.slice(last, last + STEPS) : Array(STEPS).fill(0); row.push(...add); });
+    page = parts() - 1; loopPart = playing; edited = true; paintAll(); autosave(); say('Part ' + parts());
+  } else { page = +i; loopPart = true; paintAll(); }
+  drawParts();
+};
+function fit() {
+  const W = wrap.clientWidth, H = wrap.clientHeight, cols = STEPS + 1.3, rows = ROWS.length;
+  const s = Math.floor(Math.max(18, Math.min((W - 4 * STEPS) / cols, (H - 4 * rows) / rows, 64)));
+  gridEl.style.gridTemplateColumns = `${Math.round(s * 1.3)}px repeat(${STEPS}, ${s}px)`; gridEl.style.gridAutoRows = s + 'px'; gridEl.style.fontSize = Math.max(11, Math.round(s * .46)) + 'px';
+}
+addEventListener('resize', fit);
+function sing(y) { const w = whoEl[y]; w.classList.add('sing'); setTimeout(() => w.classList.remove('sing'), 140); }
+
+// ---------- player loop (scheduled ahead with the audio clock so it keeps time) ----------
+document.getElementById('crowd').innerHTML = CREW.row(4, { h: 72 });
+let playing = false, step = 0, nextT = 0, timer = 0, startT = 0, slow = true;
+const playBtn = document.getElementById('play');
+const stepLen = () => pop ? pop.sp * (slow ? 1.18 : 1) : slow ? .3 : .19;
+function tick() {
+  const a = ac(); if (!a) return;
+  while (nextT < a.currentTime + .12) {
+    const len = parts() * STEPS; if (step >= len) step = 0;
+    if (loopPart && Math.floor(step / STEPS) !== page) step = page * STEPS + step % STEPS;
+    const x = step, song = grid;
+    const late = nextT + (pop && pop.swing && x % 2 ? pop.swing * stepLen() : 0); ROWS.forEach((r, y) => { if (grid[y][x]) r.play(late); }); if (pop) backing(x, late);
+    const delay = Math.max(0, (nextT - a.currentTime) * 1000);
+    setTimeout(() => { if (!playing || song !== grid) return; if (!loopPart) showPage(Math.floor(x / STEPS)); cellsEl.forEach(row => row.forEach((b, i) => b.classList.toggle('col', i === x % STEPS))); ROWS.forEach((r, y) => { if (grid[y][x]) sing(y); }); }, delay);
+    nextT += stepLen(); step = loopPart ? page * STEPS + (step + 1) % STEPS : (step + 1) % len;
+  }
+}
+function start() { const a = ac(); if (!a) return; clearTimeout(startT); clearInterval(timer); playing = true; step = loopPart ? page * STEPS : 0; echoBus.delayTime.value = Math.min(.9, stepLen() * 3); nextT = a.currentTime + .05; timer = setInterval(tick, 25); tick(); playBtn.textContent = '■ Stop'; playBtn.classList.add('on'); document.getElementById('crowd').className = 'go'; }
+function stop() { clearTimeout(startT); playing = false; clearInterval(timer); cellsEl.forEach(row => row.forEach(b => b.classList.remove('col'))); playBtn.textContent = '▶ Play'; playBtn.classList.remove('on'); document.getElementById('crowd').className = ''; }
+playBtn.onclick = () => playing ? stop() : start();
+const speedBtn = document.getElementById('speed');
+speedBtn.onclick = () => { slow = !slow; speedBtn.textContent = slow ? '🐢' : '🐇'; say(slow ? 'Slow' : 'Fast'); };
+const popBtn = document.getElementById('popBtn'), instBtn = document.getElementById('instBtn');
+function showPop() { const st = pop && STYLES.find(q => q.id === pop.style); popBtn.classList.toggle('on', !!pop); popBtn.textContent = (st ? st.e : pop ? '🎶' : '🥁') + ' Style'; instBtn.textContent = INST[nowInst()].e + ' Sound'; }
+popBtn.onclick = () => openPanel('Pick a style', 'The band plays along with your notes.', [band && !band.style ? ['own', '💿', 'This song\'s own band', 'The way it started'] : null, ...STYLES.map(q => [q.id, q.e, q.n, q.d]), ['off', '🥁', 'No band', 'Just your notes, claps and drums']], pop ? pop.style || 'own' : 'off', id => {
+  const q = STYLES.find(q => q.id === id); pop = id === 'off' ? null : q ? styleOf(q) : band; if (q) inst = null; edited = true; showPop(); autosave(); say(q ? q.n : pop ? 'The song\'s own band' : 'No band'); if (playing) echoBus.delayTime.value = Math.min(.9, stepLen() * 3);
+});
+instBtn.onclick = () => openPanel('Pick an instrument', 'It plays the notes with letters.', Object.keys(INST).map(k => [k, INST[k].e, INST[k].n, INST[k].d]), nowInst(), id => {
+  inst = id; edited = true; showPop(); autosave(); say(INST[id].n); if (!playing) [4, 2, 0].forEach((n, i) => { const t = ac(); if (t) note(n, t.currentTime + .7 + i * .22); });
+});
+function styleOf(q) { const dusk = keys && keys.some(f => nameOf(f) === 'B♭'); return Object.assign({ style: q.id }, q.band, dusk ? { chords: ['Dm', 'Dm', 'Bb', 'A'], per: 16 } : {}); }   // songs with a B flat need their own chords
+let panelDo = null;
+function openPanel(title, sub, rows, now, then) {
+  panelDo = then; pickBox.innerHTML = `<div class="hd">${title}<button class="round" data-k="x" aria-label="Close">✕</button></div><p>${sub}</p><div class="row">` + rows.filter(Boolean).map(([id, e, n, d]) => `<button data-k="set" data-i="${id}" class="${id === now ? 'k' : ''}"><span>${e}</span><div>${n}<small>${d}</small></div></button>`).join('') + '</div>';
+  pickEl.classList.add('on'); pickBox.scrollTop = 0;
+}
+// put a song on the grid; a song the child made or changed goes to My songs first, so it is never lost
+let diced = false;
+function keepMine() { if (edited && grid.some(row => row.some(Boolean))) SAVE.songs = [{ g: grid.map(row => row.slice()), q: pop, k: keys, b: band, i: inst }, ...SAVE.songs.filter(s => s && goodGrid(s.g))].slice(0, 3); }
+function load(g, q, isMine, k, b, i) {
+  keepMine(); diced = false;
+  grid = g.map(row => row.slice()); pop = q ? Object.assign({}, q) : null; band = pop || b || null; keys = k || null; inst = INST[i] ? i : null; page = 0; loopPart = false; step = 0; edited = !!isMine; paintAll(); drawParts(); showPop(); autosave();
+}
+document.getElementById('clear').onclick = () => { stop(); load(blank(), null); };
+
+// songs to start from: rows 0-4 = A G E D C, 5 = clap, 6 = drum
+function fromNotes(str, beat, names) {   // str like 'E D C D E E E - ...' (16 tokens for each part). names = the five notes from the top row down, if not A G E D C
+  const toks = str.trim().split(/\s+/), g = blank(toks.length / STEPS), idx = {}; (names || 'AGEDC').split('').forEach((n, i) => { idx[n] = i; });
+  toks.forEach((n, x) => { if (idx[n] !== undefined) g[idx[n]][x] = 1; });
+  (beat || '').split('').forEach((c, x) => { if (c === 'd' || c === 'b') g[6][x] = 1; if (c === 'c' || c === 'b') g[5][x] = 1; });
+  return g;
+}
+// the styles a child can put on their own song, and what every genre in the song list means
+const STYLES = [
+  { id: 'dance', e: '✨', n: 'Dance pop', d: 'Fast, bright and bouncy', band: { chords: ['Am', 'F', 'C', 'G'], groove: 'bright', sp: .125 } },
+  { id: 'dream', e: '🌙', n: 'Synth pop', d: 'Dreamy keyboards at night', band: { chords: ['Am', 'G', 'F', 'G'], groove: 'night', sp: .14 } },
+  { id: 'rock', e: '🎸', n: 'Rock', d: 'Loud guitars and big drums', band: { chords: ['Am', 'G', 'F', 'G'], groove: 'rock', sp: .13, snd: 'rock', kit: 'rock', comp: 'rock' } },
+  { id: 'hiphop', e: '🎤', n: 'Hip-hop', d: 'A slow, heavy beat to rap to', band: { chords: ['Am', 'Am', 'F', 'G'], groove: 'hiphop', sp: .165, snd: 'piano', kit: 'deep', comp: 'piano' } },
+  { id: 'jazz', e: '🎷', n: 'Jazz', d: 'Swingy, with a walking bass', band: { chords: ['Dm7', 'G7', 'C6', 'Am7'], per: 8, groove: 'swing', sp: .2, swing: .3, snd: 'sax', kit: 'jazz', comp: 'piano' } },
+  { id: 'reggae', e: '🌴', n: 'Reggae', d: 'Sunny and relaxed, from Jamaica', band: { chords: ['C', 'F', 'C', 'G'], groove: 'reggae', sp: .18, snd: 'steel', kit: 'sticks', comp: 'guitar' } },
+  { id: 'latin', e: '💃', n: 'Latin dance', d: 'Hand drums that make you move', band: { chords: ['Am', 'G', 'F', 'G'], groove: 'latin', sp: .13, snd: 'trumpet', kit: 'hands', comp: 'piano' } },
+  { id: 'country', e: '🤠', n: 'Country and folk', d: 'Banjos, guitars and barn dances', band: { chords: ['C', 'F', 'G', 'C'], groove: 'country', sp: .13, snd: 'banjo', kit: 'jazz', comp: 'guitar' } },
+  { id: 'arcade', e: '🕹️', n: 'Video game music', d: 'Beeps and boops', band: { chords: ['F', 'G', 'Am', 'C'], groove: 'arcade', sp: .115, snd: 'chip', kit: 'chip', comp: 'chip' } },
+  { id: 'classic', e: '🎻', n: 'Classical', d: 'Violins, flutes and an orchestra', band: { chords: ['C', 'Am', 'F', 'G'], groove: 'flow', sp: .17, snd: 'violin', kit: 'jazz', comp: 'guitar' } },
+  { id: 'lullaby', e: '😴', n: 'Lullaby', d: 'Slow and soft, for bedtime', band: { chords: ['C', 'Am', 'F', 'G'], per: 8, groove: 'soft', sp: .2, snd: 'bell', kit: 'jazz', comp: 'piano' } },
+];
+const as = (id, more) => Object.assign({ style: id }, STYLES.find(q => q.id === id).band, more);
+const DANCE = 'd---b---d---b---', ROCK = 'd---c--dd---c---', BOOM = 'd---c--d--d-c---', SWING = 'd-c---c-d-c---c-', DROP = '----c---b---c---', CONGA = 'd-----c-d---c-cc', TRAIN = 'd---c---d---c---';
+const DUSK = [880, 698.46, 587.33, 466.16, 440], HALF = 'd-----d-c-----d-', HALF2 = 'd--d----c-d-----';   // Midnight Donuts has its own five notes: A F D B-flat and a low A
+const FIVE = [784, 698.46, 659.25, 587.33, 523.25], SLEIGH = 'd---c---d---c---';   // old songs that need an F: G F E D C
+const BARN = [659.25, 587.33, 523.25, 440, 392];   // Old MacDonald goes low: E D C A G
+// [picture, name, notes, band, five notes]. The old songs are in the public domain, everything else was written for this game
+const SONGS = {
+dance: [
+  ['👟', 'Sparkle Sneakers', fromNotes(`A - A - G - E G - E - D E - - -
+    D - D - E - G D - - E - D - - -
+    A - A - G - E G - E - D E - - -
+    G - E - D - C - - C D E C - - -`, DANCE + DANCE + DANCE + 'd---b---d-d-b-cc'), { chords: ['F', 'G', 'Am', 'C'], groove: 'bright', sp: .122 }],
+  ['🍮', 'Jelly Jump', fromNotes(`C - C E - E G - - - E G - E - -
+    C - C E - E A - - - G A - G - -
+    A - A G - G A - - - G E - D - -
+    D - E D - E G - - G - G - - - -`, 'd--dc-d-d--dc---'.repeat(3) + 'd--dc-d-c-c-cccc'), { chords: ['C', 'Am', 'F', 'G'], groove: 'bounce', sp: .132 }],
+  ['🚀', 'Rainbow Rocket', fromNotes(`E - - E - - G - A - - - G - E -
+    D - - D - - E - G - - - - - - -
+    E - - E - - G - A - - - G - A -
+    G - - E - - D - C - - - D - E -`, DANCE.repeat(3) + 'd---b---d-c-cccc'), { chords: ['F', 'G', 'Am', 'C'], groove: 'bright', sp: .116 }],
+  ['⚡', 'Bubblegum Thunder', fromNotes(`A - - E - - A - G - E - - - C -
+    C - - D - - E - G - - - A - - -
+    G - - E - - G - A - G - E - D -
+    D - - D - E G - - - G - A - G -`, DANCE.repeat(3) + 'd---b---d-d-cccc'), { chords: ['Am', 'F', 'C', 'G'], groove: 'bright', sp: .118 }],
+  ['🐶', 'Neon Puppy', fromNotes(`C C - C - E - G - - A - G - E -
+    G - - G - E - C - - D - E - - -
+    D D - D - E - G - - A - G - D -
+    E - - E - D - C - - - - A - A -`, 'd---b---d---b-c-'.repeat(3) + 'd---b---c-c-b-b-'), { chords: ['F', 'C', 'G', 'Am'], groove: 'disco', sp: .122 }],
+  ['❄️', 'Snowflake Disco', fromNotes(`E - A - - A - G - - E - G - - -
+    E - G - - G - E - - D - C - - -
+    C - E - - G - A - - G - A - - -
+    G - A - - G - E - - D - E - D -`, DANCE.repeat(3) + 'd---b---d-d-b-cc'), { chords: ['Am', 'C', 'F', 'G'], groove: 'disco', sp: .126, snd: 'bell' }],
+],
+dream: [
+  ['🌙', 'Midnight Axolotl', fromNotes(`A - - A - G A - - - E - G - E -
+    D - - D - E D - - - C - D E - -
+    A - - A - G A - - - E - G - E -
+    G - - G - E D - - - E - G - A -`, 'd-----d-c-d-----'.repeat(3) + 'd-----d-c-d-c-cc'), { chords: ['Am', 'G', 'F', 'G'], groove: 'night', sp: .14 }],
+  ['☄️', 'Cotton Candy Comet', fromNotes(`G - E G - - A - G - - - E - D -
+    D - E D - - G - D - - - - - - -
+    E - C E - - G - A - - - G - E -
+    A - G A - - G - E - D - C - - -`, 'd--dc---d-d-c---'.repeat(3) + 'd--dc---d-c-c-cc'), { chords: ['C', 'G', 'Am', 'F'], groove: 'bounce', sp: .128 }],
+],
+rock: [
+  ['🎸', 'Garage Rockstars', fromNotes(`A A - G A - - - E - G - A - - -
+    G G - E G - - - D - E - G - - -
+    C - C - E - E - G - G - A - - -
+    G - - G - G A - G - E - D - - -`, ROCK.repeat(3) + 'd---c--dd-c-cccc'), as('rock')],
+  ['🦖', 'Dino Guitar Solo', fromNotes(`E - G - - E G - A - G - E - - -
+    A - - A - G A - - - - - G - A -
+    E - E - D - E - G - - - E - D -
+    D - - - G - - - A G E D C D E G`, ROCK.repeat(3) + 'd---c---d-c-cccc'), as('rock', { chords: ['C', 'F', 'Am', 'G'], sp: .122 })],
+],
+hiphop: [
+  ['👟', 'Sneaker Bounce', fromNotes(`A - - G A - - - - - E G - - A -
+    E - - D E - - - - - C D - - E -
+    A - - G A - - - - - E G - - A -
+    G - E - D - C - D - - - E - - -`, BOOM.repeat(3) + 'd---c--d--d-c-cc'), as('hiphop')],
+  ['🐰', 'Boom Bap Bunny', fromNotes(`C - E G - E - C - - D - E - - -
+    C - E A - G - E - - D - C - - -
+    A - G E - G - A - - G - E - - -
+    G G - E - D D - E - D - E - G -`, 'd---c-d---d-c---'.repeat(3) + 'd---c-d---d-c-cc'), as('hiphop', { chords: ['C', 'Am', 'F', 'G'], sp: .158, snd: 'marimba' })],
+],
+jazz: [
+  ['🐈', 'Cool Cat Stroll', fromNotes(`A - G A - - E - - G - E D - - -
+    C - D E - - G - - - - - - A G -
+    A - G A - - E - G - E D C - - -
+    D - E G - E D - C - - - - - - -`, SWING.repeat(3) + 'd-c---c-d-c-ccc-'), as('jazz', { chords: ['Dm7', 'G7', 'C6', 'Am7', 'Dm7', 'Am7', 'G7', 'C6'] })],
+  ['🎺', 'When the Saints', fromNotes(`- C E F G - - - - C E F G - - -
+    - C E F G - E - C - E - D - - -
+    - E E D C - - C E - G G F - - -
+    - - E F G - E - C - D - C - - -`, 'd-c-d-c-d-c-d-c-'.repeat(4), 'GFEDC'), { chords: ['C', 'C', 'C', 'C', 'C', 'C', 'C', 'G', 'C', 'C', 'C', 'F', 'C', 'C', 'F', 'C'], per: 4, groove: 'walk', sp: .25, snd: 'trumpet', kit: 'jazz', comp: 'piano' }, FIVE],
+],
+reggae: [
+  ['🌞', 'Sunny Hammock', fromNotes(`E - - - G - E - D - C - - - - -
+    A - - - G - A - - - - - G - E -
+    E - - - G - E - D - C - - - D -
+    D - - - E - G - - - - - - - - -`, DROP.repeat(3) + '----c---b---c-cc'), as('reggae')],
+  ['🥭', 'Mango Island', fromNotes(`A - G - A - - - G - E - - - - -
+    G - E - G - - - D - D - E - - -
+    C - D - E - - - G - E - D - - -
+    E - - - D - - - C - - - A - - -`, DROP.repeat(4)), as('reggae', { chords: ['F', 'G', 'C', 'Am'], sp: .17, snd: 'flute' })],
+],
+latin: [
+  ['🩴', 'Salsa Sandals', fromNotes(`A - - A - - G - A - - - E - - -
+    G - - G - - E - G - - - D - - -
+    C - - D - - E - - - G - A - - -
+    G - G - A - - G - - E - D - E -`, CONGA.repeat(3) + 'd-----c-d-c-cccc'), as('latin')],
+  ['🦎', 'Cha-Cha Chameleon', fromNotes(`E - - - G - - - E E E - - - C -
+    A - - - G - - - E E E - - - C -
+    D - - - A - - - G G G - - - E -
+    D - E - G - E - D D D - - - - -`, 'd---c---ddd-c---'.repeat(4)), as('latin', { chords: ['C', 'Am', 'Dm7', 'G7'], sp: .148, snd: 'marimba' })],
+],
+country: [
+  ['🐔', 'Barn Dance Hen', fromNotes(`C E G E A G E G C E G E D - C -
+    C - A - A G A - G E - C D - E -
+    D E G E D - D - G A G E D - D -
+    C E G A G E D E C - C - C - - -`, TRAIN.repeat(3) + 'd---c---d-c-c---'), as('country')],
+  ['🛻', 'Pickup Truck Puppy', fromNotes(`G - - E G - A - G - E - C - - -
+    D - - C D - E - G - - - D - - -
+    A - - G A - G - E - - - C - D -
+    A - G - E - D - C - - - - - - -`, TRAIN.repeat(4)), as('country', { chords: ['C', 'G', 'Am', 'F'], sp: .14, snd: 'guitar' })],
+  ['🐮', 'Old MacDonald', fromNotes(`C C C G A A G - E E D D C - - G
+    C C C G A A G - E E D D C - - -
+    C C C - C C C - C C C C C C C -
+    C C C G A A G - E E D D C - - -`, 'd-c-d-c-d-c-d-c-'.repeat(4), 'EDCAG'), as('country', { chords: ['C', 'C', 'F', 'C', 'C', 'G', 'C', 'C'], per: 4, groove: 'walk', sp: .25 }), BARN],
+],
+arcade: [
+  ['🍿', 'Popcorn Planet', fromNotes(`A A - G - A - - G G - E - G - -
+    G G - E - G - - E E - D - E - -
+    E E - D - E - G - - A - G - E -
+    C - D - E - G - A - - - A - - -`, 'd--dc-d-d--dc---'.repeat(3) + 'd--dc-d-c-c-cccc'), { chords: ['F', 'G', 'C', 'Am'], groove: 'bounce', sp: .13, snd: 'chip', kit: 'chip' }],
+  ['👾', 'Pixel Power-Up', fromNotes(`C D E G A - G - E G A - - - G -
+    D E G - D E G - A - G - E - D -
+    C D E G A - G - E G A - - - A -
+    G - E - G - A - G E D C - - - -`, 'd---c---d-d-c---'.repeat(3) + 'd---c---c-c-cccc'), as('arcade')],
+],
+classic: [
+  ['😊', 'Ode to Joy, by Beethoven', fromNotes(`E - E - F - G - G - F - E - D -
+    C - C - D - E - E - - D D - - -
+    E - E - F - G - G - F - E - D -
+    C - C - D - E - D - - C C - - -`, 'd-------d-------'.repeat(4), 'GFEDC'), { chords: ['C', 'G', 'C', 'G', 'C', 'G', 'C', 'C'], per: 8, groove: 'flow', sp: .16, snd: 'violin', kit: 'jazz', comp: 'piano' }, FIVE],
+  ['🌷', 'Spring, by Vivaldi', fromNotes(`E - E - E - D C G - - - - - G F
+    E - E - E - D C G - - - - - G F
+    E - F G F - E - D - - - - - C -
+    E - F G F - E - D - C - C - - -`, '', 'GFEDC'), as('classic', { chords: ['C', 'C', 'C', 'C', 'C', 'G', 'C', 'C'], per: 8, sp: .15 }), FIVE],
+  ['🌎', 'New World, by Dvořák', fromNotes(`E - - G G - - - E - - D C - - -
+    D - - E G - - E D - - - - - - -
+    E - - G G - - - E - - D C - - -
+    D - - E D - - C C - - - - - - -`, ''), as('classic', { chords: ['C', 'Am', 'G', 'G', 'C', 'Am', 'G', 'C'], per: 8, sp: .19, snd: 'flute' })],
+],
+lullaby: [
+  ['🌟', 'Sleepy Stars', fromNotes(`E - - - G - - - E - D - C - - -
+    A - - - G - - - E - - - - - - -
+    A - - - G - E - D - E - G - - -
+    D - - - E - D - C - - - - - - -`, ''), { chords: ['C', 'Am', 'F', 'C', 'F', 'G', 'G', 'C'], per: 8, groove: 'soft', sp: .2, snd: 'bell' }],
+  ['⛵', 'Moonbeam Boat', fromNotes(`G - - - E - C - D - - - E - - -
+    G - - - A - G - E - - - - - - -
+    A - - - G - E - D - - - C - - -
+    D - - - E - - - C - - - - - - -`, ''), as('lullaby', { chords: ['C', 'G', 'C', 'Am', 'F', 'C', 'G', 'C'], snd: 'pluck' })],
+],
+sing: [
+  ['🎄', 'Jingle Bells', fromNotes(`E - E - E - - - E - E - E - - -
+    E - G - C - - D E - - - - - - -
+    F - F - F - - F F - E - E - E E
+    G - G - F - D - C - - - - - - -`, SLEIGH.repeat(3) + 'd---c---d-c-c---', 'GFEDC'), { chords: ['C', 'C', 'C', 'C', 'F', 'C', 'G', 'C'], per: 8, groove: 'march', sp: .15, snd: 'bell' }, FIVE],
+  ['🐑', 'Mary had a little lamb', fromNotes('E D C D E E E - D D D - E G G -', 'd---c---d---c---')],
+  ['🍞', 'Hot cross buns', fromNotes('E D C - E D C - C C C C D D D D', 'd---d---d-c-d-c-')],
+  ['🦖', 'Dino stomp', fromNotes('C - - - E - G - A - G - E - D -', 'd-d-c-d-d-d-c-dd')],
+],
+game: [
+  ['🍩', 'Midnight Donuts', fromNotes(`D - - F - - A - - - F - D - - -
+    B - - L - - D - - - B - L - - -
+    L - B - D - F - A - - - A - - -
+    F - - - - - D - B - D - - - - -`, HALF + HALF2 + HALF + 'd--d----c-d-c-cc', 'AFDBL'), { chords: ['Dm', 'Dm', 'Bb', 'A'], groove: 'drift', sp: .1, snd: 'pluck' }, DUSK],
+  ['🍦', 'Ice Cream Truck', fromNotes(`E - G - A - G - E - C - D - E -
+    C - D - E - G - E - D - D - - -
+    E - G - A - G - E - C - D - E -
+    C - D - E - G - E - D - C - - -`, 'd---c---d---c---'.repeat(4)), { chords: ['C', 'Am', 'C', 'G', 'C', 'Am', 'F', 'C'], per: 8, groove: 'march', sp: .125, snd: 'bell' }],
+  ['🕺', 'Freeze Dance', fromNotes(`C - E - G - E - D - G - A - G -
+    C - E - G - A - G - E - D - C -
+    E - G - A - G - D - E - G - E -
+    C - E - G - A - G - E - D - C -`, 'd---b---d---b---'.repeat(3) + 'd---b---d-c-b---'), { chords: ['C', 'G', 'C', 'C', 'Am', 'G', 'C', 'C'], per: 8, groove: 'disco', sp: .125, snd: 'chip' }],
+],
+};
+const ALL = [].concat(...Object.values(SONGS));
+const GENRES = [...STYLES.map(q => [q.id, q.e, q.n, q.d]), ['sing', '🎄', 'Sing along', 'Songs you may already know'], ['game', '🎮', 'From the games', 'Tunes you hear in the other games']];
+document.getElementById('dice').onclick = () => {   // a surprise tune for the part on screen only: the other parts, and the pop band, stay as they are
+  if (!diced) keepMine(); diced = true;   // the song from before the first roll is kept in My songs
+  const at = page * STEPS; let y = 2 + Math.floor(Math.random() * 3);
+  grid.forEach(row => row.fill(0, at, at + STEPS));
+  for (let x = 0; x < STEPS; x++) { if (Math.random() < .78) grid[y][at + x] = 1; y = Math.max(0, Math.min(4, y + [-1, -1, 0, 1, 1, 2, -2][Math.floor(Math.random() * 7)])); if (x % 4 === 0) grid[6][at + x] = 1; if (x % 8 === 4) grid[5][at + x] = 1; }
+  edited = true; loopPart = parts() > 1; paintAll(); drawParts(); autosave(); if (!playing) start();
+};
+// ---------- the song picker, for both games ----------
+const pickEl = document.getElementById('pick'), pickBox = document.getElementById('pickBox'); let pickFor = 'make';
+function openPick(which) {
+  pickFor = which; const mine = SAVE.songs.filter(s => s && goodGrid(s.g));
+  const btn = (k, i, e, n, cls) => `<button data-k="${k}" data-i="${i}" class="${cls || ''}"><span>${e}</span>${n}</button>`;
+  pickBox.innerHTML = '<div class="hd">Pick a song<button class="round" data-k="x" aria-label="Close">✕</button></div>'
+    + (which === 'make' && mine.length ? '<h3>💛 My songs<small>The songs you made or changed</small></h3><div class="row">' + mine.map((s, i) => btn('mine', i, '💛', 'My song ' + (i + 1))).join('') + '</div>' : '')
+    + (which === 'echo' ? '<div class="row">' + btn('random', 0, '🎲', 'Surprise tune') + '</div>' : '')
+    + GENRES.map(([id, e, n, d]) => `<h3>${e} ${n}<small>${d}</small></h3><div class="row">` + SONGS[id].map((p, i) => btn(id, i, p[0], p[1], 'g')).join('') + '</div>').join('');
+  pickBox.scrollTop = 0;
+  pickEl.classList.add('on');
+}
+document.getElementById('songsBtn').onclick = () => openPick('make');
+document.getElementById('echoPick').onclick = () => { eid++; turn = 'idle'; openPick('echo'); };
+pickEl.onclick = e => {
+  if (e.target === pickEl) return closePick();
+  const b = e.target.closest('button'); if (!b) return; ac(); const k = b.dataset.k, i = +b.dataset.i; if (k === 'x') return closePick(); if (k === 'set') { pickEl.classList.remove('on'); return panelDo(b.dataset.i); }
+  pickEl.classList.remove('on'); const p = SONGS[k] ? SONGS[k][i] : null;
+  if (pickFor === 'echo') return startEcho(p);
+  stop();
+  if (k === 'mine') { const s = SAVE.songs.filter(s => s && goodGrid(s.g))[i]; SAVE.songs = SAVE.songs.filter(q => q !== s); load(s.g, goodPop(s.q), true, goodKeys(s.k), goodPop(s.b), s.i); say('Your song!'); }
+  else { load(p[2], p[3], false, p[4]); say(p[1] + '. ' + GENRES.find(q => q[0] === k)[2]); }
+  startT = setTimeout(start, 900);
+};
+function closePick() { pickEl.classList.remove('on'); if (document.getElementById('sEcho').classList.contains('on') && tune.length) birdSings(); }
+function autosave() { SAVE.grid = grid; SAVE.pop = pop; SAVE.keys = keys; SAVE.band = band; SAVE.inst = inst; SAVE.edited = edited; store(); }
+if (goodGrid(SAVE.grid)) { grid = SAVE.grid; pop = goodPop(SAVE.pop); keys = goodKeys(SAVE.keys); band = goodPop(SAVE.band) || pop; inst = INST[SAVE.inst] ? SAVE.inst : null; const same = JSON.stringify(grid); edited = SAVE.edited !== undefined ? !!SAVE.edited : !ALL.some(p => JSON.stringify(p[2]) === same); } else grid = SONGS.sing[1][2].map(r => r.slice());
+drawParts(); showPop(); build();
+
+// ---------- copy the song (echo game) ----------
+const BELLS = [['#ff5c8a', '🔔'], ['#ff9a3d', '🔔'], ['#ffd23d', '🔔'], ['#3dd68c', '🔔'], ['#3d9cff', '🔔']];
+const bellsEl = document.getElementById('bells'), msg = document.getElementById('echoMsg'), dots = document.getElementById('dots'), bird = document.getElementById('bird');
+// low notes on the left like a real xylophone
+const BORDER = [4, 3, 2, 1, 0];
+bellsEl.innerHTML = BORDER.map(n => `<button class="bell" data-n="${n}" style="background:${BELLS[n][0]}">${BELLS[n][1]}<b></b></button>`).join('');
+let song = null;   // the chosen tune as [note, steps until the next note], or null for a surprise tune
+let tune = [], pos = 0, turn = 'idle', eid = 0;
+function nameBells() { bellsEl.querySelectorAll('.bell').forEach(b => { b.querySelector('b').textContent = nameOf((song && song.keys || NOTES)[+b.dataset.n]); }); }
+nameBells();
+const bellOf = n => bellsEl.querySelector(`[data-n="${n}"]`);
+function ring(n, ms = 300) { const f = (song && song.keys || NOTES)[n]; if (song && song.pop) sound(INST[song.pop.snd] ? song.pop.snd : 'synth', f); else tone(f); const b = bellOf(n); b.classList.add('lit'); setTimeout(() => b.classList.remove('lit'), ms); }
+const wait = ms => new Promise(r => setTimeout(r, ms));
+function showBest() { document.getElementById('best').textContent = SAVE.best ? `Longest song copied: ${SAVE.best} notes  ${'⭐'.repeat(starsFor(SAVE.best))}` : 'Copy 3 notes for a star, 5 for two, 7 for three!'; }
+const starsFor = n => n >= 7 ? 3 : n >= 5 ? 2 : n >= 3 ? 1 : 0;
+showBest();
+async function birdSings(pause) {
+  const id = ++eid; turn = 'bird'; msg.textContent = 'Listen...'; dots.textContent = '';
+  await wait(700 + (pause || 0)); if (id !== eid) return;
+  for (let i = 0; i < tune.length; i++) {
+    if (id !== eid) return; const n = tune[i], gap = song ? Math.min(900, Math.max(290, song.gaps[i] * song.ms)) : 200 + Math.max(260, 520 - tune.length * 20);
+    bird.classList.add('sing'); ring(n, Math.min(380, gap * .65)); await wait(gap * .5); bird.classList.remove('sing'); await wait(gap * .5);
+  }
+  if (id !== eid) return;
+  turn = 'kid'; pos = 0; msg.textContent = 'Your turn!'; dots.textContent = '○'.repeat(tune.length);
+}
+function addNote() { if (song) { tune.push(song.notes[tune.length]); return; } let n; do { n = Math.floor(Math.random() * 5); } while (tune.length && n === tune[tune.length - 1] && Math.random() < .6); tune.push(n); }
+const echoGo = document.getElementById('echoGo');
+function startEcho(p) {   // p = a song from the picker (its first two parts), or nothing for a surprise tune
+  song = null; tune = []; let extra = '';
+  if (p) {
+    const notes = [], at = [], n = Math.min(p[2][0].length, STEPS * 2);
+    for (let x = 0; x < n; x++) for (let y = 0; y < 5; y++) if (p[2][y][x]) { notes.push(y); at.push(x); break; }
+    song = { name: p[1], pop: p[3] || null, keys: p[4] || null, ms: p[3] ? Math.max(165, p[3].sp * 1000) : 330, notes, gaps: at.map((x, i) => (at[i + 1] === undefined ? x + 2 : at[i + 1]) - x) }; extra = p[1];
+  }
+  nameBells(); addNote(); addNote(); echoGo.textContent = song ? '↺ Start over' : '↺ New song'; if (extra) say(extra); birdSings(extra ? 900 : 0);
+}
+echoGo.onclick = () => { ac(); startEcho(song && ALL.find(p => p[1] === song.name)); };
+document.getElementById('echoAgain').onclick = () => { ac(); if (tune.length) birdSings(); };
+bellsEl.onclick = async e => {
+  const b = e.target.closest('.bell'); if (!b) return; ac(); const n = +b.dataset.n; ring(n);
+  if (turn !== 'kid') return;
+  if (n === tune[pos]) {
+    pos++; dots.textContent = '●'.repeat(pos) + '○'.repeat(tune.length - pos);
+    if (pos === tune.length) {
+      turn = 'bird'; const len = tune.length;
+      if (len > SAVE.best) { const add = starsFor(len) - starsFor(SAVE.best); SAVE.best = len; store(); if (add > 0) prStars(add); showBest(); }
+      if (song && len === song.notes.length) {   // the whole tune: a little show
+        const id = ++eid; msg.textContent = `🎉 You know ${song.name}!`; say(`Wow! You know ${song.name}!`); dots.textContent = '⭐'.repeat(5);
+        await wait(1900); for (let i = 0; i < tune.length; i++) { if (id !== eid) return; const gap = Math.max(130, song.gaps[i] * (song.pop ? Math.max(125, song.pop.sp * 1000) : 210)); ring(tune[i], gap * .6); await wait(gap); }
+        if (id === eid) { turn = 'idle'; msg.textContent = 'Pick another song!'; } return;
+      }
+      const id = eid, cheer = ['Yes!', 'Beautiful!', 'You got it!', 'Tweet tweet! Perfect!'][Math.floor(Math.random() * 4)];
+      msg.textContent = `${cheer} ${len} notes!`; say(cheer);
+      [0, 2, 4].forEach((k, i) => setTimeout(() => tone((song && song.keys || NOTES)[k], null), 300 + i * 110));
+      await wait(1300); if (id !== eid) return; addNote(); birdSings();
+    }
+  } else {
+    turn = 'bird'; msg.textContent = 'Oops! Listen again...'; say('Oops! Listen again.');
+    const id = eid; await wait(1100); if (id === eid) birdSings();   // same song again: no losing, just another try
+  }
+};
+
+// ---------- find the tune (what it teaches: high and low notes, their letters, and writing music down) ----------
+// Melody plays a short tune. The child listens and puts each note on its row. Wrong notes light up red to listen to again; after two misses the right one is shown.
+const fLevel = (() => { try { const a = +(parent !== window && parent.FG && parent.FG.F && parent.FG.F.age) || 0; return !a ? 1 : a <= 4 ? 0 : a <= 7 ? 1 : 2; } catch (e) { return 1; } })();
+const fGrid = document.getElementById('findGrid'), fMsg = document.getElementById('findMsg'), fNext = document.getElementById('findNext'), fWrap = document.getElementById('findWrap'), LETTER = 'AGEDC';
+let fT = null;   // { rows: the notes in play from the top down, want: [row], have: [row or -1], free: how many come filled in, misses, done }
+function newFind() {
+  const rows = fLevel === 0 ? [0, 4] : fLevel === 1 ? [0, 2, 4] : [0, 1, 2, 3, 4], n = fLevel === 0 ? 3 : fLevel === 1 ? 4 : 5, want = [];
+  while (want.length < n || new Set(want).size < 2) { if (want.length >= n) want.length = 0; want.push(rows[Math.floor(Math.random() * rows.length)]); }
+  fT = { rows, want, have: want.map((w, i) => i === 0 ? w : -1), misses: 0, done: false, id: 'tune' + want.join('') }; fNext.hidden = true; if (window.FT) FT.ask(fT.id);
+  fMsg.textContent = fLevel === 0 ? 'Is each note high or low?' : 'Listen, then put the notes in!'; drawFind(); say(fLevel === 0 ? 'Listen! Is each note high, or low?' : 'Listen to the tune. Then put each note where it goes.'); playFind(fT.want, 2300);
+}
+function drawFind(bad) {
+  const n = fT.want.length, s = Math.floor(Math.max(38, Math.min((fWrap.clientWidth - 7 * (n + 2)) / (n + 1.6), (fWrap.clientHeight - 7 * fT.rows.length) / fT.rows.length, 104)));
+  fGrid.style.gridTemplateColumns = `${Math.round(s * 1.5)}px repeat(${n}, ${s}px)`; fGrid.style.gridAutoRows = s + 'px';
+  fGrid.innerHTML = fT.rows.map(r => `<div class="nm">${fLevel === 0 ? (r === 0 ? '🐦 high' : '🐻 low') : LETTER[r]}</div>` + fT.want.map((w, x) => { const on = fT.have[x] === r;
+    return `<button data-r="${r}" data-x="${x}" class="${on ? 'on' : ''} ${on && x === 0 ? 'fix' : ''} ${on && bad && bad.includes(x) ? 'bad' : ''}" style="${on ? 'background:' + ROWS[r].col : ''}" aria-label="${LETTER[r]}, note ${x + 1}"></button>`; }).join('')).join('');
+}
+async function playFind(list, pause) {
+  const id = ++eid; await wait(pause || 0);
+  for (let i = 0; i < list.length; i++) { if (id !== eid) return; if (list[i] >= 0) { tone(NOTES[list[i]]); fGrid.querySelectorAll(`[data-x="${i}"]`).forEach(b => { if (list === fT.have ? +b.dataset.r === list[i] : fT.have[i] >= 0 && b.classList.contains('on')) { b.classList.add('lit'); setTimeout(() => b.classList.remove('lit'), 350); } }); } await wait(560); }
+  return id === eid;
+}
+async function checkFind(el) {
+  const bad = fT.want.map((w, i) => w === fT.have[i] ? -1 : i).filter(i => i >= 0), id0 = eid;
+  if (!await playFind(fT.have, 250) || fT.done) return;
+  if (!bad.length) {
+    fT.done = true; if (window.FT) FT.right(fGrid); else [0, 2, 4].forEach((k, i) => setTimeout(() => tone(NOTES[k]), i * 110)); prStars(1); SAVE.found = (SAVE.found || 0) + 1; store();
+    fMsg.textContent = fLevel === 0 ? '🎉 You heard it!' : '🎉 You wrote ' + fT.want.map(w => LETTER[w]).join(' ') + '!'; say(fLevel === 0 ? 'Yes! You heard every note!' : 'Yes! You wrote ' + fT.want.map(w => LETTER[w]).join(', ')); fNext.hidden = false; return; }
+  fT.misses++; if (window.FT) FT.wrong(fGrid);
+  if (fT.misses >= 2) { const x = bad[0]; fT.have[x] = fT.want[x]; fT.misses = 0; fMsg.textContent = `Note ${x + 1} goes here. Listen!`; drawFind(); say(`Note ${x + 1} goes here.`); await playFind(fT.want, 1500); if (fT.have.every((h, i) => h === fT.want[i])) checkFind(); }
+  else { drawFind(bad); fMsg.textContent = 'Listen to the red one again.'; say('Almost! ' + (fT.have[bad[0]] < fT.want[bad[0]] ? 'The red note should be lower.' : 'The red note should be higher.')); }
+}
+fGrid.onclick = e => {
+  const b = e.target.closest('button'); if (!b || !fT || fT.done || (window.FT && FT.resting && FT.resting())) return; ac(); const x = +b.dataset.x, r = +b.dataset.r; if (x === 0) { tone(NOTES[fT.want[0]]); return; }
+  eid++; fT.have[x] = r; tone(NOTES[r]); drawFind(); if (fT.have.every(h => h >= 0)) checkFind();
+};
+document.getElementById('findHear').onclick = () => { ac(); if (fT) playFind(fT.want); };
+document.getElementById('findMine').onclick = () => { ac(); if (fT) playFind(fT.have); };
+fNext.onclick = () => { ac(); newFind(); };
+addEventListener('resize', () => { if (fT && document.getElementById('sFind').classList.contains('on')) drawFind(); });
+
+// ---------- tabs ----------
+function tab(which) {
+  document.getElementById('tMake').classList.toggle('on', which === 'make'); document.getElementById('tEcho').classList.toggle('on', which === 'echo');
+  document.getElementById('sMake').classList.toggle('on', which === 'make'); document.getElementById('sEcho').classList.toggle('on', which === 'echo');
+  document.getElementById('tFind').classList.toggle('on', which === 'find'); document.getElementById('sFind').classList.toggle('on', which === 'find');
+  stop(); eid++; turn = 'idle'; if (which === 'make') fit();
+}
+document.getElementById('tMake').onclick = () => { tab('make'); say('Make music'); };
+document.getElementById('tEcho').onclick = () => { tab('echo'); say('Copy the song. Melody sings, then you copy her!'); };
+document.getElementById('tFind').onclick = () => { ac(); tab('find'); newFind(); };
+window.__mb = { find: () => fT, tab, start, stop, state: () => ({ grid, pop, page, step, playing, tune, turn, song, parts: parts(), loopPart, edited, keys, band }), ALL, CH, NOTES, INST, STYLES, GENRES, GROOVES, nowInst, KITS };
+})();
+</script>
+</body>
+</html>

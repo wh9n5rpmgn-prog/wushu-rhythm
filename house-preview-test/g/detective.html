@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>(() => { const P = Storage.prototype, g = P.getItem, s = P.setItem, r = P.removeItem, x = 'house-preview-test.'; P.getItem = function (k) { return g.call(this, x + k); }; P.setItem = function (k, v) { s.call(this, x + k, v); }; P.removeItem = function (k) { r.call(this, x + k); }; })();</script>
+
+<script>/* loud.js */
+// Lets the games be heard on an iPhone or iPad in silent mode. Goes first in <head> of the page and of every mini game (loud_put.py).
+// iOS files sound made by code (Web Audio) under "ambient", which silent mode mutes. Asking for "playback" puts it with music and video, which play anyway.
+// iOS 17 and up: navigator.audioSession. Older ones, or where the frame isn't allowed to ask: a silent looping <audio> does the same.
+// Only while our own sound switch is on and the page is showing, so 🔇 still means quiet and nothing plays on in the background.
+(() => {
+  if (!window.GestureEvent || !navigator.maxTouchPoints) return;   // only iPhones and iPads
+  const AS = navigator.audioSession;
+  let hum = null, src = '';
+  const on = () => { if (document.hidden) return false; try { const F = window.FG || parent.FG; return !F || F.sound !== false; } catch (e) { return true; } };
+  const silence = () => { // half a second of nothing, as a WAV
+    const n = 4000, b = new Uint8Array(44 + n).fill(128), v = new DataView(b.buffer), s = (o, t) => { for (let i = 0; i < t.length; i++) b[o + i] = t.charCodeAt(i); };
+    s(0, 'RIFF'); v.setUint32(4, 36 + n, true); s(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); s(36, 'data'); v.setUint32(40, n, true);
+    let t = ''; for (const x of b) t += String.fromCharCode(x); return 'data:audio/wav;base64,' + btoa(t);
+  };
+  const stop = () => { if (!hum) return; const a = hum; hum = null; try { a.pause(); a.removeAttribute('src'); a.load(); } catch (e) {} };   // fully gone, so no player shows on the lock screen
+  const start = () => {
+    if (hum) { if (hum.paused) { const p = hum.play(); if (p) p.catch(() => {}); } return; }
+    const a = hum = document.createElement('audio'); a.setAttribute('x-webkit-airplay', 'deny'); a.disableRemotePlayback = true; a.loop = true; a.preload = 'auto'; a.src = src = src || silence();
+    const p = a.play(); if (p) p.catch(() => { if (hum === a) stop(); });   // refused: the next tap tries again
+  };
+  const set = tap => {
+    const go = on(); let ok = false;
+    if (AS) try { const w = go ? 'playback' : 'auto'; if (AS.type !== w) AS.type = w; ok = AS.type === 'playback'; } catch (e) {}
+    if (!go || ok) stop(); else if (tap || hum) start();
+  };
+  for (const k of ['touchend', 'pointerup', 'click', 'keydown']) addEventListener(k, e => { if (e.isTrusted) set(true); }, true);
+  document.addEventListener('visibilitychange', () => set(false)); addEventListener('pagehide', stop);
+  addEventListener('click', () => setTimeout(() => set(false), 0));   // after the sound button itself was tapped
+  document.addEventListener('DOMContentLoaded', () => { const f = window.__fgSound; if (f) window.__fgSound = () => { f(); set(false); }; });   // the page's sound button, for a game
+})();
+/* end of loud.js */</script>
+<script>// Added to every mini game inside Friend gift games (build.py puts it first in <head>).
+// Gives each friend their own saves, the page's voice and sound switch, and keyboard play on laptops. CFG comes from build.py.
+(() => {
+  const CFG = {"hands": 1};
+  let P = null; try { P = parent !== window && parent.FG ? parent : null; } catch (e) {}
+  const FG = P && P.FG;
+  const who = (() => { try { return String(FG.nm() || '').trim(); } catch (e) { return ''; } })();
+  // Any name can be typed in, and games put it into their HTML: drop the characters that could become markup, and keep it short enough to fit.
+  window.FRIEND = who.replace(/[<>&"`]/g, '').trim().slice(0, 16);
+  // ---- own progress per friend: every save key becomes friendGames.p.<friend>.<key> ----
+  const pre = 'friendGames.p.' + (who.toLowerCase() || 'friend') + '.';
+  const SP = Storage.prototype, g0 = SP.getItem, s0 = SP.setItem, r0 = SP.removeItem;
+  SP.getItem = function (k) { return g0.call(this, pre + k); };
+  SP.setItem = function (k, v) { return s0.call(this, pre + k, v); };
+  SP.removeItem = function (k) { return r0.call(this, pre + k); };
+  // ---- voice and sound: same voice as the page, and quiet when the page is quiet ----
+  const quiet = () => { try { return !!FG && !FG.sound; } catch (e) { return false; } };
+  if (window.speechSynthesis) {
+    const S = speechSynthesis, speak = S.speak.bind(S);
+    S.speak = u => {
+      if (quiet()) { if (u.onend) setTimeout(() => u.onend({}), 400); return; }
+      try { const v = P && P.bestVoice && P.bestVoice(); if (v) { const m = S.getVoices().find(x => x.voiceURI === v.voiceURI) || v; u.voice = m; u.lang = m.lang; } } catch (e) {}
+      try { if (FG.spoken) u.text = FG.spoken(u.text); } catch (e) {}
+      u.pitch = 1 + (u.pitch - 1) * .6; speak(u);
+    };
+  }
+  if (window.AudioNode) {
+    const con = AudioNode.prototype.connect, outs = new WeakMap(), all = [];
+    AudioNode.prototype.connect = function (d, ...a) {
+      if (window.AudioDestinationNode && d instanceof AudioDestinationNode) {
+        let o = outs.get(d.context); if (!o) { o = d.context.createGain(); o.gain.value = quiet() ? 0 : 1; con.call(o, d); outs.set(d.context, o); all.push(o); }
+        con.call(this, o, ...a); return d;
+      }
+      return con.call(this, d, ...a);
+    };
+    window.__fgSound = () => all.forEach(o => { o.gain.value = quiet() ? 0 : 1; });
+  }
+  // ---- phones and iPads only let sound start when a finger lifts, not when it lands: wake any sound a game started too early ----
+  const ctxs = [];
+  for (const k of ['AudioContext', 'webkitAudioContext']) if (window[k]) {
+    window[k] = new Proxy(window[k], { construct(C, a, N) {
+      const c = Reflect.construct(C, a, N), hush = c.suspend; ctxs.push(c);
+      c.suspend = function () { c.fgOff = true; return hush.call(c); };   // a game that went quiet on purpose is left alone until it resumes by itself
+      const wake = c.resume; c.resume = function () { c.fgOff = false; return wake.call(c); };
+      return c;
+    } });
+  }
+  let spoke = !window.GestureEvent || !window.speechSynthesis;   // Safari also keeps the voice locked until speak() is called from a real tap
+  const wakeSound = e => {
+    if (!e.isTrusted || document.hidden) return;
+    for (const c of ctxs) if (c.state !== 'running' && c.state !== 'closed' && !c.fgOff) try { const p = c.resume(); if (p && p.catch) p.catch(() => {}); } catch (x) {}
+    if (!spoke && !quiet() && e.type !== 'pointerup') { spoke = true; try { if (!speechSynthesis.speaking && !speechSynthesis.pending) { const u = new SpeechSynthesisUtterance(''); u.volume = 0; SpeechSynthesis.prototype.speak.call(speechSynthesis, u); } } catch (x) {} }
+  };
+  for (const k of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(k, wakeSound, true);
+  // ---- made-up taps from the keyboard hand need these two to be forgiving ----
+  const cap = Element.prototype.setPointerCapture; Element.prototype.setPointerCapture = function (id) { try { cap.call(this, id); } catch (e) {} };
+  const rel = Element.prototype.releasePointerCapture; Element.prototype.releasePointerCapture = function (id) { try { rel.call(this, id); } catch (e) {} };
+  const gce = window.PointerEvent && PointerEvent.prototype.getCoalescedEvents;
+  if (gce) PointerEvent.prototype.getCoalescedEvents = function () { const l = gce.call(this); return l.length ? l : [this]; };
+
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !CFG.esc && P && P.FGmini) { e.preventDefault(); P.FGmini.leave(); } }, true);
+
+  addEventListener('DOMContentLoaded', () => {
+    const add = (css, html) => { const d = document.createElement('div'); d.style.cssText = css; d.innerHTML = html; document.body.appendChild(d); return d; };
+    // wide games: ask a phone held upright to turn sideways
+    if (CFG.wide) {
+      const r = add('position:fixed;inset:0;z-index:99999;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:#17503b;color:#fff;font:600 24px/1.3 Fredoka,"Trebuchet MS",system-ui,sans-serif',
+        '<style>@keyframes fgturn{0%,20%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}</style><div style="font-size:84px;line-height:1;animation:fgturn 1.8s ease-in-out infinite alternate">📱</div><div>Turn your phone sideways to play</div><button style="font:600 18px Fredoka,sans-serif;border:0;border-radius:14px;padding:12px 18px;background:rgba(255,255,255,.2);color:#fff;min-height:44px">Play this way</button>');
+      let ok = false; const chk = () => { r.style.display = !ok && innerWidth < 560 && innerHeight > innerWidth ? 'flex' : 'none'; };
+      r.querySelector('button').onclick = () => { ok = true; chk(); }; addEventListener('resize', chk); chk();
+    }
+    if (!CFG.hands) return;
+    // ---- keyboard hands: arrows (or WASD) move a hand, Space or Enter taps and holds ----
+    const two = CFG.hands === 2;
+    const SETS = two ? [{ KeyA: 'l', KeyD: 'r', KeyW: 'u', KeyS: 'd', Space: 'p', KeyF: 'p' }, { ArrowLeft: 'l', ArrowRight: 'r', ArrowUp: 'u', ArrowDown: 'd', Enter: 'p', NumpadEnter: 'p' }]
+      : [{ ArrowLeft: 'l', ArrowRight: 'r', ArrowUp: 'u', ArrowDown: 'd', KeyA: 'l', KeyD: 'r', KeyW: 'u', KeyS: 'd', Space: 'p', Enter: 'p' }];
+    const H = SETS.map((m, i) => { const el = add('position:fixed;left:0;top:0;z-index:99997;pointer-events:none;display:none;font-size:44px;line-height:1;margin:-6px 0 0 -20px;filter:drop-shadow(0 3px 2px rgba(0,0,0,.45))' + (two && !i ? ' hue-rotate(170deg) saturate(2)' : ''), '👆'); return { el, m, k: {}, v: 0, x: innerWidth * (two ? .25 + .5 * i : .5), y: innerHeight * .55, id: 901 + i, on: false, down: null }; });
+    const at = h => document.elementFromPoint(h.x, h.y) || document.body;
+    const fire = (h, t, type) => { const o = { bubbles: true, cancelable: true, composed: true, clientX: h.x, clientY: h.y, button: 0, buttons: h.down ? 1 : 0, view: window };
+      t.dispatchEvent(type === 'click' ? new MouseEvent('click', o) : new PointerEvent(type, Object.assign(o, { pointerId: h.id, pointerType: 'touch', isPrimary: true, pressure: h.down ? .5 : 0 }))); };
+    let raf = 0, last = 0;
+    const tick = now => {
+      const dt = Math.min(.05, (now - last) / 1000 || .016); last = now; let busy = false;
+      for (const h of H) {
+        const dx = (h.k.r ? 1 : 0) - (h.k.l ? 1 : 0), dy = (h.k.d ? 1 : 0) - (h.k.u ? 1 : 0);
+        if (dx || dy) {
+          busy = true; h.v = Math.min(1, h.v + dt * 1.8); const s = (170 + 780 * h.v) * dt * (dx && dy ? .72 : 1);
+          h.x = Math.max(4, Math.min(innerWidth - 4, h.x + dx * s)); h.y = Math.max(4, Math.min(innerHeight - 4, h.y + dy * s));
+          fire(h, h.down || at(h), 'pointermove');
+          if (!h.down) { const sc = at(h).closest('*'); let q = sc; const edge = h.y > innerHeight - 40 ? 1 : h.y < 40 ? -1 : 0; if (edge) while (q && q !== document.documentElement) { if (q.scrollHeight > q.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(q).overflowY)) { q.scrollTop += edge * 500 * dt; break; } q = q.parentElement; } }
+        } else h.v = 0;
+        h.el.style.display = h.on ? 'block' : 'none'; h.el.style.transform = `translate(${h.x}px,${h.y}px) scale(${h.down ? .85 : 1})`;
+      }
+      raf = busy ? requestAnimationFrame(tick) : 0;
+    };
+    const kick = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+    const typing = e => e.target.matches && e.target.matches('input:not([type=range]):not([type=checkbox]),textarea,select');
+    const lift = h => { if (!h.down) return; const t = h.down; fire(h, t, 'pointerup'); h.down = null; const u = at(h); if (t.isConnected && (u === t || t.contains(u) || u.contains(t))) fire(h, u.contains(t) ? t : u, 'click'); kick(); };
+    addEventListener('keydown', e => {
+      if (typing(e) || e.ctrlKey || e.metaKey || e.altKey) return;
+      for (const h of H) { const a = h.m[e.code]; if (!a) continue;
+        e.preventDefault(); e.stopPropagation(); if (e.repeat) return;
+        h.on = true; if (a === 'p') { if (!h.down) { const t = at(h); h.down = t; fire(h, t, 'pointerdown'); } } else h.k[a] = 1; kick(); return; }
+    }, true);
+    addEventListener('keyup', e => { for (const h of H) { const a = h.m[e.code]; if (!a) continue; e.preventDefault(); if (a === 'p') lift(h); else h.k[a] = 0; } }, true);
+    addEventListener('blur', () => H.forEach(h => { h.k = {}; lift(h); }));
+    addEventListener('pointerdown', e => { if (e.isTrusted) { H.forEach(h => { h.on = false; }); kick(); } }, true);
+  });
+})();
+</script><script>// The players' avatars as characters in the mini games. build.py puts this after kit.js in every game; crew.py says where each game uses it.
+// Who shows up: the other players on this device who made an avatar, then made-up kids. Nothing is saved or sent, and other players' saves are only read.
+// Without the page around it (a game opened by itself) the cast is empty and every call draws nothing.
+(() => {
+  let A = null, FG = null; try { FG = parent !== window && parent.FG || null; A = FG && FG.avatar && FG.avatar.frame ? FG.avatar : null; } catch (e) {}
+  // Made-up kids: invented names and looks, none of them a real friend.
+  const MADE = [
+    ['Juno', { size: 'kid', skin: 'deep', hair: 'puffs', hairColor: 'black', eyes: 'sparkle', mouth: 'grin', glasses: 'star', top: 'overalls', topColor: 'yellow', shoes: 'boots', jewel: 'earrings' }],
+    ['Otto', { size: 'kid', skin: 'fair', hair: 'curly', hairColor: 'red', eyes: 'round', eyeColor: 'green', mouth: 'gap', face: 'freckles', top: 'stripes', topColor: 'green', legs: 'shorts', legsColor: 'navy', shoes: 'redsneakers' }],
+    ['Tulip', { size: 'toddler', skin: 'golden', hair: 'buns', hairColor: 'brown', eyes: 'lashes', eyeColor: 'brown', mouth: 'smile', top: 'dress', topColor: 'orange', legs: 'tights', legsColor: 'white', shoes: 'greenclogs', hat: 'flower' }],
+    ['Kenji', { size: 'teen', skin: 'light', hair: 'spiky', hairColor: 'blue', eyes: 'round', mouth: 'smile', top: 'hoodie', topColor: 'orange', legs: 'pants', legsColor: 'grey', shoes: 'sneakers', hat: 'headphones' }],
+    ['Zuri', { size: 'kid', skin: 'dark', hair: 'braids', hairColor: 'black', eyes: 'happy', mouth: 'laugh', top: 'star', topColor: 'mint', legs: 'stars', legsColor: 'navy', shoes: 'redsneakers' }],
+    ['Bodhi', { size: 'toddler', skin: 'caramel', hair: 'short', hairColor: 'darkbrown', eyes: 'round', eyeColor: 'brown', mouth: 'tongue', top: 'rocket', topColor: 'red', legs: 'shorts', legsColor: 'yellow', shoes: 'boots', hat: 'dino' }],
+    ['Mabel', { size: 'teen', skin: 'light', hair: 'wavy', hairColor: 'green', eyes: 'lashes', eyeColor: 'grey', mouth: 'smile', glasses: 'round', top: 'sweater', topColor: 'red', legs: 'skirt', legsColor: 'black', shoes: 'snowboots' }],
+    ['Rocco', { size: 'kid', skin: 'honey', hair: 'buzz', hairColor: 'black', eyes: 'round', mouth: 'grin', glasses: 'black', top: 'cape', topColor: 'blue', legs: 'pants', legsColor: 'red', shoes: 'boots' }],
+    ['Wren', { size: 'kid', skin: 'brown', hair: 'afro', hairColor: 'lightbrown', eyes: 'sparkle', eyeColor: 'hazel', mouth: 'smile', top: 'longtee', topColor: 'lilac', legs: 'flares', legsColor: 'gold', shoes: 'sneakers', hat: 'bow' }],
+    ['Pippin', { size: 'toddler', skin: 'fair', hair: 'bob', hairColor: 'blonde', eyes: 'round', eyeColor: 'blue', mouth: 'small', top: 'tee', topColor: 'green', jacket: 'rain', legs: 'leggings', legsColor: 'blue', shoes: 'boots', hat: 'frog' }],
+  ];
+  const tidy = s => String(s || '').replace(/[<>&"'`\\]/g, '').trim().slice(0, 14), mix_ = l => { l = l.slice(); for (let i = l.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [l[i], l[j]] = [l[j], l[i]]; } return l; };
+  const list = [], by = {};
+  if (A) {
+    const seen = {}, add = (name, look) => {
+      const n = tidy(name), k = n.toLowerCase(); if (!n || seen[k] || list.length >= 10) return;
+      try { const c = { id: 'av_' + encodeURIComponent(k).replace(/[^\w]/g, '_'), n, a: A.clean(look), ph: list.length * 1.7 }; if (by[c.id] || !A.frame(c.a, 0)) return; seen[k] = 1; list.push(c); by[c.id] = c; } catch (e) {}
+    };
+    let me = null; try { me = FG.F; seen[tidy(me.name).toLowerCase()] = 1; } catch (e) {}
+    // a friend who is only listed, with no avatar made yet, never shows up
+    try { mix_(FG.R.list.filter(f => f && f !== me && f.avatar && A.of(f) && !(FG.isSample && FG.isSample(f)))).slice(0, 6).forEach(f => add(f.name, A.of(f))); } catch (e) {}
+    mix_(MADE).forEach(m => add(m[0], m[1]));
+  }
+  const frames = {}, frame = (c, i) => { const k = c.id + i; return frames[k] || (frames[k] = A.frame(c.a, i)); };
+  const now = () => performance.now() / 1000;
+  // which of the page's eight poses: 0 still, 1 blink, 3 and 4 wave, 5 to 7 jump
+  const pose = (c, o) => { const t = now() + c.ph; if (o.up) return [5, 6, 6, 7][(t * 7 | 0) % 4]; if (o.wave || (!o.still && t % 8 < 1.3)) return Math.sin(t * 11) > 0 ? 3 : 4; return t % 3.7 < .13 ? 1 : 0; };
+  const pics = {};
+  let nth = 0, said = 0;
+  const CREW = window.CREW = {
+    list, by, me: window.FRIEND || '',
+    next() { return list[nth++ % list.length] || null; },
+    some(n, from) { return list.length ? Array.from({ length: Math.min(n, list.length) }, (_, i) => list[((from | 0) + i) % list.length]) : []; },
+    // a character for a game's own [name, picture, ...] list: mostly avatars, sometimes one of the game's own
+    mix(own, more) { const o = own[Math.random() * own.length | 0]; if (!list.length || Math.random() < .3) return o; const c = CREW.next(); return [c.n, CREW.pic(c)].concat(more ? more[Math.random() * more.length | 0] : o.slice(2)); },
+    // draws one, feet at x, y and s tall
+    draw(g, c, x, y, s, o) {
+      if (!c || !A) return; o = o || {};
+      try { const sm = g.imageSmoothingEnabled, im = frame(c, pose(c, o)); g.imageSmoothingEnabled = true; g.save(); g.translate(x, y); if (o.flip) g.scale(-1, 1); if (o.walk) { g.translate(0, -Math.abs(Math.sin((now() + c.ph) * 7)) * s * .05); g.rotate(Math.sin((now() + c.ph) * 7) * .04); } g.drawImage(im, -s / 2, -s * .985, s, s); g.restore(); g.imageSmoothingEnabled = sm; } catch (e) {}
+    },
+    // as a picture; the #av at the end tells the style below to draw it smooth, not as pixel art
+    pic(c, i) { const k = c.id + (i | 0); try { return pics[k] || (pics[k] = frame(c, i | 0).toDataURL('image/png') + '#av'); } catch (e) { return ''; } },
+    // a row of them for a page or an end card; tap one and it says something
+    row(n, o) { o = o || {}; const l = o.who || CREW.some(n, nth); if (!o.who) nth += n; return l.length ? `<div class="crewRow${o.cls ? ' ' + o.cls : ''}" style="--cw:${o.h || 64}px">${l.map((c, i) => `<button type="button" class="crewK" data-crew="${c.id}" style="--cd:${-i * .23}s"><img alt="" src="${CREW.pic(c, o.up === 0 ? 0 : 6)}"><b>${c.n}</b></button>`).join('')}</div>` : ''; },
+    // the same row, right after an element; calling it again replaces the old one
+    put(el, n, o) { if (!el) return; const old = el.nextElementSibling; if (old && old.classList.contains('crewRow')) old.remove(); el.insertAdjacentHTML('afterend', CREW.row(n, o)); },
+    hi(c, lines) { const l = lines || HI; return l[(said++) % l.length].replace('{n}', c.n).replace('{you}', CREW.me ? ', ' + CREW.me : ''); },
+    // a friend's own idea next to a question. It is a real guess, so it can be wrong.
+    guess(opts) { const c = CREW.next(); if (!c || !opts || !opts.length) return ''; const o = opts[Math.random() * opts.length | 0]; return `<span class="crewAsk"><img alt="" src="${CREW.pic(c, 3)}">${c.n} guesses: ${tidy(o.label).toLowerCase()}. What do you think?</span>`; },
+    // one friend now and then pops up at the bottom edge, says something and leaves. Taps go through everything but the friend.
+    visit(o) {
+      if (!list.length) return; const lines = mix_(o.lines);
+      let k = 0; const come = () => {
+        if (document.hidden || (o.when && !o.when())) return setTimeout(come, 4000);
+        const c = CREW.next(), d = document.createElement('div'); d.className = 'crewVisit ' + (o.side || 'left'); d.style.cssText = o.css || '';
+        d.innerHTML = `<button type="button" class="crewK" data-crew="${c.id}"><img alt="" src="${CREW.pic(c, 3)}"></button><p></p>`; d.lastChild.textContent = `${c.n}: ${lines[k++ % lines.length]}`; document.body.appendChild(d);
+        setTimeout(() => d.classList.add('on'), 60); setTimeout(() => d.classList.remove('on'), 7000); setTimeout(() => { d.remove(); setTimeout(come, (o.every || 40) * 1000); }, 7700);
+      };
+      setTimeout(come, (o.first || 6) * 1000);
+    },
+    speak(t) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.pitch = 1.2; speechSynthesis.speak(u); } catch (e) {} },
+  };
+  const HI = ["Hi{you}! I'm {n}.", 'You did great{you}!', 'This is my favorite game!', 'Can I play too?', 'High five!', "Let's do another one!"];
+  const css = document.createElement('style'); css.textContent = `img[src$="#av"]{image-rendering:auto!important;object-fit:contain}
+.crewRow{display:flex;justify-content:center;align-items:flex-end;gap:4px;margin:2px 0}
+.crewK{all:unset;box-sizing:border-box;display:inline-flex;flex-direction:column;align-items:center;cursor:pointer;min-width:44px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.crewK:focus-visible{outline:3px solid #ffb300;border-radius:12px}
+.crewRow .crewK img{width:var(--cw)!important;height:var(--cw)!important;background:none!important;border:0!important;animation:crewHop 1.1s ease-in-out infinite;animation-delay:var(--cd)}
+.crewK b{font:600 14px/1.1 Fredoka,"Baloo 2","Trebuchet MS",sans-serif;color:#2b2027;background:rgba(255,255,255,.88);border-radius:9px;padding:1px 7px;max-width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crewK.boing img{animation:crewBoing .5s 2!important}
+@keyframes crewHop{0%,55%,100%{transform:none}75%{transform:translateY(-9%)}}@keyframes crewBoing{50%{transform:translateY(-22%) rotate(4deg)}}
+.crewAsk{display:inline-flex;align-items:center;gap:6px}.crewAsk img{width:46px;height:46px;margin:-8px 0;flex:none}
+.crewVisit{position:fixed;bottom:0;z-index:4;display:flex;align-items:flex-end;pointer-events:none;transform:translateY(110%);transition:transform .6s cubic-bezier(.3,1.4,.5,1)}
+.crewVisit.left{left:max(6px,env(safe-area-inset-left))}.crewVisit.right{right:max(6px,env(safe-area-inset-right));flex-direction:row-reverse}
+.crewVisit.on{transform:none}.crewVisit .crewK{pointer-events:auto}.crewVisit img{width:clamp(84px,17vmin,130px);height:clamp(84px,17vmin,130px);margin-bottom:-8px}
+.crewVisit p{margin:0 0 44px;max-width:min(210px,44vw);background:#fff;color:#2b2027;border-radius:16px;padding:7px 12px;font:600 16px/1.2 Fredoka,"Baloo 2","Trebuchet MS",sans-serif;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+@media (max-height:430px){.crewRow{--cw:44px!important;margin:0}.crewRow .crewK b{display:none}.crewRow.tall{display:none}}
+@media (prefers-reduced-motion:reduce){.crewRow .crewK img{animation:none}}`;
+  document.head.appendChild(css);
+  addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('[data-crew]'), c = b && by[b.dataset.crew]; if (!c) return; e.stopPropagation(); e.preventDefault();
+    b.classList.remove('boing'); void b.offsetWidth; b.classList.add('boing'); CREW.speak(CREW.hi(c));
+  }, true);
+})();
+</script><script>// First-try rewards, the same in every game, with a combo you can see and hear.
+// kit.js carries this into each mini game and index.html has its own copy; both make one window.FT. On its own a game has no FT, so games call it as window.FT && FT.right(...).
+//   FT.ask(id, {p})       a question appears. id = the same question gives the same id, because each one pays bells once a day
+//   FT.right(at, {p, of}) the right tap. at = the button, or [x, y] on the screen. p = which player, of = how many share the screen
+//   FT.wrong(at, {p, box}) a wrong tap. box = the choices, which rest for a moment so tapping everything doesn't work. Gives back the rest in ms
+//   FT.resting(p)         true while the choices rest (for games drawn on a canvas)
+//   FT.quick(at, {id, ms, rain}) one good catch or word in a fast game: only a small string of lights, so nothing is covered. id = pays 1 bell once a day (leave it out for none),
+//                         ms = how long the combo waits for the next one (left out: by age, 0: no clock), rain = false where falling favorites would look like part of the game
+//   FT.slip()             a mistake in a fast game: the combo drops the same way as after a wrong answer
+// First try: a light on the string, the next note up, favorites falling, 2 bells (1 for a question missed earlier today). After a miss: a small "you found it" and no bells.
+window.makeCheer = function (o) {
+  const NOTES = [523, 587, 659, 784, 880, 1047, 1175, 1319, 1568, 1760], STEPS = { 3: 2, 5: 3, 10: 5 }, CAP = 40;
+  const PARTY = ['⭐', '🎈', '🍪', '🌈', '🎵', '🚀'], COL = ['#ff6b5e', '#ffcf5a', '#6fdc9a', '#7cc4ff', '#ff9ad0'];
+  const LINES = { first: ['First try!', 'You knew it!', 'Good thinking!', 'You got it!'], later: ['You found it!', 'You stuck with it!'], back: ['You remembered!'], 3: '3 in a row!', 5: '5 in a row! Wow!', 10: 'All 10 lights!' };
+  const pick = a => a[Math.floor(Math.random() * a.length)], calm = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+  const S = [], of = p => S[p] || (S[p] = { combo: 0, best: 0, q: null, rest: 0 });
+
+  // ---- what already paid today, so doing one question over and over doesn't fill the purse ----
+  const day = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+  function book() { let b = null; try { b = o.load(); } catch (e) {} return b && b.d === day() && b.g ? b : { d: day(), g: {} }; }
+  function mine(b) { return b.g[o.game] || (b.g[o.game] = { n: 0, paid: {}, miss: {} }); }
+  function note(f) { const b = book(), r = f(mine(b)); try { o.save(b); } catch (e) {} return r; }
+  const pay = (g, id, n) => { if (g.paid[id] || g.n >= CAP) return 0; n = Math.min(n, CAP - g.n); g.paid[id] = 1; g.n += n; return n; };
+
+  // ---- sound ----
+  let AC = null;
+  function tone(f, at, d, v, type) {
+    if (o.quiet && o.quiet()) return;
+    try {
+      AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended' && AC.resume) { const p = AC.resume(); if (p && p.catch) p.catch(() => {}); }
+      const t = AC.currentTime + at, a = AC.createOscillator(), g = AC.createGain(); a.type = type || 'triangle'; a.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0008, t + d); a.connect(g); g.connect(AC.destination); a.start(t); a.stop(t + d + 0.02);
+    } catch (e) {}
+  }
+  const ring = n => { const f = NOTES[Math.min(n, 10) - 1]; tone(f, 0.05, 0.5, 0.14); tone(f * 2, 0.05, 0.35, 0.045, 'sine'); };
+  const fanfare = n => { n = Math.min(n, 10); for (let i = 0; i < n; i++) tone(NOTES[i], 0.15 + i * 0.07, 0.3, 0.1); [523, 659, 784].forEach(f => tone(f, 0.22 + n * 0.07, 0.9, 0.075)); };
+
+  // ---- the string of lights and the words, over the top of the game for a moment ----
+  const el = (css, html) => { const d = document.createElement('div'); d.setAttribute('aria-hidden', 'true'); d.style.cssText = css; d.innerHTML = html || ''; document.body.appendChild(d); return d; };
+  const bulbs = Array.from({ length: 10 }, (_, i) => [20 + i * 40, 10 + 13 * Math.sin((i % 5 + 0.5) / 5 * Math.PI)]), bars = [];
+  function show(p, n, k, words, bells, ms) {
+    const b = bars[p] || (bars[p] = { t: 0, el: el('position:fixed;top:calc(6px + env(safe-area-inset-top,0px));z-index:99990;pointer-events:none;text-align:center;opacity:0;transition:opacity .25s') }), wide = innerWidth / n, w = Math.min(400, wide - 16);
+    b.el.style.width = w + 'px'; b.el.style.left = wide * p + (wide - w) / 2 + 'px';
+    b.el.innerHTML = '<svg viewBox="0 0 400 54" style="display:block;width:100%;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))"><polyline fill="none" stroke="#173b2c" stroke-width="3" points="0,6 ' + bulbs.map(q => q.join(',')).join(' ') + ' 400,6"/>' +
+      bulbs.map((q, i) => '<g transform="translate(' + q[0] + ' ' + q[1] + ')"><rect x="-4" y="-2" width="8" height="7" rx="2" fill="#173b2c"/><path d="M-5 5Q-13 17 0 28Q13 17 5 5Z" stroke="#173b2c" stroke-width="1.5" fill="' + (i < k ? COL[i % 5] : '#5d6f67') + '"' + (i === Math.min(k, 10) - 1 ? ' class="ftnew"' : '') + '/></g>').join('') + '</svg>' +
+      '<span class="ftsay" style="display:inline-block;margin-top:2px;background:#0e3527;color:#ffcf5a;border-radius:20px;padding:5px 18px 7px;font:700 ' + Math.max(19, Math.min(32, w / 13)) + 'px/1.15 Fredoka,\'Trebuchet MS\',system-ui,sans-serif;box-shadow:0 4px 0 rgba(0,0,0,.3)"></span>';
+    b.el.lastChild.textContent = words + (bells ? '  +' + bells + ' 🔔' : ''); b.el.style.opacity = 1; clearTimeout(b.t); b.t = setTimeout(() => { b.el.style.opacity = 0; }, ms);
+    if (!calm() && b.el.animate) { b.el.lastChild.animate([{ transform: 'scale(.4)' }, { transform: 'scale(1.12)', offset: 0.6 }, { transform: 'scale(1)' }], { duration: 380, easing: 'ease-out' }); const g = b.el.querySelector('.ftnew'); if (g) g.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.8)' }, { transform: 'scale(1)' }], { duration: 480 }); }
+  }
+
+  // ---- favorites falling, on one canvas that is only there while something falls ----
+  let cv = null, cx, R = 1, W = 0, H = 0, P = [], last = 0; const art = {};
+  const sprite = e => { if (art[e]) return art[e]; const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 112; g.font = '84px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(e, 56, 60); return (art[e] = c); };
+  function frame(now) {
+    const dt = Math.min(0.04, Math.max(0, now - last) / 1000); last = now; cx.setTransform(R, 0, 0, R, 0, 0); cx.clearRect(0, 0, W, H);
+    P = P.filter(p => {
+      p.t += dt; if (p.t < 0) return true; p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.a += p.va * dt; const k = p.t / p.life; if (k >= 1 || p.y > H + 60) return false;
+      cx.save(); cx.translate(p.x, p.y); cx.rotate(p.a); cx.globalAlpha = k > 0.75 ? (1 - k) * 4 : 1;
+      if (p.e) cx.drawImage(sprite(p.e), -p.s / 2, -p.s / 2, p.s, p.s);
+      else { cx.fillStyle = p.c; cx.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? p.s * 0.45 : p.s, b = i * Math.PI / 5; cx.lineTo(Math.sin(b) * r, -Math.cos(b) * r); } cx.fill(); }
+      cx.restore(); return true;
+    });
+    if (P.length) requestAnimationFrame(frame); else { cv.remove(); cv = null; }
+  }
+  function go() {
+    if (cv || !P.length) return; cv = document.createElement('canvas'); cv.setAttribute('aria-hidden', 'true'); cv.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:99989'; cx = cv.getContext('2d');
+    R = Math.min(1.5, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * R; cv.height = H * R; document.body.appendChild(cv); last = performance.now(); requestAnimationFrame(frame);
+  }
+  function sparks(at, n) {
+    if (!at || calm()) return; const b = at.getBoundingClientRect ? at.getBoundingClientRect() : null, x = b ? b.left + b.width / 2 : at[0], y = b ? b.top + b.height / 2 : at[1];
+    for (let i = 0; i < n; i++) { const a = Math.random() * 6.3, v = 120 + Math.random() * 260; P.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 80, g: 500, a: a, va: 4, s: 5 + Math.random() * 7, c: pick(['#ffcf5a', '#ff7d6b', '#7ee0b0', '#8ec9ff', '#fff']), t: 0, life: 0.8 }); } go();
+  }
+  function drop(n, p, of) {
+    let L = []; try { L = (o.likes() || []).filter(e => typeof e === 'string' && e); } catch (e) {} if (!L.length) L = o.extra && o.extra.length ? o.extra : PARTY;
+    const w = innerWidth / of, x0 = w * p, still = calm(); n = Math.min(still ? 5 : n, 80 - P.length);
+    for (let i = 0; i < n; i++) P.push(still ? { e: L[i % L.length], x: x0 + w * (i + 1) / (n + 1), y: innerHeight * 0.3, vx: 0, vy: 0, g: 0, a: 0, va: 0, s: 50, t: 0, life: 1.6 }
+      : { e: pick(L), x: x0 + Math.random() * w, y: -50, vx: (Math.random() - 0.5) * 60, vy: 90 + Math.random() * 160, g: 260, a: Math.random() * 6, va: (Math.random() - 0.5) * 4, s: 36 + Math.random() * 24, t: -Math.random() * (n > 20 ? 1.3 : 0.5), life: 6 });
+    go();
+  }
+
+  // ---- fast games: the small string and the bar that runs down ----
+  const lose = (s, lv) => { s.combo = lv === 0 ? s.combo : lv === 2 ? 0 : s.combo > 5 ? 5 : s.combo > 3 ? 3 : 0; };
+  let mini = null;
+  function strip(k, words, ms) {
+    const w = Math.min(230, innerWidth * 0.5); if (!mini) mini = { t: 0, el: el('position:fixed;left:50%;z-index:99990;pointer-events:none;text-align:center;opacity:0;transition:opacity .25s;transform:translateX(-50%);top:calc(2px + env(safe-area-inset-top,0px))') };
+    mini.el.style.width = w + 'px';
+    mini.el.innerHTML = '<svg viewBox="0 0 400 46" style="display:block;width:100%;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))">' + bulbs.map((q, i) => '<g transform="translate(' + q[0] + ' ' + q[1] + ')"><path d="M-7 1Q-17 15 0 28Q17 15 7 1Z" stroke="#173b2c" stroke-width="2" fill="' + (i < k ? COL[i % 5] : '#5d6f67') + '"/></g>').join('') + '</svg>' +
+      '<div style="height:6px;border-radius:3px;background:rgba(14,53,39,.55);overflow:hidden;margin-top:1px;visibility:' + (ms ? 'visible' : 'hidden') + '"><i style="display:block;height:100%;background:#ffcf5a;transform-origin:0 0"></i></div>' +
+      (words ? '<span style="display:inline-block;white-space:nowrap;margin:2px -60px 0;background:#0e3527;color:#ffcf5a;border-radius:16px;padding:3px 13px 4px;font:700 18px/1.15 Fredoka,\'Trebuchet MS\',system-ui,sans-serif">' + words + '</span>' : '');
+    mini.el.style.opacity = 1; const bar = mini.el.querySelector('i'); if (ms && bar.animate) bar.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: ms, fill: 'forwards' });
+    clearTimeout(mini.t); mini.t = setTimeout(() => { mini.el.style.opacity = 0; }, ms || 2000);
+  }
+
+  return {
+    state: of,
+    quick(at, a) {
+      a = a || {}; const s = of(0), lv = o.level(), now = performance.now(), ms = a.ms === undefined ? [5000, 3500, 2500][lv] : a.ms; if (s.till && now > s.till) s.combo = 0;
+      s.till = ms ? now + ms : 0; s.combo++; s.best = Math.max(s.best, s.combo); const step = STEPS[s.combo], big = step || (s.combo > 10 && s.combo % 5 === 0);
+      const bells = a.id || step ? note(g => (a.id ? pay(g, a.id, 1) : 0) + (step ? pay(g, '#' + s.combo, step) : 0)) : 0; if (bells) o.earn(bells);
+      ring(s.combo); sparks(at, big ? 34 : 8); if (big) { fanfare(s.combo); if (a.rain !== false) drop(12, 0, 1); }
+      strip(s.combo, step ? LINES[s.combo] + (bells ? '  +' + bells + ' 🔔' : '') : big ? s.combo + ' in a row!' : '', ms); return { bells: bells, combo: s.combo };
+    },
+    slip() { lose(of(0), o.level()); if (mini) mini.el.style.opacity = 0; },
+    ask(id, a) { const s = of(a && a.p || 0); s.q = { id: String(id), wrong: 0, t: performance.now(), back: note(g => !!g.miss[id]) }; s.rest = 0; },
+    right(at, a) {
+      a = a || {}; const p = a.p || 0, n = a.of || 1, s = of(p), q = s.q || { id: 'x', wrong: 0 }, lv = o.level(), first = !q.wrong; let bells = 0, words; s.q = null; s.rest = 0;
+      if (!first) { tone(659, 0.05, 0.3, 0.09); sparks(at, 6); show(p, n, s.combo, pick(LINES.later), 0, 1500); return { first: false, bells: 0, combo: s.combo }; }
+      s.combo++; s.best = Math.max(s.best, s.combo); const step = STEPS[s.combo], big = step || (s.combo > 10 && s.combo % 5 === 0);
+      bells = note(g => pay(g, q.id, q.back ? 1 : 2) + (step ? pay(g, '#' + s.combo, step) : 0)); if (bells) o.earn(bells);
+      words = step ? LINES[s.combo] : q.back ? LINES.back[0] : pick(LINES.first);
+      ring(s.combo); sparks(at, 14 + Math.min(s.combo, 10) * 2); if (big) fanfare(s.combo);
+      drop(Math.ceil((big ? (s.combo >= 10 ? 56 : s.combo >= 5 ? 38 : 24) : [14, 9, 6][lv]) * (a.few || n > 1 ? 0.5 : 1)), p, n); show(p, n, s.combo, words, bells, big ? 2800 : 2000);
+      return { first: true, bells: bells, combo: s.combo, words: words };
+    },
+    wrong(at, a) {
+      a = a || {}; const p = a.p || 0, s = of(p), q = s.q || (s.q = { id: 'x', wrong: 0, t: 0 }), lv = o.level(), now = performance.now(), rest = now - q.t < 1000 ? 2600 : 1300;
+      if (!q.wrong++) { lose(s, lv); note(g => { g.miss[q.id] = 1; }); }
+      q.t = now + rest; s.rest = now + rest; const b = a.box; if (b) { b.style.pointerEvents = 'none'; b.style.opacity = 0.55; clearTimeout(b.ftT); b.ftT = setTimeout(() => { b.style.pointerEvents = ''; b.style.opacity = ''; }, rest); }
+      return rest;
+    },
+    resting(p) { return performance.now() < of(p || 0).rest; }
+  };
+};
+
+// The rewards inside a mini game: the player's level, favorites, bells and sound switch come from the page around it. build.py adds this after kit.js and cheer.js.
+(() => {
+  let FG = null; try { FG = parent !== window && parent.FG || null; } catch (e) {}
+  window.FT = makeCheer({
+    game: "detective", extra: ["🔍", "🎩", "🐾", "⭐"],
+    level: () => { let a = 0; try { a = +FG.F.age; } catch (e) {} return !a ? 1 : a <= 4 ? 0 : a >= 8 ? 2 : 1; },
+    likes: () => FG && FG.F && FG.F.likes, quiet: () => !!FG && !FG.sound, earn: n => { if (FG && FG.earn) FG.earn(n); },
+    load: () => JSON.parse(localStorage.getItem('firstTry')), save: b => localStorage.setItem('firstTry', JSON.stringify(b)) // kit.js files it under the player's name
+  });
+})();
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Detective Club</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#24364f;font-family:"Trebuchet MS",system-ui,sans-serif;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;color:#2a2a3a}
+button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;color:inherit}
+img.px{image-rendering:pixelated}
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+#top{display:flex;align-items:center;gap:8px;padding:max(8px,env(safe-area-inset-top)) 10px 6px;color:#fff}
+.round{width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.9);font-size:22px;flex:none;color:#222}
+#title{flex:1;text-align:center;font-weight:bold;font-size:clamp(16px,3vw,24px)}
+#main{flex:1;display:flex;min-height:0;gap:10px;padding:0 10px max(10px,env(safe-area-inset-bottom))}
+@media (orientation:portrait){#main{flex-direction:column}#side{width:auto!important;flex:none!important}}
+#sceneWrap{flex:1;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;position:relative}
+#scene{position:relative;border-radius:16px;overflow:hidden;box-shadow:0 6px 0 rgba(0,0,0,.25);flex:none}
+.rect{position:absolute}
+.prop{position:absolute;transform:translate(-50%,-50%);line-height:1;border:0;background:none;padding:.5em;margin:0}
+.prop span{display:block;pointer-events:none}
+.prop.d{pointer-events:none}
+.prop.found{animation:pop .5s}
+.prop.found span{opacity:.35}
+@keyframes pop{50%{transform:translate(-50%,-50%) scale(1.7)}}
+.prop.spark::after{content:"✨";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:2.4em;animation:twinkle .8s infinite;pointer-events:none}
+@keyframes twinkle{50%{opacity:.2;transform:translate(-50%,-50%) scale(1.3)}}
+#glass{position:absolute;font-size:9em;pointer-events:none;transform:translate(-30%,-30%);opacity:0;transition:opacity .3s}
+#side{width:34%;flex:none;display:flex;flex-direction:column;gap:8px;min-height:0}
+#say{background:#fffbe8;border-radius:14px;padding:8px 12px;font-size:clamp(15px,2.6vmin,20px);min-height:2.6em;display:flex;align-items:center;gap:8px}
+#say b{flex:1}
+#say button{border:0;background:none;font-size:22px}
+.lbl{color:#cfe0ff;font-size:13px;font-weight:bold;margin:2px 4px -4px}
+#sus{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;overflow:auto;min-height:0}
+.card{position:relative;border:0;border-radius:14px;background:#fff;padding:4px 4px 6px;box-shadow:0 4px 0 rgba(0,0,0,.25);text-align:center}
+.card img{width:100%;max-width:72px;aspect-ratio:1}
+.card .nm{font-size:13px;font-weight:bold}
+.card .bd{min-height:22px;font-size:18px;letter-spacing:1px}
+.card .dot{position:absolute;top:4px;right:6px;font-size:16px}
+.card.wig{animation:wig .5s 3}
+@keyframes wig{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+#notes{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:0;border-radius:12px;background:#fffbe8;padding:6px 10px;font-size:22px;min-width:52px;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.chip.empty{background:rgba(255,255,255,.25);color:#fff}
+#solve{border:0;border-radius:18px;font-size:clamp(20px,3.6vmin,26px);font-weight:bold;padding:12px;background:#8a95a8;color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.25)}
+#solve.ready{background:#2fbf4a;animation:glow 1.2s infinite}
+@keyframes glow{50%{transform:scale(1.04)}}
+#prog{color:#fff;text-align:center;font-size:14px}
+.ov{position:fixed;inset:0;background:rgba(20,30,50,.6);display:none;align-items:center;justify-content:center;z-index:10;padding:12px}
+.box{background:#fffbe8;border-radius:22px;padding:16px;max-width:640px;width:100%;text-align:center;box-shadow:0 10px 0 rgba(0,0,0,.25);max-height:100%;overflow:auto}
+.box h2{margin:4px 0 8px}
+.big{border:0;border-radius:16px;font-size:21px;font-weight:bold;padding:12px 18px;margin:6px;box-shadow:0 5px 0 rgba(0,0,0,.2);background:#2fbf4a;color:#fff}
+.big.alt{background:#fff;color:#333}
+.files{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:10px 0}
+.file{border:0;border-radius:6px 16px 16px 16px;background:#f2c86b;padding:12px 8px;font-size:15px;font-weight:bold;box-shadow:0 5px 0 rgba(0,0,0,.2);position:relative}
+.file .fe{font-size:40px;display:block}
+.file .st{display:block;font-size:18px;min-height:22px}
+.file.lock{background:#c9c2b0;color:#777}
+.talker{display:flex;align-items:center;gap:12px;text-align:left}
+.talker img,.talker .emo{width:min(26vmin,150px);height:min(26vmin,150px);flex:none}
+.talker .emo{font-size:min(20vmin,120px);line-height:min(26vmin,150px);text-align:center}
+.bub{background:#fff;border-radius:18px;padding:10px 14px;font-size:clamp(17px,3vmin,23px);box-shadow:0 3px 0 rgba(0,0,0,.12);flex:1}
+.qs{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:10px}
+.qs button{border:0;border-radius:14px;background:#4f7cff;color:#fff;font-size:18px;font-weight:bold;padding:10px 12px;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.qs button.done{background:#9bb0e8}
+.rules{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.rule{border:0;border-radius:12px;background:#fff;padding:8px 10px;font-size:18px;text-align:left;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+.lineup{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px}
+.lineup .card{background:#fff}
+.lineup .card.no{opacity:.45}
+.lineup .card.no::after{content:"❌";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:56px}
+.lineup .card.hi{outline:4px solid #ffcc00}
+.acc{display:block;width:100%;border:0;border-radius:10px;background:#ff7a2e;color:#fff;font-weight:bold;font-size:15px;padding:6px 2px;margin-top:4px}
+.stars{font-size:44px;letter-spacing:4px}
+.stamp{display:inline-block;border:5px solid #d23;color:#d23;font-weight:bold;font-size:28px;padding:4px 14px;border-radius:10px;transform:rotate(-8deg);margin:6px}
+.hop{animation:hop .45s 4}
+@keyframes hop{50%{transform:translateY(-14%)}}
+.moral{font-size:22px;font-weight:bold;color:#2f7d32;margin:8px}
+</style>
+<style>@media (min-height:501px){#mute,#muteBtn,#muteBtn2,#soundBtn{display:none!important}}.prop.crewHelp{padding:0;width:12%;min-width:44px}.crewHelp img{width:100%;height:auto;display:block}</style>
+</head>
+<body>
+<div id="app">
+  <div id="top">
+    <button class="round" id="menuBtn" aria-label="Cases">☰</button>
+    <div id="title">🔍 Detective Club</div>
+    <button class="round" id="hintBtn" aria-label="Hint">💡</button>
+    <button class="round" id="muteBtn" aria-label="Sound">🔊</button>
+  </div>
+  <div id="main">
+    <div id="sceneWrap"><div id="scene"></div></div>
+    <div id="side">
+      <div id="say"><b id="sayT"></b><button id="again" aria-label="Say again">🔁</button></div>
+      <div class="lbl">🗂️ Clues</div>
+      <div id="notes"></div>
+      <div class="lbl">💬 Tap a friend to ask questions</div>
+      <div id="sus"></div>
+      <div id="prog"></div>
+      <button id="solve">🕵️ Who did it?</button>
+    </div>
+  </div>
+</div>
+<div class="ov" id="menu"><div class="box">
+  <h2>🔍 Detective Club</h2>
+  <p>Find the clues. Ask questions. Figure out who did it!</p>
+  <div class="files" id="files"></div>
+  <button class="big alt" id="mClose" style="display:none">Back to the case</button>
+</div></div>
+<div class="ov" id="talk"><div class="box">
+  <div class="talker"><span id="tPic"></span><div class="bub" id="tSay"></div></div>
+  <div class="qs" id="tQs"></div>
+  <button class="big alt" id="tClose">👋 Thanks!</button>
+</div></div>
+<div class="ov" id="solveOv"><div class="box">
+  <h2>🕵️ Who did it?</h2>
+  <div style="font-size:16px">Tap a clue to hear it. Tap a friend to cross them out ❌. Then pick who did it!</div>
+  <div class="rules" id="rules"></div>
+  <div id="sMsg" style="font-size:19px;font-weight:bold;color:#b5432a;min-height:1.2em;margin:4px"></div>
+  <div class="lineup" id="lineup"></div>
+  <button class="big alt" id="sBack">🔍 Look some more</button>
+</div></div>
+<div class="ov" id="endOv"><div class="box">
+  <div class="talker"><span id="ePic"></span><div class="bub" id="eSay"></div></div>
+  <div id="eMore"></div>
+</div></div>
+<script>
+// Detective Club case data. Each clue has a tag; the culprit is the ONLY suspect with every clue's tag.
+// clue.kind: 'look' = you can see it (badge shows as soon as the clue is found)
+//            'where' / 'can' = badge shows once you ask that suspect that question
+// clue.from = a witness: the clue is found by asking that suspect "Did you see anything?"
+// Props: {e, x, y, s} emoji at centre x,y (% of scene), size s (% of scene width).
+//   d:1 = decoration only; say = something to tap that is not a clue; clue = the tag it finds.
+// Rects: {r:[x,y,w,h], c:colour, br:radius} drawn under the emoji.
+var TAGS = {
+  paws: '🐾', garden: '🌳', green: '🟢', pond: '🪷', fly: '🪽', crown: '👑', reach: '🙌', pink: '🩷',
+  party: '🎉', sharp: '✂️', red: '🔴', stage: '🎤', metal: '🔩', bigfeet: '🦶', yellow: '🟡'
+};
+var CASES = [
+{
+  id: 'cookies', title: 'The Missing Cookies', file: '🍪', scene: 'kitchen',
+  client: { e: '🐔', n: 'Little Red Hen' },
+  intro: 'Oh no! I baked a big jar of cookies, and now the jar is empty! Detective, can you find out who took them?',
+  culprit: 'puppy',
+  clues: [
+    { tag: 'paws', e: '🐾', x: 40, y: 64, s: 4, kind: 'look', found: 'Paw prints by the cookie jar!', rule: 'The cookie taker has paws.', not: 'does not have paws' },
+    { tag: 'garden', e: '🍪', x: 83, y: 86, s: 2.6, kind: 'where', found: 'Cookie crumbs! They go out the door, to the garden.', rule: 'The cookie taker went to the garden.', not: 'was not in the garden' }
+  ],
+  props: [
+    { r: [0, 52, 62, 6], c: '#b07a4a', br: '4px' }, { r: [2, 58, 58, 22], c: '#d9a066', br: '0 0 8px 8px' },
+    { r: [74, 30, 18, 58], c: '#8a5a2b', br: '10px 10px 0 0' }, { e: '🌼', x: 83, y: 60, s: 4, d: 1 },
+    { e: '🪟', x: 30, y: 22, s: 13, d: 1 }, { e: '🫙', x: 40, y: 44, s: 8, say: 'The cookie jar. It is empty! Not one cookie left.' },
+    { e: '🥛', x: 14, y: 46, s: 6, say: 'A glass of milk. Milk and cookies... but no cookies!' },
+    { e: '🍳', x: 26, y: 47, s: 6, say: 'A frying pan. Nothing here.' },
+    { e: '🧁', x: 54, y: 46, s: 6, say: 'A cupcake! Nobody took this one.' },
+    { e: '🪴', x: 64, y: 76, s: 8, say: 'A plant. It smells nice. No clues here.' },
+    { e: '🧸', x: 10, y: 88, s: 6, say: 'A teddy bear. Hello, teddy!' }
+  ],
+  suspects: [
+    { c: 'puppy', tags: ['paws', 'garden'], where: 'I was in the garden, digging! Dig dig dig!', can: 'I can sniff, and dig, and wag my tail!', saw: 'Saw? Um... I saw a butterfly! Woof.' },
+    { c: 'mia', tags: ['garden'], where: 'I was in the garden, picking flowers for Mom.', can: 'I can draw and color. Want to see?', saw: 'I saw Puppy running by. His tail was wagging fast!' },
+    { c: 'tank', tags: [], where: 'I was in the garage, getting a wash.', can: 'I can roll on my wheels, and go boom with my cannon!', saw: 'I did not see anything. The car wash was too bubbly!' },
+    { c: 'axo', tags: [], where: 'I was swimming in my tank, all morning.', can: 'I can swim and blow bubbles!', saw: 'I saw crumbs on the floor. Crumbs!' }
+  ],
+  confess: 'Woof... it was me. The cookies smelled so good! I took them to the garden and buried them, like bones, to save for later. I am sorry, Hen.',
+  lesson: 'Thank you for telling the truth, Puppy. Next time, ask first! Now let us share the cookies. One for everyone!',
+  moral: 'Ask before you take.'
+},
+{
+  id: 'mud', title: 'The Muddy Drawing', file: '🖼️', scene: 'art',
+  client: { c: 'mia' },
+  intro: 'Someone stepped on my drawing! There are muddy footprints all over it. Detective, who did it?',
+  culprit: 'dino',
+  clues: [
+    { tag: 'pond', e: '🪷', x: 61, y: 84, s: 3.6, kind: 'where', found: 'A lily pad, stuck in the mud! This mud came from the pond.', rule: 'The muddy friend was at the pond.', not: 'was not at the pond' },
+    { tag: 'green', e: '🟢', x: 13, y: 70, s: 2.4, kind: 'look', found: 'A little green scale, on the floor!', rule: 'The muddy friend is green.', not: 'is not green' }
+  ],
+  props: [
+    { r: [0, 62, 100, 38], c: '#c9a27a' }, { r: [40, 18, 26, 34], c: '#fff', br: '6px' },
+    { e: '👣', x: 52, y: 34, s: 6, say: 'Mia\'s drawing. Muddy footprints, right on it!' },
+    { e: '👣', x: 46, y: 76, s: 5, say: 'More muddy footprints. They come from outside.' },
+    { e: '🎨', x: 18, y: 46, s: 8, say: 'Paints! Red, blue, yellow. No clues.' },
+    { e: '🖍️', x: 80, y: 48, s: 7, say: 'Crayons. Mia loves crayons!' },
+    { e: '✏️', x: 30, y: 84, s: 6, say: 'A pencil. For handwriting practice.' },
+    { e: '🧽', x: 86, y: 80, s: 6, say: 'A sponge. Good for cleaning up mud!' },
+    { e: '🪟', x: 82, y: 18, s: 12, d: 1 }, { e: '🖼️', x: 16, y: 18, s: 10, d: 1 }
+  ],
+  suspects: [
+    { c: 'axo', tags: ['pond'], where: 'I was at the pond, swimming with the fish!', can: 'I can swim really fast!', saw: 'I saw a big splash at the pond. Splash!' },
+    { c: 'speedy', tags: ['green'], where: 'I was at the race track, running laps. Zoom!', can: 'I can run super fast!', saw: 'I saw nothing. I was going too fast!' },
+    { c: 'dino', tags: ['green', 'pond'], where: 'I was at the pond... looking at something special!', can: 'I can stomp and roar. Roar! A nice roar.', saw: 'Saw? Um. I saw... a frog! A little frog!' },
+    { c: 'puppy', tags: [], where: 'I was napping in my bed. Zzz.', can: 'I can roll over! Look!', saw: 'I smelled mud. Stinky mud!' }
+  ],
+  confess: 'Roar... I mean, sorry. It was me. I found a frog at the pond, and I ran in to show Mia! I forgot to wipe my feet.',
+  lesson: 'That is okay, Dino. Let us clean it up together. And now I can draw your frog!',
+  moral: 'Say sorry, and help fix it.'
+},
+{
+  id: 'trophy', title: 'The Lost Trophy', file: '🏆', scene: 'track',
+  client: { c: 'speedy' },
+  intro: 'The gold race trophy is gone! It was on the very top shelf. The big race is today! Detective, please help!',
+  culprit: 'bolt',
+  clues: [
+    { tag: 'fly', e: '☁️', x: 58, y: 9, s: 4, kind: 'can', found: 'A little cloud puff, by the top shelf. There is no ladder. Someone flew up there!', rule: 'The trophy taker can fly.', not: 'can not fly' },
+    { tag: 'crown', from: 'tank', kind: 'look', found: 'Gray Tank saw someone with a crown by the shelf!', rule: 'The trophy taker has a crown.', not: 'does not have a crown' }
+  ],
+  props: [
+    { r: [0, 60, 100, 40], c: '#7a7a7a' }, { r: [0, 74, 100, 3], c: '#fff' }, { r: [36, 20, 28, 3], c: '#8a5a2b' }, { r: [36, 42, 28, 3], c: '#8a5a2b' },
+    { e: '🔲', x: 44, y: 15, s: 5, say: 'The top shelf. This is where the trophy was. Now it is empty!' },
+    { e: '🥈', x: 44, y: 37, s: 5, say: 'A silver medal. Still here.' }, { e: '🥉', x: 56, y: 37, s: 5, say: 'A bronze medal. Still here too.' },
+    { e: '🏁', x: 10, y: 50, s: 9, say: 'The finish flag. Checkers!' }, { e: '🏎️', x: 78, y: 68, s: 10, say: 'A race car. Vroom!' },
+    { e: '🛞', x: 22, y: 86, s: 7, say: 'A spare tire.' }, { e: '🧰', x: 88, y: 88, s: 7, say: 'A toolbox. No clues inside.' },
+    { e: '🚩', x: 90, y: 40, s: 7, d: 1 }
+  ],
+  suspects: [
+    { c: 'tank', tags: [], where: 'I was at the start line, getting ready.', can: 'I can roll and climb hills!', saw: 'I saw someone with a crown by the trophy shelf!' },
+    { c: 'toe', tags: ['crown'], where: 'I was cutting the ribbon for the race. Snip snip!', can: 'I can cut things with my toes. Very careful cutting.', saw: 'I saw Fox flying around the flags.' },
+    { c: 'bolt', tags: ['crown', 'fly'], where: 'Me? I was... at the car wash. With a cloth. Just because!', can: 'I can fly on my lightning! Zap!', saw: 'I saw... nothing! Nope! Nothing shiny!' },
+    { c: 'fox', tags: ['fly'], where: 'I was flying over the race track, looking at the flags.', can: 'I can fly and throw feathers!', saw: 'I saw Toe Cut cutting the ribbon.' }
+  ],
+  confess: 'Okay, okay. It was me! The trophy looked dusty. I took it to the car wash to make it super shiny for the winner. I should have told you.',
+  lesson: 'Wow, it is so shiny! Thank you, Bolt. Next time, tell us first, so nobody worries!',
+  moral: 'Tell people what you are doing.'
+},
+{
+  id: 'cap', title: 'The Red Cap', file: '🔴', scene: 'castle',
+  client: { c: 'icy' },
+  intro: 'My red cap is gone! I hung it on the high hook. Without it, I feel too icy! Detective, can you find it?',
+  culprit: 'fox',
+  clues: [
+    { tag: 'reach', e: '🪝', x: 50, y: 14, s: 4, kind: 'can', found: 'The hat hook is way up high! Only someone tall, or someone who can fly, could reach it.', rule: 'The hat taker can reach up high.', not: 'can not reach up high' },
+    { tag: 'pink', e: '🩷', x: 74, y: 90, s: 2.6, kind: 'look', found: 'A bit of pink fluff on the floor!', rule: 'The hat taker is pink.', not: 'is not pink' },
+    { tag: 'party', e: '🎊', x: 22, y: 72, s: 3.4, kind: 'where', found: 'Party confetti by the hook! Someone came from the costume party.', rule: 'The hat taker was at the costume party.', not: 'was not at the costume party' }
+  ],
+  props: [
+    { r: [0, 64, 100, 36], c: '#8d7f9c' }, { r: [8, 10, 12, 54], c: '#6f6182', br: '40px 40px 0 0' }, { r: [80, 10, 12, 54], c: '#6f6182', br: '40px 40px 0 0' },
+    { e: '🏰', x: 50, y: 44, s: 12, d: 1 }, { e: '🕯️', x: 14, y: 40, s: 5, say: 'A candle. It is not lit.' },
+    { e: '🛡️', x: 86, y: 38, s: 7, say: 'A shield on the wall. Shiny!' }, { e: '🪑', x: 34, y: 80, s: 8, say: 'A big castle chair.' },
+    { e: '🪞', x: 62, y: 48, s: 7, say: 'A mirror. Hello, detective!' }, { e: '👢', x: 88, y: 82, s: 6, say: 'Boots. But no cap.' },
+    { e: '🎩', x: 50, y: 86, s: 6, say: 'A tall black hat. Not red. Not Icy Hot\'s cap!' }
+  ],
+  suspects: [
+    { c: 'fox', tags: ['reach', 'pink', 'party'], where: 'I was at the costume party! I was dressed up as... something.', can: 'I can fly, way up high!', saw: 'I saw Mega Robot working at the factory.' },
+    { c: 'mia', tags: ['pink', 'party'], where: 'I went to the costume party. I was a princess!', can: 'I can draw. But I can not reach high things.', saw: 'At the party, I saw someone in a red cap!' },
+    { c: 'mega', tags: ['reach'], where: 'I was at the robot factory, fixing gears. Beep.', can: 'I am very tall. I can reach high. Beep boop.', saw: 'I saw confetti. Confetti is fun. Beep.' },
+    { c: 'axo', tags: ['pink', 'reach'], where: 'I was swimming in my tank. Splash!', can: 'I can jump way up high, out of the water! Boing!', saw: 'I saw a feather floating by!' },
+    { c: 'puppy', tags: ['party'], where: 'I went to the party! There were snacks!', can: 'I can jump! But only a little.', saw: 'I saw a pirate, a princess, and a... fire captain?' }
+  ],
+  confess: 'It was me. I needed a costume for the party. I borrowed your cap to be a fire captain! I meant to bring it back.',
+  lesson: 'Next time, just ask me, and I will say yes! You can borrow it any time.',
+  moral: 'Ask before you borrow.'
+},
+{
+  id: 'drum', title: 'The Missing Drum', file: '🥁', scene: 'stage',
+  client: { e: '🐦', n: 'Melody the Songbird' },
+  intro: 'My big drum is gone from the stage! The band can not play without it. Tweet! Detective, please find it!',
+  culprit: 'toe',
+  clues: [
+    { tag: 'sharp', e: '🪢', x: 70, y: 58, s: 4, kind: 'look', found: 'The drum rope was cut! Snip! Someone with something sharp.', rule: 'The drum taker has something sharp.', not: 'has nothing sharp' },
+    { tag: 'stage', e: '⏰', x: 91, y: 66, s: 3.4, kind: 'where', found: 'A clock fell off the wall. It stopped early this morning. That is when the drum was taken!', rule: 'The drum taker was at the stage this morning.', not: 'was not at the stage this morning' },
+    { tag: 'red', from: 'dino', kind: 'look', found: 'Dino saw something red carrying a big round thing!', rule: 'The drum taker is red.', not: 'is not red' }
+  ],
+  props: [
+    { r: [0, 0, 100, 60], c: '#3a2c6b' }, { r: [0, 0, 14, 64], c: '#b3263d' }, { r: [86, 0, 14, 64], c: '#b3263d' }, { r: [6, 60, 88, 10], c: '#8a5a2b', br: '6px' }, { r: [0, 70, 100, 30], c: '#4a3c8c' },
+    { e: '⭕', x: 56, y: 48, s: 8, say: 'The empty spot where the big drum was.' },
+    { e: '🎸', x: 28, y: 46, s: 9, say: 'A guitar. Strum strum!' }, { e: '🎹', x: 42, y: 52, s: 9, say: 'A piano. Plink plink.' },
+    { e: '🎺', x: 82, y: 50, s: 7, say: 'A trumpet. Toot toot!' }, { e: '🎤', x: 20, y: 54, s: 6, say: 'The microphone. Testing, one, two!' },
+    { e: '💡', x: 50, y: 8, s: 6, say: 'A stage light. So bright!' }, { e: '🪑', x: 30, y: 86, s: 7, say: 'A chair for the audience.' },
+    { e: '🪑', x: 70, y: 86, s: 7, say: 'Another chair.' }, { e: '🎵', x: 64, y: 22, s: 5, d: 1 }
+  ],
+  suspects: [
+    { c: 'toe', tags: ['sharp', 'red', 'stage'], where: 'I was at the stage this morning. Very early!', can: 'I can cut with my toes. Snip!', saw: 'I saw... um... the drum had a hole in it!' },
+    { c: 'speedy', tags: ['sharp', 'stage'], where: 'I was running around the stage this morning. Lap, lap, lap!', can: 'I have blades in my hands, and I run fast!', saw: 'I saw Icy Hot making snowballs.' },
+    { c: 'icy', tags: ['sharp', 'red'], where: 'I was at the snow park, making ice.', can: 'I have an ice blade on my tail!', saw: 'I saw Gray Tank at the stage.' },
+    { c: 'tank', tags: ['stage'], where: 'I was at the stage this morning, setting up chairs.', can: 'I can carry heavy things!', saw: 'I saw Speedy running laps.' },
+    { c: 'dino', tags: [], where: 'I was at the pond, saying hi to my frog.', can: 'I can stomp to the beat! Stomp stomp!', saw: 'I saw something red, carrying a big round thing!' }
+  ],
+  confess: 'It was me! The drum had a hole in it. I took it to my workshop and fixed it with a brand new top. It was a surprise!',
+  lesson: 'What a kind surprise! But we were worried. Next time, leave a note!',
+  moral: 'Helping is great. Tell people, so they do not worry.'
+},
+{
+  id: 'garden', title: 'The Heart Garden', file: '🌷', scene: 'garden',
+  client: { e: '🐔', n: 'Little Red Hen' },
+  intro: 'Someone dug up all my flowers in the night... and planted them again in a funny shape! Who did it, Detective?',
+  culprit: 'mega',
+  clues: [
+    { tag: 'metal', e: '🛢️', x: 24, y: 80, s: 3.4, kind: 'look', found: 'A drop of oil! Robots and machines use oil.', rule: 'The gardener is a machine.', not: 'is not a machine' },
+    { tag: 'bigfeet', e: '⬛', x: 76, y: 90, s: 2.6, kind: 'look', found: 'Giant square footprints!', rule: 'The gardener has big feet.', not: 'does not have big feet' },
+    { tag: 'yellow', from: 'axo', kind: 'look', found: 'Baby Axolotl saw someone with a yellow face in the garden at sunrise!', rule: 'The gardener has a yellow face.', not: 'does not have a yellow face' }
+  ],
+  props: [
+    { r: [0, 56, 100, 44], c: '#6cbf4a' }, { r: [30, 62, 40, 34], c: '#8a5a2b', br: '50%' }, { e: '🌺', x: 43, y: 83, s: 4, d: 1 }, { e: '🌺', x: 57, y: 83, s: 4, d: 1 },
+    { e: '🌷', x: 42, y: 68, s: 5, say: 'The flowers. They are in a big heart shape!' }, { e: '🌷', x: 58, y: 68, s: 5, say: 'More flowers, in a heart.' },
+    { e: '🌹', x: 36, y: 75, s: 5, d: 1 }, { e: '🌹', x: 64, y: 75, s: 5, d: 1 }, { e: '🌸', x: 50, y: 89, s: 5, d: 1 }, { e: '🌸', x: 50, y: 74, s: 4, d: 1 },
+    { e: '🌳', x: 10, y: 40, s: 16, d: 1 }, { e: '🏠', x: 86, y: 38, s: 14, d: 1 }, { e: '☀️', x: 50, y: 12, s: 8, d: 1 },
+    { e: '🪣', x: 12, y: 86, s: 6, say: 'A watering can bucket. Splash!' }, { e: '🐝', x: 70, y: 40, s: 4, say: 'A bee. Buzz buzz! Bees love flowers.' },
+    { e: '🐌', x: 88, y: 72, s: 5, say: 'A snail. Slow and steady!' }, { e: '🥕', x: 22, y: 64, s: 5, say: 'A carrot. Crunch!' }
+  ],
+  suspects: [
+    { c: 'mega', tags: ['metal', 'bigfeet', 'yellow'], where: 'I was... in the garden. Beep. Early. Beep.', can: 'I can plant flowers. I learned in Robot Garden!', saw: 'I saw a heart. A big heart. Beep.' },
+    { c: 'tank', tags: ['metal'], where: 'I was asleep in my garage.', can: 'I can roll and climb hills!', saw: 'I heard beep beep in the night!' },
+    { c: 'icy', tags: ['metal'], where: 'I was at the snow park.', can: 'I can make ice and fire!', saw: 'I saw big square footprints.' },
+    { c: 'puppy', tags: [], where: 'I was sleeping. Then I smelled flowers!', can: 'I can dig! But I did not!', saw: 'I saw a big shadow with lights on top.' },
+    { c: 'dino', tags: ['bigfeet'], where: 'I was at the pond.', can: 'I stomp. But softly!', saw: 'I saw nothing. I was asleep.' },
+    { c: 'axo', tags: [], where: 'I was in my tank, by the window.', can: 'I can swim and blow bubbles!', saw: 'At sunrise, I saw someone with a yellow face in the garden!' }
+  ],
+  confess: 'It was me. Beep. You are all so nice to me. I wanted to say thank you. So I planted a big heart, for everyone.',
+  lesson: 'Oh, Mega Robot! What a lovely thank you. Next time, let us plant together!',
+  moral: 'Kind surprises make friends happy.'
+}
+];
+if (typeof module !== 'undefined') module.exports = { CASES: CASES, TAGS: TAGS };
+
+var CHARS = {
+  puppy: { n: 'Puppy', img: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAADcUlEQVR4nO2aPWgUQRTH/wkWqdQqXGSxOIKYzVVXpEl3dQrLYCEWchwWVsHOyk6sLEJIJSnESkRSpJB0aUSuOi8ikkIOE9LZpTsLmfPt7ny8Nzu7e5D5gSS7Nzfu+8/7mtkAkUgkEolEIteUhaYfwEWatKauMePJhbcdcylA3uj9Qdc4tr83zFxLxWhUAGroeHKxQK9tRpugYnCFaEwAZez2xjLef7mc3d8fdLG5c1AYf/L6EXtuJQRHhEX2rIFIk9aUGk8xGQ/AeF+H8h5O/qjVA0yGA0Cvm7CMDO0JtQhAV0JnPAC8eHfMni+kCLWFwPbGstF4E2vtNPNT4RMOJmrPASZePuxp7+eN98WUD+ZGgCqxecFcCWDyglDovOCG7wRl2k8up2fjYHPtD7qFrhFwCKBTTE2UJq1pHSLokFSBJ7tfrZ87PUAXPyY1y8IphXnjbRVBl0Dv31mefv99OVs4Zw6wGcrptDhjFK6VpZ9v7hyIyqEJqwA2F5dsVjj1v9dNAJhFUPdDGa5gJcH+3tBocBW5wCSC1PDTs3EhDBYXs2vuDIFQXmBDrT4AdJa20FnaCjIv8E8E+g/IhiW7D5DmArrrkzC6OsTo6rBwP5Tbf/s5ylyzQiB/WEGhZVH3GQAcDyfyJ60JUSNkywWAX0hQ9/dlrZ1qmyYV/7aGSpS80qQ19THS5gESATg1nyY+neHrqx0A/3ObWACgXPKjYkhX35UH/jx/m7m+9epxYcz6aieT2GvfDPW6ibfbS1pgHWr1KewcEGL1KVSE9tFt9vfOj54BAFY+v2F/hxqeL+uiJBjK+BDQztCEzXAFSwCfel6Wld1fs9/Pn941jqNh0f9Q7FVcXSorCfpmfx2shubHg8Ktk083tUPLvhkShYAvITcvFMkLEBOVV4GqjFeU3YhVKoC38fc+2q8Dws4BgKwKVLHymYQXwP0Bpgc0dfbnIsRziUKginNAH0I+B1sApTb3Py/btrrmC+WVIg+gInD2+KFECC0mRVwFqPJ1iFCl8UCARoizvc0fZ7tQ410HMCEI2gn294aZI3CdIFWvqJRKW2HlHfRvgEw0tdOsZS8A2LN2E7tNxVy9Hm8CsQC+q2X6Xuj5pIibiTRpTfMvFzjkDyOrmk9KDIGmH6Bprr0AXmVQd75ehtDzRSKRSCQSYfEXD9N6y3l+tyEAAAAASUVORK5CYII=' }, mia: { n: 'Mia', img: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAADwElEQVR4nO1aP2sbMRR/DkF08HRc3COUDsaTMSXcFDKGUDpmygfoZ8iQKUPmzP0Q+QQZQoYOoZMJxWQKHkIwF9t4MqWYgjo076pT7s76895dTPwDg056J+n99JOepDPAG0ej6gbDIJLLbKazpLJ+VdKQ6rQQYqn9YrFI09xksFaOjps4XQQkg4uIDY5KP+8fyjCIpBAChBDQ68aZcptnIQTEO7sQBpE0mT62IGcVHe91Yxjc9dN8qufFYkGqBlIFoPOcEEIYLaSmICNAd35w189ImfKZkgSWNWCVQEJAkfRXQQVvXgEkqylHeDJFlbvGUoRBJOWfX5lfXh5VfhhEcjv6WBvxGdg4X1Rua495vn0nnQKT8RAAALZa7TSNzwg9fzIeOtkjhBAwSh6c/dh0fVGH3jFT2L6jkuXSng7vKKDKcDIeZkbMBL726snRBV4EhEEkD1qnS+2QGFNnbewPWqdeUciZgDLnTaaDKmVbex0+JLBthMqcynPG1p4KzougEAKuxmdQNgWKnCpyxtYecTU+c750cQ4fuAlRF6HB7Q28345cqzTG0yiB3s5e+qw6bxsSvacA3vrUgeksafi27TQF8rag01nS6O3sySIVuMTsPOnj6FOdAUgWQZ+dGDVszwfWBJQ18KwCeBolL8qKFrJvzSb8aH8wss8bfV/yvRWgd6CMBB2q43kkqLCRvo0KrAkYJQ8N/BXZFJFgsxNUscz52g5DBiTIwe0NAEC6MC47yKjOI4GmI+9CBPvihVtUJALgPxlbrXYq/d3hI0zGw4xqMNZz3vpUQsCX5j5czq/TPJUMdBLz1A0OOh4GkeQigew+wAQXzWPoxN2MkwjMQ5v4+9dc8qjBSgA6oOOieQwAAJ24C/f9uxdphPoulwpW4lo8j0QqsBFQNPq+dZJWCCuiAAA+FbAQgKPf+eB/aanXQa0CVgXcP/rd4lzOrzN1cKiAnAAcITV0UYSxy/l1Wg+lCkjDShhEUv+Q4RPHp7OkoX90wXqpQiIZAbrzCNzzY+y3wdH8HADyD1FUJFQSBU42D9N0//e9VVp9lwOvOgy6qMYWZARMZ0lDP+JutdpwsnkI8bsOAPwbWZd0Xr1UawDpWeCZBJZv9ioJlGcCtuNwGESSYvQRR/NzlnuBV70GVAEWBXD+Z4haBWsFVNmYrgx1NMvKOPHmFbAmoO4O1I01AXV3oG6sCai7A3WjVgLKdoxV/QO9sk9jYRDJTxsv/wPwMwAJAFBUxr0hWk+BujtQN2o9CwBkP4EXla2xBh/+AgQH917xEL7sAAAAAElFTkSuQmCC' },
+  tank: { n: 'Gray Tank', img: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAC3UlEQVR4nO2Zv2rjMBjAvxz3AH0CDzlIPeXWUvwIpYQbQulUSudOxni6oVMImW4upVOHDkcIeYQQusaTG0gGDZ37Br4hyKfIki1LiuTG+k2W9Sn59En6/sgADofD4XA4ZPkIguwjCDLbesjyzbYCR0G313c74KviDGBbAds4A9hWwDbOALYVsE3rDdCpO8BU0rNdJ7V1k+G7zKDHp+faY+5ub/bG0m2WrCysReIZtLYBtuukc3d7k4VRLCQ/GY8AAADLp2m618aTFf09UcIozv9rPpty5ZR9AP6TsmeAnSGwMVhtW0gdge066UzGI+FdsHlfwY/Tn8LvAcz5GikDYNI0Bd/3S59lkfEzmDo+RMkAovBWmfceoHiEDoW0AXZedVC5TXnHRLfTk0XaAPfh72w+m4Lvx9ztP/z8hNeTk0pnF0ZxLotp/A4A+O8MLy4HzH5yQpv3FVMGHwNSFqA8dOlE2gB/Jg95YkE6PJbzC6OYe955R0ElE6wTQZSdoGhIbMqZpxGyctMvPendcpBUuKkryHKwdY7PUe6AOhhxNLrRWSorOUGVdFUW1VKZRrkW+OpoqQVoR0Q6zEP06UTbneB0uYLh+K+xPl1oM8DLYmO0TxfayuHX6JfRPl0ohUEbydFkPNIaBlv/XaD1BqjcSk1Ng3UdA64TxBMfXl3D23KRvz87D5rSzgDUDcEc3O31M8/zVH7XGAghvcVQ2eQRQvlzE2RIWVkjFI4AveVJZci7P3xnh5UzKcPSefSQMPuq2IsC3V4/oyePubgcgO/7sLsJ9oF1EWpShuRtuZB21pWZIEIoV4hk1x7kq2NKRrdvEk6FcXX2+PSc1+T0ypiU0UXBAHTYwZCfs+lP3TZkaJ0ReuH2l1HIBOnJe54H89m0oECapvmWNCnDgue3RBAKg02PAiphsPV5QOszQWY1uF0nHYQQIITg7DzY62tKG+t3kFqA5NirQYfD4XC0mX+CEyVoWHZuvwAAAABJRU5ErkJggg==' }, icy: { n: 'Icy Hot', img: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAD+0lEQVR4nO2bvUsjQRTAn8dhZSUWQZYr9sBiCSJikSJFqhQSUgROLCz9A64MQSxEFkurqyzlOO46CccRrrgixRUiImERkS3CInLIckUqm70izmR29nNmZ2b3zP6q/Zi8mffmvTdvxhWgRA2apnuapnt5j4PmrUzhpMI3e4uwfv4sszsupBgAKX6ztyhDvFAWZAkOMwLyAMexQ/tlCZEoGaxICwE0wPVzNm+wO7XY9+PhLTT+/M04uhlScwBA0BBJjIe3cgdE8UZVR45jL4hyW5EoH5Cm6Z7j2Auil0Re40oPgTiWlpaEyJlMJty/VRYCCBmzn4VcPYBkqzsrki5PwleMNG1YKYQBtrrPsLG5MnvQfQoomKYND8pDAMCfsJBitXd1/H5jc8U322naoL0GHV5RzxG5GEAGnUYNOo1pEUUrjZ6HIS0ESIuzLFGn2w/w8ftqpjZnJ4f4er97FCtL6maIhyTl07Sx7+9T9yfcAEh5ctZpg/QODsE8jp8ZVShZBXoHh757UvnLk0WA7hMADPGz6yt/hk/Txif/7HPqsQkvhaM8gM4DmqZ7ZCWYpQ6gK8Eo7wvLRVL2ArTLh3VMGyALk8mEey8gZRks4q4vCukHInEMfg5gPHYy97W7s8P921dTCPGS616g3/+RZ/cAkMOBCKIoByKFS1aapntk3WAeH0lNqr4cUKSDClXMfRIMVGcA6eIpT28RGRJcq4Cm6V6r1RY1Bmb6/YtAac0LFvLpxvPM7fcAEG9hTdM9w6gCAMDj4wNUKrOtqcp7yxoJ8YSABxi9IYBZ57awZY18967rMt8jA6sgUyFUqaz6ZqVSWQXXdeHLiL803a1+jZVPe0VWQg2Q1Qt+j6f79uurJ3ySm/ZaNXgZ/LCmvO9CgA3w7e5l5hkR6Y5p5IvuL7IQMnrDuagM574SlLIdPt1+wNe/gO1aNb7Dw7AcYJn1wCGjzHUa1RFJfUgrhHydmPW414EB0SAlaKWilLSsEdid2vQ7IGukpCAKGIBUmtXC5CkvOqq2rBHcDaaZe605VZy8p5XM9Rshy6yDYVSVlqJ54/MAw6iCrutg23Zo42az7YW5OiLsUxXDqOKZR4al78m2jZQ5QBTYAC/ujtf9lwHgcrjZbPtqgriYT3pO3rPIkUHiMkhnfcOo4kG3Wm3sLXGekQSrHFErAECCAciBkUR96JTFCCxypJ0IoTBAMx6m/GBwEdv58vIyvnZdN3GwUeU2qxxeAh5A5wKAWUwmKf8/EhoCIdYWdgZXNFJthl6r8gDlbrA0QGmAvAeQN1zJjfWoTMT/CMXJyQL3iRBZqCBc1w08p//wIUsOL3MfAtweEDUjrDMlSk5JSUkJD/8AXgwZBzAxwvAAAAAASUVORK5CYII=' },
+  axo: { n: 'Baby Axolotl', img: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAADpklEQVR4nO2av08bMRTHv1RdOnVAijpCK1Vii1CG/g1JBwbUgQFVGVCHKFMGxswVU5QBdUAoQxUhhixB/RMYEMqGVKnAiBAMnRjdAd7F8dk+352fa8F9ppPv/ON9897zswGoqKioqKioqHihLIWYpFlriCL9Tm7P2NfHOgEZPh0MC/VvdTsAeIVgGbis4SqcQjgPaHJjeVELhn98Zx/w943r1Ak6IVzWZSPzI5rgeONb6t3mZD+ZqFlrCCfDVQoKIc9rWhuQLcRr20sa/E39/UL7w+wy9Z0vd3dhOhii1e0I1Th5ndP6dzzMLrE52U99J2N8kWU8/fpG4xlCQIU8QfYC3XplT1WxegANIOPqWmTg2s5W0nTx42fWdIX6nNyeLW1O9h9DFelwsGH1ANNk8jc211/b2cLF3z+Pz28/AMg2KG8fOR+4rlvG6AEug7pChnD3UXHZCbQfqAbLWZZCALDv87Ibq5h+0SJ9gPn2CJjXCugFSTWo24otCWZlfp1BLiGQt0+r24EtCRK6ZPjKOrJHNj59DtInL2whQITYBbyGgA5ZkFTlFwFqZUjtLknQuAuUzfwx4CKGtRAy1NiCBmx1O2G8YHYO1Ne1r+RqEDCfWUxkVoJqVqVKi4QwLhgwLhp4XDiJJz9rx8kYM6sUtmHcBZ7Ky9QANAFNKCeghPq61Xhf0NxFzwFAhgckNfZE71pleDrRJc9aSERLCMioez6QnQi9XIj8jx1BjX3dulzG8XbFFFIE9QBUBq93bL7vAlU47garS1HfA8q82GtxmTIV5bP4w0jeX99ngnOB7ThcdFeYDoZBzyFsSVD7N4IcN8GhPCHzLBCEEkKVxbvChVzfIEAIL4jDAwL+4irB7gRjhVWAq/4hrvqHqeeYYBPgqn+I1e6X5FlujwleDxgccQ7vBe8CPN0VYrX/Vfve1K4Sqg5g9QDVWFfjiRAVIYsA5AXA3Og8xre6HYzaPYzaPXYRojwMTQdD3M+uk7btgz22cGC9EFExiSHfLI/aPSzXVwAgiAgspfCo3Vtoo8W7uDP1DSVC0FJYXbxJLLltub6yIIJvgoSA6VczCQAA01/HyRmB0wuC3byY0IWF6gHAXATOhBgNzVpD3O2ORbPWEOL8WojxqRDjU3G3O07afc0V9Wlw1O7h/uiUdY4oBTi5PVuiXADM3Z/CwWeBFKUAwKII2wd7+f8H2ZHok4lupwD8JcNoPYBQw8E30XsAoYv5Z78dVlTw8w/xqFm9BauQpwAAAABJRU5ErkJggg==' }, speedy: { n: 'Speedy', img: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAADbElEQVR4nO1bu27iQBQ9rPYLViA5jSOkFKZxsaJMEVFSb0XNJ2ztgno/IXWqrSkRBSXaggYKpCgUiaWgVZQf8Ba7F40nY+x53Bmk9aliG8+cc+bOnTsDAVq0aPE/oxOagIwoiQv5Xr47sPH8zNVwFVQCRfzc/Chdf0u/s/JhNUAlNltOkH75WvnO5vcvTkofwB4BKsGyyNndw+mzvsGaA6IkLnREkRFA2YzZ3QNbHvjE0agJRPF0Ld/jwMUYAAAv26fStY8pcVEGhEBrAGfj+e7Q0ZnHV4NrRjZqXEwEZMtJ5ZzPlpPaAsoU3ivBKoSqBS7GgBBFEHBBBsjwUQMAgQxoIo5zByiCvZO67S099yVYRtDzANGcUAYEWwajJC5u7m9L1yF4eHedhIriCfvpCoDfaPDWkTjCJD7f5IjSqPS5t+d3HLPN3+cejPCyCkRJXHRnKQCcxKnw9vwOAKDPIkPBbYKXI7GToDMg8SK6sxTIwLpKsBkgjjrhmG2Uc5+eAR/N4o4G5wbojLoIMmY/XSnf5YoGpwaoRp1wbu6LuLm/Pa0GPqLBSR0QJXFRJ16XcL47dKpM687SU5/6bMtwYsA54SbiCWTCOSNs4cSAY7bBYr4uESXhtqFKbchty/2ZwioHUAgu5uvTPa4iJt8dOpQECYv5GqPx0CoxGkdAlMTFYr4uiae/udZsalfuczFfG+8ljAwg8SJG4yFG4yF7+ZrvDh3qS4SpCcZkoyQuXrZP2D6+agkXd4GqvcB+utJqazFfY9Dv4WpwbWS+VRLcPr7avO4MNjycTAHT8JNHPwQH7ZCRO6a5qBN+8mEIYHYWoFqFdPOQlgEq8aZJT64cbQomG16Np4Br8Tr360ArA0FnOjQ2gDoZ9HsGFNUQKzkXZS0ADPo9ngggUMa1KT4Ad4KBcnTqrghGpbBJ4iPUmRYlsfZW9190fkiITaCdAyi8bCo+Ofmp7uuCOI3GQ/c5QBZvSlImVSXYZmrpmtC45KTGTYlRO01G32ZJFPsC6jnXRgDNSe4dHke7+e7QqYuCWgNcEdQNa1dflVlHgEtUhb987XKJrEPQ3wjR6IT6Zhi4oB9JhUJrgI9Omuz85JNfOvvn5tZGQGgCodEaEJpAaLAboHP0FSIRsv/LjOr+ucLH5B0btFMgNIEWLcLiD19dJAWW1MUzAAAAAElFTkSuQmCC' },
+  toe: { n: 'Toe Cut', img: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAADwUlEQVR4nO2avW7bMBDHT0WHTjJgFMrmwYOHoFulvQYyd9QD9An8BB78As1eIENHj5kLpLtVoIPhQYMHbRGCANGUjV1K9czy40hRX4Z/gGHClij+j3fHoySAC+MiDiPms7+3PjujIorIqjJQHYf/8y0eoCUDmAb648vnun1zd2/sK6vKIA4jtnu4hmR58DPIv3gxgCgYC2zS5+7hGgAAkiXUbXw9meewX59Y8PGn1KNkePMAH6JVYPG4nSyBqcIHozPKGx8DdOXm7l4Z/66IQk0e4d0Ak6/fpHGt+l0Gdv+2cQoBHPPiDCaTK+k5qt9dSZYHo/dQ8oGVASjLkCoXtJkjxOXSBnIIyMT7jl8q1KWQshqQPIBauNigSoC6+OfCfRZH1kmQIp4nO9N3HEZM/OB+kuXh5JNVZSC7fpMJMXqALuGp2L08QjK5Mn6L/fFryWbaNDZXjIJ0VRc+xjbJyUIgDiN2G0YAALCqyvp3VaiYxkVB6wFtbD4AaAUQNgQWKxOuGifFOL3sBm2QGQLgVDQ/BsOPNxmBFGO+Y1G3/ZWJcWVVlcaxe/EAH8tiW+FmQrkM9jGgrmcfYAQ5wBa8elAwGqCvctcW07KpYvQe4CqcM3oDALRcCo+Bsy6ETKhWDrGCVJ3f6z3BNrkNI9Ky2tgDdPXCGFYQZwNg4dvF7L//07xodKvKB5SawDoE8I2L7WImFc//48dT+7YtYih9mSbAygAU4RgbI/jylFVVksUDaHaDYgY9xjFL84IkXCTNC9KA+DVt9gSi19gakmSAJuI5/Px5lnWytaZCSoJ8BpuwXcwgzQs4xjHTGaHrpGnMAcc4ruP+HDGGAIBf8WleDKo+8FIKp3kB66k6cX14/65ur6cRbID2WLsLGpXCaV7A/ukVAAA2z+o1fP/0Wn84fd0CE1EaAM+QLGnhWeffOiNgdN7SNeR7gvMsC+ZZFvBZF0UMSZQN1pWgTuh6GpG9gPdnc/020BoAizWJx1CMMBSPMXrAehpZiR8brdwQyaoysAmFPmnFADy2x2AE7wbgocKX0aEbgWwAFyFDqfZ0WL9rQ0mGm+d/z+V4v6rz8LF9cOIBu5dH+P57r23bMnQvqA2QVWWAX2ZUtV1jeqi5QPqSkvgqiqytCwXRranh1Ye3nIQAHgClbUMb4eUDp2XQttChhlcfOLucLhRkmZ0SXq5jaYJzIWRb6PgOKV94uSUmM4LLG6ajIw4jxhhjh2PJdO2+x6mj0V5gyMmtM/DDUlX77FG9wjoGA5ztGyIXLlwg8QeX94m+HqD8QQAAAABJRU5ErkJggg==' }, bolt: { n: 'Bolt', img: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAADr0lEQVR4nO1bsW7bMBB9LjoW6h7kA+ROBZrBkxugW8Z+QQYPRe1JX5CxUyZ5CwJ/QeEpWwHDUwZ3Tbw0U+Cpkydv6hDQoCmS4lF3kozmAUEQmibv3b27Iy0HeEU7SJNh0bYNAPCmbQPaRqsOsKmgaWW04oA0GRaP99s2ti6hUymgHONTAbdCWnVAFVkTEunxlnvBWPjSQie+3i57nPuKK6Bu1JRjpGoGqzdtUA5QkbNFuj9ISgT7gwQA9uP9QcIefaChFHi836I/oCuhiU7RWBH0ydg2ro9JRR8QdoBN7urvP1/flebbxqQhWgPSZFj8/PFQe50P3/+K2SnuAI51pOQPCBRBnfTk7Br5KsPk7Dp6vXyVsdjlAosDTNKxoDqrSmEhyqnlAGVAqNEqmuZ817i5jwnX/HyVBadNlAOoxBXUfJ1wSNQp+1DIAxFFME2GRZ2Ij399AgBMv/w+mGsbp6YElTxAPAeEks9XGfJVhvOTS+vr/fefSeMAMM5HlXvGdIvgN4SQVxHXiS82MwBxxdFUwDgfYTq5cc6NcUCwAtbbZc/VkvSIu6Juzrf9jkUseYBYA0wV2CJuYrGZYb1d9mzv9RVB1/j47hnTi9ODeXUOSqQUOD+53EsaqCZuwte2bHDNV6kQqhyfg4IcoMiHYrGZOaNqQ0x98NUDfb8qdbAfhV3kgXqnRClUKoASfR95CZj1QEdobfB2AUny43z08nP3bH/dMa5jenFaeT6oQu0UoPR53Vg9f9X4QU4/XWGcl+eGgNIZnJOqoq9XeS7Z+xzkc4L5eu3LkI+8Iq5/yhuyUQgUCVP+08lNSSUu6VPPBcEpYBKXhK2wHTjn6aqkiJC2aEPJAWb0myQeghfn8N0HrJOpj6IoV2RJxDjAmQJdiXgI1AkzxmarA7pO3nakbuQ26ELsR2RA3FVY70DqgtaqAxR8jnARjTWcgzzAfBlShuSrrHQ24DBWAmLG6O1UopWaj91jIfJ43CSvG2k7OVJJ2D6ciYXo9wOUgTpp85AVG0GudGJ/PE799Ehif8r9RKQLKJgR8qUGdQ9fWok+GYoFB3m1jjlWZ93GvybHlbtmmsWu25nvCYbAVl/0TpAmw4LlNsgNrlObq7h19ZC1B7UyU9b9lt6KrM0KKQM5HNv5r8pWrdtZ2StISZ97TVEUDx/ZDD5K8sVuzmL0UZEvdvPiv448wCP9YjfvfptzgUv6nEpqDNxGH50TJAzmUtTR4tUBx5YGnJAi36n/HG0D/wBEsYlAM4iXqgAAAABJRU5ErkJggg==' },
+  dino: { n: 'Dino', img: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAE1UlEQVR4nO1bPWgbMRh9Z0LxkCFThuOGIkII5chQOhSPHTqVDiF0CqYUk9F06BA8dOgQOnQIHo0pwWQqIZSSqUPH0KFkCKYEE44Ox1EyZcgQMuQ6pLJ1OulOdyfJ7s+b5DtZ0vf0fXr6ZBn4x+FMo1PPJbHoeRgF1sdjvUPPJXHw40T4jtxdTT0zTcpc1QZks6kKcncVLCHzm8vJ9nuITZJQmQAgPegsXPZGANKGTwtaCCgDajxPAiXIFrQQoDJo6iV53sK/N01IrWoDYRQ4Gzd3xp9l5VmF1hDYuLmDvdq1sPxRsY0/MgQAfbNtOwS0EUBnW/R5r3aNeV0daUaCAFbTy2ivihxe9kZAp2jL5iD1gCIbnD1c51diINrxAcB28widXiPxTNcmSGRPGAWOw1cKo8BhK9ef+0odXO0OCw1ofXmA4PwEZPGWjOD8BMcX7wq1URUJAqjRlHHPJTFrPFl2EYyiymXglqz15UFqQPujJnT3yU4M602eS+Lho2fZyRAlQafxr296WV0CAN7UNrWTIAulOWookGYI+O3a227uoFXxprY59gBRCKiGXBHUn/vwdidJFWtvymBbEIUAkA4DHeDDgK51AHMeYIuA7eZRbp3OoJFbRweUVKDV1Tsb/fZkAeRDgCyuYn/U1NpfFsIocOYuNrZiAPC/fEi88FwSs8b7hGAYBJXLLKjxfJn2q6PPfluuAp5L4lwVaHV9rcaTb/kqEDyYqIAuEkqrQL89xM4hyR20KjqDRm4ItB7oDbtW10e/PUMqIFMA4FYFTKw7FIVUQPdh5GDrpzLJNpRAqALGewVmSwVED8skQ4Da9pTdlMhUgPZpOhdIqEDVZEhlUCp5AAXNB0zmAhcbW/HYA/gKYRQ43i6UkyEVsAoAiEMA0L8dluUCC3tvnZQs0C+xYXBv+zG+dz5nllWRpQAUugmolAvoVIKZVoGqMqiqIKohYANaZbBdl8/Y6tIKWsP3Su5PsT9qou+/wMnZ6biNMuXu1ST7FIV4bjYoMqzIANiBqKTCFJ1BA+16o7ThPAmZuQDLCDBZKFjjeYNUB8Hi+OtZ4rMsBHSjXW+g64pzgUwZ7LqI+VnIAnW3PlYmrjeUz7psI8SC7bdsmY6FXf3HKsCeB8hksO+/QGv4XmoI26AMnkvioiFgGkrZYBkZlLXFL4JZIWBDCYS5AF9B9i5LMfh01icEL598StXLC4Gdw6d2T4SKyKAoZxcNgB1I0RDQdRqVeyLEQuVQNMtQ/j0LVRXQfSgiOxFK/DIkygZFh6KqzItcHlDPBXQSoHQiJILKoajMUJHLzVIukCAgLxvcOXwqNLSoQnguiVVzARN3A0X3H6xmgzwBMlAJtHF1trQMFkWRjdD9h0fWfh6zdldY5GH3F16NL0WwZQobHmCVgM7S5A7RaRjh4OoyIbuy9ybHZeWqrOeSeK0+j9NQfH5ISZC9N4nKN0XL4uDqclpdJ2DtsvSKN7llQmead29RHdMwTkCe+7P4Z0JA5v7887X6vPGf66yEgIr704XQdhgYJaCI+1PYDgPrITArqz+F8RBQcf+8+iZhbJdF3Z9H1u6OLnj890zuCK2GQJ77T+OPk8ZCIIwCp/u7zHrDNIycGahouu0ru0ZmI8uIskftf8Ua8B8ziF8v/p8T5cdREQAAAABJRU5ErkJggg==' }, fox: { n: 'Fox', img: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAEmElEQVR4nO1aMYtTQRD+EuRIYSES5HikOK5KISLB4gq5UixE/AUiFvkBV1pZWfoDUohYWYpYiOVhISJBxCKVWITHcQSxuCJckVjIvJtsZvfN7pv37sR8cFzu3tuZb7/dmZ3dLLCBPbJub/mv2G1bGyRYk61L1NoEGLYHZqSzbm85bA9MbRLMBSCygK0IdaGWGfDw5l0zW1xQS7uES+YWAbz6+h6jxbj4u+osKGx9rWJFRsvaIHWWRs0So8UYw/YAo8UY+Wxqwt1UgDo7T6DZYCWAWQjwWO1nO1Zm1zDM//4edbG0EMFERd55DpqyVeGzYxEKtSRBDpqyKULwRFoXzHKAOwsm8yP0O9sAVjtC7/DnKe9bJcLaBABk0oRhexD93BXJQoDaSmEXVUKhTpQKkHV7S/qJNd7vbGMyP1r532R+VIjgPnfFcZ9L9qry9ibBrNtb7p9m6Le3C+KHXSwBeQ3OZ9PWqAtxNbBGaPrH8o4KgZTOUczSbo7HNH/OfXA/Ze9rEOItCuBb18mYb1rls2lrtBhXWr7K2paNfizv4AzgamuVz2fTFgkhIdTBUOFEwmoyfwzv2gohX06gzYyEUOetan8XXqNl5a2WVNUNUoyf/dMMh1t5VNkcDAF3pNxCRbM0loVEyHdM53mCDfF2oR5B4Kw6A5BUkcXUEjE290+zgg9Vi7zTIVtqJ26dD5yJ8PT4rdrOx8ETXLtzA8cfvgGA+Pn2+JlagKfX7i+JkyRCmR1VEiwrcnwjSzGZAh7TKdDOTPUqwEXgSgPAsCPv2NABMIc3NkMYtgdr7aVRJlCZ3O9s43ArV8+gqEpQMsrr85haPQVaXzFLZvRukI+ipjiqKkpMezf5aRAtgLSknfcsID4pBVNSJUj5ADir7PaRFUT4ZwDAFnC4iEtmofauL+KTUi0ml8LkjBy/xrR4xj9zWNUB3H5oq6tB5ROhumr0pvw3diR2UbERQPNSKHab/Pq7Dh7RmxiKOb7N1Sw/KQRdmxY8XERvhjTH29JOLOv2luPHl9E5eIf583vetvR88OJEFKAqDxeqUfM5cY+sJQKuAFev90MuAQC/vk9WBLDk4WKtDnD3/5ITwoPdPZlQ/tPr9Nf3idhGgtRxKx6ENQHy2bTl7v/72Q762Flr/ObHJ9Hos71HGI3lmvzbj98+LgVu7F4pPlfhodmrlJ4Jhup6ciDd3eHXZEjU8ePLpYQArE1/LQ8X7umQNBNKcwA/bgL8F5WefHrpJcWT0c/nt0IuAQA7B19WyEo8OLTiSEKIewEeew/31jtMneWxxz9T7BH4aCbngI6/o2U5wOXBEUyChM/Hq6TJoRR7XHHJoSYHAJdEHr6OpvAgqIsXflFBciLBzcBltYCvBrDmwRF18lrmRILUkVAyHLw4WWtnzYMjqhJ0szqQVoJKQoQ6XhcPNUIXDVJqfGrjXmIos2XN49xwkTrx358HnAsuyvkCsJkBGwEahybTN8XlXKDpYJMiNBoCmvVeWxNYofbb4oB8sjNyvtHRvFMHGpsB0m2xlHes0fhlad/f2nes0ej3etK5fso7G2ywgRn+AD39ldfTlerfAAAAAElFTkSuQmCC' },
+  mega: { n: 'Mega Robot', img: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAFI0lEQVR4nO1bPWgjRxT+FI4rQgjGhbnCTIxQsUUwKkIQQRgVIYjDhYpgUqhwEa4+jiuOw7gQR1BxhCtSHSlSqAgmhQthVKgwQoTlSCHCFSqE0C0ujKsQDhdHYFMos55dze/uG8fH+QOh3dXbN2/efPNm3syoBGIwVon5dRTNSjdd7x0qRcDSyMFGkNw3gZjCWF96AeAjCiXvM0gZYIJIYxMoaa4DqQOiaFZqAtq++nNw36jn++mJs968IGcAN07V2tnK5dFNCa80Y6wiDVaMVeInH3++It+9fC2tpEoPBciVuvTzvLixXYCxSrzzoEapUorRS7phkHSisvU1o1JnxGIYkTDByzA4OEirDRrz5Hp6Wja+r5NvPvunoHVpeJ0H8Iq8mY+SZ5+VdwDIHeEqTwHvE6E381FSCdl9UfmiKOQAXcQPGvPE+GyL8udiq7rKZ8vPGw8K5wKDjQBioqKCayvayNuWrcO1JUNiq/qQzwtvMWB6Wk7Rl0NFZ1d5KngPgrI+TSlfFF4dwFtNrISuJV3lKeDHAaPL1O20cw/B4TmA9CTHhGnn3oou4G5R61K41hWhMBwgDAfJteqbX18HCs2lxbW65sUUPBcY7LxbkQ0Oz1GvVa11j8PJkgEZNEdLBiyGEcSy884DCneB5sXUWvb5iy4AoFZrIgwHym8uQ1m2Cl6ywe9+/3Tl9+7la2edskWTX7/6G8ANzwZlkFXmJuB2WdyHUk7T9wFkDIiiWWkxjKjUaUHV/4HbRVF/QfDJ8Sa5zm7rjFxnbk/KWjqKZiXGKvH9zifFrNLg5PBtUo6sfFd9hRggrgIvhtFyw+N4E/trd/HLX++8fG8fr6HbWm6TZcvPg0IMkBngSv1u6yzXO8CqA/IwINcowOlXX99WynRbZ8lHJzM9LRtlTHoAoL23azJbCmcH8MrzAuvr20r6UcUCkx7eEE8fP3QegXIxIOvt9t6ucwvw1gdgZIEK9fXtFRa6OsHJAboxvnfUt9YjVp4jjxNcylTBehRgrBLzfH4RXRm6xTbxw/MX2jMBImSV55ielhE05lZBkQ+Foi0cTx8/jLlNJlg5gFdsi60apivo5PCtjXojVHqiaFYa/3dyJNsFbZ1g5SXGKrGqj4uFqA4+cLisCZj0iEOezr7eUV87PBaaCNnSjCNbKdEhRdcLekf9FAuy9yoYg6DKuxQBCKDJGXgLizaJNutiU65hkKryALC/RrPMraK5iQXGLlCvVSGLtFQp6WKPbp0/imalRXTmNA/QOoCxSiyL/ONw4maZBhQruyLG4WSl1cfhRHnSzDkImuifZ/W3yHs2aO/tKu1W0viLb8P44lU7dfBx48seAOCP32rS98QMcXBwJ3Weh/Jel/lxuzkLekd96OzWMmD5YjuhTrVawWQy072SJEbBMP2c+l6Hbx6E6L2sKRdORCi9CAAXr9oAkFJkYgGHj7VBU+DNY7fXfQGeO3QOHqWeJ6l0rZp8THK+4JQLuECcpx8++zFzIEoekFRy43CSa9i1sVsbBIErOgH29BcN4BWSHX4MGnPUa9XlTrBBztYBrnYbGcBfLoKgMU+NzUGjrzwoaSNnA1u7lQ7g3uIeFZ9RgnJSBbjb7f3/AjbUtpXzYaP3/+XwQJQ9FQpgJae3kaPGtWyPdw4eIWjMk48qQ7OVo4Q3z/4fE6E88LI5yrfITHDdFeq26P4pwnF7QsSX4v0/zf/s6FrKifLU8OaAxU9rFlLnlnJX8tT44LvABz8K/AtuiikB1j9rrgAAAABJRU5ErkJggg==' }
+};
+var SCENES = {
+  kitchen: 'repeating-linear-gradient(90deg,#fde6c4 0 40px,#f8dab2 40px 80px) top/100% 58% no-repeat, repeating-conic-gradient(#e9e2d0 0 25%,#c9bfa8 0 50%) 0 0/60px 60px',
+  art: 'linear-gradient(#cdeaf7,#e9f6ff)',
+  track: 'linear-gradient(#8fd3ff,#d6f0ff)',
+  castle: 'repeating-linear-gradient(0deg,#b4a8c4 0 30px,#a497b6 30px 32px)',
+  stage: 'linear-gradient(#2a1f52,#3a2c6b)',
+  garden: 'linear-gradient(#ffd9a8,#bfe6ff 40%)'
+};
+var Q = [{ k: 'where', t: '📍 Where were you?' }, { k: 'can', t: '💪 What can you do?' }, { k: 'saw', t: '👀 Did you see anything?' }];
+var $ = function (id) { return document.getElementById(id); };
+var KEY = 'detectiveSave', SAVE = {};
+try { SAVE = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+SAVE.stars = SAVE.stars || {};
+function store() { try { localStorage.setItem(KEY, JSON.stringify(SAVE)); } catch (e) {} }
+function prStars(n) { try { n = Math.round(n); if (!(n > 0)) return; var k = 'playroomStars', s = JSON.parse(localStorage.getItem(k) || '{}'); if (!s.now || !s.now.length) return; s.jar = s.jar || {}; s.now.forEach(function (w) { s.jar[w] = (s.jar[w] || 0) + n; }); localStorage.setItem(k, JSON.stringify(s)); } catch (e) {} }
+
+// ---- sound + voice ----
+var muted = !!SAVE.muted, voice = null, lastSaid = '';
+function showMute() { $('muteBtn').textContent = muted ? '🔇' : '🔊'; }
+showMute();
+$('muteBtn').onclick = function () { muted = !muted; SAVE.muted = muted; store(); showMute(); if (muted && window.speechSynthesis) speechSynthesis.cancel(); };
+function pickVoice() { if (!window.speechSynthesis) return; var vs = speechSynthesis.getVoices(); voice = vs.find(function (v) { return /en[-_]US/i.test(v.lang) && /female|samantha|google us/i.test(v.name); }) || vs.find(function (v) { return /^en/i.test(v.lang); }) || null; }
+if (window.speechSynthesis) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function speak(t) { lastSaid = t; if (muted || !window.speechSynthesis) return; try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(t.replace(/[^\w\s.,!?'-]/g, ' ')); if (voice) u.voice = voice; u.pitch = 1.1; u.rate = .95; speechSynthesis.speak(u); } catch (e) {} }
+var AC = null;
+function tone(f, d, type, when) { if (muted) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); var t = AC.currentTime + (when || 0), o = AC.createOscillator(), g = AC.createGain(); o.type = type || 'sine'; o.frequency.value = f; g.gain.setValueAtTime(.15, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d); } catch (e) {} }
+function ding() { tone(660, .15); tone(990, .3, 'sine', .1); }
+function boop() { tone(220, .2, 'triangle'); }
+function fanfare() { [523, 659, 784, 1047].forEach(function (f, i) { tone(f, .3, 'square', i * .14); }); }
+function say(t) { $('sayT').textContent = t; speak(t); }
+$('again').onclick = function () { speak(lastSaid); };
+
+// ---- game state ----
+var C = null, G = null;  // current case, game state for it
+function ch(id) { return CHARS[id]; }
+function picHtml(who, cls) { // who = {c} or {e}
+  if (who.c) return '<img class="px ' + (cls || '') + '" src="' + ch(who.c).img + '" alt="">';
+  return '<div class="emo ' + (cls || '') + '">' + who.e + '</div>';
+}
+function whoName(who) { return who.c ? ch(who.c).n : who.n; }
+function unlocked(i) { return i === 0 || SAVE.stars[CASES[i - 1].id] > 0 || SAVE.stars[CASES[i].id] > 0; }
+
+function showMenu() {
+  var h = '';
+  CASES.forEach(function (c, i) {
+    var st = SAVE.stars[c.id] || 0, ok = unlocked(i);
+    h += '<button class="file' + (ok ? '' : ' lock') + '" data-i="' + i + '"><span class="fe">' + (ok ? c.file : '🔒') + '</span>Case ' + (i + 1) + '<br>' + c.title +
+      '<span class="st">' + (st ? '⭐'.repeat(st) + (st < 3 ? '☆'.repeat(3 - st) : '') : (ok ? 'New!' : '')) + '</span></button>';
+  });
+  $('files').innerHTML = h;
+  $('files').querySelectorAll('.file').forEach(function (b) {
+    b.onclick = function () { var i = +b.dataset.i; if (!unlocked(i)) { boop(); speak('Solve the case before this one first!'); return; } $('menu').style.display = 'none'; startCase(i); };
+  });
+  $('mClose').style.display = C ? '' : 'none';
+  $('menu').style.display = 'flex';
+  speak('Detective Club! Pick a case.');
+}
+$('menuBtn').onclick = showMenu;
+$('mClose').onclick = function () { $('menu').style.display = 'none'; };
+
+function startCase(i) {
+  C = CASES[i]; G = { i: i, found: {}, asked: {}, wrong: 0, crossed: {}, idle: 0 };
+  C.suspects.forEach(function (s) { G.asked[s.c] = {}; });
+  // window.FT = the first-try rewards that Friend gift games adds (friend-gift/more/cheer.js); on its own this game plays without them
+  if (window.FT) FT.ask('case-' + C.id);
+  $('title').textContent = '🔍 ' + C.title;
+  buildScene(); fit(); render();
+  $('sayT').textContent = '';
+  // client tells the problem
+  $('ePic').innerHTML = picHtml(C.client);
+  $('eSay').textContent = C.intro;
+  $('eMore').innerHTML = '<p style="font-size:17px">Tap things in the picture to find clues 🔍.<br>Tap friends to ask them questions 💬.</p><button class="big" id="eGo">🕵️ Let\'s go!</button>';
+  $('endOv').style.display = 'flex';
+  speak(whoName(C.client) + ' says: ' + C.intro);
+  $('eGo').onclick = function () { $('endOv').style.display = 'none'; say('Look for clues in the picture!'); };
+}
+
+function buildScene() {
+  var sc = $('scene'); sc.innerHTML = ''; sc.style.background = SCENES[C.scene];
+  C.props.forEach(function (p) {
+    if (p.r) { var r = document.createElement('div'); r.className = 'rect'; r.style.cssText = 'left:' + p.r[0] + '%;top:' + p.r[1] + '%;width:' + p.r[2] + '%;height:' + p.r[3] + '%;background:' + p.c + ';border-radius:' + (p.br || 0); sc.appendChild(r); }
+  });
+  var items = C.props.filter(function (p) { return p.e; }).concat(C.clues.filter(function (k) { return !k.from; }).map(function (k) { return { e: k.e, x: k.x, y: k.y, s: k.s, clue: k }; }));
+  items.forEach(function (p) {
+    var b = document.createElement('button'); b.className = 'prop' + (p.d ? ' d' : '');
+    b.style.cssText = 'left:' + p.x + '%;top:' + p.y + '%;font-size:' + p.s + 'em';
+    b.innerHTML = '<span>' + p.e + '</span>';
+    if (p.clue) { b.dataset.tag = p.clue.tag; b.style.fontSize = Math.max(p.s, 2.4) + 'em'; }
+    if (!p.d) b.onclick = function (ev) { ev.stopPropagation(); tapProp(p, b); };
+    sc.appendChild(b);
+  });
+  var kid = CREW.next();
+  if (kid) {
+    var best = [8, 84], far = -1;
+    [8, 30, 50, 70, 92].forEach(function (x) { [84, 66].forEach(function (y) { var m = Math.min.apply(0, items.map(function (p) { return Math.hypot(p.x - x, (p.y - y) * .62); })); if (m > far + 1) { far = m; best = [x, y]; } }); });
+    var kb = document.createElement('button'); kb.className = 'prop crewHelp'; kb.setAttribute('aria-label', kid.n + ' can help'); kb.style.cssText = 'left:' + best[0] + '%;top:' + best[1] + '%'; kb.innerHTML = '<img alt="" src="' + CREW.pic(kid, 3) + '">';
+    kb.onclick = function (ev) { ev.stopPropagation(); G.idle = 0; boop(); hint(); }; sc.appendChild(kb);
+  }
+  var gl = document.createElement('div'); gl.id = 'glass'; gl.textContent = '🔍'; sc.appendChild(gl);
+  sc.onclick = function () { say('Nothing there. Keep looking!'); };
+}
+function glassAt(b) { var g = $('glass'); g.style.left = b.style.left; g.style.top = b.style.top; g.style.opacity = 1; clearTimeout(glassAt.t); glassAt.t = setTimeout(function () { g.style.opacity = 0; }, 900); }
+function tapProp(p, b) {
+  G.idle = 0; glassAt(b);
+  if (p.clue) {
+    if (G.found[p.clue.tag]) { say(p.clue.found); return; }
+    findClue(p.clue); b.classList.add('found'); b.classList.remove('spark');
+  } else { boop(); say(p.say); }
+}
+function findClue(k) {
+  G.found[k.tag] = 1; ding();
+  var left = C.clues.filter(function (x) { return !G.found[x.tag]; }).length;
+  say('A clue! ' + k.found + ' ' + k.rule + (left ? '' : ' That is every clue!'));
+  render();
+}
+
+// a badge shows when its clue is found, the suspect has it, and (for ask-clues) you asked them
+function badges(s) {
+  return C.clues.filter(function (k) { return G.found[k.tag] && s.tags.indexOf(k.tag) >= 0 && (k.kind === 'look' || G.asked[s.c][k.kind]); }).map(function (k) { return TAGS[k.tag]; }).join('');
+}
+function needQs(s) { // questions this case needs you to ask this suspect
+  var n = {}; C.clues.forEach(function (k) { if (k.kind !== 'look') n[k.kind] = 1; if (k.from === s.c) n.saw = 1; });
+  if (!Object.keys(n).length) n.where = 1;
+  return Object.keys(n);
+}
+function counts() {
+  var clues = C.clues.length, got = C.clues.filter(function (k) { return G.found[k.tag]; }).length, qs = 0, qd = 0;
+  C.suspects.forEach(function (s) { needQs(s).forEach(function (q) { qs++; if (G.asked[s.c][q]) qd++; }); });
+  return { clues: clues, got: got, qs: qs, qd: qd, ready: got === clues && qd === qs };
+}
+function render() {
+  var h = '';
+  C.clues.forEach(function (k) { h += G.found[k.tag] ? '<button class="chip" data-t="' + k.tag + '">' + TAGS[k.tag] + '</button>' : '<button class="chip empty">❓</button>'; });
+  $('notes').innerHTML = h;
+  $('notes').querySelectorAll('.chip').forEach(function (b) { b.onclick = function () { var k = C.clues.find(function (x) { return x.tag === b.dataset.t; }); if (k) say(k.rule); else say('A clue you have not found yet. Keep looking, and keep asking!'); }; });
+  h = '';
+  C.suspects.forEach(function (s) {
+    var todo = needQs(s).some(function (q) { return !G.asked[s.c][q]; });
+    h += '<button class="card" data-c="' + s.c + '">' + (todo ? '<span class="dot">💬</span>' : '') + '<img class="px" src="' + ch(s.c).img + '" alt=""><div class="nm">' + ch(s.c).n + '</div><div class="bd">' + badges(s) + '</div></button>';
+  });
+  $('sus').innerHTML = h;
+  $('sus').querySelectorAll('.card').forEach(function (b) { b.onclick = function () { talk(b.dataset.c); }; });
+  var n = counts();
+  $('prog').textContent = '🔍 ' + n.got + ' of ' + n.clues + ' clues · 💬 ' + n.qd + ' of ' + n.qs + ' questions';
+  $('solve').className = n.ready ? 'ready' : '';
+}
+
+function talk(id) {
+  G.idle = 0;
+  var s = C.suspects.find(function (x) { return x.c === id; });
+  $('tPic').innerHTML = picHtml({ c: id });
+  $('tSay').textContent = 'Hi, Detective! What do you want to know?';
+  speak(ch(id).n + ' says: Hi, Detective! What do you want to know?');
+  function qs() {
+    var need = needQs(s);
+    $('tQs').innerHTML = Q.map(function (q) { return '<button data-k="' + q.k + '" class="' + (G.asked[id][q.k] ? 'done' : '') + '">' + q.t + (need.indexOf(q.k) >= 0 && !G.asked[id][q.k] ? ' 💬' : '') + '</button>'; }).join('');
+    $('tQs').querySelectorAll('button').forEach(function (b) {
+      b.onclick = function () {
+        var k = b.dataset.k, ans = s[k]; G.asked[id][k] = 1;
+        $('tSay').textContent = ans; speak(ans);
+        var pic = $('tPic').firstChild; pic.classList.remove('hop'); void pic.offsetWidth; pic.classList.add('hop');
+        if (k === 'saw') { var w = C.clues.find(function (x) { return x.from === id; }); if (w && !G.found[w.tag]) { G.found[w.tag] = 1; setTimeout(ding, 300); $('tSay').textContent = ans + '  (A clue! ' + TAGS[w.tag] + ')'; } }
+        qs(); render();
+      };
+    });
+  }
+  qs();
+  $('talk').style.display = 'flex';
+}
+$('tClose').onclick = function () { $('talk').style.display = 'none'; var n = counts(); if (n.ready) say('You have all the clues! Tap "Who did it?"'); };
+
+$('solve').onclick = function () {
+  var n = counts();
+  if (!n.ready) {
+    boop();
+    if (n.got < n.clues) say('Not yet! There ' + (n.clues - n.got === 1 ? 'is 1 more clue' : 'are ' + (n.clues - n.got) + ' more clues') + ' to find. Look in the picture, and ask everyone what they saw.');
+    else say('Almost! Ask some more questions. Look for friends with a 💬 bubble.');
+    return;
+  }
+  openSolve();
+};
+function openSolve() {
+  $('rules').innerHTML = C.clues.map(function (k) { return '<button class="rule" data-t="' + k.tag + '">' + TAGS[k.tag] + ' ' + k.rule + '</button>'; }).join('');
+  $('rules').querySelectorAll('.rule').forEach(function (b) {
+    b.onclick = function () {
+      var k = C.clues.find(function (x) { return x.tag === b.dataset.t; });
+      var who = C.suspects.filter(function (s) { return s.tags.indexOf(k.tag) >= 0; }).map(function (s) { return ch(s.c).n; });
+      $('lineup').querySelectorAll('.card').forEach(function (c) { var s = C.suspects.find(function (x) { return x.c === c.dataset.c; }); c.classList.toggle('hi', s.tags.indexOf(k.tag) >= 0); });
+      say(k.rule + ' The friends with a yellow box match.'); $('sMsg').textContent = '';
+    };
+  });
+  $('sMsg').textContent = '';
+  drawLineup();
+  $('solveOv').style.display = 'flex';
+  speak('Who did it? Look at the clues. Cross out the friends who do not match.');
+}
+function drawLineup() {
+  $('lineup').innerHTML = C.suspects.map(function (s) {
+    return '<div class="card' + (G.crossed[s.c] ? ' no' : '') + '" data-c="' + s.c + '"><img class="px" src="' + ch(s.c).img + '" alt=""><div class="nm">' + ch(s.c).n + '</div><div class="bd">' + badges(s) + '</div><button class="acc">👉 It was you!</button></div>';
+  }).join('');
+  $('lineup').querySelectorAll('.card').forEach(function (c) {
+    c.onclick = function () { G.crossed[c.dataset.c] = !G.crossed[c.dataset.c]; tone(G.crossed[c.dataset.c] ? 300 : 500, .1); drawLineup(); };
+    c.querySelector('.acc').onclick = function (ev) { ev.stopPropagation(); accuse(c.dataset.c); };
+  });
+}
+$('sBack').onclick = function () { $('solveOv').style.display = 'none'; };
+
+function accuse(id) {
+  var s = C.suspects.find(function (x) { return x.c === id; });
+  var miss = C.clues.find(function (k) { return s.tags.indexOf(k.tag) < 0; });
+  if (miss) {
+    G.wrong++; G.crossed[id] = true; boop(); drawLineup(); if (window.FT) FT.wrong(null, { box: $('lineup') });
+    var t = 'Hmm, not ' + ch(id).n + '! ' + miss.rule + ' But ' + ch(id).n + ' ' + miss.not + '. Try again!';
+    say(t); $('sMsg').textContent = t; return;
+  }
+  solved();
+}
+function solved() {
+  $('solveOv').style.display = 'none';
+  var stars = Math.max(1, 3 - G.wrong), first = !SAVE.stars[C.id];
+  if (stars > (SAVE.stars[C.id] || 0)) { prStars(stars - (SAVE.stars[C.id] || 0)); SAVE.stars[C.id] = stars; }
+  SAVE.solved = (SAVE.solved || 0) + 1; store();
+  if (window.FT) FT.right([innerWidth / 2, innerHeight * 0.4]); else fanfare();
+  $('ePic').innerHTML = picHtml({ c: C.culprit }, 'hop');
+  $('eSay').textContent = C.confess;
+  $('eMore').innerHTML = '<div class="stamp">CASE CLOSED</div><button class="big" id="eNext">➡️ Then what?</button>';
+  $('endOv').style.display = 'flex';
+  speak('You got it! It was ' + ch(C.culprit).n + '! ' + ch(C.culprit).n + ' says: ' + C.confess);
+  $('eNext').onclick = function () {
+    $('ePic').innerHTML = picHtml(C.client, 'hop');
+    $('eSay').textContent = C.lesson;
+    var friends = C.suspects.map(function (s) { return '<img class="px hop" style="width:52px" src="' + ch(s.c).img + '" alt="">'; }).join('');
+    var last = G.i === CASES.length - 1;
+    $('eMore').innerHTML = '<div>' + friends + '</div>' + CREW.row(2, { h: 52, cls: 'tall' }) + '<div class="moral">💡 ' + C.moral + '</div><div class="stars">' + '⭐'.repeat(stars) + '☆'.repeat(3 - stars) + '</div>' +
+      (last ? '<p style="font-size:18px;font-weight:bold">You solved every case! You are a super detective! 🏅</p>' : '') +
+      (last ? '' : '<button class="big" id="eGo2">📁 Next case</button>') + '<button class="big alt" id="eCases">🗂️ All cases</button>';
+    speak(whoName(C.client) + ' says: ' + C.lesson + ' The lesson: ' + C.moral + (last ? ' You solved every case! You are a super detective!' : ''));
+    if (!last) $('eGo2').onclick = function () { $('endOv').style.display = 'none'; startCase(G.i + 1); };
+    $('eCases').onclick = function () { $('endOv').style.display = 'none'; C = null; showMenu(); };
+  };
+}
+
+// ---- hints: sparkle a clue, or point at who to ask ----
+$('hintBtn').onclick = function () { if (C) hint(); };
+function hint() {
+  G.idle = 0;
+  var k = C.clues.find(function (x) { return !G.found[x.tag] && !x.from; });
+  if (k) { var b = document.querySelector('.prop[data-tag="' + k.tag + '"]'); if (b) { b.classList.add('spark'); say('Look where it sparkles! ✨'); } return; }
+  var todo = C.suspects.find(function (s) { return needQs(s).some(function (q) { return !G.asked[s.c][q]; }); });
+  if (todo) { var c = document.querySelector('#sus .card[data-c="' + todo.c + '"]'); if (c) { c.classList.remove('wig'); void c.offsetWidth; c.classList.add('wig'); } say('Ask ' + ch(todo.c).n + ' some questions!'); return; }
+  say('You have every clue! Tap "Who did it?"');
+}
+setInterval(function () { if (!C || document.querySelector('.ov[style*="flex"]')) return; G.idle++; if (G.idle === 30) hint(); }, 1000);
+
+// ---- keep the scene 16:10 and sized ----
+function fit() {
+  var w = $('sceneWrap'), sc = $('scene');
+  var W = w.clientWidth, H = w.clientHeight, sw = Math.min(W, H * 1.6), sh = sw / 1.6;
+  sc.style.width = sw + 'px'; sc.style.height = sh + 'px'; sc.style.fontSize = (sw / 100) + 'px';
+}
+addEventListener('resize', fit);
+showMenu();
+</script>
+</body>
+</html>
