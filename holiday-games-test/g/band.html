@@ -164,6 +164,9 @@ button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparen
 .who{display:flex;align-items:center;justify-content:center;border-radius:12px;background:rgba(255,255,255,.1);transition:transform .1s}
 .who img{width:90%;height:90%;image-rendering:pixelated;object-fit:contain}
 .who span{font-size:150%}
+.who{position:relative}
+.who i{position:absolute;right:1px;bottom:1px;font:bold max(10px,.7em)/1 "Trebuchet MS",system-ui,sans-serif;background:#fff;color:#2a2350;border-radius:6px;padding:1px 4px}
+.st{font-size:inherit;font-weight:bold;color:#2a2350 !important;line-height:1}
 .who.sing{transform:translateY(-18%) scale(1.15)}
 .st{border:0;border-radius:9px;padding:0;background:rgba(255,255,255,.12);transition:transform .08s}
 .st.beat{background:rgba(255,255,255,.2)}
@@ -175,7 +178,8 @@ button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparen
 #play{background:#2fbf4a !important;min-width:120px !important}
 #play.on{background:#ff6b3d !important}
 #songsBtn{background:#d6409f !important}
-#popBtn.on{background:#8b5cf6 !important}
+#popBtn.on,#instBtn{background:#8b5cf6 !important}
+#bar button{white-space:nowrap}
 #parts{display:flex;gap:6px;justify-content:center;padding:0 0 5px}
 #parts button{border:0;border-radius:12px;min-width:44px;height:38px;padding:0 12px;font-size:17px;font-weight:bold;background:rgba(255,255,255,.14)}
 #parts button.on{background:#ffd23d;color:#3a2a00}
@@ -189,6 +193,9 @@ button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparen
 #pickBox .row{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px}
 #pickBox .row button{border:0;border-radius:16px;padding:9px 8px;min-height:54px;font-size:16px;font-weight:bold;background:rgba(255,255,255,.15);display:flex;align-items:center;gap:8px;text-align:left}
 #pickBox .row button span{font-size:26px;flex:none}
+#pickBox h3 small{display:block;font-weight:normal;font-size:14px;opacity:.85}
+#pickBox p{margin:2px 2px 10px;font-size:15px}
+#pickBox .row small{display:block;font-weight:normal;font-size:13px;opacity:.9;margin-top:2px}
 #pickBox .row button.k{background:linear-gradient(120deg,#d6409f,#7c4dff)}
 #echoBar #echoPick{background:#d6409f}
 /* ---- copy the song ---- */
@@ -199,6 +206,7 @@ button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparen
 #dots{font-size:clamp(16px,3vmin,22px);letter-spacing:3px;min-height:1.3em}
 #bells{flex:1;display:flex;align-items:center;justify-content:center;gap:clamp(8px,2.2vw,22px);min-height:0}
 .bell{border:0;border-radius:50% 50% 18px 18px;width:clamp(64px,16vw,150px);height:clamp(80px,22vmin,170px);font-size:clamp(28px,7vmin,60px);box-shadow:0 8px 0 rgba(0,0,0,.25);transition:transform .08s,filter .08s;filter:saturate(.8) brightness(.85)}
+.bell b{display:block;font-size:.62em;line-height:1.1;color:#2a2350}
 .bell.lit{transform:translateY(-10px) scale(1.08);filter:saturate(1.2) brightness(1.25);box-shadow:0 0 30px 8px rgba(255,255,255,.6)}
 #echoBar{display:flex;justify-content:center;gap:10px;padding:6px}
 #echoBar button{border:0;border-radius:16px;font-size:20px;font-weight:bold;padding:12px 20px;background:#2fbf4a;box-shadow:0 5px 0 rgba(0,0,0,.25)}
@@ -223,7 +231,8 @@ button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparen
       <button id="speed" aria-label="Speed">🐢</button>
       <button id="dice" aria-label="Surprise song">🎲</button>
       <button id="clear" aria-label="Clear">🗑️</button>
-      <button id="popBtn" aria-label="Pop band on or off">🎹 Pop</button>
+      <button id="popBtn">🥁 Style</button>
+      <button id="instBtn">🎵 Sound</button>
       <button id="songsBtn">🎵 Songs</button>
     </div>
   </div>
@@ -285,20 +294,73 @@ function synth(f, t, len, vol, type, cut, spread, wet) {
   lp.connect(g); g.connect(master); if (wet) g.connect(echoBus);
 }
 function lead(f, when) { if (muted) return; const a = ac(); if (!a) return; const t = when || a.currentTime; synth(f, t, .34, .15, 'sawtooth', 5200, 9, true); synth(f / 2, t, .28, .1, 'square', 2200, 0, false); }
-// other lead sounds a song can ask for with snd
-function pluck(f, when) { if (muted) return; const a = ac(); if (!a) return; const t = when || a.currentTime; synth(f, t, .42, .26, 'triangle', 6000, 0, true); synth(f * 1.004, t, .26, .09, 'sawtooth', 5200, 0, false); }
-function bell(f, when) { if (muted) return; const a = ac(); if (!a) return; const t = when || a.currentTime; synth(f, t, .7, .2, 'sine', 8000, 0, true); synth(f * 3, t, .22, .05, 'sine', 9000, 0, false); }
-function chip(f, when) { if (muted) return; const a = ac(); if (!a) return; const t = when || a.currentTime; synth(f, t, .2, .11, 'square', 6000, 0, true); synth(f / 2, t, .18, .1, 'triangle', 3000, 0, false); }
-const SND = { pluck, bell, chip }, sndOf = q => SND[q && q.snd] || lead;
+// ---- instruments: each one is made of simple waves. osc = [wave, times the note, loudness, how long it rings]
+// a = how slowly it starts, hold = keeps its loudness like a bow or a breath, cut = brightness from and to, vib = wobble, bend = slides up into the note, air = breath or pick noise, oct = an octave down
+const INST = {
+  box: { e: '🎵', n: 'Music box', d: 'Soft and simple' },
+  synth: { e: '🎛️', n: 'Synth', d: 'A keyboard that makes electric sounds' },
+  piano: { e: '🎹', n: 'Piano', d: 'Little hammers tap the strings', osc: [['triangle', 1, .26, .9], ['sine', 2, .08, .5], ['sine', 3, .03, .25]], air: [.05, .02, 2500], wet: 1 },
+  guitar: { e: '🪕', n: 'Guitar', d: 'You pluck its strings', osc: [['sawtooth', 1, .2, .7], ['triangle', 1, .16, .8]], cut: [3200, 500], air: [.06, .015, 3000], oct: 1 },
+  rock: { e: '🎸', n: 'Electric guitar', d: 'Loud, buzzy strings', osc: [['sawtooth', 1, .5, .5], ['sawtooth', 1.005, .4, .5], ['square', .5, .2, .4]], hold: .6, cut: [3000, 1800], fuzz: 1, oct: 1, wet: 1 },
+  banjo: { e: '🤠', n: 'Banjo', d: 'Twangy and quick', osc: [['sawtooth', 1, .2, .28], ['square', 2, .05, .16]], cut: [6500, 1200], q: 3, air: [.1, .015, 4200] },
+  violin: { e: '🎻', n: 'Violin', d: 'A bow slides on the strings', osc: [['sawtooth', 1, .17, .55], ['sawtooth', 1.003, .1, .55]], a: .06, hold: .7, cut: [3400, 2600], vib: .007, wet: 1 },
+  flute: { e: '🪈', n: 'Flute', d: 'You blow across it', osc: [['sine', 1, .26, .5], ['sine', 2, .05, .45], ['triangle', 1, .06, .5]], a: .045, hold: .7, vib: .005, air: [.04, .35, 1800], wet: 1 },
+  trumpet: { e: '🎺', n: 'Trumpet', d: 'Buzz your lips to play it', osc: [['sawtooth', 1, .2, .42], ['square', 1, .05, .42]], a: .03, hold: .7, cut: [1500, 3800], q: 2 },
+  sax: { e: '🎷', n: 'Saxophone', d: 'Smooth and jazzy', osc: [['sawtooth', 1, .2, .5], ['square', 1, .13, .5]], a: .035, hold: .7, cut: [1500, 1900], q: 4, vib: .006, bend: .95, air: [.03, .1, 1600], oct: 1, wet: 1 },
+  marimba: { e: '🪵', n: 'Marimba', d: 'Wooden bars you tap with sticks', osc: [['sine', 1, .4, .42], ['sine', 4, .08, .09], ['sine', 10, .02, .04]], air: [.05, .012, 1500] },
+  steel: { e: '🛢️', n: 'Steel drum', d: 'A shiny drum from the islands', osc: [['sine', 1, .3, .6], ['sine', 2.01, .16, .45], ['triangle', 3.01, .04, .2]], bend: 1.02, wet: 1 },
+  bell: { e: '🔔', n: 'Bells', d: 'They ring and ring', osc: [['sine', 1, .24, .9], ['sine', 3, .06, .3], ['sine', 5.4, .02, .15]], wet: 1 },
+  pluck: { e: '🪷', n: 'Koto', d: 'A long harp from Japan', osc: [['triangle', 1, .26, .42], ['sawtooth', 1.004, .07, .26]], cut: [6000, 1500], air: [.08, .02, 3200], wet: 1 },
+  chip: { e: '🕹️', n: 'Game beeps', d: 'Like an old video game', osc: [['square', 1, .1, .2], ['triangle', .5, .1, .18]] },
+};
+let fuzzBus = null;
+function fuzz() { if (fuzzBus) return fuzzBus; const a = AC, w = a.createWaveShaper(), lp = a.createBiquadFilter(), g = a.createGain(), c = new Float32Array(257); for (let i = 0; i < 257; i++) c[i] = Math.tanh((i / 128 - 1) * 5); w.curve = c; lp.type = 'lowpass'; lp.frequency.value = 3400; g.gain.value = .17; w.connect(lp); lp.connect(g); g.connect(master); return fuzzBus = w; }
+function noiseBuf() { if (!noise) { noise = AC.createBuffer(1, Math.floor(AC.sampleRate * .5), AC.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } return noise; }
+function puff(t, len, vol, type, freq, q) {   // a short bit of filtered noise
+  const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = noiseBuf(); f.type = type; f.frequency.value = freq; f.Q.value = q || .8;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + len); s.connect(f); f.connect(g); g.connect(master); s.start(t); s.stop(t + len + .01);
+}
+function sound(name, f, when, vol, len) {   // one note on one instrument. vol and len are for the backing band
+  if (muted) return; const a = ac(); if (!a) return; const t = when || a.currentTime, I = INST[name];
+  if (!I || !I.osc) return name === 'box' ? tone(f, t) : lead(f, t);
+  vol = vol || 1; if (I.oct && !len) f /= 2; const out = a.createGain(), long = Math.max(...I.osc.map(o => o[3])) * (len || 1); let head = out;
+  if (I.cut) { head = a.createBiquadFilter(); head.type = 'lowpass'; head.Q.value = I.q || 1; head.frequency.setValueAtTime(I.cut[0], t); head.frequency.exponentialRampToValueAtTime(I.cut[1], t + (I.a ? .12 : long)); head.connect(out); }
+  let wob = null; if (I.vib && !len) { const w = a.createOscillator(); wob = a.createGain(); w.frequency.value = 5.6; wob.gain.setValueAtTime(0, t); wob.gain.linearRampToValueAtTime(f * I.vib, t + long * .6); w.connect(wob); w.start(t); w.stop(t + long + .05); }
+  for (const [type, by, v, d0] of I.osc) {
+    const d = d0 * (len || 1), o = a.createOscillator(), g = a.createGain(), at = I.a || .005; o.type = type;
+    if (I.bend) { o.frequency.setValueAtTime(f * by * I.bend, t); o.frequency.exponentialRampToValueAtTime(f * by, t + .05); } else o.frequency.value = f * by;
+    if (wob) wob.connect(o.frequency);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * vol, t + at); if (I.hold) g.gain.setValueAtTime(v * vol, t + Math.max(at, d * I.hold)); g.gain.exponentialRampToValueAtTime(.001, t + d);
+    o.connect(g); g.connect(head); o.start(t); o.stop(t + d + .03);
+  }
+  if (I.air) puff(t, I.air[1], I.air[0] * vol, 'bandpass', I.air[2], 1);
+  out.connect(I.fuzz ? fuzz() : master); if (I.wet && !len) out.connect(echoBus);
+}
+// ---- drum kits: k = the Dino drum row, s = the Speedy row. k: [from, to, how long, loudness], s: [noise loudness, how long, filter, freq, tone, tone loudness]
+const KITS = {
+  rock: { k: [170, 48, .24, 1], s: [.5, .18, 'highpass', 1400, 200, .4] },
+  deep: { k: [120, 38, .5, 1], s: [.55, .16, 'bandpass', 1700, 0, 0] },
+  jazz: { k: [110, 55, .18, .45], s: [.28, .12, 'highpass', 3500, 0, 0] },
+  sticks: { k: [120, 48, .3, .8], s: [.12, .03, 'bandpass', 2600, 820, .35] },
+  hands: { k: [230, 150, .22, .7], s: [.12, .06, 'bandpass', 3000, 420, .5] },
+  chip: { k: [320, 60, .12, .5], s: [.22, .08, 'highpass', 3000, 0, 0] },
+};
+function kick(k, t) { const o = AC.createOscillator(), g = AC.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(k[0], t); o.frequency.exponentialRampToValueAtTime(k[1], t + k[2] * .7); g.gain.setValueAtTime(k[3], t); g.gain.exponentialRampToValueAtTime(.001, t + k[2]); o.connect(g); g.connect(master); o.start(t); o.stop(t + k[2] + .02); }
+function hit(row, when) {   // the clap and drum rows, on the song's own kit
+  const kit = pop && KITS[pop.kit]; if (!kit) return row === 'k' ? drum(when) : clap(when); if (muted || !ac()) return; const t = when || AC.currentTime;
+  if (row === 'k') kick(kit.k, t); else { const q = kit.s; puff(t, q[1], q[0], q[2], q[3]); if (q[5]) kick([q[4], q[4] * .75, .09, q[5]], t); }
+}
 function hat(t, open) {
   const a = ac(); if (!a) return;
-  if (!noise) { noise = a.createBuffer(1, Math.floor(a.sampleRate * .2), a.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  noiseBuf();
   const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), len = open ? .12 : .04; f.type = 'highpass'; f.frequency.value = 7500; s.buffer = noise;
   g.gain.setValueAtTime(open ? .13 : .08, t); g.gain.exponentialRampToValueAtTime(.001, t + len); s.connect(f); f.connect(g); g.connect(master); s.start(t); s.stop(t + len + .01);
 }
 // chords that all fit the five notes: bass note and three chord notes
-const CH = { C: [65.41, 261.63, 329.63, 392], F: [87.31, 261.63, 349.23, 440], G: [98, 246.94, 293.66, 392], Am: [110, 261.63, 329.63, 440], Dm: [73.42, 293.66, 349.23, 440], Bb: [116.54, 293.66, 349.23, 466.16], A: [110, 220, 293.66, 440] };
-const GROOVES = {   // one letter per step: B = bass, b = bass an octave up; x = chord. Two strings take turns. hat 0 = no hi-hat
+const CH = { C: [65.41, 261.63, 329.63, 392], F: [87.31, 261.63, 349.23, 440], G: [98, 246.94, 293.66, 392], Am: [110, 261.63, 329.63, 440], Dm: [73.42, 293.66, 349.23, 440], Bb: [116.54, 293.66, 349.23, 466.16], A: [110, 220, 293.66, 440],
+  Dm7: [73.42, 261.63, 349.23, 440], G7: [98, 246.94, 349.23, 392], C6: [65.41, 261.63, 329.63, 440], Am7: [110, 261.63, 329.63, 392] };
+const GROOVES = {   // one letter per step: B = bass, b = an octave up, 5 = the fifth, 1 2 3 = a note of the chord. x = whole chord, 1 2 3 = one note of it.
+  // Two strings take turns. hat 0 = no hi-hat, or x where it plays
   bright: { bass: 'B--B--B-b--B--b-', chord: '--x---x---x---x-' },
   bounce: { bass: 'B---b---B---b-B-', chord: '--x--x----x--x--' },
   night: { bass: 'B-B---B-B-b---B-', chord: 'x-----x-----x---' },
@@ -307,12 +369,22 @@ const GROOVES = {   // one letter per step: B = bass, b = bass an octave up; x =
   march: { bass: 'B---b---B---b---', chord: '--x---x---x---x-' },   // two steps to a beat
   walk: { bass: 'B-b-B-b-B-b-B-b-', chord: '-x-x-x-x-x-x-x-x' },    // one step to a beat
   soft: { bass: 'B-------b-------', chord: '----x-------x---', hat: 0 },
+  rock: { bass: 'B-B-B-B-B-B-B-B-', chord: 'x-----x-x-----x-' },
+  swing: { bass: 'B-1-2-3-B-3-2-1-', chord: '---x--x----x--x-', hat: 'x-xxx-xxx-xxx-xx' },
+  hiphop: { bass: 'B------B--B-----', chord: 'x-------x-------', hat: 'x-x-x-x-x-x-xxx-' },
+  reggae: { bass: 'B-----2-3---5---', chord: '--x---x---x---x-', hat: 'x-x-x-x-x-x-x-x-' },
+  country: { bass: 'B---5---B---5---', chord: '--x---x---x---xx', hat: 0 },
+  latin: { bass: 'B--5--b-B--5--b-', chord: 'x-xx-xx-x-xx-x--', hat: 'x--x--x---x-x---' },
+  arcade: { bass: 'B-b-B-b-B-b-B-b-', chord: '1231231231231232', hat: '--x---x---x---x-' },
+  flow: { bass: 'B-------B-------', chord: '1-2-3-2-1-2-3-2-', hat: 0 },
 };
 function backing(x, t) {
-  if (muted) return; const c = CH[pop.chords[Math.floor(x / (pop.per || 16)) % pop.chords.length]], gr = GROOVES[pop.groove], s = x % 16, turn = q => typeof q === 'string' ? q : q[Math.floor(x / 16) % q.length], b = turn(gr.bass)[s];
-  if (b !== '-') synth(c[0] * (b === 'b' ? 2 : 1), t, .2, .34, 'sawtooth', 700, 0, false);
-  if (turn(gr.chord)[s] === 'x') [1, 2, 3].forEach(i => synth(c[i], t, .2, .05, 'sawtooth', 2600, 7, false));
-  if (gr.hat !== 0 && s % 2 === 0) hat(t, s % 4 === 2);
+  if (muted) return; const c = CH[pop.chords[Math.floor(x / (pop.per || 16)) % pop.chords.length]], gr = GROOVES[pop.groove], s = x % 16, turn = q => typeof q === 'string' ? q : q[Math.floor(x / 16) % q.length];
+  const b = turn(gr.bass)[s], ch = turn(gr.chord)[s], comp = INST[pop.comp] && INST[pop.comp].osc ? pop.comp : null, up = pop.kit === 'jazz' || pop.kit === 'hands' || pop.comp ? 'triangle' : 'sawtooth';
+  if (b !== '-') synth(b === 'b' ? c[0] * 2 : b === '5' ? c[0] * 1.5 : b > '0' && b < '4' ? c[+b] / (c[+b] / 4 < 62 ? 2 : 4) : c[0], t, up === 'triangle' ? .28 : .2, up === 'triangle' ? .42 : .34, up, 700, 0, false);
+  const one = f => comp ? sound(comp, f, t, ch === 'x' ? .3 : .42, .6) : synth(f, t, .2, .05, 'sawtooth', 2600, 7, false);
+  if (pop.comp === 'rock' && ch === 'x') [c[0] * 2, c[0] * 3].forEach(f => sound('rock', f, t, .5, .6)); else if (ch === 'x') [1, 2, 3].forEach(i => one(c[i])); else if (ch > '0' && ch < '4') one(c[+ch] * (pop.kit === 'chip' ? 2 : 1));
+  if (typeof gr.hat === 'string') { if (gr.hat[s] === 'x') { if (pop.kit === 'hands') puff(t, .05, .16, 'bandpass', 2400, 9); else hat(t, false); } } else if (gr.hat !== 0 && s % 2 === 0) hat(t, s % 4 === 2);
 }
 let voice = null;
 function pickVoice() { if (!window.speechSynthesis) return; const vs = speechSynthesis.getVoices(); voice = vs.find(v => /en[-_]US/i.test(v.lang) && /female|samantha|google us/i.test(v.name)) || vs.find(v => /^en/i.test(v.lang)) || null; }
@@ -323,15 +395,18 @@ function say(t) { if (muted || !window.speechSynthesis) return; try { speechSynt
 let pop = null;   // the pop band for this song: { chords, groove, sp, per = steps to a chord (16), snd = lead sound } or null
 let keys = null, band = null;   // keys = this song's own five notes, or null for NOTES; band = its pop band, to come back when 🎹 is turned off and on
 const goodKeys = k => Array.isArray(k) && k.length === 5 && k.every(f => f > 100 && f < 2000) ? k : null;
-const note = (i, w) => (pop ? sndOf(pop) : tone)((keys || NOTES)[i], w);
+let inst = null;   // the instrument the child picked, or null for the song's own
+const ownInst = () => pop ? (INST[pop.snd] ? pop.snd : 'synth') : 'box', nowInst = () => inst || ownInst();
+const note = (i, w) => sound(nowInst(), (keys || NOTES)[i], w);
+const ABC = ['A', 'B♭', 'B', 'C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭'], nameOf = f => ABC[((Math.round(12 * Math.log2(f / 440)) % 12) + 12) % 12];   // the letter of a note
 const ROWS = [
   { name: 'Melody', pic: '🐦', col: '#ff5c8a', play: (w) => note(0, w) },
   { name: 'Axolotl', img: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAADpklEQVR4nO2av08bMRTHv1RdOnVAijpCK1Vii1CG/g1JBwbUgQFVGVCHKFMGxswVU5QBdUAoQxUhhixB/RMYEMqGVKnAiBAMnRjdAd7F8dk+352fa8F9ppPv/ON9897zswGoqKioqKioqHihLIWYpFlriCL9Tm7P2NfHOgEZPh0MC/VvdTsAeIVgGbis4SqcQjgPaHJjeVELhn98Zx/w943r1Ak6IVzWZSPzI5rgeONb6t3mZD+ZqFlrCCfDVQoKIc9rWhuQLcRr20sa/E39/UL7w+wy9Z0vd3dhOhii1e0I1Th5ndP6dzzMLrE52U99J2N8kWU8/fpG4xlCQIU8QfYC3XplT1WxegANIOPqWmTg2s5W0nTx42fWdIX6nNyeLW1O9h9DFelwsGH1ANNk8jc211/b2cLF3z+Pz28/AMg2KG8fOR+4rlvG6AEug7pChnD3UXHZCbQfqAbLWZZCALDv87Ibq5h+0SJ9gPn2CJjXCugFSTWo24otCWZlfp1BLiGQt0+r24EtCRK6ZPjKOrJHNj59DtInL2whQITYBbyGgA5ZkFTlFwFqZUjtLknQuAuUzfwx4CKGtRAy1NiCBmx1O2G8YHYO1Ne1r+RqEDCfWUxkVoJqVqVKi4QwLhgwLhp4XDiJJz9rx8kYM6sUtmHcBZ7Ky9QANAFNKCeghPq61Xhf0NxFzwFAhgckNfZE71pleDrRJc9aSERLCMioez6QnQi9XIj8jx1BjX3dulzG8XbFFFIE9QBUBq93bL7vAlU47garS1HfA8q82GtxmTIV5bP4w0jeX99ngnOB7ThcdFeYDoZBzyFsSVD7N4IcN8GhPCHzLBCEEkKVxbvChVzfIEAIL4jDAwL+4irB7gRjhVWAq/4hrvqHqeeYYBPgqn+I1e6X5FlujwleDxgccQ7vBe8CPN0VYrX/Vfve1K4Sqg5g9QDVWFfjiRAVIYsA5AXA3Og8xre6HYzaPYzaPXYRojwMTQdD3M+uk7btgz22cGC9EFExiSHfLI/aPSzXVwAgiAgspfCo3Vtoo8W7uDP1DSVC0FJYXbxJLLltub6yIIJvgoSA6VczCQAA01/HyRmB0wuC3byY0IWF6gHAXATOhBgNzVpD3O2ORbPWEOL8WojxqRDjU3G3O07afc0V9Wlw1O7h/uiUdY4oBTi5PVuiXADM3Z/CwWeBFKUAwKII2wd7+f8H2ZHok4lupwD8JcNoPYBQw8E30XsAoYv5Z78dVlTw8w/xqFm9BauQpwAAAABJRU5ErkJggg==', col: '#ff9a3d', play: (w) => note(1, w) },
   { name: 'Mia', img: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAADwElEQVR4nO1aP2sbMRR/DkF08HRc3COUDsaTMSXcFDKGUDpmygfoZ8iQKUPmzP0Q+QQZQoYOoZMJxWQKHkIwF9t4MqWYgjo076pT7s76895dTPwDg056J+n99JOepDPAG0ej6gbDIJLLbKazpLJ+VdKQ6rQQYqn9YrFI09xksFaOjps4XQQkg4uIDY5KP+8fyjCIpBAChBDQ68aZcptnIQTEO7sQBpE0mT62IGcVHe91Yxjc9dN8qufFYkGqBlIFoPOcEEIYLaSmICNAd35w189ImfKZkgSWNWCVQEJAkfRXQQVvXgEkqylHeDJFlbvGUoRBJOWfX5lfXh5VfhhEcjv6WBvxGdg4X1Rua495vn0nnQKT8RAAALZa7TSNzwg9fzIeOtkjhBAwSh6c/dh0fVGH3jFT2L6jkuXSng7vKKDKcDIeZkbMBL726snRBV4EhEEkD1qnS+2QGFNnbewPWqdeUciZgDLnTaaDKmVbex0+JLBthMqcynPG1p4KzougEAKuxmdQNgWKnCpyxtYecTU+c750cQ4fuAlRF6HB7Q28345cqzTG0yiB3s5e+qw6bxsSvacA3vrUgeksafi27TQF8rag01nS6O3sySIVuMTsPOnj6FOdAUgWQZ+dGDVszwfWBJQ18KwCeBolL8qKFrJvzSb8aH8wss8bfV/yvRWgd6CMBB2q43kkqLCRvo0KrAkYJQ8N/BXZFJFgsxNUscz52g5DBiTIwe0NAEC6MC47yKjOI4GmI+9CBPvihVtUJALgPxlbrXYq/d3hI0zGw4xqMNZz3vpUQsCX5j5czq/TPJUMdBLz1A0OOh4GkeQigew+wAQXzWPoxN2MkwjMQ5v4+9dc8qjBSgA6oOOieQwAAJ24C/f9uxdphPoulwpW4lo8j0QqsBFQNPq+dZJWCCuiAAA+FbAQgKPf+eB/aanXQa0CVgXcP/rd4lzOrzN1cKiAnAAcITV0UYSxy/l1Wg+lCkjDShhEUv+Q4RPHp7OkoX90wXqpQiIZAbrzCNzzY+y3wdH8HADyD1FUJFQSBU42D9N0//e9VVp9lwOvOgy6qMYWZARMZ0lDP+JutdpwsnkI8bsOAPwbWZd0Xr1UawDpWeCZBJZv9ioJlGcCtuNwGESSYvQRR/NzlnuBV70GVAEWBXD+Z4haBWsFVNmYrgx1NMvKOPHmFbAmoO4O1I01AXV3oG6sCai7A3WjVgLKdoxV/QO9sk9jYRDJTxsv/wPwMwAJAFBUxr0hWk+BujtQN2o9CwBkP4EXla2xBh/+AgQH917xEL7sAAAAAElFTkSuQmCC', col: '#ffd23d', play: (w) => note(2, w) },
   { name: 'Icy Hot', img: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAD+0lEQVR4nO2bvUsjQRTAn8dhZSUWQZYr9sBiCSJikSJFqhQSUgROLCz9A64MQSxEFkurqyzlOO46CccRrrgixRUiImERkS3CInLIckUqm70izmR29nNmZ2b3zP6q/Zi8mffmvTdvxhWgRA2apnuapnt5j4PmrUzhpMI3e4uwfv4sszsupBgAKX6ztyhDvFAWZAkOMwLyAMexQ/tlCZEoGaxICwE0wPVzNm+wO7XY9+PhLTT+/M04uhlScwBA0BBJjIe3cgdE8UZVR45jL4hyW5EoH5Cm6Z7j2Auil0Re40oPgTiWlpaEyJlMJty/VRYCCBmzn4VcPYBkqzsrki5PwleMNG1YKYQBtrrPsLG5MnvQfQoomKYND8pDAMCfsJBitXd1/H5jc8U322naoL0GHV5RzxG5GEAGnUYNOo1pEUUrjZ6HIS0ESIuzLFGn2w/w8ftqpjZnJ4f4er97FCtL6maIhyTl07Sx7+9T9yfcAEh5ctZpg/QODsE8jp8ZVShZBXoHh757UvnLk0WA7hMADPGz6yt/hk/Txif/7HPqsQkvhaM8gM4DmqZ7ZCWYpQ6gK8Eo7wvLRVL2ArTLh3VMGyALk8mEey8gZRks4q4vCukHInEMfg5gPHYy97W7s8P921dTCPGS616g3/+RZ/cAkMOBCKIoByKFS1aapntk3WAeH0lNqr4cUKSDClXMfRIMVGcA6eIpT28RGRJcq4Cm6V6r1RY1Bmb6/YtAac0LFvLpxvPM7fcAEG9hTdM9w6gCAMDj4wNUKrOtqcp7yxoJ8YSABxi9IYBZ57awZY18967rMt8jA6sgUyFUqaz6ZqVSWQXXdeHLiL803a1+jZVPe0VWQg2Q1Qt+j6f79uurJ3ySm/ZaNXgZ/LCmvO9CgA3w7e5l5hkR6Y5p5IvuL7IQMnrDuagM574SlLIdPt1+wNe/gO1aNb7Dw7AcYJn1wCGjzHUa1RFJfUgrhHydmPW414EB0SAlaKWilLSsEdid2vQ7IGukpCAKGIBUmtXC5CkvOqq2rBHcDaaZe605VZy8p5XM9Rshy6yDYVSVlqJ54/MAw6iCrutg23Zo42az7YW5OiLsUxXDqOKZR4al78m2jZQ5QBTYAC/ujtf9lwHgcrjZbPtqgriYT3pO3rPIkUHiMkhnfcOo4kG3Wm3sLXGekQSrHFErAECCAciBkUR96JTFCCxypJ0IoTBAMx6m/GBwEdv58vIyvnZdN3GwUeU2qxxeAh5A5wKAWUwmKf8/EhoCIdYWdgZXNFJthl6r8gDlbrA0QGmAvAeQN1zJjfWoTMT/CMXJyQL3iRBZqCBc1w08p//wIUsOL3MfAtweEDUjrDMlSk5JSUkJD/8AXgwZBzAxwvAAAAAASUVORK5CYII=', col: '#3dd68c', play: (w) => note(3, w) },
   { name: 'Gray Tank', img: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAC3UlEQVR4nO2Zv2rjMBjAvxz3AH0CDzlIPeXWUvwIpYQbQulUSudOxni6oVMImW4upVOHDkcIeYQQusaTG0gGDZ37Br4hyKfIki1LiuTG+k2W9Sn59En6/sgADofD4XA4ZPkIguwjCDLbesjyzbYCR0G313c74KviDGBbAds4A9hWwDbOALYVsE3rDdCpO8BU0rNdJ7V1k+G7zKDHp+faY+5ub/bG0m2WrCysReIZtLYBtuukc3d7k4VRLCQ/GY8AAADLp2m618aTFf09UcIozv9rPpty5ZR9AP6TsmeAnSGwMVhtW0gdge066UzGI+FdsHlfwY/Tn8LvAcz5GikDYNI0Bd/3S59lkfEzmDo+RMkAovBWmfceoHiEDoW0AXZedVC5TXnHRLfTk0XaAPfh72w+m4Lvx9ztP/z8hNeTk0pnF0ZxLotp/A4A+O8MLy4HzH5yQpv3FVMGHwNSFqA8dOlE2gB/Jg95YkE6PJbzC6OYe955R0ElE6wTQZSdoGhIbMqZpxGyctMvPendcpBUuKkryHKwdY7PUe6AOhhxNLrRWSorOUGVdFUW1VKZRrkW+OpoqQVoR0Q6zEP06UTbneB0uYLh+K+xPl1oM8DLYmO0TxfayuHX6JfRPl0ohUEbydFkPNIaBlv/XaD1BqjcSk1Ng3UdA64TxBMfXl3D23KRvz87D5rSzgDUDcEc3O31M8/zVH7XGAghvcVQ2eQRQvlzE2RIWVkjFI4AveVJZci7P3xnh5UzKcPSefSQMPuq2IsC3V4/oyePubgcgO/7sLsJ9oF1EWpShuRtuZB21pWZIEIoV4hk1x7kq2NKRrdvEk6FcXX2+PSc1+T0ypiU0UXBAHTYwZCfs+lP3TZkaJ0ReuH2l1HIBOnJe54H89m0oECapvmWNCnDgue3RBAKg02PAiphsPV5QOszQWY1uF0nHYQQIITg7DzY62tKG+t3kFqA5NirQYfD4XC0mX+CEyVoWHZuvwAAAABJRU5ErkJggg==', col: '#3d9cff', play: (w) => note(4, w) },
-  { name: 'Speedy clap', img: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAADbElEQVR4nO1bu27iQBQ9rPYLViA5jSOkFKZxsaJMEVFSb0XNJ2ztgno/IXWqrSkRBSXaggYKpCgUiaWgVZQf8Ba7F40nY+x53Bmk9aliG8+cc+bOnTsDAVq0aPE/oxOagIwoiQv5Xr47sPH8zNVwFVQCRfzc/Chdf0u/s/JhNUAlNltOkH75WvnO5vcvTkofwB4BKsGyyNndw+mzvsGaA6IkLnREkRFA2YzZ3QNbHvjE0agJRPF0Ld/jwMUYAAAv26fStY8pcVEGhEBrAGfj+e7Q0ZnHV4NrRjZqXEwEZMtJ5ZzPlpPaAsoU3ivBKoSqBS7GgBBFEHBBBsjwUQMAgQxoIo5zByiCvZO67S099yVYRtDzANGcUAYEWwajJC5u7m9L1yF4eHedhIriCfvpCoDfaPDWkTjCJD7f5IjSqPS5t+d3HLPN3+cejPCyCkRJXHRnKQCcxKnw9vwOAKDPIkPBbYKXI7GToDMg8SK6sxTIwLpKsBkgjjrhmG2Uc5+eAR/N4o4G5wbojLoIMmY/XSnf5YoGpwaoRp1wbu6LuLm/Pa0GPqLBSR0QJXFRJ16XcL47dKpM687SU5/6bMtwYsA54SbiCWTCOSNs4cSAY7bBYr4uESXhtqFKbchty/2ZwioHUAgu5uvTPa4iJt8dOpQECYv5GqPx0CoxGkdAlMTFYr4uiae/udZsalfuczFfG+8ljAwg8SJG4yFG4yF7+ZrvDh3qS4SpCcZkoyQuXrZP2D6+agkXd4GqvcB+utJqazFfY9Dv4WpwbWS+VRLcPr7avO4MNjycTAHT8JNHPwQH7ZCRO6a5qBN+8mEIYHYWoFqFdPOQlgEq8aZJT64cbQomG16Np4Br8Tr360ArA0FnOjQ2gDoZ9HsGFNUQKzkXZS0ADPo9ngggUMa1KT4Ad4KBcnTqrghGpbBJ4iPUmRYlsfZW9190fkiITaCdAyi8bCo+Ofmp7uuCOI3GQ/c5QBZvSlImVSXYZmrpmtC45KTGTYlRO01G32ZJFPsC6jnXRgDNSe4dHke7+e7QqYuCWgNcEdQNa1dflVlHgEtUhb987XKJrEPQ3wjR6IT6Zhi4oB9JhUJrgI9Omuz85JNfOvvn5tZGQGgCodEaEJpAaLAboHP0FSIRsv/LjOr+ucLH5B0btFMgNIEWLcLiD19dJAWW1MUzAAAAAElFTkSuQmCC', col: '#b28cff', play: (w) => clap(w) },
-  { name: 'Dino drum', img: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAE1UlEQVR4nO1bPWgbMRh9Z0LxkCFThuOGIkII5chQOhSPHTqVDiF0CqYUk9F06BA8dOgQOnQIHo0pwWQqIZSSqUPH0KFkCKYEE44Ox1EyZcgQMuQ6pLJ1OulOdyfJ7s+b5DtZ0vf0fXr6ZBn4x+FMo1PPJbHoeRgF1sdjvUPPJXHw40T4jtxdTT0zTcpc1QZks6kKcncVLCHzm8vJ9nuITZJQmQAgPegsXPZGANKGTwtaCCgDajxPAiXIFrQQoDJo6iV53sK/N01IrWoDYRQ4Gzd3xp9l5VmF1hDYuLmDvdq1sPxRsY0/MgQAfbNtOwS0EUBnW/R5r3aNeV0daUaCAFbTy2ivihxe9kZAp2jL5iD1gCIbnD1c51diINrxAcB28widXiPxTNcmSGRPGAWOw1cKo8BhK9ef+0odXO0OCw1ofXmA4PwEZPGWjOD8BMcX7wq1URUJAqjRlHHPJTFrPFl2EYyiymXglqz15UFqQPujJnT3yU4M602eS+Lho2fZyRAlQafxr296WV0CAN7UNrWTIAulOWookGYI+O3a227uoFXxprY59gBRCKiGXBHUn/vwdidJFWtvymBbEIUAkA4DHeDDgK51AHMeYIuA7eZRbp3OoJFbRweUVKDV1Tsb/fZkAeRDgCyuYn/U1NpfFsIocOYuNrZiAPC/fEi88FwSs8b7hGAYBJXLLKjxfJn2q6PPfluuAp5L4lwVaHV9rcaTb/kqEDyYqIAuEkqrQL89xM4hyR20KjqDRm4ItB7oDbtW10e/PUMqIFMA4FYFTKw7FIVUQPdh5GDrpzLJNpRAqALGewVmSwVED8skQ4Da9pTdlMhUgPZpOhdIqEDVZEhlUCp5AAXNB0zmAhcbW/HYA/gKYRQ43i6UkyEVsAoAiEMA0L8dluUCC3tvnZQs0C+xYXBv+zG+dz5nllWRpQAUugmolAvoVIKZVoGqMqiqIKohYANaZbBdl8/Y6tIKWsP3Su5PsT9qou+/wMnZ6biNMuXu1ST7FIV4bjYoMqzIANiBqKTCFJ1BA+16o7ThPAmZuQDLCDBZKFjjeYNUB8Hi+OtZ4rMsBHSjXW+g64pzgUwZ7LqI+VnIAnW3PlYmrjeUz7psI8SC7bdsmY6FXf3HKsCeB8hksO+/QGv4XmoI26AMnkvioiFgGkrZYBkZlLXFL4JZIWBDCYS5AF9B9i5LMfh01icEL598StXLC4Gdw6d2T4SKyKAoZxcNgB1I0RDQdRqVeyLEQuVQNMtQ/j0LVRXQfSgiOxFK/DIkygZFh6KqzItcHlDPBXQSoHQiJILKoajMUJHLzVIukCAgLxvcOXwqNLSoQnguiVVzARN3A0X3H6xmgzwBMlAJtHF1trQMFkWRjdD9h0fWfh6zdldY5GH3F16NL0WwZQobHmCVgM7S5A7RaRjh4OoyIbuy9ybHZeWqrOeSeK0+j9NQfH5ISZC9N4nKN0XL4uDqclpdJ2DtsvSKN7llQmead29RHdMwTkCe+7P4Z0JA5v7887X6vPGf66yEgIr704XQdhgYJaCI+1PYDgPrITArqz+F8RBQcf+8+iZhbJdF3Z9H1u6OLnj890zuCK2GQJ77T+OPk8ZCIIwCp/u7zHrDNIycGahouu0ru0ZmI8uIskftf8Ua8B8ziF8v/p8T5cdREQAAAABJRU5ErkJggg==', col: '#c8845a', play: (w) => drum(w) },
+  { name: 'Speedy clap', img: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAADbElEQVR4nO1bu27iQBQ9rPYLViA5jSOkFKZxsaJMEVFSb0XNJ2ztgno/IXWqrSkRBSXaggYKpCgUiaWgVZQf8Ba7F40nY+x53Bmk9aliG8+cc+bOnTsDAVq0aPE/oxOagIwoiQv5Xr47sPH8zNVwFVQCRfzc/Chdf0u/s/JhNUAlNltOkH75WvnO5vcvTkofwB4BKsGyyNndw+mzvsGaA6IkLnREkRFA2YzZ3QNbHvjE0agJRPF0Ld/jwMUYAAAv26fStY8pcVEGhEBrAGfj+e7Q0ZnHV4NrRjZqXEwEZMtJ5ZzPlpPaAsoU3ivBKoSqBS7GgBBFEHBBBsjwUQMAgQxoIo5zByiCvZO67S099yVYRtDzANGcUAYEWwajJC5u7m9L1yF4eHedhIriCfvpCoDfaPDWkTjCJD7f5IjSqPS5t+d3HLPN3+cejPCyCkRJXHRnKQCcxKnw9vwOAKDPIkPBbYKXI7GToDMg8SK6sxTIwLpKsBkgjjrhmG2Uc5+eAR/N4o4G5wbojLoIMmY/XSnf5YoGpwaoRp1wbu6LuLm/Pa0GPqLBSR0QJXFRJ16XcL47dKpM687SU5/6bMtwYsA54SbiCWTCOSNs4cSAY7bBYr4uESXhtqFKbchty/2ZwioHUAgu5uvTPa4iJt8dOpQECYv5GqPx0CoxGkdAlMTFYr4uiae/udZsalfuczFfG+8ljAwg8SJG4yFG4yF7+ZrvDh3qS4SpCcZkoyQuXrZP2D6+agkXd4GqvcB+utJqazFfY9Dv4WpwbWS+VRLcPr7avO4MNjycTAHT8JNHPwQH7ZCRO6a5qBN+8mEIYHYWoFqFdPOQlgEq8aZJT64cbQomG16Np4Br8Tr360ArA0FnOjQ2gDoZ9HsGFNUQKzkXZS0ADPo9ngggUMa1KT4Ad4KBcnTqrghGpbBJ4iPUmRYlsfZW9190fkiITaCdAyi8bCo+Ofmp7uuCOI3GQ/c5QBZvSlImVSXYZmrpmtC45KTGTYlRO01G32ZJFPsC6jnXRgDNSe4dHke7+e7QqYuCWgNcEdQNa1dflVlHgEtUhb987XKJrEPQ3wjR6IT6Zhi4oB9JhUJrgI9Omuz85JNfOvvn5tZGQGgCodEaEJpAaLAboHP0FSIRsv/LjOr+ucLH5B0btFMgNIEWLcLiD19dJAWW1MUzAAAAAElFTkSuQmCC', col: '#b28cff', play: (w) => hit('s', w) },
+  { name: 'Dino drum', img: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAE1UlEQVR4nO1bPWgbMRh9Z0LxkCFThuOGIkII5chQOhSPHTqVDiF0CqYUk9F06BA8dOgQOnQIHo0pwWQqIZSSqUPH0KFkCKYEE44Ox1EyZcgQMuQ6pLJ1OulOdyfJ7s+b5DtZ0vf0fXr6ZBn4x+FMo1PPJbHoeRgF1sdjvUPPJXHw40T4jtxdTT0zTcpc1QZks6kKcncVLCHzm8vJ9nuITZJQmQAgPegsXPZGANKGTwtaCCgDajxPAiXIFrQQoDJo6iV53sK/N01IrWoDYRQ4Gzd3xp9l5VmF1hDYuLmDvdq1sPxRsY0/MgQAfbNtOwS0EUBnW/R5r3aNeV0daUaCAFbTy2ivihxe9kZAp2jL5iD1gCIbnD1c51diINrxAcB28widXiPxTNcmSGRPGAWOw1cKo8BhK9ef+0odXO0OCw1ofXmA4PwEZPGWjOD8BMcX7wq1URUJAqjRlHHPJTFrPFl2EYyiymXglqz15UFqQPujJnT3yU4M602eS+Lho2fZyRAlQafxr296WV0CAN7UNrWTIAulOWookGYI+O3a227uoFXxprY59gBRCKiGXBHUn/vwdidJFWtvymBbEIUAkA4DHeDDgK51AHMeYIuA7eZRbp3OoJFbRweUVKDV1Tsb/fZkAeRDgCyuYn/U1NpfFsIocOYuNrZiAPC/fEi88FwSs8b7hGAYBJXLLKjxfJn2q6PPfluuAp5L4lwVaHV9rcaTb/kqEDyYqIAuEkqrQL89xM4hyR20KjqDRm4ItB7oDbtW10e/PUMqIFMA4FYFTKw7FIVUQPdh5GDrpzLJNpRAqALGewVmSwVED8skQ4Da9pTdlMhUgPZpOhdIqEDVZEhlUCp5AAXNB0zmAhcbW/HYA/gKYRQ43i6UkyEVsAoAiEMA0L8dluUCC3tvnZQs0C+xYXBv+zG+dz5nllWRpQAUugmolAvoVIKZVoGqMqiqIKohYANaZbBdl8/Y6tIKWsP3Su5PsT9qou+/wMnZ6biNMuXu1ST7FIV4bjYoMqzIANiBqKTCFJ1BA+16o7ThPAmZuQDLCDBZKFjjeYNUB8Hi+OtZ4rMsBHSjXW+g64pzgUwZ7LqI+VnIAnW3PlYmrjeUz7psI8SC7bdsmY6FXf3HKsCeB8hksO+/QGv4XmoI26AMnkvioiFgGkrZYBkZlLXFL4JZIWBDCYS5AF9B9i5LMfh01icEL598StXLC4Gdw6d2T4SKyKAoZxcNgB1I0RDQdRqVeyLEQuVQNMtQ/j0LVRXQfSgiOxFK/DIkygZFh6KqzItcHlDPBXQSoHQiJILKoajMUJHLzVIukCAgLxvcOXwqNLSoQnguiVVzARN3A0X3H6xmgzwBMlAJtHF1trQMFkWRjdD9h0fWfh6zdldY5GH3F16NL0WwZQobHmCVgM7S5A7RaRjh4OoyIbuy9ybHZeWqrOeSeK0+j9NQfH5ISZC9N4nKN0XL4uDqclpdJ2DtsvSKN7llQmead29RHdMwTkCe+7P4Z0JA5v7887X6vPGf66yEgIr704XQdhgYJaCI+1PYDgPrITArqz+F8RBQcf+8+iZhbJdF3Z9H1u6OLnj890zuCK2GQJ77T+OPk8ZCIIwCp/u7zHrDNIycGahouu0ru0ZmI8uIskftf8Ua8B8ziF8v/p8T5cdREQAAAABJRU5ErkJggg==', col: '#c8845a', play: (w) => hit('k', w) },
 ];
 const STEPS = 16;
 const MAXPARTS = 4;
@@ -345,7 +420,7 @@ let cellsEl = [], whoEl = [];
 function build() {
   gridEl.innerHTML = ''; cellsEl = ROWS.map(() => []); whoEl = [];
   ROWS.forEach((r, y) => {
-    const w = document.createElement('div'); w.className = 'who'; w.innerHTML = r.img ? `<img alt="${r.name}" src="${r.img}">` : `<span>${r.pic}</span>`;
+    const w = document.createElement('div'); w.className = 'who'; w.innerHTML = (r.img ? `<img alt="${r.name}" src="${r.img}">` : `<span>${r.pic}</span>`) + (y < 5 ? '<i></i>' : '');
     w.onclick = () => { ac(); r.play(); sing(y); }; gridEl.appendChild(w); whoEl.push(w);
     for (let x = 0; x < STEPS; x++) {
       const b = document.createElement('button'); b.className = 'st' + (Math.floor(x / 4) % 2 ? ' beat' : '');
@@ -356,8 +431,8 @@ function build() {
   });
   fit(); paintAll();
 }
-function paint(y, x) { const b = cellsEl[y][x]; const v = grid[y][page * STEPS + x]; b.classList.toggle('on', !!v); b.style.background = v ? ROWS[y].col : ''; }
-function paintAll() { ROWS.forEach((r, y) => { for (let x = 0; x < STEPS; x++) paint(y, x); }); }
+function paint(y, x) { const b = cellsEl[y][x]; const v = grid[y][page * STEPS + x]; b.classList.toggle('on', !!v); b.style.background = v ? ROWS[y].col : ''; b.textContent = v && y < 5 ? nameOf((keys || NOTES)[y]) : ''; }
+function paintAll() { whoEl.forEach((w, y) => { if (y < 5) w.querySelector('i').textContent = nameOf((keys || NOTES)[y]); }); ROWS.forEach((r, y) => { for (let x = 0; x < STEPS; x++) paint(y, x); }); }
 const partsEl = document.getElementById('parts');
 function drawParts() {
   const n = parts(); let h = '';
@@ -379,7 +454,7 @@ partsEl.onclick = e => {
 function fit() {
   const W = wrap.clientWidth, H = wrap.clientHeight, cols = STEPS + 1.3, rows = ROWS.length;
   const s = Math.floor(Math.max(18, Math.min((W - 4 * STEPS) / cols, (H - 4 * rows) / rows, 64)));
-  gridEl.style.gridTemplateColumns = `${Math.round(s * 1.3)}px repeat(${STEPS}, ${s}px)`; gridEl.style.gridAutoRows = s + 'px';
+  gridEl.style.gridTemplateColumns = `${Math.round(s * 1.3)}px repeat(${STEPS}, ${s}px)`; gridEl.style.gridAutoRows = s + 'px'; gridEl.style.fontSize = Math.max(11, Math.round(s * .46)) + 'px';
 }
 addEventListener('resize', fit);
 function sing(y) { const w = whoEl[y]; w.classList.add('sing'); setTimeout(() => w.classList.remove('sing'), 140); }
@@ -394,7 +469,7 @@ function tick() {
     const len = parts() * STEPS; if (step >= len) step = 0;
     if (loopPart && Math.floor(step / STEPS) !== page) step = page * STEPS + step % STEPS;
     const x = step, song = grid;
-    ROWS.forEach((r, y) => { if (grid[y][x]) r.play(nextT); }); if (pop) backing(x, nextT);
+    const late = nextT + (pop && pop.swing && x % 2 ? pop.swing * stepLen() : 0); ROWS.forEach((r, y) => { if (grid[y][x]) r.play(late); }); if (pop) backing(x, late);
     const delay = Math.max(0, (nextT - a.currentTime) * 1000);
     setTimeout(() => { if (!playing || song !== grid) return; if (!loopPart) showPage(Math.floor(x / STEPS)); cellsEl.forEach(row => row.forEach((b, i) => b.classList.toggle('col', i === x % STEPS))); ROWS.forEach((r, y) => { if (grid[y][x]) sing(y); }); }, delay);
     nextT += stepLen(); step = loopPart ? page * STEPS + (step + 1) % STEPS : (step + 1) % len;
@@ -405,14 +480,26 @@ function stop() { clearTimeout(startT); playing = false; clearInterval(timer); c
 playBtn.onclick = () => playing ? stop() : start();
 const speedBtn = document.getElementById('speed');
 speedBtn.onclick = () => { slow = !slow; speedBtn.textContent = slow ? '🐢' : '🐇'; say(slow ? 'Slow' : 'Fast'); };
-const popBtn = document.getElementById('popBtn'), showPop = () => popBtn.classList.toggle('on', !!pop);
-popBtn.onclick = () => { pop = pop ? null : band || { chords: ['Am', 'F', 'C', 'G'], groove: 'bright', sp: .13 }; edited = true; showPop(); autosave(); say(pop ? 'Pop band on!' : 'Pop band off'); };
+const popBtn = document.getElementById('popBtn'), instBtn = document.getElementById('instBtn');
+function showPop() { const st = pop && STYLES.find(q => q.id === pop.style); popBtn.classList.toggle('on', !!pop); popBtn.textContent = (st ? st.e : pop ? '🎶' : '🥁') + ' Style'; instBtn.textContent = INST[nowInst()].e + ' Sound'; }
+popBtn.onclick = () => openPanel('Pick a style', 'The band plays along with your notes.', [band && !band.style ? ['own', '💿', 'This song\'s own band', 'The way it started'] : null, ...STYLES.map(q => [q.id, q.e, q.n, q.d]), ['off', '🥁', 'No band', 'Just your notes, claps and drums']], pop ? pop.style || 'own' : 'off', id => {
+  const q = STYLES.find(q => q.id === id); pop = id === 'off' ? null : q ? styleOf(q) : band; if (q) inst = null; edited = true; showPop(); autosave(); say(q ? q.n : pop ? 'The song\'s own band' : 'No band'); if (playing) echoBus.delayTime.value = Math.min(.9, stepLen() * 3);
+});
+instBtn.onclick = () => openPanel('Pick an instrument', 'It plays the notes with letters.', Object.keys(INST).map(k => [k, INST[k].e, INST[k].n, INST[k].d]), nowInst(), id => {
+  inst = id; edited = true; showPop(); autosave(); say(INST[id].n); if (!playing) [4, 2, 0].forEach((n, i) => { const t = ac(); if (t) note(n, t.currentTime + .7 + i * .22); });
+});
+function styleOf(q) { const dusk = keys && keys.some(f => nameOf(f) === 'B♭'); return Object.assign({ style: q.id }, q.band, dusk ? { chords: ['Dm', 'Dm', 'Bb', 'A'], per: 16 } : {}); }   // songs with a B flat need their own chords
+let panelDo = null;
+function openPanel(title, sub, rows, now, then) {
+  panelDo = then; pickBox.innerHTML = `<div class="hd">${title}<button class="round" data-k="x" aria-label="Close">✕</button></div><p>${sub}</p><div class="row">` + rows.filter(Boolean).map(([id, e, n, d]) => `<button data-k="set" data-i="${id}" class="${id === now ? 'k' : ''}"><span>${e}</span><div>${n}<small>${d}</small></div></button>`).join('') + '</div>';
+  pickEl.classList.add('on'); pickBox.scrollTop = 0;
+}
 // put a song on the grid; a song the child made or changed goes to My songs first, so it is never lost
 let diced = false;
-function keepMine() { if (edited && grid.some(row => row.some(Boolean))) SAVE.songs = [{ g: grid.map(row => row.slice()), q: pop, k: keys, b: band }, ...SAVE.songs.filter(s => s && goodGrid(s.g))].slice(0, 3); }
-function load(g, q, isMine, k, b) {
+function keepMine() { if (edited && grid.some(row => row.some(Boolean))) SAVE.songs = [{ g: grid.map(row => row.slice()), q: pop, k: keys, b: band, i: inst }, ...SAVE.songs.filter(s => s && goodGrid(s.g))].slice(0, 3); }
+function load(g, q, isMine, k, b, i) {
   keepMine(); diced = false;
-  grid = g.map(row => row.slice()); pop = q ? Object.assign({}, q) : null; band = pop || b || null; keys = k || null; page = 0; loopPart = false; step = 0; edited = !!isMine; paintAll(); drawParts(); showPop(); autosave();
+  grid = g.map(row => row.slice()); pop = q ? Object.assign({}, q) : null; band = pop || b || null; keys = k || null; inst = INST[i] ? i : null; page = 0; loopPart = false; step = 0; edited = !!isMine; paintAll(); drawParts(); showPop(); autosave();
 }
 document.getElementById('clear').onclick = () => { stop(); load(blank(), null); };
 
@@ -423,14 +510,28 @@ function fromNotes(str, beat, names) {   // str like 'E D C D E E E - ...' (16 t
   (beat || '').split('').forEach((c, x) => { if (c === 'd' || c === 'b') g[6][x] = 1; if (c === 'c' || c === 'b') g[5][x] = 1; });
   return g;
 }
-const PRESETS = [
-  ['🐑', 'Mary had a little lamb', fromNotes('E D C D E E E - D D D - E G G -', 'd---c---d---c---')],
-  ['🍞', 'Hot cross buns', fromNotes('E D C - E D C - C C C C D D D D', 'd---d---d-c-d-c-')],
-  ['🦖', 'Dino stomp', fromNotes('C - - - E - G - A - G - E - D -', 'd-d-c-d-d-d-c-dd')],
+// the styles a child can put on their own song, and what every genre in the song list means
+const STYLES = [
+  { id: 'dance', e: '✨', n: 'Dance pop', d: 'Fast, bright and bouncy', band: { chords: ['Am', 'F', 'C', 'G'], groove: 'bright', sp: .125 } },
+  { id: 'dream', e: '🌙', n: 'Synth pop', d: 'Dreamy keyboards at night', band: { chords: ['Am', 'G', 'F', 'G'], groove: 'night', sp: .14 } },
+  { id: 'rock', e: '🎸', n: 'Rock', d: 'Loud guitars and big drums', band: { chords: ['Am', 'G', 'F', 'G'], groove: 'rock', sp: .13, snd: 'rock', kit: 'rock', comp: 'rock' } },
+  { id: 'hiphop', e: '🎤', n: 'Hip-hop', d: 'A slow, heavy beat to rap to', band: { chords: ['Am', 'Am', 'F', 'G'], groove: 'hiphop', sp: .165, snd: 'piano', kit: 'deep', comp: 'piano' } },
+  { id: 'jazz', e: '🎷', n: 'Jazz', d: 'Swingy, with a walking bass', band: { chords: ['Dm7', 'G7', 'C6', 'Am7'], per: 8, groove: 'swing', sp: .2, swing: .3, snd: 'sax', kit: 'jazz', comp: 'piano' } },
+  { id: 'reggae', e: '🌴', n: 'Reggae', d: 'Sunny and relaxed, from Jamaica', band: { chords: ['C', 'F', 'C', 'G'], groove: 'reggae', sp: .18, snd: 'steel', kit: 'sticks', comp: 'guitar' } },
+  { id: 'latin', e: '💃', n: 'Latin dance', d: 'Hand drums that make you move', band: { chords: ['Am', 'G', 'F', 'G'], groove: 'latin', sp: .13, snd: 'trumpet', kit: 'hands', comp: 'piano' } },
+  { id: 'country', e: '🤠', n: 'Country and folk', d: 'Banjos, guitars and barn dances', band: { chords: ['C', 'F', 'G', 'C'], groove: 'country', sp: .13, snd: 'banjo', kit: 'jazz', comp: 'guitar' } },
+  { id: 'arcade', e: '🕹️', n: 'Video game music', d: 'Beeps and boops', band: { chords: ['F', 'G', 'Am', 'C'], groove: 'arcade', sp: .115, snd: 'chip', kit: 'chip', comp: 'chip' } },
+  { id: 'classic', e: '🎻', n: 'Classical', d: 'Violins, flutes and an orchestra', band: { chords: ['C', 'Am', 'F', 'G'], groove: 'flow', sp: .17, snd: 'violin', kit: 'jazz', comp: 'guitar' } },
+  { id: 'lullaby', e: '😴', n: 'Lullaby', d: 'Slow and soft, for bedtime', band: { chords: ['C', 'Am', 'F', 'G'], per: 8, groove: 'soft', sp: .2, snd: 'bell', kit: 'jazz', comp: 'piano' } },
 ];
-// original pop tunes in a K-pop style, written for this game: 4 parts of 16 quick steps, one chord each
-const DANCE = 'd---b---d---b---';
-const POP = [
+const as = (id, more) => Object.assign({ style: id }, STYLES.find(q => q.id === id).band, more);
+const DANCE = 'd---b---d---b---', ROCK = 'd---c--dd---c---', BOOM = 'd---c--d--d-c---', SWING = 'd-c---c-d-c---c-', DROP = '----c---b---c---', CONGA = 'd-----c-d---c-cc', TRAIN = 'd---c---d---c---';
+const DUSK = [880, 698.46, 587.33, 466.16, 440], HALF = 'd-----d-c-----d-', HALF2 = 'd--d----c-d-----';   // Midnight Donuts has its own five notes: A F D B-flat and a low A
+const FIVE = [784, 698.46, 659.25, 587.33, 523.25], SLEIGH = 'd---c---d---c---';   // old songs that need an F: G F E D C
+const BARN = [659.25, 587.33, 523.25, 440, 392];   // Old MacDonald goes low: E D C A G
+// [picture, name, notes, band, five notes]. The old songs are in the public domain, everything else was written for this game
+const SONGS = {
+dance: [
   ['👟', 'Sparkle Sneakers', fromNotes(`A - A - G - E G - E - D E - - -
     D - D - E - G D - - E - D - - -
     A - A - G - E G - E - D E - - -
@@ -443,18 +544,10 @@ const POP = [
     D - - D - - E - G - - - - - - -
     E - - E - - G - A - - - G - A -
     G - - E - - D - C - - - D - E -`, DANCE.repeat(3) + 'd---b---d-c-cccc'), { chords: ['F', 'G', 'Am', 'C'], groove: 'bright', sp: .116 }],
-  ['🌙', 'Midnight Axolotl', fromNotes(`A - - A - G A - - - E - G - E -
-    D - - D - E D - - - C - D E - -
-    A - - A - G A - - - E - G - E -
-    G - - G - E D - - - E - G - A -`, 'd-----d-c-d-----'.repeat(3) + 'd-----d-c-d-c-cc'), { chords: ['Am', 'G', 'F', 'G'], groove: 'night', sp: .14 }],
   ['⚡', 'Bubblegum Thunder', fromNotes(`A - - E - - A - G - E - - - C -
     C - - D - - E - G - - - A - - -
     G - - E - - G - A - G - E - D -
     D - - D - E G - - - G - A - G -`, DANCE.repeat(3) + 'd---b---d-d-cccc'), { chords: ['Am', 'F', 'C', 'G'], groove: 'bright', sp: .118 }],
-  ['☄️', 'Cotton Candy Comet', fromNotes(`G - E G - - A - G - - - E - D -
-    D - E D - - G - D - - - - - - -
-    E - C E - - G - A - - - G - E -
-    A - G A - - G - E - D - C - - -`, 'd--dc---d-d-c---'.repeat(3) + 'd--dc---d-c-c-cc'), { chords: ['C', 'G', 'Am', 'F'], groove: 'bounce', sp: .128 }],
   ['🐶', 'Neon Puppy', fromNotes(`C C - C - E - G - - A - G - E -
     G - - G - E - C - - D - E - - -
     D D - D - E - G - - A - G - D -
@@ -463,14 +556,125 @@ const POP = [
     E - G - - G - E - - D - C - - -
     C - E - - G - A - - G - A - - -
     G - A - - G - E - - D - E - D -`, DANCE.repeat(3) + 'd---b---d-d-b-cc'), { chords: ['Am', 'C', 'F', 'G'], groove: 'disco', sp: .126, snd: 'bell' }],
+],
+dream: [
+  ['🌙', 'Midnight Axolotl', fromNotes(`A - - A - G A - - - E - G - E -
+    D - - D - E D - - - C - D E - -
+    A - - A - G A - - - E - G - E -
+    G - - G - E D - - - E - G - A -`, 'd-----d-c-d-----'.repeat(3) + 'd-----d-c-d-c-cc'), { chords: ['Am', 'G', 'F', 'G'], groove: 'night', sp: .14 }],
+  ['☄️', 'Cotton Candy Comet', fromNotes(`G - E G - - A - G - - - E - D -
+    D - E D - - G - D - - - - - - -
+    E - C E - - G - A - - - G - E -
+    A - G A - - G - E - D - C - - -`, 'd--dc---d-d-c---'.repeat(3) + 'd--dc---d-c-c-cc'), { chords: ['C', 'G', 'Am', 'F'], groove: 'bounce', sp: .128 }],
+],
+rock: [
+  ['🎸', 'Garage Rockstars', fromNotes(`A A - G A - - - E - G - A - - -
+    G G - E G - - - D - E - G - - -
+    C - C - E - E - G - G - A - - -
+    G - - G - G A - G - E - D - - -`, ROCK.repeat(3) + 'd---c--dd-c-cccc'), as('rock')],
+  ['🦖', 'Dino Guitar Solo', fromNotes(`E - G - - E G - A - G - E - - -
+    A - - A - G A - - - - - G - A -
+    E - E - D - E - G - - - E - D -
+    D - - - G - - - A G E D C D E G`, ROCK.repeat(3) + 'd---c---d-c-cccc'), as('rock', { chords: ['C', 'F', 'Am', 'G'], sp: .122 })],
+],
+hiphop: [
+  ['👟', 'Sneaker Bounce', fromNotes(`A - - G A - - - - - E G - - A -
+    E - - D E - - - - - C D - - E -
+    A - - G A - - - - - E G - - A -
+    G - E - D - C - D - - - E - - -`, BOOM.repeat(3) + 'd---c--d--d-c-cc'), as('hiphop')],
+  ['🐰', 'Boom Bap Bunny', fromNotes(`C - E G - E - C - - D - E - - -
+    C - E A - G - E - - D - C - - -
+    A - G E - G - A - - G - E - - -
+    G G - E - D D - E - D - E - G -`, 'd---c-d---d-c---'.repeat(3) + 'd---c-d---d-c-cc'), as('hiphop', { chords: ['C', 'Am', 'F', 'G'], sp: .158, snd: 'marimba' })],
+],
+jazz: [
+  ['🐈', 'Cool Cat Stroll', fromNotes(`A - G A - - E - - G - E D - - -
+    C - D E - - G - - - - - - A G -
+    A - G A - - E - G - E D C - - -
+    D - E G - E D - C - - - - - - -`, SWING.repeat(3) + 'd-c---c-d-c-ccc-'), as('jazz', { chords: ['Dm7', 'G7', 'C6', 'Am7', 'Dm7', 'Am7', 'G7', 'C6'] })],
+  ['🎺', 'When the Saints', fromNotes(`- C E F G - - - - C E F G - - -
+    - C E F G - E - C - E - D - - -
+    - E E D C - - C E - G G F - - -
+    - - E F G - E - C - D - C - - -`, 'd-c-d-c-d-c-d-c-'.repeat(4), 'GFEDC'), { chords: ['C', 'C', 'C', 'C', 'C', 'C', 'C', 'G', 'C', 'C', 'C', 'F', 'C', 'C', 'F', 'C'], per: 4, groove: 'walk', sp: .25, snd: 'trumpet', kit: 'jazz', comp: 'piano' }, FIVE],
+],
+reggae: [
+  ['🌞', 'Sunny Hammock', fromNotes(`E - - - G - E - D - C - - - - -
+    A - - - G - A - - - - - G - E -
+    E - - - G - E - D - C - - - D -
+    D - - - E - G - - - - - - - - -`, DROP.repeat(3) + '----c---b---c-cc'), as('reggae')],
+  ['🥭', 'Mango Island', fromNotes(`A - G - A - - - G - E - - - - -
+    G - E - G - - - D - D - E - - -
+    C - D - E - - - G - E - D - - -
+    E - - - D - - - C - - - A - - -`, DROP.repeat(4)), as('reggae', { chords: ['F', 'G', 'C', 'Am'], sp: .17, snd: 'flute' })],
+],
+latin: [
+  ['🩴', 'Salsa Sandals', fromNotes(`A - - A - - G - A - - - E - - -
+    G - - G - - E - G - - - D - - -
+    C - - D - - E - - - G - A - - -
+    G - G - A - - G - - E - D - E -`, CONGA.repeat(3) + 'd-----c-d-c-cccc'), as('latin')],
+  ['🦎', 'Cha-Cha Chameleon', fromNotes(`E - - - G - - - E E E - - - C -
+    A - - - G - - - E E E - - - C -
+    D - - - A - - - G G G - - - E -
+    D - E - G - E - D D D - - - - -`, 'd---c---ddd-c---'.repeat(4)), as('latin', { chords: ['C', 'Am', 'Dm7', 'G7'], sp: .148, snd: 'marimba' })],
+],
+country: [
+  ['🐔', 'Barn Dance Hen', fromNotes(`C E G E A G E G C E G E D - C -
+    C - A - A G A - G E - C D - E -
+    D E G E D - D - G A G E D - D -
+    C E G A G E D E C - C - C - - -`, TRAIN.repeat(3) + 'd---c---d-c-c---'), as('country')],
+  ['🛻', 'Pickup Truck Puppy', fromNotes(`G - - E G - A - G - E - C - - -
+    D - - C D - E - G - - - D - - -
+    A - - G A - G - E - - - C - D -
+    A - G - E - D - C - - - - - - -`, TRAIN.repeat(4)), as('country', { chords: ['C', 'G', 'Am', 'F'], sp: .14, snd: 'guitar' })],
+  ['🐮', 'Old MacDonald', fromNotes(`C C C G A A G - E E D D C - - G
+    C C C G A A G - E E D D C - - -
+    C C C - C C C - C C C C C C C -
+    C C C G A A G - E E D D C - - -`, 'd-c-d-c-d-c-d-c-'.repeat(4), 'EDCAG'), as('country', { chords: ['C', 'C', 'F', 'C', 'C', 'G', 'C', 'C'], per: 4, groove: 'walk', sp: .25 }), BARN],
+],
+arcade: [
   ['🍿', 'Popcorn Planet', fromNotes(`A A - G - A - - G G - E - G - -
     G G - E - G - - E E - D - E - -
     E E - D - E - G - - A - G - E -
-    C - D - E - G - A - - - A - - -`, 'd--dc-d-d--dc---'.repeat(3) + 'd--dc-d-c-c-cccc'), { chords: ['F', 'G', 'C', 'Am'], groove: 'bounce', sp: .13, snd: 'chip' }],
-];
-// music from the other games. Midnight Donuts is Donut Drift's own tune, on its own five notes (A F D B-flat and a low A)
-const DUSK = [880, 698.46, 587.33, 466.16, 440], HALF = 'd-----d-c-----d-', HALF2 = 'd--d----c-d-----';
-const GAME = [
+    C - D - E - G - A - - - A - - -`, 'd--dc-d-d--dc---'.repeat(3) + 'd--dc-d-c-c-cccc'), { chords: ['F', 'G', 'C', 'Am'], groove: 'bounce', sp: .13, snd: 'chip', kit: 'chip' }],
+  ['👾', 'Pixel Power-Up', fromNotes(`C D E G A - G - E G A - - - G -
+    D E G - D E G - A - G - E - D -
+    C D E G A - G - E G A - - - A -
+    G - E - G - A - G E D C - - - -`, 'd---c---d-d-c---'.repeat(3) + 'd---c---c-c-cccc'), as('arcade')],
+],
+classic: [
+  ['😊', 'Ode to Joy, by Beethoven', fromNotes(`E - E - F - G - G - F - E - D -
+    C - C - D - E - E - - D D - - -
+    E - E - F - G - G - F - E - D -
+    C - C - D - E - D - - C C - - -`, 'd-------d-------'.repeat(4), 'GFEDC'), { chords: ['C', 'G', 'C', 'G', 'C', 'G', 'C', 'C'], per: 8, groove: 'flow', sp: .16, snd: 'violin', kit: 'jazz', comp: 'piano' }, FIVE],
+  ['🌷', 'Spring, by Vivaldi', fromNotes(`E - E - E - D C G - - - - - G F
+    E - E - E - D C G - - - - - G F
+    E - F G F - E - D - - - - - C -
+    E - F G F - E - D - C - C - - -`, '', 'GFEDC'), as('classic', { chords: ['C', 'C', 'C', 'C', 'C', 'G', 'C', 'C'], per: 8, sp: .15 }), FIVE],
+  ['🌎', 'New World, by Dvořák', fromNotes(`E - - G G - - - E - - D C - - -
+    D - - E G - - E D - - - - - - -
+    E - - G G - - - E - - D C - - -
+    D - - E D - - C C - - - - - - -`, ''), as('classic', { chords: ['C', 'Am', 'G', 'G', 'C', 'Am', 'G', 'C'], per: 8, sp: .19, snd: 'flute' })],
+],
+lullaby: [
+  ['🌟', 'Sleepy Stars', fromNotes(`E - - - G - - - E - D - C - - -
+    A - - - G - - - E - - - - - - -
+    A - - - G - E - D - E - G - - -
+    D - - - E - D - C - - - - - - -`, ''), { chords: ['C', 'Am', 'F', 'C', 'F', 'G', 'G', 'C'], per: 8, groove: 'soft', sp: .2, snd: 'bell' }],
+  ['⛵', 'Moonbeam Boat', fromNotes(`G - - - E - C - D - - - E - - -
+    G - - - A - G - E - - - - - - -
+    A - - - G - E - D - - - C - - -
+    D - - - E - - - C - - - - - - -`, ''), as('lullaby', { chords: ['C', 'G', 'C', 'Am', 'F', 'C', 'G', 'C'], snd: 'pluck' })],
+],
+sing: [
+  ['🎄', 'Jingle Bells', fromNotes(`E - E - E - - - E - E - E - - -
+    E - G - C - - D E - - - - - - -
+    F - F - F - - F F - E - E - E E
+    G - G - F - D - C - - - - - - -`, SLEIGH.repeat(3) + 'd---c---d-c-c---', 'GFEDC'), { chords: ['C', 'C', 'C', 'C', 'F', 'C', 'G', 'C'], per: 8, groove: 'march', sp: .15, snd: 'bell' }, FIVE],
+  ['🐑', 'Mary had a little lamb', fromNotes('E D C D E E E - D D D - E G G -', 'd---c---d---c---')],
+  ['🍞', 'Hot cross buns', fromNotes('E D C - E D C - C C C C D D D D', 'd---d---d-c-d-c-')],
+  ['🦖', 'Dino stomp', fromNotes('C - - - E - G - A - G - E - D -', 'd-d-c-d-d-d-c-dd')],
+],
+game: [
   ['🍩', 'Midnight Donuts', fromNotes(`D - - F - - A - - - F - D - - -
     B - - L - - D - - - B - L - - -
     L - B - D - F - A - - - A - - -
@@ -483,28 +687,10 @@ const GAME = [
     C - E - G - A - G - E - D - C -
     E - G - A - G - D - E - G - E -
     C - E - G - A - G - E - D - C -`, 'd---b---d---b---'.repeat(3) + 'd---b---d-c-b---'), { chords: ['C', 'G', 'C', 'C', 'Am', 'G', 'C', 'C'], per: 8, groove: 'disco', sp: .125, snd: 'chip' }],
-];
-// old songs everyone knows (all in the public domain). They need an F, so their five notes are G F E D C
-const FIVE = [784, 698.46, 659.25, 587.33, 523.25], SLEIGH = 'd---c---d---c---';
-const KNOWN = [
-  ['🎄', 'Jingle Bells', fromNotes(`E - E - E - - - E - E - E - - -
-    E - G - C - - D E - - - - - - -
-    F - F - F - - F F - E - E - E E
-    G - G - F - D - C - - - - - - -`, SLEIGH.repeat(3) + 'd---c---d-c-c---', 'GFEDC'), { chords: ['C', 'C', 'C', 'C', 'F', 'C', 'G', 'C'], per: 8, groove: 'march', sp: .15, snd: 'bell' }, FIVE],
-  ['😊', 'Ode to Joy', fromNotes(`E - E - F - G - G - F - E - D -
-    C - C - D - E - E - - D D - - -
-    E - E - F - G - G - F - E - D -
-    C - C - D - E - D - - C C - - -`, SLEIGH.repeat(4), 'GFEDC'), { chords: ['C', 'G', 'C', 'G', 'C', 'G', 'C', 'C'], per: 8, groove: 'march', sp: .16 }, FIVE],
-  ['🎺', 'When the Saints', fromNotes(`- C E F G - - - - C E F G - - -
-    - C E F G - E - C - E - D - - -
-    - E E D C - - C E - G G F - - -
-    - - E F G - E - C - D - C - - -`, 'd-c-d-c-d-c-d-c-'.repeat(4), 'GFEDC'), { chords: ['C', 'C', 'C', 'C', 'C', 'C', 'C', 'G', 'C', 'C', 'C', 'F', 'C', 'C', 'F', 'C'], per: 4, groove: 'walk', sp: .25, snd: 'chip' }, FIVE],
-  ['🌟', 'Sleepy Stars', fromNotes(`E - - - G - - - E - D - C - - -
-    A - - - G - - - E - - - - - - -
-    A - - - G - E - D - E - G - - -
-    D - - - E - D - C - - - - - - -`, ''), { chords: ['C', 'Am', 'F', 'C', 'F', 'G', 'G', 'C'], per: 8, groove: 'soft', sp: .2, snd: 'bell' }],
-];
-const SONGS = { pop: POP, game: GAME, known: KNOWN, easy: PRESETS }, ALL = [].concat(POP, GAME, KNOWN, PRESETS);
+],
+};
+const ALL = [].concat(...Object.values(SONGS));
+const GENRES = [...STYLES.map(q => [q.id, q.e, q.n, q.d]), ['sing', '🎄', 'Sing along', 'Songs you may already know'], ['game', '🎮', 'From the games', 'Tunes you hear in the other games']];
 document.getElementById('dice').onclick = () => {   // a surprise tune for the part on screen only: the other parts, and the pop band, stay as they are
   if (!diced) keepMine(); diced = true;   // the song from before the first roll is kept in My songs
   const at = page * STEPS; let y = 2 + Math.floor(Math.random() * 3);
@@ -518,28 +704,27 @@ function openPick(which) {
   pickFor = which; const mine = SAVE.songs.filter(s => s && goodGrid(s.g));
   const btn = (k, i, e, n, cls) => `<button data-k="${k}" data-i="${i}" class="${cls || ''}"><span>${e}</span>${n}</button>`;
   pickBox.innerHTML = '<div class="hd">Pick a song<button class="round" data-k="x" aria-label="Close">✕</button></div>'
-    + '<h3>✨ K-pop party</h3><div class="row">' + POP.map((p, i) => btn('pop', i, p[0], p[1], 'k')).join('') + '</div>'
-    + '<h3>🎮 From the games</h3><div class="row">' + GAME.map((p, i) => btn('game', i, p[0], p[1], 'k')).join('') + '</div>'
-    + '<h3>🎄 Sing along and sleepy time</h3><div class="row">' + KNOWN.map((p, i) => btn('known', i, p[0], p[1])).join('') + '</div>'
-    + '<h3>Easy songs</h3><div class="row">' + PRESETS.map((p, i) => btn('easy', i, p[0], p[1])).join('') + (which === 'echo' ? btn('random', 0, '🎲', 'Surprise tune') : '') + '</div>'
-    + (which === 'make' && mine.length ? '<h3>My songs</h3><div class="row">' + mine.map((s, i) => btn('mine', i, '💛', 'My song ' + (i + 1))).join('') + '</div>' : '');
+    + (which === 'make' && mine.length ? '<h3>💛 My songs<small>The songs you made or changed</small></h3><div class="row">' + mine.map((s, i) => btn('mine', i, '💛', 'My song ' + (i + 1))).join('') + '</div>' : '')
+    + (which === 'echo' ? '<div class="row">' + btn('random', 0, '🎲', 'Surprise tune') + '</div>' : '')
+    + GENRES.map(([id, e, n, d]) => `<h3>${e} ${n}<small>${d}</small></h3><div class="row">` + SONGS[id].map((p, i) => btn(id, i, p[0], p[1], 'g')).join('') + '</div>').join('');
+  pickBox.scrollTop = 0;
   pickEl.classList.add('on');
 }
 document.getElementById('songsBtn').onclick = () => openPick('make');
 document.getElementById('echoPick').onclick = () => { eid++; turn = 'idle'; openPick('echo'); };
 pickEl.onclick = e => {
   if (e.target === pickEl) return closePick();
-  const b = e.target.closest('button'); if (!b) return; ac(); const k = b.dataset.k, i = +b.dataset.i; if (k === 'x') return closePick();
+  const b = e.target.closest('button'); if (!b) return; ac(); const k = b.dataset.k, i = +b.dataset.i; if (k === 'x') return closePick(); if (k === 'set') { pickEl.classList.remove('on'); return panelDo(b.dataset.i); }
   pickEl.classList.remove('on'); const p = SONGS[k] ? SONGS[k][i] : null;
   if (pickFor === 'echo') return startEcho(p);
   stop();
-  if (k === 'mine') { const s = SAVE.songs.filter(s => s && goodGrid(s.g))[i]; SAVE.songs = SAVE.songs.filter(q => q !== s); load(s.g, goodPop(s.q), true, goodKeys(s.k), goodPop(s.b)); say('Your song!'); }
-  else { load(p[2], p[3], false, p[4]); say(p[1]); }
+  if (k === 'mine') { const s = SAVE.songs.filter(s => s && goodGrid(s.g))[i]; SAVE.songs = SAVE.songs.filter(q => q !== s); load(s.g, goodPop(s.q), true, goodKeys(s.k), goodPop(s.b), s.i); say('Your song!'); }
+  else { load(p[2], p[3], false, p[4]); say(p[1] + '. ' + GENRES.find(q => q[0] === k)[2]); }
   startT = setTimeout(start, 900);
 };
-function closePick() { pickEl.classList.remove('on'); if (pickFor === 'echo' && tune.length) birdSings(); }
-function autosave() { SAVE.grid = grid; SAVE.pop = pop; SAVE.keys = keys; SAVE.band = band; SAVE.edited = edited; store(); }
-if (goodGrid(SAVE.grid)) { grid = SAVE.grid; pop = goodPop(SAVE.pop); keys = goodKeys(SAVE.keys); band = pop || goodPop(SAVE.band); const same = JSON.stringify(grid); edited = SAVE.edited !== undefined ? !!SAVE.edited : !PRESETS.some(p => JSON.stringify(p[2]) === same); } else grid = PRESETS[0][2].map(r => r.slice());
+function closePick() { pickEl.classList.remove('on'); if (document.getElementById('sEcho').classList.contains('on') && tune.length) birdSings(); }
+function autosave() { SAVE.grid = grid; SAVE.pop = pop; SAVE.keys = keys; SAVE.band = band; SAVE.inst = inst; SAVE.edited = edited; store(); }
+if (goodGrid(SAVE.grid)) { grid = SAVE.grid; pop = goodPop(SAVE.pop); keys = goodKeys(SAVE.keys); band = goodPop(SAVE.band) || pop; inst = INST[SAVE.inst] ? SAVE.inst : null; const same = JSON.stringify(grid); edited = SAVE.edited !== undefined ? !!SAVE.edited : !ALL.some(p => JSON.stringify(p[2]) === same); } else grid = SONGS.sing[1][2].map(r => r.slice());
 drawParts(); showPop(); build();
 
 // ---------- copy the song (echo game) ----------
@@ -547,11 +732,13 @@ const BELLS = [['#ff5c8a', '🔔'], ['#ff9a3d', '🔔'], ['#ffd23d', '🔔'], ['
 const bellsEl = document.getElementById('bells'), msg = document.getElementById('echoMsg'), dots = document.getElementById('dots'), bird = document.getElementById('bird');
 // low notes on the left like a real xylophone
 const BORDER = [4, 3, 2, 1, 0];
-bellsEl.innerHTML = BORDER.map(n => `<button class="bell" data-n="${n}" style="background:${BELLS[n][0]}">${BELLS[n][1]}</button>`).join('');
+bellsEl.innerHTML = BORDER.map(n => `<button class="bell" data-n="${n}" style="background:${BELLS[n][0]}">${BELLS[n][1]}<b></b></button>`).join('');
 let song = null;   // the chosen tune as [note, steps until the next note], or null for a surprise tune
 let tune = [], pos = 0, turn = 'idle', eid = 0;
+function nameBells() { bellsEl.querySelectorAll('.bell').forEach(b => { b.querySelector('b').textContent = nameOf((song && song.keys || NOTES)[+b.dataset.n]); }); }
+nameBells();
 const bellOf = n => bellsEl.querySelector(`[data-n="${n}"]`);
-function ring(n, ms = 300) { const f = (song && song.keys || NOTES)[n]; if (song && song.pop) sndOf(song.pop)(f); else tone(f); const b = bellOf(n); b.classList.add('lit'); setTimeout(() => b.classList.remove('lit'), ms); }
+function ring(n, ms = 300) { const f = (song && song.keys || NOTES)[n]; if (song && song.pop) sound(INST[song.pop.snd] ? song.pop.snd : 'synth', f); else tone(f); const b = bellOf(n); b.classList.add('lit'); setTimeout(() => b.classList.remove('lit'), ms); }
 const wait = ms => new Promise(r => setTimeout(r, ms));
 function showBest() { document.getElementById('best').textContent = SAVE.best ? `Longest song copied: ${SAVE.best} notes  ${'⭐'.repeat(starsFor(SAVE.best))}` : 'Copy 3 notes for a star, 5 for two, 7 for three!'; }
 const starsFor = n => n >= 7 ? 3 : n >= 5 ? 2 : n >= 3 ? 1 : 0;
@@ -575,7 +762,7 @@ function startEcho(p) {   // p = a song from the picker (its first two parts), o
     for (let x = 0; x < n; x++) for (let y = 0; y < 5; y++) if (p[2][y][x]) { notes.push(y); at.push(x); break; }
     song = { name: p[1], pop: p[3] || null, keys: p[4] || null, ms: p[3] ? Math.max(165, p[3].sp * 1000) : 330, notes, gaps: at.map((x, i) => (at[i + 1] === undefined ? x + 2 : at[i + 1]) - x) }; extra = p[1];
   }
-  addNote(); addNote(); echoGo.textContent = song ? '↺ Start over' : '↺ New song'; if (extra) say(extra); birdSings(extra ? 900 : 0);
+  nameBells(); addNote(); addNote(); echoGo.textContent = song ? '↺ Start over' : '↺ New song'; if (extra) say(extra); birdSings(extra ? 900 : 0);
 }
 echoGo.onclick = () => { ac(); startEcho(song && ALL.find(p => p[1] === song.name)); };
 document.getElementById('echoAgain').onclick = () => { ac(); if (tune.length) birdSings(); };
@@ -611,7 +798,7 @@ function tab(which) {
 }
 document.getElementById('tMake').onclick = () => { tab('make'); say('Make music'); };
 document.getElementById('tEcho').onclick = () => { tab('echo'); say('Copy the song. Melody sings, then you copy her!'); };
-window.__mb = { tab, start, stop, state: () => ({ grid, pop, page, step, playing, tune, turn, song, parts: parts(), loopPart, edited, keys, band }), POP, ALL, CH, NOTES };
+window.__mb = { tab, start, stop, state: () => ({ grid, pop, page, step, playing, tune, turn, song, parts: parts(), loopPart, edited, keys, band }), ALL, CH, NOTES, INST, STYLES, GENRES, GROOVES, nowInst, KITS };
 })();
 </script>
 </body>
