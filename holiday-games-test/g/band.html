@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <script>/* loud.js */
-// Lets the games be heard on an iPhone or iPad in silent mode. Goes first in <head> of the page and of every mini game (loud-put.py).
+// Lets the games be heard on an iPhone or iPad in silent mode. Goes first in <head> of the page and of every mini game (loud_put.py).
 // iOS files sound made by code (Web Audio) under "ambient", which silent mode mutes. Asking for "playback" puts it with music and video, which play anyway.
 // iOS 17 and up: navigator.audioSession. Older ones, or where the frame isn't allowed to ask: a silent looping <audio> does the same.
 // Only while our own sound switch is on and the page is showing, so 🔇 still means quiet and nothing plays on in the background.
@@ -285,6 +285,11 @@ function synth(f, t, len, vol, type, cut, spread, wet) {
   lp.connect(g); g.connect(master); if (wet) g.connect(echoBus);
 }
 function lead(f, when) { if (muted) return; const a = ac(); if (!a) return; const t = when || a.currentTime; synth(f, t, .34, .15, 'sawtooth', 5200, 9, true); synth(f / 2, t, .28, .1, 'square', 2200, 0, false); }
+// other lead sounds a song can ask for with snd
+function pluck(f, when) { if (muted) return; const a = ac(); if (!a) return; const t = when || a.currentTime; synth(f, t, .42, .26, 'triangle', 6000, 0, true); synth(f * 1.004, t, .26, .09, 'sawtooth', 5200, 0, false); }
+function bell(f, when) { if (muted) return; const a = ac(); if (!a) return; const t = when || a.currentTime; synth(f, t, .7, .2, 'sine', 8000, 0, true); synth(f * 3, t, .22, .05, 'sine', 9000, 0, false); }
+function chip(f, when) { if (muted) return; const a = ac(); if (!a) return; const t = when || a.currentTime; synth(f, t, .2, .11, 'square', 6000, 0, true); synth(f / 2, t, .18, .1, 'triangle', 3000, 0, false); }
+const SND = { pluck, bell, chip }, sndOf = q => SND[q && q.snd] || lead;
 function hat(t, open) {
   const a = ac(); if (!a) return;
   if (!noise) { noise = a.createBuffer(1, Math.floor(a.sampleRate * .2), a.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
@@ -292,17 +297,22 @@ function hat(t, open) {
   g.gain.setValueAtTime(open ? .13 : .08, t); g.gain.exponentialRampToValueAtTime(.001, t + len); s.connect(f); f.connect(g); g.connect(master); s.start(t); s.stop(t + len + .01);
 }
 // chords that all fit the five notes: bass note and three chord notes
-const CH = { C: [65.41, 261.63, 329.63, 392], F: [87.31, 261.63, 349.23, 440], G: [98, 246.94, 293.66, 392], Am: [110, 261.63, 329.63, 440] };
-const GROOVES = {   // one letter per step: B = bass, b = bass an octave up; x = chord
+const CH = { C: [65.41, 261.63, 329.63, 392], F: [87.31, 261.63, 349.23, 440], G: [98, 246.94, 293.66, 392], Am: [110, 261.63, 329.63, 440], Dm: [73.42, 293.66, 349.23, 440], Bb: [116.54, 293.66, 349.23, 466.16], A: [110, 220, 293.66, 440] };
+const GROOVES = {   // one letter per step: B = bass, b = bass an octave up; x = chord. Two strings take turns. hat 0 = no hi-hat
   bright: { bass: 'B--B--B-b--B--b-', chord: '--x---x---x---x-' },
   bounce: { bass: 'B---b---B---b-B-', chord: '--x--x----x--x--' },
   night: { bass: 'B-B---B-B-b---B-', chord: 'x-----x-----x---' },
+  disco: { bass: 'B-b-B-b-B-b-B-b-', chord: '--x---x---x---x-' },
+  drift: { bass: ['B-----B-------b-', 'B--B------B---b-'], chord: ['x--x------------', '----------------'] },
+  march: { bass: 'B---b---B---b---', chord: '--x---x---x---x-' },   // two steps to a beat
+  walk: { bass: 'B-b-B-b-B-b-B-b-', chord: '-x-x-x-x-x-x-x-x' },    // one step to a beat
+  soft: { bass: 'B-------b-------', chord: '----x-------x---', hat: 0 },
 };
 function backing(x, t) {
-  if (muted) return; const c = CH[pop.chords[Math.floor(x / 16) % pop.chords.length]], gr = GROOVES[pop.groove], s = x % 16, b = gr.bass[s];
+  if (muted) return; const c = CH[pop.chords[Math.floor(x / (pop.per || 16)) % pop.chords.length]], gr = GROOVES[pop.groove], s = x % 16, turn = q => typeof q === 'string' ? q : q[Math.floor(x / 16) % q.length], b = turn(gr.bass)[s];
   if (b !== '-') synth(c[0] * (b === 'b' ? 2 : 1), t, .2, .34, 'sawtooth', 700, 0, false);
-  if (gr.chord[s] === 'x') [1, 2, 3].forEach(i => synth(c[i], t, .2, .05, 'sawtooth', 2600, 7, false));
-  if (s % 2 === 0) hat(t, s % 4 === 2);
+  if (turn(gr.chord)[s] === 'x') [1, 2, 3].forEach(i => synth(c[i], t, .2, .05, 'sawtooth', 2600, 7, false));
+  if (gr.hat !== 0 && s % 2 === 0) hat(t, s % 4 === 2);
 }
 let voice = null;
 function pickVoice() { if (!window.speechSynthesis) return; const vs = speechSynthesis.getVoices(); voice = vs.find(v => /en[-_]US/i.test(v.lang) && /female|samantha|google us/i.test(v.name)) || vs.find(v => /^en/i.test(v.lang)) || null; }
@@ -310,8 +320,10 @@ if (window.speechSynthesis) { pickVoice(); speechSynthesis.onvoiceschanged = pic
 function say(t) { if (muted || !window.speechSynthesis) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); if (voice) u.voice = voice; u.pitch = 1.2; speechSynthesis.speak(u); } catch (e) {} }
 
 // ---------- the band: one row each ----------
-let pop = null;   // the pop band for this song: { chords, groove, sp } or null
-const note = (i, w) => pop ? lead(NOTES[i], w) : tone(NOTES[i], w);
+let pop = null;   // the pop band for this song: { chords, groove, sp, per = steps to a chord (16), snd = lead sound } or null
+let keys = null, band = null;   // keys = this song's own five notes, or null for NOTES; band = its pop band, to come back when 🎹 is turned off and on
+const goodKeys = k => Array.isArray(k) && k.length === 5 && k.every(f => f > 100 && f < 2000) ? k : null;
+const note = (i, w) => (pop ? sndOf(pop) : tone)((keys || NOTES)[i], w);
 const ROWS = [
   { name: 'Melody', pic: '🐦', col: '#ff5c8a', play: (w) => note(0, w) },
   { name: 'Axolotl', img: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAADpklEQVR4nO2av08bMRTHv1RdOnVAijpCK1Vii1CG/g1JBwbUgQFVGVCHKFMGxswVU5QBdUAoQxUhhixB/RMYEMqGVKnAiBAMnRjdAd7F8dk+352fa8F9ppPv/ON9897zswGoqKioqKioqHihLIWYpFlriCL9Tm7P2NfHOgEZPh0MC/VvdTsAeIVgGbis4SqcQjgPaHJjeVELhn98Zx/w943r1Ak6IVzWZSPzI5rgeONb6t3mZD+ZqFlrCCfDVQoKIc9rWhuQLcRr20sa/E39/UL7w+wy9Z0vd3dhOhii1e0I1Th5ndP6dzzMLrE52U99J2N8kWU8/fpG4xlCQIU8QfYC3XplT1WxegANIOPqWmTg2s5W0nTx42fWdIX6nNyeLW1O9h9DFelwsGH1ANNk8jc211/b2cLF3z+Pz28/AMg2KG8fOR+4rlvG6AEug7pChnD3UXHZCbQfqAbLWZZCALDv87Ibq5h+0SJ9gPn2CJjXCugFSTWo24otCWZlfp1BLiGQt0+r24EtCRK6ZPjKOrJHNj59DtInL2whQITYBbyGgA5ZkFTlFwFqZUjtLknQuAuUzfwx4CKGtRAy1NiCBmx1O2G8YHYO1Ne1r+RqEDCfWUxkVoJqVqVKi4QwLhgwLhp4XDiJJz9rx8kYM6sUtmHcBZ7Ky9QANAFNKCeghPq61Xhf0NxFzwFAhgckNfZE71pleDrRJc9aSERLCMioez6QnQi9XIj8jx1BjX3dulzG8XbFFFIE9QBUBq93bL7vAlU47garS1HfA8q82GtxmTIV5bP4w0jeX99ngnOB7ThcdFeYDoZBzyFsSVD7N4IcN8GhPCHzLBCEEkKVxbvChVzfIEAIL4jDAwL+4irB7gRjhVWAq/4hrvqHqeeYYBPgqn+I1e6X5FlujwleDxgccQ7vBe8CPN0VYrX/Vfve1K4Sqg5g9QDVWFfjiRAVIYsA5AXA3Og8xre6HYzaPYzaPXYRojwMTQdD3M+uk7btgz22cGC9EFExiSHfLI/aPSzXVwAgiAgspfCo3Vtoo8W7uDP1DSVC0FJYXbxJLLltub6yIIJvgoSA6VczCQAA01/HyRmB0wuC3byY0IWF6gHAXATOhBgNzVpD3O2ORbPWEOL8WojxqRDjU3G3O07afc0V9Wlw1O7h/uiUdY4oBTi5PVuiXADM3Z/CwWeBFKUAwKII2wd7+f8H2ZHok4lupwD8JcNoPYBQw8E30XsAoYv5Z78dVlTw8w/xqFm9BauQpwAAAABJRU5ErkJggg==', col: '#ff9a3d', play: (w) => note(1, w) },
@@ -327,7 +339,7 @@ const blank = n => ROWS.map(() => Array(STEPS * (n || 1)).fill(0));
 let grid = blank(), page = 0, loopPart = false, edited = false;   // page = the part on screen; loopPart = play only that part
 const parts = () => grid[0].length / STEPS;
 const goodGrid = g => Array.isArray(g) && g.length === ROWS.length && g.every(row => Array.isArray(row) && row.length === g[0].length) && g[0].length >= STEPS && g[0].length <= STEPS * MAXPARTS && g[0].length % STEPS === 0;
-const goodPop = q => q && Array.isArray(q.chords) && q.chords.length && q.chords.every(c => CH[c]) && GROOVES[q.groove] && q.sp > .08 && q.sp < .5 ? q : null;
+const goodPop = q => q && Array.isArray(q.chords) && q.chords.length && q.chords.every(c => CH[c]) && GROOVES[q.groove] && q.sp > .08 && q.sp < .5 && (!q.per || [4, 8, 16].includes(q.per)) ? q : null;
 const gridEl = document.getElementById('grid'), wrap = document.getElementById('gridWrap');
 let cellsEl = [], whoEl = [];
 function build() {
@@ -394,19 +406,19 @@ playBtn.onclick = () => playing ? stop() : start();
 const speedBtn = document.getElementById('speed');
 speedBtn.onclick = () => { slow = !slow; speedBtn.textContent = slow ? '🐢' : '🐇'; say(slow ? 'Slow' : 'Fast'); };
 const popBtn = document.getElementById('popBtn'), showPop = () => popBtn.classList.toggle('on', !!pop);
-popBtn.onclick = () => { pop = pop ? null : { chords: ['Am', 'F', 'C', 'G'], groove: 'bright', sp: .13 }; edited = true; showPop(); autosave(); say(pop ? 'Pop band on!' : 'Pop band off'); };
+popBtn.onclick = () => { pop = pop ? null : band || { chords: ['Am', 'F', 'C', 'G'], groove: 'bright', sp: .13 }; edited = true; showPop(); autosave(); say(pop ? 'Pop band on!' : 'Pop band off'); };
 // put a song on the grid; a song the child made or changed goes to My songs first, so it is never lost
 let diced = false;
-function keepMine() { if (edited && grid.some(row => row.some(Boolean))) SAVE.songs = [{ g: grid.map(row => row.slice()), q: pop }, ...SAVE.songs.filter(s => s && goodGrid(s.g))].slice(0, 3); }
-function load(g, q, isMine) {
+function keepMine() { if (edited && grid.some(row => row.some(Boolean))) SAVE.songs = [{ g: grid.map(row => row.slice()), q: pop, k: keys, b: band }, ...SAVE.songs.filter(s => s && goodGrid(s.g))].slice(0, 3); }
+function load(g, q, isMine, k, b) {
   keepMine(); diced = false;
-  grid = g.map(row => row.slice()); pop = q ? Object.assign({}, q) : null; page = 0; loopPart = false; step = 0; edited = !!isMine; paintAll(); drawParts(); showPop(); autosave();
+  grid = g.map(row => row.slice()); pop = q ? Object.assign({}, q) : null; band = pop || b || null; keys = k || null; page = 0; loopPart = false; step = 0; edited = !!isMine; paintAll(); drawParts(); showPop(); autosave();
 }
 document.getElementById('clear').onclick = () => { stop(); load(blank(), null); };
 
 // songs to start from: rows 0-4 = A G E D C, 5 = clap, 6 = drum
-function fromNotes(str, beat) {   // str like 'E D C D E E E - ...' (16 tokens)
-  const toks = str.trim().split(/\s+/), g = blank(toks.length / STEPS), idx = { A: 0, G: 1, E: 2, D: 3, C: 4 };
+function fromNotes(str, beat, names) {   // str like 'E D C D E E E - ...' (16 tokens for each part). names = the five notes from the top row down, if not A G E D C
+  const toks = str.trim().split(/\s+/), g = blank(toks.length / STEPS), idx = {}; (names || 'AGEDC').split('').forEach((n, i) => { idx[n] = i; });
   toks.forEach((n, x) => { if (idx[n] !== undefined) g[idx[n]][x] = 1; });
   (beat || '').split('').forEach((c, x) => { if (c === 'd' || c === 'b') g[6][x] = 1; if (c === 'c' || c === 'b') g[5][x] = 1; });
   return g;
@@ -435,7 +447,64 @@ const POP = [
     D - - D - E D - - - C - D E - -
     A - - A - G A - - - E - G - E -
     G - - G - E D - - - E - G - A -`, 'd-----d-c-d-----'.repeat(3) + 'd-----d-c-d-c-cc'), { chords: ['Am', 'G', 'F', 'G'], groove: 'night', sp: .14 }],
+  ['⚡', 'Bubblegum Thunder', fromNotes(`A - - E - - A - G - E - - - C -
+    C - - D - - E - G - - - A - - -
+    G - - E - - G - A - G - E - D -
+    D - - D - E G - - - G - A - G -`, DANCE.repeat(3) + 'd---b---d-d-cccc'), { chords: ['Am', 'F', 'C', 'G'], groove: 'bright', sp: .118 }],
+  ['☄️', 'Cotton Candy Comet', fromNotes(`G - E G - - A - G - - - E - D -
+    D - E D - - G - D - - - - - - -
+    E - C E - - G - A - - - G - E -
+    A - G A - - G - E - D - C - - -`, 'd--dc---d-d-c---'.repeat(3) + 'd--dc---d-c-c-cc'), { chords: ['C', 'G', 'Am', 'F'], groove: 'bounce', sp: .128 }],
+  ['🐶', 'Neon Puppy', fromNotes(`C C - C - E - G - - A - G - E -
+    G - - G - E - C - - D - E - - -
+    D D - D - E - G - - A - G - D -
+    E - - E - D - C - - - - A - A -`, 'd---b---d---b-c-'.repeat(3) + 'd---b---c-c-b-b-'), { chords: ['F', 'C', 'G', 'Am'], groove: 'disco', sp: .122 }],
+  ['❄️', 'Snowflake Disco', fromNotes(`E - A - - A - G - - E - G - - -
+    E - G - - G - E - - D - C - - -
+    C - E - - G - A - - G - A - - -
+    G - A - - G - E - - D - E - D -`, DANCE.repeat(3) + 'd---b---d-d-b-cc'), { chords: ['Am', 'C', 'F', 'G'], groove: 'disco', sp: .126, snd: 'bell' }],
+  ['🍿', 'Popcorn Planet', fromNotes(`A A - G - A - - G G - E - G - -
+    G G - E - G - - E E - D - E - -
+    E E - D - E - G - - A - G - E -
+    C - D - E - G - A - - - A - - -`, 'd--dc-d-d--dc---'.repeat(3) + 'd--dc-d-c-c-cccc'), { chords: ['F', 'G', 'C', 'Am'], groove: 'bounce', sp: .13, snd: 'chip' }],
 ];
+// music from the other games. Midnight Donuts is Donut Drift's own tune, on its own five notes (A F D B-flat and a low A)
+const DUSK = [880, 698.46, 587.33, 466.16, 440], HALF = 'd-----d-c-----d-', HALF2 = 'd--d----c-d-----';
+const GAME = [
+  ['🍩', 'Midnight Donuts', fromNotes(`D - - F - - A - - - F - D - - -
+    B - - L - - D - - - B - L - - -
+    L - B - D - F - A - - - A - - -
+    F - - - - - D - B - D - - - - -`, HALF + HALF2 + HALF + 'd--d----c-d-c-cc', 'AFDBL'), { chords: ['Dm', 'Dm', 'Bb', 'A'], groove: 'drift', sp: .1, snd: 'pluck' }, DUSK],
+  ['🍦', 'Ice Cream Truck', fromNotes(`E - G - A - G - E - C - D - E -
+    C - D - E - G - E - D - D - - -
+    E - G - A - G - E - C - D - E -
+    C - D - E - G - E - D - C - - -`, 'd---c---d---c---'.repeat(4)), { chords: ['C', 'Am', 'C', 'G', 'C', 'Am', 'F', 'C'], per: 8, groove: 'march', sp: .125, snd: 'bell' }],
+  ['🕺', 'Freeze Dance', fromNotes(`C - E - G - E - D - G - A - G -
+    C - E - G - A - G - E - D - C -
+    E - G - A - G - D - E - G - E -
+    C - E - G - A - G - E - D - C -`, 'd---b---d---b---'.repeat(3) + 'd---b---d-c-b---'), { chords: ['C', 'G', 'C', 'C', 'Am', 'G', 'C', 'C'], per: 8, groove: 'disco', sp: .125, snd: 'chip' }],
+];
+// old songs everyone knows (all in the public domain). They need an F, so their five notes are G F E D C
+const FIVE = [784, 698.46, 659.25, 587.33, 523.25], SLEIGH = 'd---c---d---c---';
+const KNOWN = [
+  ['🎄', 'Jingle Bells', fromNotes(`E - E - E - - - E - E - E - - -
+    E - G - C - - D E - - - - - - -
+    F - F - F - - F F - E - E - E E
+    G - G - F - D - C - - - - - - -`, SLEIGH.repeat(3) + 'd---c---d-c-c---', 'GFEDC'), { chords: ['C', 'C', 'C', 'C', 'F', 'C', 'G', 'C'], per: 8, groove: 'march', sp: .15, snd: 'bell' }, FIVE],
+  ['😊', 'Ode to Joy', fromNotes(`E - E - F - G - G - F - E - D -
+    C - C - D - E - E - - D D - - -
+    E - E - F - G - G - F - E - D -
+    C - C - D - E - D - - C C - - -`, SLEIGH.repeat(4), 'GFEDC'), { chords: ['C', 'G', 'C', 'G', 'C', 'G', 'C', 'C'], per: 8, groove: 'march', sp: .16 }, FIVE],
+  ['🎺', 'When the Saints', fromNotes(`- C E F G - - - - C E F G - - -
+    - C E F G - E - C - E - D - - -
+    - E E D C - - C E - G G F - - -
+    - - E F G - E - C - D - C - - -`, 'd-c-d-c-d-c-d-c-'.repeat(4), 'GFEDC'), { chords: ['C', 'C', 'C', 'C', 'C', 'C', 'C', 'G', 'C', 'C', 'C', 'F', 'C', 'C', 'F', 'C'], per: 4, groove: 'walk', sp: .25, snd: 'chip' }, FIVE],
+  ['🌟', 'Sleepy Stars', fromNotes(`E - - - G - - - E - D - C - - -
+    A - - - G - - - E - - - - - - -
+    A - - - G - E - D - E - G - - -
+    D - - - E - D - C - - - - - - -`, ''), { chords: ['C', 'Am', 'F', 'C', 'F', 'G', 'G', 'C'], per: 8, groove: 'soft', sp: .2, snd: 'bell' }],
+];
+const SONGS = { pop: POP, game: GAME, known: KNOWN, easy: PRESETS }, ALL = [].concat(POP, GAME, KNOWN, PRESETS);
 document.getElementById('dice').onclick = () => {   // a surprise tune for the part on screen only: the other parts, and the pop band, stay as they are
   if (!diced) keepMine(); diced = true;   // the song from before the first roll is kept in My songs
   const at = page * STEPS; let y = 2 + Math.floor(Math.random() * 3);
@@ -450,6 +519,8 @@ function openPick(which) {
   const btn = (k, i, e, n, cls) => `<button data-k="${k}" data-i="${i}" class="${cls || ''}"><span>${e}</span>${n}</button>`;
   pickBox.innerHTML = '<div class="hd">Pick a song<button class="round" data-k="x" aria-label="Close">✕</button></div>'
     + '<h3>✨ K-pop party</h3><div class="row">' + POP.map((p, i) => btn('pop', i, p[0], p[1], 'k')).join('') + '</div>'
+    + '<h3>🎮 From the games</h3><div class="row">' + GAME.map((p, i) => btn('game', i, p[0], p[1], 'k')).join('') + '</div>'
+    + '<h3>🎄 Sing along and sleepy time</h3><div class="row">' + KNOWN.map((p, i) => btn('known', i, p[0], p[1])).join('') + '</div>'
     + '<h3>Easy songs</h3><div class="row">' + PRESETS.map((p, i) => btn('easy', i, p[0], p[1])).join('') + (which === 'echo' ? btn('random', 0, '🎲', 'Surprise tune') : '') + '</div>'
     + (which === 'make' && mine.length ? '<h3>My songs</h3><div class="row">' + mine.map((s, i) => btn('mine', i, '💛', 'My song ' + (i + 1))).join('') + '</div>' : '');
   pickEl.classList.add('on');
@@ -459,16 +530,16 @@ document.getElementById('echoPick').onclick = () => { eid++; turn = 'idle'; open
 pickEl.onclick = e => {
   if (e.target === pickEl) return closePick();
   const b = e.target.closest('button'); if (!b) return; ac(); const k = b.dataset.k, i = +b.dataset.i; if (k === 'x') return closePick();
-  pickEl.classList.remove('on'); const p = k === 'pop' ? POP[i] : k === 'easy' ? PRESETS[i] : null;
+  pickEl.classList.remove('on'); const p = SONGS[k] ? SONGS[k][i] : null;
   if (pickFor === 'echo') return startEcho(p);
   stop();
-  if (k === 'mine') { const s = SAVE.songs.filter(s => s && goodGrid(s.g))[i]; SAVE.songs = SAVE.songs.filter(q => q !== s); load(s.g, goodPop(s.q), true); say('Your song!'); }
-  else { load(p[2], p[3]); say(p[1]); }
+  if (k === 'mine') { const s = SAVE.songs.filter(s => s && goodGrid(s.g))[i]; SAVE.songs = SAVE.songs.filter(q => q !== s); load(s.g, goodPop(s.q), true, goodKeys(s.k), goodPop(s.b)); say('Your song!'); }
+  else { load(p[2], p[3], false, p[4]); say(p[1]); }
   startT = setTimeout(start, 900);
 };
 function closePick() { pickEl.classList.remove('on'); if (pickFor === 'echo' && tune.length) birdSings(); }
-function autosave() { SAVE.grid = grid; SAVE.pop = pop; SAVE.edited = edited; store(); }
-if (goodGrid(SAVE.grid)) { grid = SAVE.grid; pop = goodPop(SAVE.pop); const same = JSON.stringify(grid); edited = SAVE.edited !== undefined ? !!SAVE.edited : !PRESETS.some(p => JSON.stringify(p[2]) === same); } else grid = PRESETS[0][2].map(r => r.slice());
+function autosave() { SAVE.grid = grid; SAVE.pop = pop; SAVE.keys = keys; SAVE.band = band; SAVE.edited = edited; store(); }
+if (goodGrid(SAVE.grid)) { grid = SAVE.grid; pop = goodPop(SAVE.pop); keys = goodKeys(SAVE.keys); band = pop || goodPop(SAVE.band); const same = JSON.stringify(grid); edited = SAVE.edited !== undefined ? !!SAVE.edited : !PRESETS.some(p => JSON.stringify(p[2]) === same); } else grid = PRESETS[0][2].map(r => r.slice());
 drawParts(); showPop(); build();
 
 // ---------- copy the song (echo game) ----------
@@ -480,7 +551,7 @@ bellsEl.innerHTML = BORDER.map(n => `<button class="bell" data-n="${n}" style="b
 let song = null;   // the chosen tune as [note, steps until the next note], or null for a surprise tune
 let tune = [], pos = 0, turn = 'idle', eid = 0;
 const bellOf = n => bellsEl.querySelector(`[data-n="${n}"]`);
-function ring(n, ms = 300) { if (song && song.pop) lead(NOTES[n]); else tone(NOTES[n]); const b = bellOf(n); b.classList.add('lit'); setTimeout(() => b.classList.remove('lit'), ms); }
+function ring(n, ms = 300) { const f = (song && song.keys || NOTES)[n]; if (song && song.pop) sndOf(song.pop)(f); else tone(f); const b = bellOf(n); b.classList.add('lit'); setTimeout(() => b.classList.remove('lit'), ms); }
 const wait = ms => new Promise(r => setTimeout(r, ms));
 function showBest() { document.getElementById('best').textContent = SAVE.best ? `Longest song copied: ${SAVE.best} notes  ${'⭐'.repeat(starsFor(SAVE.best))}` : 'Copy 3 notes for a star, 5 for two, 7 for three!'; }
 const starsFor = n => n >= 7 ? 3 : n >= 5 ? 2 : n >= 3 ? 1 : 0;
@@ -502,11 +573,11 @@ function startEcho(p) {   // p = a song from the picker (its first two parts), o
   if (p) {
     const notes = [], at = [], n = Math.min(p[2][0].length, STEPS * 2);
     for (let x = 0; x < n; x++) for (let y = 0; y < 5; y++) if (p[2][y][x]) { notes.push(y); at.push(x); break; }
-    song = { name: p[1], pop: !!p[3], ms: p[3] ? 165 : 330, notes, gaps: at.map((x, i) => (at[i + 1] === undefined ? x + 2 : at[i + 1]) - x) }; extra = p[1];
+    song = { name: p[1], pop: p[3] || null, keys: p[4] || null, ms: p[3] ? Math.max(165, p[3].sp * 1000) : 330, notes, gaps: at.map((x, i) => (at[i + 1] === undefined ? x + 2 : at[i + 1]) - x) }; extra = p[1];
   }
   addNote(); addNote(); echoGo.textContent = song ? '↺ Start over' : '↺ New song'; if (extra) say(extra); birdSings(extra ? 900 : 0);
 }
-echoGo.onclick = () => { ac(); startEcho(song && POP.concat(PRESETS).find(p => p[1] === song.name)); };
+echoGo.onclick = () => { ac(); startEcho(song && ALL.find(p => p[1] === song.name)); };
 document.getElementById('echoAgain').onclick = () => { ac(); if (tune.length) birdSings(); };
 bellsEl.onclick = async e => {
   const b = e.target.closest('.bell'); if (!b) return; ac(); const n = +b.dataset.n; ring(n);
@@ -518,12 +589,12 @@ bellsEl.onclick = async e => {
       if (len > SAVE.best) { const add = starsFor(len) - starsFor(SAVE.best); SAVE.best = len; store(); if (add > 0) prStars(add); showBest(); }
       if (song && len === song.notes.length) {   // the whole tune: a little show
         const id = ++eid; msg.textContent = `🎉 You know ${song.name}!`; say(`Wow! You know ${song.name}!`); dots.textContent = '⭐'.repeat(5);
-        await wait(1900); for (let i = 0; i < tune.length; i++) { if (id !== eid) return; const gap = Math.max(130, song.gaps[i] * (song.pop ? 125 : 210)); ring(tune[i], gap * .6); await wait(gap); }
+        await wait(1900); for (let i = 0; i < tune.length; i++) { if (id !== eid) return; const gap = Math.max(130, song.gaps[i] * (song.pop ? Math.max(125, song.pop.sp * 1000) : 210)); ring(tune[i], gap * .6); await wait(gap); }
         if (id === eid) { turn = 'idle'; msg.textContent = 'Pick another song!'; } return;
       }
       const id = eid, cheer = ['Yes!', 'Beautiful!', 'You got it!', 'Tweet tweet! Perfect!'][Math.floor(Math.random() * 4)];
       msg.textContent = `${cheer} ${len} notes!`; say(cheer);
-      [0, 2, 4].forEach((k, i) => setTimeout(() => tone(NOTES[k] * 1, null), 300 + i * 110));
+      [0, 2, 4].forEach((k, i) => setTimeout(() => tone((song && song.keys || NOTES)[k], null), 300 + i * 110));
       await wait(1300); if (id !== eid) return; addNote(); birdSings();
     }
   } else {
@@ -540,7 +611,7 @@ function tab(which) {
 }
 document.getElementById('tMake').onclick = () => { tab('make'); say('Make music'); };
 document.getElementById('tEcho').onclick = () => { tab('echo'); say('Copy the song. Melody sings, then you copy her!'); };
-window.__mb = { tab, start, stop, state: () => ({ grid, pop, page, step, playing, tune, turn, song, parts: parts(), loopPart, edited }), POP };
+window.__mb = { tab, start, stop, state: () => ({ grid, pop, page, step, playing, tune, turn, song, parts: parts(), loopPart, edited, keys, band }), POP, ALL, CH, NOTES };
 })();
 </script>
 </body>

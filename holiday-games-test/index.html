@@ -721,7 +721,7 @@ function load() {
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && typeof s === 'object') r.list[0] = Object.assign(clone(DEF), s); } catch (e) {}
   return r;
 }
-const APPV = 26;
+const APPV = 27;
 try { const was = localStorage.getItem('friendGames.app'), raw = localStorage.getItem(RKEY); if (raw && was !== String(APPV)) localStorage.setItem('friendGames.backup', JSON.stringify({ from: was || 'before 8', at: new Date().toISOString(), roster: raw })); localStorage.setItem('friendGames.app', String(APPV)); } catch (e) {}
 function save() { try { localStorage.setItem(RKEY, JSON.stringify(R)); } catch (e) {} }
 // Shared library: photos of the host kids and the kids' drawn obstacles.
@@ -804,7 +804,15 @@ const BGM = (() => {
   let out = null, on = false, want = true, song = null, x = 0, at = 0, vol = 0, nb = null, heard = null;
   try { want = localStorage.getItem('friendGames.music') !== 'off'; } catch (e) {}
   const part = () => { let y = 2 + Math.floor(Math.random() * 3); return Array.from({ length: 16 }, () => { const n = Math.random() < 0.78 ? y : -1; y = Math.max(0, Math.min(4, y + rnd([-1, -1, 0, 1, 1, 2, -2]))); return n; }); };
-  const make = () => { const a = part(), b = part(); return { t: [a, a, b, a, b, a], ch: rnd([[0, 1, 2, 3], [0, 2, 0, 3], [1, 2, 0, 3]]), sp: rnd([0.24, 0.27, 0.3]) }; };
+  /* songs from Melody's Band, put here by more/home-songs.js */
+  const BAND = [{"n":"Sparkle Sneakers","t":"0-0-1-21-2-32---3-3-2-13--2-3---0-0-1-21-2-32---1-2-3-4--4324---","k":0,"c":["F","F","G","G","Am","Am","C","C"],"sp":0.152},{"n":"Jelly Jump","t":"4-42-21---21-2--4-42-20---10-1--0-01-10---12-3--3-23-21--1-1----","k":0,"c":["C","C","Am","Am","F","F","G","G"],"sp":0.165},{"n":"Rainbow Rocket","t":"2--2--1-0---1-2-3--3--2-1-------2--2--1-0---1-0-1--2--3-4---3-2-","k":0,"c":["F","F","G","G","Am","Am","C","C"],"sp":0.145},{"n":"Midnight Axolotl","t":"0--0-10---2-1-2-3--3-23---4-32--0--0-10---2-1-2-1--1-23---2-1-0-","k":0,"c":["Am","Am","G","G","F","F","G","G"],"sp":0.175},{"n":"Bubblegum Thunder","t":"0--2--0-1-2---4-4--3--2-1---0---1--2--1-0-1-2-3-3--3-21---1-0-1-","k":0,"c":["Am","Am","F","F","C","C","G","G"],"sp":0.147},{"n":"Cotton Candy Comet","t":"1-21--0-1---2-3-3-23--1-3-------2-42--1-0---1-2-0-10--1-2-3-4---","k":0,"c":["C","C","G","G","Am","Am","F","F"],"sp":0.16},{"n":"Neon Puppy","t":"44-4-2-1--0-1-2-1--1-2-4--3-2---33-3-2-1--0-1-3-2--2-3-4----0-0-","k":0,"c":["F","F","C","C","G","G","Am","Am"],"sp":0.152},{"n":"Snowflake Disco","t":"2-0--0-1--2-1---2-1--1-2--3-4---4-2--1-0--1-0---1-0--1-2--3-2-3-","k":0,"c":["Am","Am","C","C","F","F","G","G"],"sp":0.158},{"n":"Popcorn Planet","t":"00-1-0--11-2-1--11-2-1--22-3-2--22-3-2-1--0-1-2-4-3-2-1-0---0---","k":0,"c":["F","F","G","G","C","C","Am","Am"],"sp":0.163},{"n":"Midnight Donuts","t":"2--1--0---1-2---3--4--2---3-4---4-3-2-1-0---0---1-----2-3-2-----","k":[880,698.46,587.33,466.16,440],"c":["Dm","Dm","Dm","Dm","Bb","Bb","A","A"],"sp":0.125},{"n":"Ice Cream Truck","t":"2-1-0-1-2-4-3-2-4-3-2-1-2-3-3---2-1-0-1-2-4-3-2-4-3-2-1-2-3-4---","k":0,"c":["C","Am","C","G","C","Am","F","C"],"sp":0.156},{"n":"Freeze Dance","t":"4-2-1-2-3-1-0-1-4-2-1-0-1-2-3-4-2-1-0-1-3-2-1-2-4-2-1-0-1-2-3-4-","k":0,"c":["C","G","C","C","Am","G","C","C"],"sp":0.156},{"n":"Jingle Bells","t":"2-2-2---2-2-2---2-0-4--32-------1-1-1--11-2-2-220-0-1-3-4-------","k":[784,698.46,659.25,587.33,523.25],"c":["C","C","C","C","F","C","G","C"],"sp":0.188},{"n":"Ode to Joy","t":"2-2-1-0-0-1-2-3-4-4-3-2-2--33---2-2-1-0-0-1-2-3-4-4-3-2-3--44---","k":[784,698.46,659.25,587.33,523.25],"c":["C","G","C","G","C","G","C","C"],"sp":0.2},{"n":"When the Saints","t":"-4210----4210----4210-2-4-2-3----2234--42-001-----210-2-4-3-4---","k":[784,698.46,659.25,587.33,523.25],"c":["C","C","C","C","C","C","C","F"],"sp":0.25},{"n":"Sleepy Stars","t":"2---1---2-3-4---0---1---2-------0---1-2-3-2-1---3---2-3-4-------","k":0,"c":["C","Am","F","C","F","G","G","C"],"sp":0.2}],
+    BCH = {"F":[130.81,174.62,220],"G":[123.47,146.83,196],"Am":[130.81,164.81,220],"C":[130.81,164.81,196],"Dm":[146.83,174.62,220],"Bb":[146.83,174.62,233.08],"A":[110,146.83,220]};
+  /* end of the songs */
+  let bandNext = Math.random() < 0.5, lastBand = -1;
+  const make = () => {
+    bandNext = !bandNext; if (bandNext) { let i; do i = Math.floor(Math.random() * BAND.length); while (i === lastBand); lastBand = i; const s = BAND[i]; return { n: s.n, k: s.k || NOTE, t: Array.from({ length: s.t.length / 16 }, (_, p) => Array.from(s.t.slice(p * 16, p * 16 + 16), q => q === '-' ? -1 : +q)), c: s.c.map(q => BCH[q]), sp: s.sp }; }
+    const a = part(), b = part(); return { t: [a, a, b, a, b, a], ch: rnd([[0, 1, 2, 3], [0, 2, 0, 3], [1, 2, 0, 3]]), sp: rnd([0.24, 0.27, 0.3]) };
+  };
   const osc = (type, f, t, len, v, f2) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + len); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.012); g.gain.exponentialRampToValueAtTime(0.001, t + len); o.connect(g); g.connect(out); o.start(t); o.stop(t + len + 0.02); };
   const clap = t => { if (!nb) { nb = AC.createBuffer(1, AC.sampleRate * 0.12 | 0, AC.sampleRate); const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3); } const b = AC.createBufferSource(), g = AC.createGain(); b.buffer = nb; g.gain.value = 0.16; b.connect(g); g.connect(out); b.start(t); };
   const house = () => { const f = $('mini') && $('mini').classList.contains('on') && document.querySelector('#mini iframe'); return f && /g\/place\.html/.test(f.src) ? f : null; };
@@ -824,8 +832,8 @@ const BGM = (() => {
     level(talking() ? SOFT : LOUD);
     if (at < AC.currentTime) at = AC.currentTime + 0.05;
     while (at < AC.currentTime + 0.45) {
-      const p = x >> 4, i = x % 16, n = song.t[p][i], c = CHORD[song.ch[(x >> 3) % 4]];
-      if (n >= 0) osc('triangle', NOTE[n], at, 0.55, 0.3);
+      const p = x >> 4, i = x % 16, n = song.t[p][i], c = song.c ? song.c[(x >> 3) % song.c.length] : CHORD[song.ch[(x >> 3) % 4]];
+      if (n >= 0) osc('triangle', (song.k || NOTE)[n], at, 0.55, 0.3);
       if (i % 4 === 0) osc('sine', 130, at, 0.22, 0.4, 48);
       if (i % 8 === 4) clap(at);
       if (i % 8 === 0) c.forEach(q => osc('sine', q * 2, at, song.sp * 7, 0.07));
@@ -837,7 +845,7 @@ const BGM = (() => {
   for (const k of ['touchend', 'pointerup', 'click', 'keydown']) window.addEventListener(k, () => { if (!document.hidden) wake(); }, true); // iPads count a touch only when the finger lifts
   document.addEventListener('visibilitychange', look);
   face(); setInterval(look, 150);
-  return { get on() { return on; }, get vol() { return vol; } };
+  return { get on() { return on; }, get vol() { return vol; }, get song() { return song && song.n || null; } };
 })();
 function tune(notes) { notes.forEach((f, i) => setTimeout(() => beep(f, 0.18, 'triangle'), i * 140)); }
 
@@ -4097,10 +4105,10 @@ const boot = d => { useR(d && d.R ? d.R : load()); moveRubyPic(); openWho(); };
 if (HOT && HOT.ready) HOT.ready(boot); else boot((HOT && HOT.data) || {});
 })();
 </script>
-<script src="games.js?v=4ebcef26da" defer></script>
+<script src="games.js?v=e9c2e1628a" defer></script>
 <script>
 (function () { // a newer version is out: load it, but never in the middle of a game
-  var V = '4ebcef26da', busy = false;
+  var V = 'e9c2e1628a', busy = false;
   function look() {
     var s = document.querySelector('.screen.on'); if (busy || document.hidden || (s && s.id !== 'home' && s.id !== 'who')) return; busy = true;
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
