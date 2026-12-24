@@ -142,6 +142,231 @@
     addEventListener('pointerdown', e => { if (e.isTrusted) { H.forEach(h => { h.on = false; }); kick(); } }, true);
   });
 })();
+</script><script>// The players' avatars as characters in the mini games. build.py puts this after kit.js in every game; crew.py says where each game uses it.
+// Who shows up: the other players on this device who made an avatar, then made-up kids. Nothing is saved or sent, and other players' saves are only read.
+// Without the page around it (a game opened by itself) the cast is empty and every call draws nothing.
+(() => {
+  let A = null, FG = null; try { FG = parent !== window && parent.FG || null; A = FG && FG.avatar && FG.avatar.frame ? FG.avatar : null; } catch (e) {}
+  // Made-up kids: invented names and looks, none of them a real friend.
+  const MADE = [
+    ['Juno', { size: 'kid', skin: 'deep', hair: 'puffs', hairColor: 'black', eyes: 'sparkle', mouth: 'grin', glasses: 'star', top: 'overalls', topColor: 'yellow', shoes: 'boots', jewel: 'earrings' }],
+    ['Otto', { size: 'kid', skin: 'fair', hair: 'curly', hairColor: 'red', eyes: 'round', eyeColor: 'green', mouth: 'gap', face: 'freckles', top: 'stripes', topColor: 'green', legs: 'shorts', legsColor: 'navy', shoes: 'redsneakers' }],
+    ['Tulip', { size: 'toddler', skin: 'golden', hair: 'buns', hairColor: 'brown', eyes: 'lashes', eyeColor: 'brown', mouth: 'smile', top: 'dress', topColor: 'orange', legs: 'tights', legsColor: 'white', shoes: 'greenclogs', hat: 'flower' }],
+    ['Kenji', { size: 'teen', skin: 'light', hair: 'spiky', hairColor: 'blue', eyes: 'round', mouth: 'smile', top: 'hoodie', topColor: 'orange', legs: 'pants', legsColor: 'grey', shoes: 'sneakers', hat: 'headphones' }],
+    ['Zuri', { size: 'kid', skin: 'dark', hair: 'braids', hairColor: 'black', eyes: 'happy', mouth: 'laugh', top: 'star', topColor: 'mint', legs: 'stars', legsColor: 'navy', shoes: 'redsneakers' }],
+    ['Bodhi', { size: 'toddler', skin: 'caramel', hair: 'short', hairColor: 'darkbrown', eyes: 'round', eyeColor: 'brown', mouth: 'tongue', top: 'rocket', topColor: 'red', legs: 'shorts', legsColor: 'yellow', shoes: 'boots', hat: 'dino' }],
+    ['Mabel', { size: 'teen', skin: 'light', hair: 'wavy', hairColor: 'green', eyes: 'lashes', eyeColor: 'grey', mouth: 'smile', glasses: 'round', top: 'sweater', topColor: 'red', legs: 'skirt', legsColor: 'black', shoes: 'snowboots' }],
+    ['Rocco', { size: 'kid', skin: 'honey', hair: 'buzz', hairColor: 'black', eyes: 'round', mouth: 'grin', glasses: 'black', top: 'cape', topColor: 'blue', legs: 'pants', legsColor: 'red', shoes: 'boots' }],
+    ['Wren', { size: 'kid', skin: 'brown', hair: 'afro', hairColor: 'lightbrown', eyes: 'sparkle', eyeColor: 'hazel', mouth: 'smile', top: 'longtee', topColor: 'lilac', legs: 'flares', legsColor: 'gold', shoes: 'sneakers', hat: 'bow' }],
+    ['Pippin', { size: 'toddler', skin: 'fair', hair: 'bob', hairColor: 'blonde', eyes: 'round', eyeColor: 'blue', mouth: 'small', top: 'tee', topColor: 'green', jacket: 'rain', legs: 'leggings', legsColor: 'blue', shoes: 'boots', hat: 'frog' }],
+  ];
+  const tidy = s => String(s || '').replace(/[<>&"'`\\]/g, '').trim().slice(0, 14), mix_ = l => { l = l.slice(); for (let i = l.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [l[i], l[j]] = [l[j], l[i]]; } return l; };
+  const list = [], by = {};
+  if (A) {
+    const seen = {}, add = (name, look) => {
+      const n = tidy(name), k = n.toLowerCase(); if (!n || seen[k] || list.length >= 10) return;
+      try { const c = { id: 'av_' + encodeURIComponent(k).replace(/[^\w]/g, '_'), n, a: A.clean(look), ph: list.length * 1.7 }; if (by[c.id] || !A.frame(c.a, 0)) return; seen[k] = 1; list.push(c); by[c.id] = c; } catch (e) {}
+    };
+    let me = null; try { me = FG.F; seen[tidy(me.name).toLowerCase()] = 1; } catch (e) {}
+    // a friend who is only listed, with no avatar made yet, never shows up
+    try { mix_(FG.R.list.filter(f => f && f !== me && f.avatar && A.of(f) && !(FG.isSample && FG.isSample(f)))).slice(0, 6).forEach(f => add(f.name, A.of(f))); } catch (e) {}
+    mix_(MADE).forEach(m => add(m[0], m[1]));
+  }
+  const frames = {}, frame = (c, i) => { const k = c.id + i; return frames[k] || (frames[k] = A.frame(c.a, i)); };
+  const now = () => performance.now() / 1000;
+  // which of the page's eight poses: 0 still, 1 blink, 3 and 4 wave, 5 to 7 jump
+  const pose = (c, o) => { const t = now() + c.ph; if (o.up) return [5, 6, 6, 7][(t * 7 | 0) % 4]; if (o.wave || (!o.still && t % 8 < 1.3)) return Math.sin(t * 11) > 0 ? 3 : 4; return t % 3.7 < .13 ? 1 : 0; };
+  const pics = {};
+  let nth = 0, said = 0;
+  const CREW = window.CREW = {
+    list, by, me: window.FRIEND || '',
+    next() { return list[nth++ % list.length] || null; },
+    some(n, from) { return list.length ? Array.from({ length: Math.min(n, list.length) }, (_, i) => list[((from | 0) + i) % list.length]) : []; },
+    // a character for a game's own [name, picture, ...] list: mostly avatars, sometimes one of the game's own
+    mix(own, more) { const o = own[Math.random() * own.length | 0]; if (!list.length || Math.random() < .3) return o; const c = CREW.next(); return [c.n, CREW.pic(c)].concat(more ? more[Math.random() * more.length | 0] : o.slice(2)); },
+    // draws one, feet at x, y and s tall
+    draw(g, c, x, y, s, o) {
+      if (!c || !A) return; o = o || {};
+      try { const sm = g.imageSmoothingEnabled, im = frame(c, pose(c, o)); g.imageSmoothingEnabled = true; g.save(); g.translate(x, y); if (o.flip) g.scale(-1, 1); if (o.walk) { g.translate(0, -Math.abs(Math.sin((now() + c.ph) * 7)) * s * .05); g.rotate(Math.sin((now() + c.ph) * 7) * .04); } g.drawImage(im, -s / 2, -s * .985, s, s); g.restore(); g.imageSmoothingEnabled = sm; } catch (e) {}
+    },
+    // as a picture; the #av at the end tells the style below to draw it smooth, not as pixel art
+    pic(c, i) { const k = c.id + (i | 0); try { return pics[k] || (pics[k] = frame(c, i | 0).toDataURL('image/png') + '#av'); } catch (e) { return ''; } },
+    // a row of them for a page or an end card; tap one and it says something
+    row(n, o) { o = o || {}; const l = o.who || CREW.some(n, nth); if (!o.who) nth += n; return l.length ? `<div class="crewRow${o.cls ? ' ' + o.cls : ''}" style="--cw:${o.h || 64}px">${l.map((c, i) => `<button type="button" class="crewK" data-crew="${c.id}" style="--cd:${-i * .23}s"><img alt="" src="${CREW.pic(c, o.up === 0 ? 0 : 6)}"><b>${c.n}</b></button>`).join('')}</div>` : ''; },
+    // the same row, right after an element; calling it again replaces the old one
+    put(el, n, o) { if (!el) return; const old = el.nextElementSibling; if (old && old.classList.contains('crewRow')) old.remove(); el.insertAdjacentHTML('afterend', CREW.row(n, o)); },
+    hi(c, lines) { const l = lines || HI; return l[(said++) % l.length].replace('{n}', c.n).replace('{you}', CREW.me ? ', ' + CREW.me : ''); },
+    // a friend's own idea next to a question. It is a real guess, so it can be wrong.
+    guess(opts) { const c = CREW.next(); if (!c || !opts || !opts.length) return ''; const o = opts[Math.random() * opts.length | 0]; return `<span class="crewAsk"><img alt="" src="${CREW.pic(c, 3)}">${c.n} guesses: ${tidy(o.label).toLowerCase()}. What do you think?</span>`; },
+    // one friend now and then pops up at the bottom edge, says something and leaves. Taps go through everything but the friend.
+    visit(o) {
+      if (!list.length) return; const lines = mix_(o.lines);
+      let k = 0; const come = () => {
+        if (document.hidden || (o.when && !o.when())) return setTimeout(come, 4000);
+        const c = CREW.next(), d = document.createElement('div'); d.className = 'crewVisit ' + (o.side || 'left'); d.style.cssText = o.css || '';
+        d.innerHTML = `<button type="button" class="crewK" data-crew="${c.id}"><img alt="" src="${CREW.pic(c, 3)}"></button><p></p>`; d.lastChild.textContent = `${c.n}: ${lines[k++ % lines.length]}`; document.body.appendChild(d);
+        setTimeout(() => d.classList.add('on'), 60); setTimeout(() => d.classList.remove('on'), 7000); setTimeout(() => { d.remove(); setTimeout(come, (o.every || 40) * 1000); }, 7700);
+      };
+      setTimeout(come, (o.first || 6) * 1000);
+    },
+    speak(t) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.pitch = 1.2; speechSynthesis.speak(u); } catch (e) {} },
+  };
+  const HI = ["Hi{you}! I'm {n}.", 'You did great{you}!', 'This is my favorite game!', 'Can I play too?', 'High five!', "Let's do another one!"];
+  const css = document.createElement('style'); css.textContent = `img[src$="#av"]{image-rendering:auto!important;object-fit:contain}
+.crewRow{display:flex;justify-content:center;align-items:flex-end;gap:4px;margin:2px 0}
+.crewK{all:unset;box-sizing:border-box;display:inline-flex;flex-direction:column;align-items:center;cursor:pointer;min-width:44px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.crewK:focus-visible{outline:3px solid #ffb300;border-radius:12px}
+.crewRow .crewK img{width:var(--cw)!important;height:var(--cw)!important;background:none!important;border:0!important;animation:crewHop 1.1s ease-in-out infinite;animation-delay:var(--cd)}
+.crewK b{font:600 14px/1.1 Fredoka,"Baloo 2","Trebuchet MS",sans-serif;color:#2b2027;background:rgba(255,255,255,.88);border-radius:9px;padding:1px 7px;max-width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crewK.boing img{animation:crewBoing .5s 2!important}
+@keyframes crewHop{0%,55%,100%{transform:none}75%{transform:translateY(-9%)}}@keyframes crewBoing{50%{transform:translateY(-22%) rotate(4deg)}}
+.crewAsk{display:inline-flex;align-items:center;gap:6px}.crewAsk img{width:46px;height:46px;margin:-8px 0;flex:none}
+.crewVisit{position:fixed;bottom:0;z-index:4;display:flex;align-items:flex-end;pointer-events:none;transform:translateY(110%);transition:transform .6s cubic-bezier(.3,1.4,.5,1)}
+.crewVisit.left{left:max(6px,env(safe-area-inset-left))}.crewVisit.right{right:max(6px,env(safe-area-inset-right));flex-direction:row-reverse}
+.crewVisit.on{transform:none}.crewVisit .crewK{pointer-events:auto}.crewVisit img{width:clamp(84px,17vmin,130px);height:clamp(84px,17vmin,130px);margin-bottom:-8px}
+.crewVisit p{margin:0 0 44px;max-width:min(210px,44vw);background:#fff;color:#2b2027;border-radius:16px;padding:7px 12px;font:600 16px/1.2 Fredoka,"Baloo 2","Trebuchet MS",sans-serif;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+@media (max-height:430px){.crewRow{--cw:44px!important;margin:0}.crewRow .crewK b{display:none}.crewRow.tall{display:none}}
+@media (prefers-reduced-motion:reduce){.crewRow .crewK img{animation:none}}`;
+  document.head.appendChild(css);
+  addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('[data-crew]'), c = b && by[b.dataset.crew]; if (!c) return; e.stopPropagation(); e.preventDefault();
+    b.classList.remove('boing'); void b.offsetWidth; b.classList.add('boing'); CREW.speak(CREW.hi(c));
+  }, true);
+})();
+</script><script>// First-try rewards, the same in every game, with a combo you can see and hear.
+// kit.js carries this into each mini game and index.html has its own copy; both make one window.FT. On its own a game has no FT, so games call it as window.FT && FT.right(...).
+//   FT.ask(id, {p})       a question appears. id = the same question gives the same id, because each one pays bells once a day
+//   FT.right(at, {p, of}) the right tap. at = the button, or [x, y] on the screen. p = which player, of = how many share the screen
+//   FT.wrong(at, {p, box}) a wrong tap. box = the choices, which rest for a moment so tapping everything doesn't work. Gives back the rest in ms
+//   FT.resting(p)         true while the choices rest (for games drawn on a canvas)
+//   FT.quick(at, {id, ms, rain}) one good catch or word in a fast game: only a small string of lights, so nothing is covered. id = pays 1 bell once a day (leave it out for none),
+//                         ms = how long the combo waits for the next one (left out: by age, 0: no clock), rain = false where falling favorites would look like part of the game
+//   FT.slip()             a mistake in a fast game: the combo drops the same way as after a wrong answer
+// First try: a light on the string, the next note up, favorites falling, 2 bells (1 for a question missed earlier today). After a miss: a small "you found it" and no bells.
+window.makeCheer = function (o) {
+  const NOTES = [523, 587, 659, 784, 880, 1047, 1175, 1319, 1568, 1760], STEPS = { 3: 2, 5: 3, 10: 5 }, CAP = 40;
+  const PARTY = ['⭐', '🎈', '🍪', '🌈', '🎵', '🚀'], COL = ['#ff6b5e', '#ffcf5a', '#6fdc9a', '#7cc4ff', '#ff9ad0'];
+  const LINES = { first: ['First try!', 'You knew it!', 'Good thinking!', 'You got it!'], later: ['You found it!', 'You stuck with it!'], back: ['You remembered!'], 3: '3 in a row!', 5: '5 in a row! Wow!', 10: 'All 10 lights!' };
+  const pick = a => a[Math.floor(Math.random() * a.length)], calm = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+  const S = [], of = p => S[p] || (S[p] = { combo: 0, best: 0, q: null, rest: 0 });
+
+  // ---- what already paid today, so doing one question over and over doesn't fill the purse ----
+  const day = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+  function book() { let b = null; try { b = o.load(); } catch (e) {} return b && b.d === day() && b.g ? b : { d: day(), g: {} }; }
+  function mine(b) { return b.g[o.game] || (b.g[o.game] = { n: 0, paid: {}, miss: {} }); }
+  function note(f) { const b = book(), r = f(mine(b)); try { o.save(b); } catch (e) {} return r; }
+  const pay = (g, id, n) => { if (g.paid[id] || g.n >= CAP) return 0; n = Math.min(n, CAP - g.n); g.paid[id] = 1; g.n += n; return n; };
+
+  // ---- sound ----
+  let AC = null;
+  function tone(f, at, d, v, type) {
+    if (o.quiet && o.quiet()) return;
+    try {
+      AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended' && AC.resume) { const p = AC.resume(); if (p && p.catch) p.catch(() => {}); }
+      const t = AC.currentTime + at, a = AC.createOscillator(), g = AC.createGain(); a.type = type || 'triangle'; a.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0008, t + d); a.connect(g); g.connect(AC.destination); a.start(t); a.stop(t + d + 0.02);
+    } catch (e) {}
+  }
+  const ring = n => { const f = NOTES[Math.min(n, 10) - 1]; tone(f, 0.05, 0.5, 0.14); tone(f * 2, 0.05, 0.35, 0.045, 'sine'); };
+  const fanfare = n => { n = Math.min(n, 10); for (let i = 0; i < n; i++) tone(NOTES[i], 0.15 + i * 0.07, 0.3, 0.1); [523, 659, 784].forEach(f => tone(f, 0.22 + n * 0.07, 0.9, 0.075)); };
+
+  // ---- the string of lights and the words, over the top of the game for a moment ----
+  const el = (css, html) => { const d = document.createElement('div'); d.setAttribute('aria-hidden', 'true'); d.style.cssText = css; d.innerHTML = html || ''; document.body.appendChild(d); return d; };
+  const bulbs = Array.from({ length: 10 }, (_, i) => [20 + i * 40, 10 + 13 * Math.sin((i % 5 + 0.5) / 5 * Math.PI)]), bars = [];
+  function show(p, n, k, words, bells, ms) {
+    const b = bars[p] || (bars[p] = { t: 0, el: el('position:fixed;top:calc(6px + env(safe-area-inset-top,0px));z-index:99990;pointer-events:none;text-align:center;opacity:0;transition:opacity .25s') }), wide = innerWidth / n, w = Math.min(400, wide - 16);
+    b.el.style.width = w + 'px'; b.el.style.left = wide * p + (wide - w) / 2 + 'px';
+    b.el.innerHTML = '<svg viewBox="0 0 400 54" style="display:block;width:100%;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))"><polyline fill="none" stroke="#173b2c" stroke-width="3" points="0,6 ' + bulbs.map(q => q.join(',')).join(' ') + ' 400,6"/>' +
+      bulbs.map((q, i) => '<g transform="translate(' + q[0] + ' ' + q[1] + ')"><rect x="-4" y="-2" width="8" height="7" rx="2" fill="#173b2c"/><path d="M-5 5Q-13 17 0 28Q13 17 5 5Z" stroke="#173b2c" stroke-width="1.5" fill="' + (i < k ? COL[i % 5] : '#5d6f67') + '"' + (i === Math.min(k, 10) - 1 ? ' class="ftnew"' : '') + '/></g>').join('') + '</svg>' +
+      '<span class="ftsay" style="display:inline-block;margin-top:2px;background:#0e3527;color:#ffcf5a;border-radius:20px;padding:5px 18px 7px;font:700 ' + Math.max(19, Math.min(32, w / 13)) + 'px/1.15 Fredoka,\'Trebuchet MS\',system-ui,sans-serif;box-shadow:0 4px 0 rgba(0,0,0,.3)"></span>';
+    b.el.lastChild.textContent = words + (bells ? '  +' + bells + ' 🔔' : ''); b.el.style.opacity = 1; clearTimeout(b.t); b.t = setTimeout(() => { b.el.style.opacity = 0; }, ms);
+    if (!calm() && b.el.animate) { b.el.lastChild.animate([{ transform: 'scale(.4)' }, { transform: 'scale(1.12)', offset: 0.6 }, { transform: 'scale(1)' }], { duration: 380, easing: 'ease-out' }); const g = b.el.querySelector('.ftnew'); if (g) g.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.8)' }, { transform: 'scale(1)' }], { duration: 480 }); }
+  }
+
+  // ---- favorites falling, on one canvas that is only there while something falls ----
+  let cv = null, cx, R = 1, W = 0, H = 0, P = [], last = 0; const art = {};
+  const sprite = e => { if (art[e]) return art[e]; const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 112; g.font = '84px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(e, 56, 60); return (art[e] = c); };
+  function frame(now) {
+    const dt = Math.min(0.04, Math.max(0, now - last) / 1000); last = now; cx.setTransform(R, 0, 0, R, 0, 0); cx.clearRect(0, 0, W, H);
+    P = P.filter(p => {
+      p.t += dt; if (p.t < 0) return true; p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.a += p.va * dt; const k = p.t / p.life; if (k >= 1 || p.y > H + 60) return false;
+      cx.save(); cx.translate(p.x, p.y); cx.rotate(p.a); cx.globalAlpha = k > 0.75 ? (1 - k) * 4 : 1;
+      if (p.e) cx.drawImage(sprite(p.e), -p.s / 2, -p.s / 2, p.s, p.s);
+      else { cx.fillStyle = p.c; cx.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? p.s * 0.45 : p.s, b = i * Math.PI / 5; cx.lineTo(Math.sin(b) * r, -Math.cos(b) * r); } cx.fill(); }
+      cx.restore(); return true;
+    });
+    if (P.length) requestAnimationFrame(frame); else { cv.remove(); cv = null; }
+  }
+  function go() {
+    if (cv || !P.length) return; cv = document.createElement('canvas'); cv.setAttribute('aria-hidden', 'true'); cv.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:99989'; cx = cv.getContext('2d');
+    R = Math.min(1.5, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * R; cv.height = H * R; document.body.appendChild(cv); last = performance.now(); requestAnimationFrame(frame);
+  }
+  function sparks(at, n) {
+    if (!at || calm()) return; const b = at.getBoundingClientRect ? at.getBoundingClientRect() : null, x = b ? b.left + b.width / 2 : at[0], y = b ? b.top + b.height / 2 : at[1];
+    for (let i = 0; i < n; i++) { const a = Math.random() * 6.3, v = 120 + Math.random() * 260; P.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 80, g: 500, a: a, va: 4, s: 5 + Math.random() * 7, c: pick(['#ffcf5a', '#ff7d6b', '#7ee0b0', '#8ec9ff', '#fff']), t: 0, life: 0.8 }); } go();
+  }
+  function drop(n, p, of) {
+    let L = []; try { L = (o.likes() || []).filter(e => typeof e === 'string' && e); } catch (e) {} if (!L.length) L = o.extra && o.extra.length ? o.extra : PARTY;
+    const w = innerWidth / of, x0 = w * p, still = calm(); n = Math.min(still ? 5 : n, 80 - P.length);
+    for (let i = 0; i < n; i++) P.push(still ? { e: L[i % L.length], x: x0 + w * (i + 1) / (n + 1), y: innerHeight * 0.3, vx: 0, vy: 0, g: 0, a: 0, va: 0, s: 50, t: 0, life: 1.6 }
+      : { e: pick(L), x: x0 + Math.random() * w, y: -50, vx: (Math.random() - 0.5) * 60, vy: 90 + Math.random() * 160, g: 260, a: Math.random() * 6, va: (Math.random() - 0.5) * 4, s: 36 + Math.random() * 24, t: -Math.random() * (n > 20 ? 1.3 : 0.5), life: 6 });
+    go();
+  }
+
+  // ---- fast games: the small string and the bar that runs down ----
+  const lose = (s, lv) => { s.combo = lv === 0 ? s.combo : lv === 2 ? 0 : s.combo > 5 ? 5 : s.combo > 3 ? 3 : 0; };
+  let mini = null;
+  function strip(k, words, ms) {
+    const w = Math.min(230, innerWidth * 0.5); if (!mini) mini = { t: 0, el: el('position:fixed;left:50%;z-index:99990;pointer-events:none;text-align:center;opacity:0;transition:opacity .25s;transform:translateX(-50%);top:calc(2px + env(safe-area-inset-top,0px))') };
+    mini.el.style.width = w + 'px';
+    mini.el.innerHTML = '<svg viewBox="0 0 400 46" style="display:block;width:100%;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))">' + bulbs.map((q, i) => '<g transform="translate(' + q[0] + ' ' + q[1] + ')"><path d="M-7 1Q-17 15 0 28Q17 15 7 1Z" stroke="#173b2c" stroke-width="2" fill="' + (i < k ? COL[i % 5] : '#5d6f67') + '"/></g>').join('') + '</svg>' +
+      '<div style="height:6px;border-radius:3px;background:rgba(14,53,39,.55);overflow:hidden;margin-top:1px;visibility:' + (ms ? 'visible' : 'hidden') + '"><i style="display:block;height:100%;background:#ffcf5a;transform-origin:0 0"></i></div>' +
+      (words ? '<span style="display:inline-block;white-space:nowrap;margin:2px -60px 0;background:#0e3527;color:#ffcf5a;border-radius:16px;padding:3px 13px 4px;font:700 18px/1.15 Fredoka,\'Trebuchet MS\',system-ui,sans-serif">' + words + '</span>' : '');
+    mini.el.style.opacity = 1; const bar = mini.el.querySelector('i'); if (ms && bar.animate) bar.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: ms, fill: 'forwards' });
+    clearTimeout(mini.t); mini.t = setTimeout(() => { mini.el.style.opacity = 0; }, ms || 2000);
+  }
+
+  return {
+    state: of,
+    quick(at, a) {
+      a = a || {}; const s = of(0), lv = o.level(), now = performance.now(), ms = a.ms === undefined ? [5000, 3500, 2500][lv] : a.ms; if (s.till && now > s.till) s.combo = 0;
+      s.till = ms ? now + ms : 0; s.combo++; s.best = Math.max(s.best, s.combo); const step = STEPS[s.combo], big = step || (s.combo > 10 && s.combo % 5 === 0);
+      const bells = a.id || step ? note(g => (a.id ? pay(g, a.id, 1) : 0) + (step ? pay(g, '#' + s.combo, step) : 0)) : 0; if (bells) o.earn(bells);
+      ring(s.combo); sparks(at, big ? 34 : 8); if (big) { fanfare(s.combo); if (a.rain !== false) drop(12, 0, 1); }
+      strip(s.combo, step ? LINES[s.combo] + (bells ? '  +' + bells + ' 🔔' : '') : big ? s.combo + ' in a row!' : '', ms); return { bells: bells, combo: s.combo };
+    },
+    slip() { lose(of(0), o.level()); if (mini) mini.el.style.opacity = 0; },
+    ask(id, a) { const s = of(a && a.p || 0); s.q = { id: String(id), wrong: 0, t: performance.now(), back: note(g => !!g.miss[id]) }; s.rest = 0; },
+    right(at, a) {
+      a = a || {}; const p = a.p || 0, n = a.of || 1, s = of(p), q = s.q || { id: 'x', wrong: 0 }, lv = o.level(), first = !q.wrong; let bells = 0, words; s.q = null; s.rest = 0;
+      if (!first) { tone(659, 0.05, 0.3, 0.09); sparks(at, 6); show(p, n, s.combo, pick(LINES.later), 0, 1500); return { first: false, bells: 0, combo: s.combo }; }
+      s.combo++; s.best = Math.max(s.best, s.combo); const step = STEPS[s.combo], big = step || (s.combo > 10 && s.combo % 5 === 0);
+      bells = note(g => pay(g, q.id, q.back ? 1 : 2) + (step ? pay(g, '#' + s.combo, step) : 0)); if (bells) o.earn(bells);
+      words = step ? LINES[s.combo] : q.back ? LINES.back[0] : pick(LINES.first);
+      ring(s.combo); sparks(at, 14 + Math.min(s.combo, 10) * 2); if (big) fanfare(s.combo);
+      drop(Math.ceil((big ? (s.combo >= 10 ? 56 : s.combo >= 5 ? 38 : 24) : [14, 9, 6][lv]) * (a.few || n > 1 ? 0.5 : 1)), p, n); show(p, n, s.combo, words, bells, big ? 2800 : 2000);
+      return { first: true, bells: bells, combo: s.combo, words: words };
+    },
+    wrong(at, a) {
+      a = a || {}; const p = a.p || 0, s = of(p), q = s.q || (s.q = { id: 'x', wrong: 0, t: 0 }), lv = o.level(), now = performance.now(), rest = now - q.t < 1000 ? 2600 : 1300;
+      if (!q.wrong++) { lose(s, lv); note(g => { g.miss[q.id] = 1; }); }
+      q.t = now + rest; s.rest = now + rest; const b = a.box; if (b) { b.style.pointerEvents = 'none'; b.style.opacity = 0.55; clearTimeout(b.ftT); b.ftT = setTimeout(() => { b.style.pointerEvents = ''; b.style.opacity = ''; }, rest); }
+      return rest;
+    },
+    resting(p) { return performance.now() < of(p || 0).rest; }
+  };
+};
+
+// The rewards inside a mini game: the player's level, favorites, bells and sound switch come from the page around it. build.py adds this after kit.js and cheer.js.
+(() => {
+  let FG = null; try { FG = parent !== window && parent.FG || null; } catch (e) {}
+  window.FT = makeCheer({
+    game: "band", extra: [],
+    level: () => { let a = 0; try { a = +FG.F.age; } catch (e) {} return !a ? 1 : a <= 4 ? 0 : a >= 8 ? 2 : 1; },
+    likes: () => FG && FG.F && FG.F.likes, quiet: () => !!FG && !FG.sound, earn: n => { if (FG && FG.earn) FG.earn(n); },
+    load: () => JSON.parse(localStorage.getItem('firstTry')), save: b => localStorage.setItem('firstTry', JSON.stringify(b)) // kit.js files it under the player's name
+  });
+})();
 </script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
@@ -212,14 +437,28 @@ button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparen
 #echoBar button{border:0;border-radius:16px;font-size:20px;font-weight:bold;padding:12px 20px;background:#2fbf4a;box-shadow:0 5px 0 rgba(0,0,0,.25)}
 #echoBar button.alt{background:rgba(255,255,255,.18)}
 #best{text-align:center;font-size:15px;opacity:.85}
+/* ---- find the tune ---- */
+@media (max-width:560px){#tabs{gap:5px}#tabs button{padding:8px 8px;font-size:13px}}
+#findMsg{text-align:center;font-size:clamp(17px,3.6vmin,26px);font-weight:bold;min-height:1.4em;padding:4px 0}
+#findWrap{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
+#findGrid{display:grid;gap:7px}
+#findGrid .nm{display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:clamp(16px,3.4vmin,26px);border-radius:12px;background:rgba(255,255,255,.1)}
+#findGrid button{border:0;border-radius:14px;padding:0;background:rgba(255,255,255,.16)}
+#findGrid button.on{box-shadow:inset 0 -5px 0 rgba(0,0,0,.25)}
+#findGrid button.fix{outline:3px solid rgba(255,255,255,.7)}
+#findGrid button.bad{outline:5px solid #ff5c5c}
+#findGrid button.lit{transform:scale(1.12);filter:brightness(1.3)}
+#findBar{display:flex;justify-content:center;gap:10px;padding:6px}
+#findBar button{border:0;border-radius:16px;font-size:20px;font-weight:bold;padding:12px 18px;background:rgba(255,255,255,.18);box-shadow:0 5px 0 rgba(0,0,0,.25)}
+#findBar #findMine,#findBar #findNext{background:#2fbf4a}
 </style>
-<style>@media (min-height:501px){#mute,#muteBtn,#muteBtn2,#soundBtn{display:none!important}}</style>
+<style>@media (min-height:501px){#mute,#muteBtn,#muteBtn2,#soundBtn{display:none!important}}#crowd{flex:none;height:84px;overflow:hidden}#crowd .crewK b{display:none}#crowd.go .crewK img{animation-duration:.5s!important}@media (max-height:700px){#crowd{display:none}}</style>
 </head>
 <body>
 <div id="app">
   <div id="top">
     <div style="width:46px"></div>
-    <div id="tabs"><button id="tMake" class="on">🎶 Make music</button><button id="tEcho">🐦 Copy the song</button></div>
+    <div id="tabs"><button id="tMake" class="on">🎶 Make music</button><button id="tEcho">🐦 Copy the song</button><button id="tFind">🧩 Find the tune</button></div>
     <button class="round" id="muteBtn" aria-label="Sound">🔊</button>
   </div>
 
@@ -244,6 +483,13 @@ button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparen
     <div id="best"></div>
   </div>
 
+  <div class="screen" id="sFind">
+    <div id="findMsg"></div>
+    <div id="findWrap"><div id="findGrid"></div></div>
+    <div id="findBar"><button id="findHear">👂 Hear it</button><button id="findMine">▶ Play mine</button><button id="findNext" hidden>Next tune ▶</button></div>
+  </div>
+
+  <div id="crowd"></div>
   <div id="pick"><div id="pickBox"></div></div>
 </div>
 <script>
@@ -460,6 +706,7 @@ addEventListener('resize', fit);
 function sing(y) { const w = whoEl[y]; w.classList.add('sing'); setTimeout(() => w.classList.remove('sing'), 140); }
 
 // ---------- player loop (scheduled ahead with the audio clock so it keeps time) ----------
+document.getElementById('crowd').innerHTML = CREW.row(4, { h: 72 });
 let playing = false, step = 0, nextT = 0, timer = 0, startT = 0, slow = true;
 const playBtn = document.getElementById('play');
 const stepLen = () => pop ? pop.sp * (slow ? 1.18 : 1) : slow ? .3 : .19;
@@ -475,8 +722,8 @@ function tick() {
     nextT += stepLen(); step = loopPart ? page * STEPS + (step + 1) % STEPS : (step + 1) % len;
   }
 }
-function start() { const a = ac(); if (!a) return; clearTimeout(startT); clearInterval(timer); playing = true; step = loopPart ? page * STEPS : 0; echoBus.delayTime.value = Math.min(.9, stepLen() * 3); nextT = a.currentTime + .05; timer = setInterval(tick, 25); tick(); playBtn.textContent = '■ Stop'; playBtn.classList.add('on'); }
-function stop() { clearTimeout(startT); playing = false; clearInterval(timer); cellsEl.forEach(row => row.forEach(b => b.classList.remove('col'))); playBtn.textContent = '▶ Play'; playBtn.classList.remove('on'); }
+function start() { const a = ac(); if (!a) return; clearTimeout(startT); clearInterval(timer); playing = true; step = loopPart ? page * STEPS : 0; echoBus.delayTime.value = Math.min(.9, stepLen() * 3); nextT = a.currentTime + .05; timer = setInterval(tick, 25); tick(); playBtn.textContent = '■ Stop'; playBtn.classList.add('on'); document.getElementById('crowd').className = 'go'; }
+function stop() { clearTimeout(startT); playing = false; clearInterval(timer); cellsEl.forEach(row => row.forEach(b => b.classList.remove('col'))); playBtn.textContent = '▶ Play'; playBtn.classList.remove('on'); document.getElementById('crowd').className = ''; }
 playBtn.onclick = () => playing ? stop() : start();
 const speedBtn = document.getElementById('speed');
 speedBtn.onclick = () => { slow = !slow; speedBtn.textContent = slow ? '🐢' : '🐇'; say(slow ? 'Slow' : 'Fast'); };
@@ -790,15 +1037,58 @@ bellsEl.onclick = async e => {
   }
 };
 
+// ---------- find the tune (what it teaches: high and low notes, their letters, and writing music down) ----------
+// Melody plays a short tune. The child listens and puts each note on its row. Wrong notes light up red to listen to again; after two misses the right one is shown.
+const fLevel = (() => { try { const a = +(parent !== window && parent.FG && parent.FG.F && parent.FG.F.age) || 0; return !a ? 1 : a <= 4 ? 0 : a <= 7 ? 1 : 2; } catch (e) { return 1; } })();
+const fGrid = document.getElementById('findGrid'), fMsg = document.getElementById('findMsg'), fNext = document.getElementById('findNext'), fWrap = document.getElementById('findWrap'), LETTER = 'AGEDC';
+let fT = null;   // { rows: the notes in play from the top down, want: [row], have: [row or -1], free: how many come filled in, misses, done }
+function newFind() {
+  const rows = fLevel === 0 ? [0, 4] : fLevel === 1 ? [0, 2, 4] : [0, 1, 2, 3, 4], n = fLevel === 0 ? 3 : fLevel === 1 ? 4 : 5, want = [];
+  while (want.length < n || new Set(want).size < 2) { if (want.length >= n) want.length = 0; want.push(rows[Math.floor(Math.random() * rows.length)]); }
+  fT = { rows, want, have: want.map((w, i) => i === 0 ? w : -1), misses: 0, done: false, id: 'tune' + want.join('') }; fNext.hidden = true; if (window.FT) FT.ask(fT.id);
+  fMsg.textContent = fLevel === 0 ? 'Is each note high or low?' : 'Listen, then put the notes in!'; drawFind(); say(fLevel === 0 ? 'Listen! Is each note high, or low?' : 'Listen to the tune. Then put each note where it goes.'); playFind(fT.want, 2300);
+}
+function drawFind(bad) {
+  const n = fT.want.length, s = Math.floor(Math.max(38, Math.min((fWrap.clientWidth - 7 * (n + 2)) / (n + 1.6), (fWrap.clientHeight - 7 * fT.rows.length) / fT.rows.length, 104)));
+  fGrid.style.gridTemplateColumns = `${Math.round(s * 1.5)}px repeat(${n}, ${s}px)`; fGrid.style.gridAutoRows = s + 'px';
+  fGrid.innerHTML = fT.rows.map(r => `<div class="nm">${fLevel === 0 ? (r === 0 ? '🐦 high' : '🐻 low') : LETTER[r]}</div>` + fT.want.map((w, x) => { const on = fT.have[x] === r;
+    return `<button data-r="${r}" data-x="${x}" class="${on ? 'on' : ''} ${on && x === 0 ? 'fix' : ''} ${on && bad && bad.includes(x) ? 'bad' : ''}" style="${on ? 'background:' + ROWS[r].col : ''}" aria-label="${LETTER[r]}, note ${x + 1}"></button>`; }).join('')).join('');
+}
+async function playFind(list, pause) {
+  const id = ++eid; await wait(pause || 0);
+  for (let i = 0; i < list.length; i++) { if (id !== eid) return; if (list[i] >= 0) { tone(NOTES[list[i]]); fGrid.querySelectorAll(`[data-x="${i}"]`).forEach(b => { if (list === fT.have ? +b.dataset.r === list[i] : fT.have[i] >= 0 && b.classList.contains('on')) { b.classList.add('lit'); setTimeout(() => b.classList.remove('lit'), 350); } }); } await wait(560); }
+  return id === eid;
+}
+async function checkFind(el) {
+  const bad = fT.want.map((w, i) => w === fT.have[i] ? -1 : i).filter(i => i >= 0), id0 = eid;
+  if (!await playFind(fT.have, 250) || fT.done) return;
+  if (!bad.length) {
+    fT.done = true; if (window.FT) FT.right(fGrid); else [0, 2, 4].forEach((k, i) => setTimeout(() => tone(NOTES[k]), i * 110)); prStars(1); SAVE.found = (SAVE.found || 0) + 1; store();
+    fMsg.textContent = fLevel === 0 ? '🎉 You heard it!' : '🎉 You wrote ' + fT.want.map(w => LETTER[w]).join(' ') + '!'; say(fLevel === 0 ? 'Yes! You heard every note!' : 'Yes! You wrote ' + fT.want.map(w => LETTER[w]).join(', ')); fNext.hidden = false; return; }
+  fT.misses++; if (window.FT) FT.wrong(fGrid);
+  if (fT.misses >= 2) { const x = bad[0]; fT.have[x] = fT.want[x]; fT.misses = 0; fMsg.textContent = `Note ${x + 1} goes here. Listen!`; drawFind(); say(`Note ${x + 1} goes here.`); await playFind(fT.want, 1500); if (fT.have.every((h, i) => h === fT.want[i])) checkFind(); }
+  else { drawFind(bad); fMsg.textContent = 'Listen to the red one again.'; say('Almost! ' + (fT.have[bad[0]] < fT.want[bad[0]] ? 'The red note should be lower.' : 'The red note should be higher.')); }
+}
+fGrid.onclick = e => {
+  const b = e.target.closest('button'); if (!b || !fT || fT.done || (window.FT && FT.resting && FT.resting())) return; ac(); const x = +b.dataset.x, r = +b.dataset.r; if (x === 0) { tone(NOTES[fT.want[0]]); return; }
+  eid++; fT.have[x] = r; tone(NOTES[r]); drawFind(); if (fT.have.every(h => h >= 0)) checkFind();
+};
+document.getElementById('findHear').onclick = () => { ac(); if (fT) playFind(fT.want); };
+document.getElementById('findMine').onclick = () => { ac(); if (fT) playFind(fT.have); };
+fNext.onclick = () => { ac(); newFind(); };
+addEventListener('resize', () => { if (fT && document.getElementById('sFind').classList.contains('on')) drawFind(); });
+
 // ---------- tabs ----------
 function tab(which) {
   document.getElementById('tMake').classList.toggle('on', which === 'make'); document.getElementById('tEcho').classList.toggle('on', which === 'echo');
   document.getElementById('sMake').classList.toggle('on', which === 'make'); document.getElementById('sEcho').classList.toggle('on', which === 'echo');
+  document.getElementById('tFind').classList.toggle('on', which === 'find'); document.getElementById('sFind').classList.toggle('on', which === 'find');
   stop(); eid++; turn = 'idle'; if (which === 'make') fit();
 }
 document.getElementById('tMake').onclick = () => { tab('make'); say('Make music'); };
 document.getElementById('tEcho').onclick = () => { tab('echo'); say('Copy the song. Melody sings, then you copy her!'); };
-window.__mb = { tab, start, stop, state: () => ({ grid, pop, page, step, playing, tune, turn, song, parts: parts(), loopPart, edited, keys, band }), ALL, CH, NOTES, INST, STYLES, GENRES, GROOVES, nowInst, KITS };
+document.getElementById('tFind').onclick = () => { ac(); tab('find'); newFind(); };
+window.__mb = { find: () => fT, tab, start, stop, state: () => ({ grid, pop, page, step, playing, tune, turn, song, parts: parts(), loopPart, edited, keys, band }), ALL, CH, NOTES, INST, STYLES, GENRES, GROOVES, nowInst, KITS };
 })();
 </script>
 </body>

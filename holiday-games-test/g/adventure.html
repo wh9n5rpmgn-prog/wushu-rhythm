@@ -142,6 +142,97 @@
     addEventListener('pointerdown', e => { if (e.isTrusted) { H.forEach(h => { h.on = false; }); kick(); } }, true);
   });
 })();
+</script><script>// The players' avatars as characters in the mini games. build.py puts this after kit.js in every game; crew.py says where each game uses it.
+// Who shows up: the other players on this device who made an avatar, then made-up kids. Nothing is saved or sent, and other players' saves are only read.
+// Without the page around it (a game opened by itself) the cast is empty and every call draws nothing.
+(() => {
+  let A = null, FG = null; try { FG = parent !== window && parent.FG || null; A = FG && FG.avatar && FG.avatar.frame ? FG.avatar : null; } catch (e) {}
+  // Made-up kids: invented names and looks, none of them a real friend.
+  const MADE = [
+    ['Juno', { size: 'kid', skin: 'deep', hair: 'puffs', hairColor: 'black', eyes: 'sparkle', mouth: 'grin', glasses: 'star', top: 'overalls', topColor: 'yellow', shoes: 'boots', jewel: 'earrings' }],
+    ['Otto', { size: 'kid', skin: 'fair', hair: 'curly', hairColor: 'red', eyes: 'round', eyeColor: 'green', mouth: 'gap', face: 'freckles', top: 'stripes', topColor: 'green', legs: 'shorts', legsColor: 'navy', shoes: 'redsneakers' }],
+    ['Tulip', { size: 'toddler', skin: 'golden', hair: 'buns', hairColor: 'brown', eyes: 'lashes', eyeColor: 'brown', mouth: 'smile', top: 'dress', topColor: 'orange', legs: 'tights', legsColor: 'white', shoes: 'greenclogs', hat: 'flower' }],
+    ['Kenji', { size: 'teen', skin: 'light', hair: 'spiky', hairColor: 'blue', eyes: 'round', mouth: 'smile', top: 'hoodie', topColor: 'orange', legs: 'pants', legsColor: 'grey', shoes: 'sneakers', hat: 'headphones' }],
+    ['Zuri', { size: 'kid', skin: 'dark', hair: 'braids', hairColor: 'black', eyes: 'happy', mouth: 'laugh', top: 'star', topColor: 'mint', legs: 'stars', legsColor: 'navy', shoes: 'redsneakers' }],
+    ['Bodhi', { size: 'toddler', skin: 'caramel', hair: 'short', hairColor: 'darkbrown', eyes: 'round', eyeColor: 'brown', mouth: 'tongue', top: 'rocket', topColor: 'red', legs: 'shorts', legsColor: 'yellow', shoes: 'boots', hat: 'dino' }],
+    ['Mabel', { size: 'teen', skin: 'light', hair: 'wavy', hairColor: 'green', eyes: 'lashes', eyeColor: 'grey', mouth: 'smile', glasses: 'round', top: 'sweater', topColor: 'red', legs: 'skirt', legsColor: 'black', shoes: 'snowboots' }],
+    ['Rocco', { size: 'kid', skin: 'honey', hair: 'buzz', hairColor: 'black', eyes: 'round', mouth: 'grin', glasses: 'black', top: 'cape', topColor: 'blue', legs: 'pants', legsColor: 'red', shoes: 'boots' }],
+    ['Wren', { size: 'kid', skin: 'brown', hair: 'afro', hairColor: 'lightbrown', eyes: 'sparkle', eyeColor: 'hazel', mouth: 'smile', top: 'longtee', topColor: 'lilac', legs: 'flares', legsColor: 'gold', shoes: 'sneakers', hat: 'bow' }],
+    ['Pippin', { size: 'toddler', skin: 'fair', hair: 'bob', hairColor: 'blonde', eyes: 'round', eyeColor: 'blue', mouth: 'small', top: 'tee', topColor: 'green', jacket: 'rain', legs: 'leggings', legsColor: 'blue', shoes: 'boots', hat: 'frog' }],
+  ];
+  const tidy = s => String(s || '').replace(/[<>&"'`\\]/g, '').trim().slice(0, 14), mix_ = l => { l = l.slice(); for (let i = l.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [l[i], l[j]] = [l[j], l[i]]; } return l; };
+  const list = [], by = {};
+  if (A) {
+    const seen = {}, add = (name, look) => {
+      const n = tidy(name), k = n.toLowerCase(); if (!n || seen[k] || list.length >= 10) return;
+      try { const c = { id: 'av_' + encodeURIComponent(k).replace(/[^\w]/g, '_'), n, a: A.clean(look), ph: list.length * 1.7 }; if (by[c.id] || !A.frame(c.a, 0)) return; seen[k] = 1; list.push(c); by[c.id] = c; } catch (e) {}
+    };
+    let me = null; try { me = FG.F; seen[tidy(me.name).toLowerCase()] = 1; } catch (e) {}
+    // a friend who is only listed, with no avatar made yet, never shows up
+    try { mix_(FG.R.list.filter(f => f && f !== me && f.avatar && A.of(f) && !(FG.isSample && FG.isSample(f)))).slice(0, 6).forEach(f => add(f.name, A.of(f))); } catch (e) {}
+    mix_(MADE).forEach(m => add(m[0], m[1]));
+  }
+  const frames = {}, frame = (c, i) => { const k = c.id + i; return frames[k] || (frames[k] = A.frame(c.a, i)); };
+  const now = () => performance.now() / 1000;
+  // which of the page's eight poses: 0 still, 1 blink, 3 and 4 wave, 5 to 7 jump
+  const pose = (c, o) => { const t = now() + c.ph; if (o.up) return [5, 6, 6, 7][(t * 7 | 0) % 4]; if (o.wave || (!o.still && t % 8 < 1.3)) return Math.sin(t * 11) > 0 ? 3 : 4; return t % 3.7 < .13 ? 1 : 0; };
+  const pics = {};
+  let nth = 0, said = 0;
+  const CREW = window.CREW = {
+    list, by, me: window.FRIEND || '',
+    next() { return list[nth++ % list.length] || null; },
+    some(n, from) { return list.length ? Array.from({ length: Math.min(n, list.length) }, (_, i) => list[((from | 0) + i) % list.length]) : []; },
+    // a character for a game's own [name, picture, ...] list: mostly avatars, sometimes one of the game's own
+    mix(own, more) { const o = own[Math.random() * own.length | 0]; if (!list.length || Math.random() < .3) return o; const c = CREW.next(); return [c.n, CREW.pic(c)].concat(more ? more[Math.random() * more.length | 0] : o.slice(2)); },
+    // draws one, feet at x, y and s tall
+    draw(g, c, x, y, s, o) {
+      if (!c || !A) return; o = o || {};
+      try { const sm = g.imageSmoothingEnabled, im = frame(c, pose(c, o)); g.imageSmoothingEnabled = true; g.save(); g.translate(x, y); if (o.flip) g.scale(-1, 1); if (o.walk) { g.translate(0, -Math.abs(Math.sin((now() + c.ph) * 7)) * s * .05); g.rotate(Math.sin((now() + c.ph) * 7) * .04); } g.drawImage(im, -s / 2, -s * .985, s, s); g.restore(); g.imageSmoothingEnabled = sm; } catch (e) {}
+    },
+    // as a picture; the #av at the end tells the style below to draw it smooth, not as pixel art
+    pic(c, i) { const k = c.id + (i | 0); try { return pics[k] || (pics[k] = frame(c, i | 0).toDataURL('image/png') + '#av'); } catch (e) { return ''; } },
+    // a row of them for a page or an end card; tap one and it says something
+    row(n, o) { o = o || {}; const l = o.who || CREW.some(n, nth); if (!o.who) nth += n; return l.length ? `<div class="crewRow${o.cls ? ' ' + o.cls : ''}" style="--cw:${o.h || 64}px">${l.map((c, i) => `<button type="button" class="crewK" data-crew="${c.id}" style="--cd:${-i * .23}s"><img alt="" src="${CREW.pic(c, o.up === 0 ? 0 : 6)}"><b>${c.n}</b></button>`).join('')}</div>` : ''; },
+    // the same row, right after an element; calling it again replaces the old one
+    put(el, n, o) { if (!el) return; const old = el.nextElementSibling; if (old && old.classList.contains('crewRow')) old.remove(); el.insertAdjacentHTML('afterend', CREW.row(n, o)); },
+    hi(c, lines) { const l = lines || HI; return l[(said++) % l.length].replace('{n}', c.n).replace('{you}', CREW.me ? ', ' + CREW.me : ''); },
+    // a friend's own idea next to a question. It is a real guess, so it can be wrong.
+    guess(opts) { const c = CREW.next(); if (!c || !opts || !opts.length) return ''; const o = opts[Math.random() * opts.length | 0]; return `<span class="crewAsk"><img alt="" src="${CREW.pic(c, 3)}">${c.n} guesses: ${tidy(o.label).toLowerCase()}. What do you think?</span>`; },
+    // one friend now and then pops up at the bottom edge, says something and leaves. Taps go through everything but the friend.
+    visit(o) {
+      if (!list.length) return; const lines = mix_(o.lines);
+      let k = 0; const come = () => {
+        if (document.hidden || (o.when && !o.when())) return setTimeout(come, 4000);
+        const c = CREW.next(), d = document.createElement('div'); d.className = 'crewVisit ' + (o.side || 'left'); d.style.cssText = o.css || '';
+        d.innerHTML = `<button type="button" class="crewK" data-crew="${c.id}"><img alt="" src="${CREW.pic(c, 3)}"></button><p></p>`; d.lastChild.textContent = `${c.n}: ${lines[k++ % lines.length]}`; document.body.appendChild(d);
+        setTimeout(() => d.classList.add('on'), 60); setTimeout(() => d.classList.remove('on'), 7000); setTimeout(() => { d.remove(); setTimeout(come, (o.every || 40) * 1000); }, 7700);
+      };
+      setTimeout(come, (o.first || 6) * 1000);
+    },
+    speak(t) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.pitch = 1.2; speechSynthesis.speak(u); } catch (e) {} },
+  };
+  const HI = ["Hi{you}! I'm {n}.", 'You did great{you}!', 'This is my favorite game!', 'Can I play too?', 'High five!', "Let's do another one!"];
+  const css = document.createElement('style'); css.textContent = `img[src$="#av"]{image-rendering:auto!important;object-fit:contain}
+.crewRow{display:flex;justify-content:center;align-items:flex-end;gap:4px;margin:2px 0}
+.crewK{all:unset;box-sizing:border-box;display:inline-flex;flex-direction:column;align-items:center;cursor:pointer;min-width:44px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.crewK:focus-visible{outline:3px solid #ffb300;border-radius:12px}
+.crewRow .crewK img{width:var(--cw)!important;height:var(--cw)!important;background:none!important;border:0!important;animation:crewHop 1.1s ease-in-out infinite;animation-delay:var(--cd)}
+.crewK b{font:600 14px/1.1 Fredoka,"Baloo 2","Trebuchet MS",sans-serif;color:#2b2027;background:rgba(255,255,255,.88);border-radius:9px;padding:1px 7px;max-width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crewK.boing img{animation:crewBoing .5s 2!important}
+@keyframes crewHop{0%,55%,100%{transform:none}75%{transform:translateY(-9%)}}@keyframes crewBoing{50%{transform:translateY(-22%) rotate(4deg)}}
+.crewAsk{display:inline-flex;align-items:center;gap:6px}.crewAsk img{width:46px;height:46px;margin:-8px 0;flex:none}
+.crewVisit{position:fixed;bottom:0;z-index:4;display:flex;align-items:flex-end;pointer-events:none;transform:translateY(110%);transition:transform .6s cubic-bezier(.3,1.4,.5,1)}
+.crewVisit.left{left:max(6px,env(safe-area-inset-left))}.crewVisit.right{right:max(6px,env(safe-area-inset-right));flex-direction:row-reverse}
+.crewVisit.on{transform:none}.crewVisit .crewK{pointer-events:auto}.crewVisit img{width:clamp(84px,17vmin,130px);height:clamp(84px,17vmin,130px);margin-bottom:-8px}
+.crewVisit p{margin:0 0 44px;max-width:min(210px,44vw);background:#fff;color:#2b2027;border-radius:16px;padding:7px 12px;font:600 16px/1.2 Fredoka,"Baloo 2","Trebuchet MS",sans-serif;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+@media (max-height:430px){.crewRow{--cw:44px!important;margin:0}.crewRow .crewK b{display:none}.crewRow.tall{display:none}}
+@media (prefers-reduced-motion:reduce){.crewRow .crewK img{animation:none}}`;
+  document.head.appendChild(css);
+  addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('[data-crew]'), c = b && by[b.dataset.crew]; if (!c) return; e.stopPropagation(); e.preventDefault();
+    b.classList.remove('boing'); void b.offsetWidth; b.classList.add('boing'); CREW.speak(CREW.hi(c));
+  }, true);
+})();
 </script><script>// First-try rewards, the same in every game, with a combo you can see and hear.
 // kit.js carries this into each mini game and index.html has its own copy; both make one window.FT. On its own a game has no FT, so games call it as window.FT && FT.right(...).
 //   FT.ask(id, {p})       a question appears. id = the same question gives the same id, because each one pays bells once a day
@@ -551,6 +642,13 @@ function ensureReach(){
   }
 }
 ensureReach();
+(() => {
+  const near = [[25, 14], [18, 20], [21, 24], [9, 23]], room = (x, y) => { for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if (!walkable(x + a, y + b)) return false; return 'gf'.includes(MAP[y][x]) && !(S.pos && S.pos[0] === x && S.pos[1] === y); };
+  CREW.some(4).forEach((c, i) => {
+    let at = null, d = 1e9; for (let y = 2; y < H - 2; y++) for (let x = 2; x < 30; x++) { const e = Math.hypot(x - near[i][0], y - near[i][1]); if (e < d && e < 6 && room(x, y)) { d = e; at = [x, y]; } }
+    if (!at) return; const n = NPC[c.id] = {id:c.id, crew:c, name:c.n, s:1, tx:at[0], ty:at[1], pitch:1.25 + i * .1, rate:1, party:[[18, 4], [26, 4], [17, 4], [27, 4]][i], flip:false, anim:null, home:at}; place(n); refreshSolid();
+  });
+})();
 
 // ---------- canvas ----------
 const cv = document.getElementById('game'), ctx = cv.getContext('2d');
@@ -682,6 +780,7 @@ function drawPortrait(who){
   pctx.clearRect(0, 0, 84, 84); pctx.imageSmoothingEnabled = false;
   if (who === null || who === 'mom' || who === 'chest'){ pctx.font = '50px sans-serif'; pctx.textAlign = 'center'; pctx.textBaseline = 'middle'; pctx.fillText(who === 'mom' ? '🏡' : who === 'chest' ? '🧰' : '✨', 42, 46); return; }
   const n = who === 'mia' ? {img:'MIA'} : NPC[who];
+  if (n.crew){ CREW.draw(pctx, n.crew, 42, 84, 84, {still:1}); return; }
   let img = n.img; if (who === 'axo' && S.done.axo) img = 'AXOP';
   pctx.drawImage(IMG[img], 0, 0, 64, 64, -2, 0, 88, 88);
 }
@@ -766,7 +865,25 @@ function search(o){
 
 // ---------- quests ----------
 function cookieChoice(label, f){ return {t:`🍪 ${label}`, off:S.cookies <= 0, f:() => { S.cookies--; hud(); f(); }}; }
+// What the helpers teach: naming feelings, finding the reason, soft and loud, number patterns, opposites. After two misses the friend tells the answer and the story goes on.
+const LV = (() => { try { const a = +(parent !== window && parent.FG && parent.FG.F && parent.FG.F.age) || 0; return !a ? 1 : a <= 4 ? 0 : a <= 7 ? 1 : 2; } catch (e) { return 1; } })();
+function puzzle(who, id, text, opts, hint, done){   // opts: the first one is right
+  const mix = opts.map((t, i) => ({t, i})).sort(() => Math.random() - .5); let misses = 0; ftAsk(id);
+  const show = t => say(who, t, mix.map(o => ({t:o.t, f:() => {
+    if (o.i === 0){ ftRight(); sfx.find(); done(); return; }
+    ftWrong(); sfx.wrong(); misses++;
+    if (misses >= 2) say(who, `It's <b>${opts[0]}</b>. ${hint}`, [{t:'I see! ▶', f:done}]);
+    else say(who, hint, [{t:'Try again ▶', f:() => show(text)}]);
+  }})), {speak:text + ' ' + mix.map(o => clean(o.t)).join(', or ') + '?'});
+  show(text);
+}
 const TALK = {
+  crew(n){
+    const tip = S.party ? 'This is the best party ever!' : !S.done.axo ? 'I saw something shiny roll by the pond.' : !S.done.tank ? 'The junkyard is full of old gears. Look in the boxes!' : S.crayons.length < 6 ? 'Tap a crayon at the top to see who has it.' : 'You have every crayon! The Rainbow Bridge is open!';
+    play(n, 'walk', 1.2); say(n.id, CREW.hi(n.crew, ["Hi! I'm {n}. Do you want to be friends?", "Hello! I'm {n}. I like exploring too!", "Hey, it's you! I'm {n}. Isn't it pretty here?"]), [
+      {t:'👋 Hi!', f:() => { play(n, 'walk', 2); fx.push({k:'heart', x:n.x, y:n.y - 70, t:0, life:1.2}); }},
+      {t:'💡 Any tips?', alt:true, f:() => say(n.id, tip)}]);
+  },
   mom(){
     if (S.cookies >= 3){ say('mom', 'Hi sweetie! Be kind, be brave, and have fun exploring! 💜'); return; }
     S.cookies = 3; hud(); sfx.find();
@@ -834,7 +951,9 @@ const TALK = {
       {t:'Red', sw:'#e53935', f:nope},
       {t:'Blue', sw:'#1e88e5', f:nope}]); };
     const nope = () => { ftWrong(); sfx.wrong(); say('bolt', 'Nope! Look at my crown again! 👑', [{t:'Try again ▶', f:() => quiz(true)}]); };
-    const pick = () => say('bolt', 'Everyone runs away from me. My zaps are too scary. ⚡😢', [
+    const pick = () => { if (S.felt) return pick2(); say('bolt', 'Everyone runs away from me. Nobody stays to play. ⚡', [{t:'Oh... ▶', f:() =>
+      puzzle('mia', 'feel-bolt', 'How does Lightning King feel?', LV === 2 ? ['😢 Lonely', '😴 Sleepy', '😤 Proud'] : ['😢 Sad', '😊 Happy', '😴 Sleepy'], 'He said that nobody stays to play with him.', () => { S.felt = true; save(); pick2(); })}]); };
+    const pick2 = () => say('bolt', 'My zaps are too scary for everyone. ⚡😢 What will you do?', [
       {t:'🤝 Want to be friends?', f:quiz},
       cookieChoice('Share a cookie', () => { fx.push({k:'heart', x:n.x, y:n.y - 70, t:0, life:1.2}); win('*crunch crunch* YUMMY! Nobody ever shared with me before!'); }),
       {t:'🏃 Run away!', alt:true, f:() => say('bolt', '...Bye then. *sad little zzzt* 😢')}]);
@@ -859,8 +978,8 @@ const TALK = {
       }})), {speak:'Count my dino eggs! How many?'});
     };
     say(null, 'Dinosaurboss is fast asleep in front of his cave. Zzz... 💤 What should you do?', [
-      {t:'🎵 Sing a lullaby', f:() => { [392, 330, 349, 294, 262].forEach((f, i) => tone(f, .35, 'sine', .07, i * .35));
-        seq([['mia', '🎵 La la la, sleepy dino... 🎵'], [null, 'Dinosaurboss smiles and rolls over in his sleep... Something blue is by his tail!']], () => { S.done.dino = true; giveCrayon('blue'); }); }},
+      {t:'🎵 Sing a lullaby', f:() => puzzle('mia', 'lullaby', LV === 2 ? 'A lullaby should be...' : 'How do we sing to someone who is asleep?', LV === 2 ? ['🌙 slow and quiet', '🥁 fast and loud', '🏃 fast and quiet'] : ['🤫 Softly', '📢 Loudly'], 'Loud sounds wake people up.', () => { [392, 330, 349, 294, 262].forEach((f, i) => tone(f, .35, 'sine', .07, i * .35));
+        seq([['mia', '🎵 La la la, sleepy dino... 🎵'], [null, 'Dinosaurboss smiles and rolls over in his sleep... Something blue is by his tail!']], () => { S.done.dino = true; giveCrayon('blue'); }); })},
       {t:'🪶 Tickle his nose', f:() => { S.dinoAwake = true; roar(); seq([['dino', 'ROOOOAR!! ...Hee hee hee! That TICKLES! 🦖'], ['dino', 'I\'ll give you my blue crayon if you can count my eggs!']], count); }},
       {t:'🤫 Tiptoe away', alt:true}]);
   },
@@ -881,7 +1000,9 @@ const TALK = {
         {t:'👋 Bye!', alt:true}]);
       return;
     }
-    const pick = () => say('toe', 'Grrr. I\'m GRUMPY. My tummy is rumbling. 😠', [
+    const pick = () => { if (S.whyToe) return pick2(); say('toe', 'Grrr. I\'m GRUMPY. My tummy is rumbling. 😠', [{t:'Hmm... ▶', f:() =>
+      puzzle('mia', 'why-toe', 'Why is Toe Cut grumpy?', ['🍽️ He is hungry', '🧊 He is cold', '👟 He lost a shoe'], 'Listen: his tummy is rumbling.', () => { S.whyToe = true; save(); pick2(); })}]); };
+    const pick2 = () => say('toe', 'Rumble, rumble. 😠 What will you do?', [
       cookieChoice('Share a cookie', () => { fx.push({k:'heart', x:n.x, y:n.y - 70, t:0, life:1.4}); sfx.find();
         seq([['toe', 'A cookie? For ME?! *crunch crunch*'], ['toe', 'That\'s the nicest thing anyone ever did! Can I come with you? I\'ll be your friend! 💛']], () => { S.toeFriend = true; S.toeFollow = true; n.moving = true; save(); }); }),
       {t:'👣 Cool toes!', f:() => { play(n, 'act', .8); say('toe', 'Really?! Thanks! They\'re SUPER sharp. Snip snip! ...But I\'m still hungry.'); }},
@@ -891,7 +1012,7 @@ const TALK = {
   },
   speedy(){
     const n = NPC.speedy;
-    if (S.speedyFriend){ say('speedy', 'You\'re fast, Mia! Almost as fast as ME! 💨', [{t:'💨 Zoom around!', f:() => { tag.on = 'show'; tag.t = 2.5; }}, {t:'👋 Bye!', alt:true}]); return; }
+    if (S.speedyFriend){ say('speedy', 'You\'re fast, Mia! Almost as fast as ME! 💨', [{t:'💨 Zoom around!', f:() => { tag.on = 'show'; tag.t = 2.5; }}, {t:'🔁 Opposites game', f:() => { const p = OPP[LV][Math.floor(Math.random() * OPP[LV].length)]; puzzle('speedy', 'opp-' + p[0], `I say <b>${p[0]}</b>. What is the opposite?`, p.slice(1), `The opposite of ${p[0]} is as different from ${p[0]} as it can be.`, () => say('speedy', `Zoom! ${p[0]} and ${p[1]} are opposites! 💨`)); }}, {t:'👋 Bye!', alt:true}]); return; }
     say('speedy', 'I\'m Speedy, the FASTEST! Nobody can catch me! 💨', [
       {t:'🏃 Bet I can tag you!', f:() => { say('speedy', 'Ha! Tap me 3 times while I zoom around the track! Ready... GO! 💨', [{t:'GO! ▶', f:startTag}]); }},
       {t:'🐢 Can you go slow?', alt:true, f:() => say('speedy', 'Slow? SLOW?! ...Nope! Hee hee! 💨')}]);
@@ -902,17 +1023,23 @@ const TALK = {
   chest(){
     if (S.chest){ say('chest', 'The chest is empty now. You already found the treasure! 👑'); return; }
     if (!S.key){ say('chest', 'It\'s a treasure chest... but it\'s LOCKED! 🔒 Who has the key? Maybe someone fast... 💨'); return; }
+    const open = () => {
     S.chest = true; S.stars += 3; prStars(3); sfx.crayon(); play(al, 'cheer', 1.5); confetti(30); hud(); save();
-    say('chest', 'Click! The golden key opens it! 🗝️ Inside: a GOLDEN CROWN 👑 and 3 stars! ⭐⭐⭐');
+    say('chest', 'Click! The golden key opens it! 🗝️ Inside: a GOLDEN CROWN 👑 and 3 stars! ⭐⭐⭐'); };
+    const st = LV === 0 ? 1 : LV === 1 ? 2 : 3 + Math.floor(Math.random() * 3), a = LV === 2 ? st : 1 + Math.floor(Math.random() * 3), next = a + st * 3;
+    say('chest', 'The key fits, but there is a number lock too! 🔢', [{t:'Look at the lock ▶', f:() => puzzle('chest', 'lock' + st, `What number comes next? <b>${a}, ${a + st}, ${a + st * 2}, ...</b>`, [next, next + 1, next - 1].map(String), st === 1 ? 'Count one more each time.' : `Each number is ${st} more than the one before.`, open)}]);
   },
 };
+// word, its opposite, two other words
+const OPP = [[['big', 'small', 'red'], ['up', 'down', 'cat'], ['hot', 'cold', 'dog']], [['fast', 'slow', 'loud', 'tall'], ['day', 'night', 'sun', 'lunch'], ['wet', 'dry', 'cold', 'soft'], ['open', 'closed', 'door', 'big'], ['happy', 'sad', 'hungry', 'nice']],
+  [['brave', 'afraid', 'strong', 'kind'], ['ancient', 'modern', 'huge', 'broken'], ['arrive', 'leave', 'travel', 'wait'], ['gentle', 'rough', 'calm', 'slow'], ['shallow', 'deep', 'wide', 'wet']]];
 let tankSpin = 0, foxHop = 0;
 function startTag(){ tag.on = true; tag.t = 0; tag.i = 0; tag.dizzy = 0; S.tags = 0; refreshSolid(); toast('Tap Speedy! 0 of 3', false); }
 function tagHit(){
   S.tags++; tag.dizzy = 1.2; sfx.pop(); fx.push({k:'pop', e:'💥', x:tag.x, y:tag.y - 50, t:0, life:.8});
   if (S.tags >= 3){ tag.on = false; S.speedyFriend = true; S.key = true; refreshSolid(); sfx.find();
     seq([['speedy', 'Whew! You got me 3 times! You\'re FAST! 💨'], ['speedy', 'Here, take my golden key! 🗝️ It opens the treasure chest in the corner of the field.']], () => { save(); hud(); });
-  } else toast(`Tag! ${S.tags} of 3 💥`, false);
+  } else toast(`Tag! ${S.tags} of 3 💥`, false);   // (his other question, about opposites, is in TALK.speedy)
 }
 function melt(){ for (let i = 0; i < 24; i++) fx.push({k:'spark', c:i & 1 ? '#bfe9ff' : '#ff9a3c', x:31.5 * T + (Math.random() - .5) * 60, y:18.5 * T + (Math.random() - .5) * 60, vx:(Math.random() - .5) * 200, vy:-Math.random() * 220, t:0, life:1}); refreshSolid(); }
 function confetti(n){ const cx = al.x, cy = al.y - 200; for (let i = 0; i < n; i++) fx.push({k:'conf', c:COLORS[i % 6].c, x:cx + (Math.random() - .5) * 700, y:cy - Math.random() * 200, vx:(Math.random() - .5) * 60, vy:80 + Math.random() * 120, r:Math.random() * 6, t:0, life:3}); }
@@ -980,7 +1107,7 @@ function onTap(sx, sy){
     if (hit.id === 'toe') hit.hold = 3;
     const tiles = hit.moving || hit.id === 'toe' ? [[hit.tx, hit.ty]] : npcTiles(hit);
     ring = {x:hit.x, y:hit.y, t:.5};
-    goAdjacent(tiles, () => { face(hit.x); TALK[hit.id](); });
+    goAdjacent(tiles, () => { face(hit.x); hit.crew ? TALK.crew(hit) : TALK[hit.id](); });
     return;
   }
   const tx = Math.floor(wx / T), ty = Math.floor(wy / T);
@@ -1008,7 +1135,7 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { keys[e.key] = false; });
 function interactNear(){
-  for (const id in NPC){ const n = NPC[id]; if (!visible(n)) continue; for (const [x, y] of (n.moving ? [[n.tx, n.ty]] : npcTiles(n))) if (Math.abs(x - al.tx) + Math.abs(y - al.ty) <= 1){ face(n.x); TALK[id](); return; } }
+  for (const id in NPC){ const n = NPC[id]; if (!visible(n)) continue; for (const [x, y] of (n.moving ? [[n.tx, n.ty]] : npcTiles(n))) if (Math.abs(x - al.tx) + Math.abs(y - al.ty) <= 1){ face(n.x); n.crew ? TALK.crew(n) : TALK[id](); return; } }
   for (const o of OBJ) if (Math.abs(o.x - al.tx) + Math.abs(o.y - al.ty) === 1){ search(o); return; }
   if (Math.abs(CHEST.x - al.tx) + Math.abs(CHEST.y - al.ty) === 1) TALK.chest();
 }
@@ -1121,6 +1248,7 @@ function drawObj(o){
 function star4(x, y, r, c){ if (r <= 0) return; ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(x, y - r); ctx.lineTo(x + r * .25, y - r * .25); ctx.lineTo(x + r, y); ctx.lineTo(x + r * .25, y + r * .25); ctx.lineTo(x, y + r); ctx.lineTo(x - r * .25, y + r * .25); ctx.lineTo(x - r, y); ctx.lineTo(x - r * .25, y - r * .25); ctx.fill(); }
 function drawNPC(n){
   if (!visible(n)) return;
+  if (n.crew){ shadow(n.x, n.y, 18); CREW.draw(ctx, n.crew, n.x, n.y, 72, {up:n.anim || S.party}); return; }
   let x = n.x, y = n.y, flip = n.flip, img = n.img, sc = n.s, anim = animOf(n, n.walking);
   if (n.id === 'axo' && S.done.axo) img = 'AXOP';
   if (n.float) y -= 6 + Math.sin(time * 2 + 1) * 4;
