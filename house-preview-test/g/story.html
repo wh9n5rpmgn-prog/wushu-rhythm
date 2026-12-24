@@ -710,7 +710,7 @@ const STORIES = [
   { bg:'desert', cast:['crow 30 hop'], props:[['pitcher',58,0,30]], text:'They found a tall pitcher. But the water was way down at the bottom, and Crow\'s beak could not reach it.' },
   { bg:'desert', cast:['crow 44 shake'], props:[['pitcher',58,0,30]], who:['crow'], text:'Crow pushed and pushed to tip it over. But the pitcher was too heavy. "Oh no," said Crow. "My idea didn\'t work."' },
   { bg:'desert', cast:['crow 40 sad'], props:[['pitcher',58,0,30]], choice:{ q:'What should Crow do?', opts:[
-      { t:'Give up', e:'😞', pages:[{ bg:'desert', cast:['crow 30 sad','tank 64 sad'], props:[['☀️',88,62,16]], text:'Crow sat down and gave up. Everyone stayed hot and thirsty. Hmm, giving up did not help at all. Let\'s choose again.' }] },
+      { t:'Give up', e:'😞', pages:[{ bg:'desert', cast:['crow 30 sad','tank 64 sad'], props:[['☀️',88,62,16]], text:'What if Crow gave up? Then everyone would stay hot and thirsty. Giving up does not help at all! Let\'s choose again.' }] },
       { t:'Try a new idea', e:'💡', ok:true } ] } },
   { bg:'desert', cast:['tank 28 hop','icy 70 f'], props:[['pitcher',50,0,30]], who:['tank','icy'], text:'"I can blast it open with my cannon!" said Gray Tank. "No!" said Icy Hot. "Then all the water spills out!"' },
   { bg:'desert', cast:['crow 30 hop'], props:[['🪨',58,0,8],['🪨',64,0,10],['🪨',70,0,7]], who:['crow'], text:'Crow looked around and saw a pile of little pebbles. "I have an idea," said Crow.' },
@@ -727,9 +727,10 @@ const STORIES = [
   { bg:'meadow', cast:['brick 26'], props:[['house',62,0,0,{m:'bricks'}]], who:['brick'], text:'Brick Buddy built his house out of bricks. It took all day long. "Strong houses take time," he said.' },
   { bg:'meadow', cast:['dino 72 f shake s=1.3'], fx:'wind', who:['dino'], text:'Then along came Dinosaurboss. "I\'m going to ROAR your houses down!"' },
   { bg:'meadow', cast:['dino 84 f s=1.1'], act:{ type:'test', intro:'Let\'s be scientists! Pick a house, then tap Dinosaurboss to roar. Test all three. Which one stays standing?' } },
-  { bg:'storm', cast:['dino 80 f sad'], props:[['house',36,0,0,{m:'bricks'}],['🙂',30,7,6],['🙂',42,7,6]], fx:'rain', text:'Only the brick house stood strong. Then it started to rain. Dinosaurboss sat in the puddles, all alone.' },
+  { bg:'meadow', cast:['speedy 14 zoom','icy 24 zoom','dino 80 f'], props:[['house',42,0,0,{m:'bricks'}]], text:'The roar blew the straw house away and knocked the stick house down. Only the brick house stood strong, so Speedy and Icy Hot ran inside with Brick Buddy.' },
+  { bg:'storm', cast:['dino 80 f sad'], props:[['house',36,0,0,{m:'bricks'}],['🙂',30,7,6],['🙂',42,7,6]], fx:'rain', text:'Then it started to rain. The friends were warm inside, but Dinosaurboss sat in the puddles, all alone.' },
   { bg:'storm', cast:['dino 80 f sad'], props:[['house',36,0,0,{m:'bricks'}]], fx:'rain', choice:{ q:'Dinosaurboss is cold and wet. What should the friends do?', opts:[
-      { t:'Keep the door shut', e:'🚪', pages:[{ bg:'storm', cast:['dino 80 f sad'], props:[['house',36,0,0,{m:'bricks'}]], fx:'rain', text:'Dinosaurboss sniffled in the rain all night. Nobody felt happy, not even the friends inside. Let\'s choose again.' }] },
+      { t:'Keep the door shut', e:'🚪', pages:[{ bg:'storm', cast:['dino 80 f sad'], props:[['house',36,0,0,{m:'bricks'}]], fx:'rain', text:'What if they kept the door shut? Dinosaurboss would sniffle in the rain all night, and nobody would feel happy, not even the friends inside. Let\'s choose again.' }] },
       { t:'Invite him in', e:'☕', ok:true, pages:[{ bg:'storm', cast:['dino 58 f','brick 30'], props:[['house',36,0,0,{m:'bricks'}]], who:['dino'], fx:'rain', text:'They opened the door. "I\'m sorry I roared," said Dinosaurboss. "I just wanted a house too."' }] } ] } },
   { bg:'meadow', cast:['speedy 14 hop','icy 32','brick 50 hop','dino 76 f'], props:[['house',64,0,0,{m:'bricks'}]], fx:'hearts', text:'The next day, everyone helped build Dinosaurboss his very own brick house, one brick at a time.' } ] },
 
@@ -739,7 +740,7 @@ const STORIES = [
   { bg:'factory', cast:['mega 55 shake s=1.5'], props:[['⚙️',14,40,12],['⚙️',86,52,9]], text:'Mega Robot was grumpy. He could not sleep. He stomped all around the factory. STOMP! STOMP!' },
   { bg:'factory', cast:['mia 22','melody 38 y=34','mega 76 f shake s=1.3'], who:['melody'], text:'Mia and Melody the Songbird heard the noise. "Oh dear," peeped Melody. "He sounds sad inside."' },
   { bg:'factory', cast:['mia 22','melody 38 y=34','mega 76 f shake s=1.3'], choice:{ q:'How can we help Mega Robot?', opts:[
-      { t:'Stomp back louder', e:'🦶', pages:[{ bg:'factory', cast:['mia 22 shake','melody 38 y=34 shake','mega 76 f shake s=1.3'], text:'STOMP! STOMP! Now everyone was stomping, and everyone got even grumpier. That made it worse! Let\'s choose again.' }] },
+      { t:'Stomp back louder', e:'🦶', pages:[{ bg:'factory', cast:['mia 22 shake','melody 38 y=34 shake','mega 76 f shake s=1.3'], text:'What if they stomped back? STOMP! STOMP! Everyone would get even grumpier. That would make it worse! Let\'s choose again.' }] },
       { t:'Sing him a gentle song', e:'🎵', ok:true } ] } },
   { bg:'factory', cast:['mia 30','melody 46 y=30 f'], who:['melody','mia'], text:'"But I\'m too shy to sing," whispered Melody. Mia held her wing. "Let\'s do it together. You play, and I\'ll copy."' },
   { bg:'factory', cast:['melody 14 y=46','mega 87 f shake s=1.1'], act:{ type:'echo', rounds:[3,4,5], intro:'Listen to Melody\'s song. Then play it back on the bells!' } },
@@ -752,7 +753,7 @@ const STORIES = [
   { bg:'castle', cast:['king 50 y=40 hop'], props:[['wall',50,0]], who:['king'], text:'Lightning King built a giant wall around his castle, with no door at all. "Nobody gets in!" he boomed. "It\'s all MINE!"' },
   { bg:'castle', cast:['tank 16','icy 34 sad','drumbo 84 f'], props:[['wall',50,0]], text:'But the town\'s only water well was inside that wall. Everyone was worried.' },
   { bg:'castle', cast:['tank 16','drumbo 84 f'], props:[['wall',50,0]], choice:{ q:'The wall is so tall! What should we do?', opts:[
-      { t:'Blast it with the cannon', e:'💥', pages:[{ bg:'castle', cast:['tank 16 shake'], props:[['wall',50,0],['💥',40,20,14]], text:'BOOM! BOOM! The cannon balls bounced right off. Not even a crack! Force did not work. Let\'s choose again.' }] },
+      { t:'Blast it with the cannon', e:'💥', pages:[{ bg:'castle', cast:['tank 16 shake'], props:[['wall',50,0],['💥',40,20,14]], text:'Gray Tank tried it. BOOM! BOOM! The cannon balls bounced right off. Not even a crack! Force did not work. Let\'s choose again.' }] },
       { t:'Listen to Drumbo\'s plan', e:'🐘', ok:true } ] } },
   { bg:'castle', cast:['drumbo 70 f','tank 24'], who:['drumbo','tank'], text:'"We\'ll march around the wall seven times," said Drumbo. "Then we all play music and shout!" "That sounds silly," said Gray Tank. But he trusted Drumbo.' },
   { bg:'castle', act:{ type:'march', laps:7, per:2, intro:'Tap the drum to march! Boom, boom. Let\'s go around the wall seven times.' } },
@@ -766,27 +767,28 @@ const STORIES = [
   { bg:'village', cast:['mia 40 hop','gramps 66 f'], props:[['coat',40,8,10]], who:['gramps'], text:'Grandpa Gears gave Mia a coat of many colors. "Because you always help everyone," he said.' },
   { bg:'village', cast:['mia 26','toe 66 f shake','icy 84 f'], props:[['coat',26,8,10]], text:'Toe Cut and Icy Hot saw the coat. Their faces got hot and grumpy inside. That feeling is called jealous.' },
   { bg:'village', cast:['mia 26 sad','toe 46 f hop'], props:[['✂️',38,10,9]], text:'Toe Cut ran up and went snip, snip, snip! He cut the coat into pieces. Mia cried.' },
-  { bg:'snow', fx:'snow', cast:['toe 62 f shake','icy 80 f shake','mia 26'], who:['toe'], text:'Then winter came, colder and colder. Toe Cut shivered. "Brrr... I\'m sorry I cut your coat," he said.' },
+  { bg:'snow', fx:'snow', cast:['toe 62 f shake','icy 80 f shake','mia 26'], who:['toe'], text:'Then winter came, colder and colder. Toe Cut and Icy Hot shivered. "Brrr... we\'re sorry we were jealous. And I\'m sorry I cut your coat," said Toe Cut.' },
   { bg:'snow', fx:'snow', cast:['toe 62 f shake','mia 26'], choice:{ q:'Toe Cut said sorry. What should Mia do?', opts:[
-      { t:'Stay mad', e:'😠', pages:[{ bg:'snow', fx:'snow', cast:['mia 26 sad','toe 70 f sad'], text:'Mia stayed mad. She felt heavy and grumpy inside, all day long. Staying mad hurts the one who is mad, too. Let\'s choose again.' }] },
-      { t:'Forgive him', e:'💛', ok:true, pages:[{ bg:'snow', fx:'snow', cast:['mia 30 hop','toe 60 f'], who:['mia'], text:'"I forgive you," said Mia. "Let\'s sew a new coat. A giant one, big enough to share!"' }] } ] } },
+      { t:'Stay mad', e:'😠', pages:[{ bg:'snow', fx:'snow', cast:['mia 26 sad','toe 70 f sad'], text:'What if Mia stayed mad? She would feel heavy and grumpy inside, all day long. Staying mad hurts the one who is mad, too. Let\'s choose again.' }] },
+      { t:'Forgive him', e:'💛', ok:true, pages:[{ bg:'snow', fx:'snow', cast:['mia 30 hop','toe 60 f'], who:['mia'], text:'"I forgive you," said Mia. "Let\'s sew the pieces back together, with lots more cloth. A giant coat, big enough to share!"' }] } ] } },
   { bg:'village', act:{ type:'color', stripes:7, intro:'Pick a color, then tap a stripe. Color every stripe of the giant coat!' } },
-  { bg:'snow', fx:'snow', cast:['mia 34 hop','toe 50','icy 66 f'], props:[['coat',50,4,26,{big:1}]], text:'They sewed it all into one giant coat. Everybody fit inside, warm and cozy.' },
+  { bg:'snow', fx:'snow', cast:['mia 34 hop','toe 50','icy 66 f'], props:[['coat',50,4,26,{big:1}]], text:'They sewed the old pieces and the new cloth into one giant coat. Everybody fit inside, warm and cozy.' },
   { bg:'snow', fx:'snow', cast:['toe 50 hop','mia 30'], who:['toe'], text:'"My toes can cut cloth into neat shapes," said Toe Cut. "Now I can help make coats, not wreck them!"' } ] },
 
 { id:'fib', title:'The Fox Who Cried Storm', from:'A fable: The Boy Who Cried Wolf', color:'#e0702a', cover:['fox','tank'],
   lesson:'Tell the truth, so people can trust you.', joins:'fox', idea:'Play a game: tell a true thing and a silly thing. Can they guess which is true?',
   pages:[
   { bg:'meadow', cast:['fox 70 y=46'], props:[['tower',70,0]], text:'Foxrobotboss had an important job: watch the sky from the tall tower, and shout if a storm was coming.' },
-  { bg:'meadow', cast:['fox 70 y=46 hop'], props:[['tower',70,0]], who:['fox'], text:'But watching the sky was boring. So one day Fox shouted, "STORM! STORM! Hurry!"' },
-  { bg:'meadow', cast:['fox 70 y=46 hop','tank 18 zoom','icy 34 zoom','axo 48 hop'], props:[['tower',70,0]], who:['fox'], text:'Everyone rushed to help... but the sky was blue. "Ha ha, I tricked you!" laughed Fox.' },
-  { bg:'meadow', cast:['fox 70 y=46 hop','tank 18 sad','icy 34 sad'], props:[['tower',70,0]], text:'The next day, Fox did it again. "STORM!" Everyone rushed. No storm. Fox laughed. The friends did not laugh.' },
-  { bg:'storm', fx:'rain', cast:['fox 70 y=46 shake'], props:[['tower',70,0],['⛈️',40,62,16]], who:['fox'], text:'Then one day, big dark clouds really came. "STORM! A REAL storm! Please help!"' },
-  { bg:'storm', fx:'rain', cast:['fox 70 y=46 shake','tank 18','icy 34'], props:[['tower',70,0]], choice:{ q:'Fox is shouting "Storm!" again. Should the friends go?', opts:[
-      { t:'No, it\'s another fib', e:'🙄', pages:[{ bg:'storm', fx:'rain', cast:['fox 70 y=46 wet shake'], props:[['tower',70,0]], text:'The friends stayed home. But this time it was real! Fox got soaked on the wobbly tower. Hmm, let\'s choose again.' }] },
-      { t:'Go check, just in case', e:'🏃', ok:true, pages:[{ bg:'storm', fx:'rain', cast:['fox 56 hop','tank 40','icy 24'], props:[['tower',70,0]], text:'The friends rushed out. It WAS a real storm! They helped Fox down from the wobbly tower, just in time.' }] } ] } },
-  { bg:'meadow', cast:['fox 60 f sad','tank 34'], who:['fox'], text:'"Nobody believed me," Fox said quietly. "Because I fibbed before. I\'m sorry."' },
-  { bg:'meadow', cast:['fox 60 f','tank 34 hop'], who:['tank'], text:'"Let\'s build a storm alarm," said Gray Tank. "A real one that can\'t fib!"' },
+  { bg:'meadow', cast:['fox 70 y=46 hop'], props:[['tower',70,0]], who:['fox'], text:'But watching the sky was boring. So one day Fox shouted, "STORM! STORM! Hurry inside!"' },
+  { bg:'meadow', cast:['fox 70 y=46 hop','tank 18 zoom','icy 34 zoom','axo 48 hop'], props:[['tower',70,0]], who:['fox'], text:'Everyone rushed inside... but the sky was blue. "Ha ha, I tricked you!" laughed Fox.' },
+  { bg:'meadow', cast:['fox 70 y=46 hop','tank 18 sad','icy 34 sad'], props:[['tower',70,0]], who:['fox','tank'], text:'The next day, Fox did it again. "STORM!" Everyone rushed inside. No storm. "That\'s not funny, Fox," said Gray Tank.' },
+  { bg:'storm', cast:['tank 14','icy 30','axo 44','fox 76 y=46 shake'], props:[['tower',76,0],['🧺',24,0,9],['🍉',36,0,8],['⛈️',50,60,16]], who:['fox'], text:'One sunny day, the friends had a picnic. Then big dark clouds rolled in for real. "STORM! A REAL storm! Get inside!" shouted Fox.' },
+  { bg:'storm', cast:['tank 14','icy 30 hop','axo 44','fox 76 y=46 shake'], props:[['tower',76,0],['🧺',24,0,9],['🍉',36,0,8],['⛈️',50,60,16]], who:['icy'], text:'"Ha! Another trick," said Icy Hot. "We won\'t fall for that again." So the friends stayed at their picnic.' },
+  { bg:'storm', fx:'rain', cast:['tank 14 wet sad','icy 30 wet sad','axo 44 sad','fox 76 y=46 wet sad'], props:[['tower',76,0],['🧺',24,0,9]], text:'SPLASH! The rain poured down. The picnic got soaked, and everyone ran home dripping wet. Fox sat alone on the tower, sad.' },
+  { bg:'storm', fx:'rain', cast:['fox 76 y=46 sad'], props:[['tower',76,0]], choice:{ q:'Fox feels terrible. What should Fox do now?', opts:[
+      { t:'Blame the friends', e:'😤', pages:[{ bg:'storm', fx:'rain', cast:['fox 70 shake','tank 30 sad','icy 16 sad'], who:['fox'], text:'What if Fox said, "It\'s your fault for not listening!"? Everyone would feel grumpier, and nobody would want to listen to Fox at all. Let\'s choose again.' }] },
+      { t:'Say sorry', e:'💛', ok:true, pages:[{ bg:'meadow', cast:['fox 62 f sad','tank 34','icy 18'], who:['fox'], text:'Fox went to see the friends. "I\'m sorry," Fox said quietly. "I fibbed before, so you couldn\'t believe me when it was true."' }] } ] } },
+  { bg:'meadow', cast:['fox 62 f','tank 34 hop'], who:['tank'], text:'"Let\'s build a storm alarm," said Gray Tank. "A bell the wind rings when a storm really comes. A bell can\'t fib!"' },
   { bg:'meadow', cast:['fox 86 f'], act:{ type:'build', intro:'Build the storm alarm. Tap the right part for each step.', done:'Ding, ding! The wind spins the fan, the fan pulls the string, and the bell rings!',
       steps:[
         { key:'pole', icon:'🪜', name:'pole', say:'Step one: stand up the tall pole.', place:[{l:44,b:0,w:12,h:96,c:'p-pole'}] },
@@ -794,7 +796,8 @@ const STORIES = [
         { key:'string', icon:'🧵', name:'string', say:'Step three: tie a string from the fan down to the bell.', place:[{l:58,b:26,w:2,h:56,c:'p-string'}] },
         { key:'bell', icon:'🔔', name:'bell', say:'Last step: hang the bell.', place:[{l:50,b:6,w:28,h:24,c:'p-e bell',e:'🔔'}] } ],
       test:{ icon:'💨', say:'Now test it! Tap the wind and see if the bell rings.' } } },
-  { bg:'meadow', cast:['fox 30 hop','tank 70 f'], props:[['🔔',50,36,12]], who:['fox'], text:'Now the wind rings the bell, and Fox only tells the truth. "Because I want my friends to trust me!"' } ] },
+  { bg:'storm', cast:['fox 22 hop','tank 62 zoom','icy 74 zoom'], props:[['🔔',38,36,12],['⛈️',30,62,14],['🏠',88,0,26]], who:['fox'], text:'The next week, the wind blew hard. Ding, ding! went the bell. "Storm!" called Fox. This time everyone believed Fox, and got inside before the rain.' },
+  { bg:'meadow', cast:['fox 30 hop','tank 70 f'], props:[['🔔',50,36,12]], who:['fox'], text:'"No more fibs," said Fox. "I want my friends to trust me!"' } ] },
 
 { id:'soup', title:'Stone Soup', from:'A classic tale: Stone Soup', color:'#5f8f3a', cover:['hen','nora'],
   lesson:'When everyone shares a little, there is plenty for all.', idea:'Make a real snack together. Everyone adds one thing!',
@@ -807,7 +810,7 @@ const STORIES = [
         { who:'tank', e:'🥕', n:3, name:'carrots' }, { who:'nora', e:'🍅', n:1, name:'tomato' }, { who:'puppy', e:'🦴', n:1, name:'bone', joke:'Ha ha! No, Puppy, not your bone! Okay, just this once.' } ] } },
   { bg:'snow', fx:'snow', cast:['speedy 18 f'], props:[['🌲',24,0,22],['🌽',10,2,8],['pot',70,0,0,{steam:1}]], who:['speedy'], text:'Speedy had a big bag of corn. But he hid it behind a tree. "It\'s all mine," he whispered.' },
   { bg:'snow', fx:'snow', cast:['speedy 18 f'], props:[['🌲',24,0,22],['🌽',10,2,8],['pot',70,0,0,{steam:1}]], choice:{ q:'What should Speedy do with his corn?', opts:[
-      { t:'Keep it all', e:'🌽', pages:[{ bg:'snow', fx:'snow', cast:['speedy 18 f sad'], props:[['🌲',24,0,22],['pot',70,0,0,{steam:1}]], text:'Speedy ate his corn alone behind the tree. It was quiet and lonely, and the soup smelled sooo good. Let\'s choose again.' }] },
+      { t:'Keep it all', e:'🌽', pages:[{ bg:'snow', fx:'snow', cast:['speedy 18 f sad'], props:[['🌲',24,0,22],['pot',70,0,0,{steam:1}]], text:'What if Speedy kept it? He would eat his corn alone behind the tree, quiet and lonely, while the soup smelled sooo good. Let\'s choose again.' }] },
       { t:'Share it', e:'🤝', ok:true, pages:[{ bg:'snow', fx:'snow', cast:['speedy 48 hop'], props:[['pot',70,0,0,{steam:1,full:1}],['🌽',62,26,8]], who:['speedy'], text:'Speedy walked up to the pot. "Here," he said. Plop, plop, plop! In went the corn.' }] } ] } },
   { bg:'village', cast:['tank 10 hop','mia 24','speedy 84 f hop','nora 38','puppy 92 f'], props:[['pot',60,0,0,{steam:1,full:1}]], fx:'hearts', text:'The soup bubbled and steamed. There was enough for everyone, with some left over!' },
   { bg:'village', cast:['hen 30','nora 46','puppy 60 hop'], props:[['pot',78,0,0,{steam:1,full:1}]], who:['hen'], text:'"See?" said Little Red Hen. "One stone can\'t make soup. But everybody sharing a little made a feast!"' } ] }
@@ -1026,10 +1029,10 @@ const QUIZ = {
     [['What did Fox shout?', ['⛈️ Storm!', '🍰 Cake!'], 'Fox shouted "Storm!", even when there was no storm.'],
      ['What rings when the wind blows?', ['🔔 A bell', '📞 A phone'], 'The storm alarm rings a bell.']],
     [['When the real storm came, why did nobody believe Fox?', ['Fox had fibbed before', 'They were asleep', 'They couldn\'t hear'], 'Fox tricked them twice, so they stopped believing.'],
-     ['What did the friends build?', ['A storm alarm', 'A boat', 'A house'], 'A storm alarm that can\'t fib.'],
+     ['What happened to the picnic?', ['It got soaked by the rain', 'Fox ate it', 'It blew up into the sky'], 'Nobody believed the warning, so the picnic got soaked.'],
      ['Why was the storm alarm a good idea?', ['It can\'t tell fibs', 'It plays music', 'It keeps the rain off'], 'The wind rings the bell only when the wind really blows.']],
     [['What does it mean to trust someone?', ['To believe what they say', 'To be scared of them', 'To race them'], 'Trust means you believe someone.'],
-     ['After a fib, how can you earn trust back?', ['Tell the truth again and again', 'Say sorry once, then fib again', 'Hide'], 'Trust grows back slowly, one true thing at a time.'],
+     ['After a fib, how can you earn trust back?', ['Say sorry, then tell the truth again and again', 'Blame the others', 'Hide'], 'Fox said sorry and told the truth, and the friends trusted Fox again.'],
      ['The wind spins the fan, the fan pulls the string, and then...?', ['The bell rings', 'The tower falls', 'The rain stops'], 'Each part moves the next one: wind, fan, string, bell.']]],
   soup: [
     [['What was in the pot at the start?', ['🪨 A stone', '🍕 Pizza'], 'Just one round stone, and some water.'],
