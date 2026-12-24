@@ -724,7 +724,7 @@ function load() {
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && typeof s === 'object') r.list[0] = Object.assign(clone(DEF), s); } catch (e) {}
   return r;
 }
-const APPV = 28;
+const APPV = 29;
 try { const was = localStorage.getItem('friendGames.app'), raw = localStorage.getItem(RKEY); if (raw && was !== String(APPV)) localStorage.setItem('friendGames.backup', JSON.stringify({ from: was || 'before 8', at: new Date().toISOString(), roster: raw })); localStorage.setItem('friendGames.app', String(APPV)); } catch (e) {}
 function save() { try { localStorage.setItem(RKEY, JSON.stringify(R)); } catch (e) {} }
 // Shared library: photos of the host kids and the kids' drawn obstacles.
@@ -808,8 +808,8 @@ const BGM = (() => {
   try { want = localStorage.getItem('friendGames.music') !== 'off'; } catch (e) {}
   const part = () => { let y = 2 + Math.floor(Math.random() * 3); return Array.from({ length: 16 }, () => { const n = Math.random() < 0.78 ? y : -1; y = Math.max(0, Math.min(4, y + rnd([-1, -1, 0, 1, 1, 2, -2]))); return n; }); };
   /* songs from Melody's Band, put here by more/home-songs.js */
-  const BAND = [{"n":"Sparkle Sneakers","t":"0-0-1-21-2-32---3-3-2-13--2-3---0-0-1-21-2-32---1-2-3-4--4324---","k":0,"c":["F","F","G","G","Am","Am","C","C"],"sp":0.152},{"n":"Jelly Jump","t":"4-42-21---21-2--4-42-20---10-1--0-01-10---12-3--3-23-21--1-1----","k":0,"c":["C","C","Am","Am","F","F","G","G"],"sp":0.165},{"n":"Rainbow Rocket","t":"2--2--1-0---1-2-3--3--2-1-------2--2--1-0---1-0-1--2--3-4---3-2-","k":0,"c":["F","F","G","G","Am","Am","C","C"],"sp":0.145},{"n":"Midnight Axolotl","t":"0--0-10---2-1-2-3--3-23---4-32--0--0-10---2-1-2-1--1-23---2-1-0-","k":0,"c":["Am","Am","G","G","F","F","G","G"],"sp":0.175},{"n":"Bubblegum Thunder","t":"0--2--0-1-2---4-4--3--2-1---0---1--2--1-0-1-2-3-3--3-21---1-0-1-","k":0,"c":["Am","Am","F","F","C","C","G","G"],"sp":0.147},{"n":"Cotton Candy Comet","t":"1-21--0-1---2-3-3-23--1-3-------2-42--1-0---1-2-0-10--1-2-3-4---","k":0,"c":["C","C","G","G","Am","Am","F","F"],"sp":0.16},{"n":"Neon Puppy","t":"44-4-2-1--0-1-2-1--1-2-4--3-2---33-3-2-1--0-1-3-2--2-3-4----0-0-","k":0,"c":["F","F","C","C","G","G","Am","Am"],"sp":0.152},{"n":"Snowflake Disco","t":"2-0--0-1--2-1---2-1--1-2--3-4---4-2--1-0--1-0---1-0--1-2--3-2-3-","k":0,"c":["Am","Am","C","C","F","F","G","G"],"sp":0.158},{"n":"Popcorn Planet","t":"00-1-0--11-2-1--11-2-1--22-3-2--22-3-2-1--0-1-2-4-3-2-1-0---0---","k":0,"c":["F","F","G","G","C","C","Am","Am"],"sp":0.163},{"n":"Midnight Donuts","t":"2--1--0---1-2---3--4--2---3-4---4-3-2-1-0---0---1-----2-3-2-----","k":[880,698.46,587.33,466.16,440],"c":["Dm","Dm","Dm","Dm","Bb","Bb","A","A"],"sp":0.125},{"n":"Ice Cream Truck","t":"2-1-0-1-2-4-3-2-4-3-2-1-2-3-3---2-1-0-1-2-4-3-2-4-3-2-1-2-3-4---","k":0,"c":["C","Am","C","G","C","Am","F","C"],"sp":0.156},{"n":"Freeze Dance","t":"4-2-1-2-3-1-0-1-4-2-1-0-1-2-3-4-2-1-0-1-3-2-1-2-4-2-1-0-1-2-3-4-","k":0,"c":["C","G","C","C","Am","G","C","C"],"sp":0.156},{"n":"Jingle Bells","t":"2-2-2---2-2-2---2-0-4--32-------1-1-1--11-2-2-220-0-1-3-4-------","k":[784,698.46,659.25,587.33,523.25],"c":["C","C","C","C","F","C","G","C"],"sp":0.188},{"n":"Ode to Joy","t":"2-2-1-0-0-1-2-3-4-4-3-2-2--33---2-2-1-0-0-1-2-3-4-4-3-2-3--44---","k":[784,698.46,659.25,587.33,523.25],"c":["C","G","C","G","C","G","C","C"],"sp":0.2},{"n":"When the Saints","t":"-4210----4210----4210-2-4-2-3----2234--42-001-----210-2-4-3-4---","k":[784,698.46,659.25,587.33,523.25],"c":["C","C","C","C","C","C","C","F"],"sp":0.25},{"n":"Sleepy Stars","t":"2---1---2-3-4---0---1---2-------0---1-2-3-2-1---3---2-3-4-------","k":0,"c":["C","Am","F","C","F","G","G","C"],"sp":0.2}],
-    BCH = {"F":[130.81,174.62,220],"G":[123.47,146.83,196],"Am":[130.81,164.81,220],"C":[130.81,164.81,196],"Dm":[146.83,174.62,220],"Bb":[146.83,174.62,233.08],"A":[110,146.83,220]};
+  const BAND = [{"n":"Sparkle Sneakers","t":"0-0-1-21-2-32---3-3-2-13--2-3---0-0-1-21-2-32---1-2-3-4--4324---","k":0,"c":["F","F","G","G","Am","Am","C","C"],"sp":0.152},{"n":"Jelly Jump","t":"4-42-21---21-2--4-42-20---10-1--0-01-10---12-3--3-23-21--1-1----","k":0,"c":["C","C","Am","Am","F","F","G","G"],"sp":0.165},{"n":"Rainbow Rocket","t":"2--2--1-0---1-2-3--3--2-1-------2--2--1-0---1-0-1--2--3-4---3-2-","k":0,"c":["F","F","G","G","Am","Am","C","C"],"sp":0.145},{"n":"Bubblegum Thunder","t":"0--2--0-1-2---4-4--3--2-1---0---1--2--1-0-1-2-3-3--3-21---1-0-1-","k":0,"c":["Am","Am","F","F","C","C","G","G"],"sp":0.147},{"n":"Neon Puppy","t":"44-4-2-1--0-1-2-1--1-2-4--3-2---33-3-2-1--0-1-3-2--2-3-4----0-0-","k":0,"c":["F","F","C","C","G","G","Am","Am"],"sp":0.152},{"n":"Snowflake Disco","t":"2-0--0-1--2-1---2-1--1-2--3-4---4-2--1-0--1-0---1-0--1-2--3-2-3-","k":0,"c":["Am","Am","C","C","F","F","G","G"],"sp":0.158},{"n":"Midnight Axolotl","t":"0--0-10---2-1-2-3--3-23---4-32--0--0-10---2-1-2-1--1-23---2-1-0-","k":0,"c":["Am","Am","G","G","F","F","G","G"],"sp":0.175},{"n":"Cotton Candy Comet","t":"1-21--0-1---2-3-3-23--1-3-------2-42--1-0---1-2-0-10--1-2-3-4---","k":0,"c":["C","C","G","G","Am","Am","F","F"],"sp":0.16},{"n":"Garage Rockstars","t":"00-10---2-1-0---11-21---3-2-1---4-4-2-2-1-1-0---1--1-10-1-2-3---","k":0,"c":["Am","Am","G","G","F","F","G","G"],"sp":0.163},{"n":"Dino Guitar Solo","t":"2-1--21-0-1-2---0--0-10-----1-0-2-2-3-2-1---2-3-3---1---01234321","k":0,"c":["C","C","F","F","Am","Am","G","G"],"sp":0.152},{"n":"Sneaker Bounce","t":"0--10-----21--0-2--32-----43--2-0--10-----21--0-1-2-3-4-3---2---","k":0,"c":["Am","Am","Am","Am","F","F","G","G"],"sp":0.206},{"n":"Boom Bap Bunny","t":"4-21-2-4--3-2---4-20-1-2--3-4---0-12-1-0--1-2---11-2-33-2-3-2-1-","k":0,"c":["C","C","Am","Am","F","F","G","G"],"sp":0.198},{"n":"Cool Cat Stroll","t":"0-10--2--1-23---4-32--1------01-0-10--2-1-234---3-21-23-4-------","k":0,"c":["Dm7","G7","C6","Am7","Dm7","Am7","G7","C6"],"sp":0.25},{"n":"When the Saints","t":"-4210----4210----4210-2-4-2-3----2234--42-001-----210-2-4-3-4---","k":[784,698.46,659.25,587.33,523.25],"c":["C","C","C","C","C","C","C","F"],"sp":0.25},{"n":"Sunny Hammock","t":"2---1-2-3-4-----0---1-0-----1-2-2---1-2-3-4---3-3---2-1---------","k":0,"c":["C","C","F","F","C","C","G","G"],"sp":0.225},{"n":"Mango Island","t":"0-1-0---1-2-----1-2-1---3-3-2---4-3-2---1-2-3---2---3---4---0---","k":0,"c":["F","F","G","G","C","C","Am","Am"],"sp":0.213},{"n":"Salsa Sandals","t":"0--0--1-0---2---1--1--2-1---3---4--3--2---1-0---1-1-0--1--2-3-2-","k":0,"c":["Am","Am","G","G","F","F","G","G"],"sp":0.163},{"n":"Cha-Cha Chameleon","t":"2---1---222---4-0---1---222---4-3---0---111---2-3-2-1-2-333-----","k":0,"c":["C","C","Am","Am","Dm7","Dm7","G7","G7"],"sp":0.185},{"n":"Barn Dance Hen","t":"4212012142123-4-4-0-010-12-43-2-32123-3-10123-3-421012324-4-4---","k":0,"c":["C","C","F","F","G","G","C","C"],"sp":0.163},{"n":"Pickup Truck Puppy","t":"1--21-0-1-2-4---3--43-2-1---3---0--10-1-2---4-3-0-1-2-3-4-------","k":0,"c":["C","C","G","G","Am","Am","F","F"],"sp":0.175},{"n":"Old MacDonald","t":"2224334-00112--42224334-00112---222-222-2222222-2224334-00112---","k":[659.25,587.33,523.25,440,392],"c":["C","F","C","C","C","F","C","C"],"sp":0.25},{"n":"Popcorn Planet","t":"00-1-0--11-2-1--11-2-1--22-3-2--22-3-2-1--0-1-2-4-3-2-1-0---0---","k":0,"c":["F","F","G","G","C","C","Am","Am"],"sp":0.163},{"n":"Pixel Power-Up","t":"43210-1-210---1-321-321-0-1-2-3-43210-1-210---0-1-2-1-0-1234----","k":0,"c":["F","F","G","G","Am","Am","C","C"],"sp":0.144},{"n":"Ode to Joy, by Beethoven","t":"2-2-1-0-0-1-2-3-4-4-3-2-2--33---2-2-1-0-0-1-2-3-4-4-3-2-3--44---","k":[784,698.46,659.25,587.33,523.25],"c":["C","G","C","G","C","G","C","C"],"sp":0.2},{"n":"Spring, by Vivaldi","t":"2-2-2-340-----012-2-2-340-----012-101-2-3-----4-2-101-2-3-4-4---","k":[784,698.46,659.25,587.33,523.25],"c":["C","C","C","C","C","G","C","C"],"sp":0.188},{"n":"New World, by Dvořák","t":"2--11---2--34---3--21--23-------2--11---2--34---3--23--44-------","k":0,"c":["C","Am","G","G","C","Am","G","C"],"sp":0.237},{"n":"Sleepy Stars","t":"2---1---2-3-4---0---1---2-------0---1-2-3-2-1---3---2-3-4-------","k":0,"c":["C","Am","F","C","F","G","G","C"],"sp":0.2},{"n":"Moonbeam Boat","t":"1---2-4-3---2---1---0-1-2-------0---1-2-3---4---3---2---4-------","k":0,"c":["C","G","C","Am","F","C","G","C"],"sp":0.2},{"n":"Jingle Bells","t":"2-2-2---2-2-2---2-0-4--32-------1-1-1--11-2-2-220-0-1-3-4-------","k":[784,698.46,659.25,587.33,523.25],"c":["C","C","C","C","F","C","G","C"],"sp":0.188},{"n":"Midnight Donuts","t":"2--1--0---1-2---3--4--2---3-4---4-3-2-1-0---0---1-----2-3-2-----","k":[880,698.46,587.33,466.16,440],"c":["Dm","Dm","Dm","Dm","Bb","Bb","A","A"],"sp":0.125},{"n":"Ice Cream Truck","t":"2-1-0-1-2-4-3-2-4-3-2-1-2-3-3---2-1-0-1-2-4-3-2-4-3-2-1-2-3-4---","k":0,"c":["C","Am","C","G","C","Am","F","C"],"sp":0.156},{"n":"Freeze Dance","t":"4-2-1-2-3-1-0-1-4-2-1-0-1-2-3-4-2-1-0-1-3-2-1-2-4-2-1-0-1-2-3-4-","k":0,"c":["C","G","C","C","Am","G","C","C"],"sp":0.156}],
+    BCH = {"F":[130.81,174.62,220],"G":[123.47,146.83,196],"Am":[130.81,164.81,220],"C":[130.81,164.81,196],"Dm7":[130.81,174.62,220],"G7":[123.47,174.62,196],"C6":[130.81,164.81,220],"Am7":[130.81,164.81,196],"Dm":[146.83,174.62,220],"Bb":[146.83,174.62,233.08],"A":[110,146.83,220]};
   /* end of the songs */
   let bandNext = Math.random() < 0.5, lastBand = -1;
   const make = () => {
@@ -921,9 +921,10 @@ const AVPAT = {}, avPat = (x, kind, dark) => {
 const AVHEART = 'M0 4C-8-2-4-8 0-4C4-8 8-2 0 4Z', AVSTAR = 'M0-11L3.200-3.600L11-3.400L4.800 1.400L7 9.200L0 4.700L-7 9.200L-4.800 1.400L-11-3.400L-3.200-3.600Z';
 // Draws one avatar in a 440 wide space, feet near y 395. p: { wave, up, dy, sq, tilt, blink, laugh, sway }. head: shoulders and up, for small round pictures.
 function avDraw(x, a0, p, head) {
+  if (p && p.cos === 'robot') return avBot(x, p, head);
   p = p || {}; const p0 = p, a = avClean(a0), fx = head || !(p.fx > 0) || a.power === 'none' ? 0 : p.fx, pw = fx ? a.power : ''; if (fx) p = avPowered(p, pw, fx); const skin = avCol(a, 'skin'), hair = avCol(a, 'hairColor'), streak = a.hairColor === 'streaks' ? '#8a5a3c' : null;
   const baby = a.size === 'baby' && !head, teen = a.size === 'teen' && !head, z = head ? 1 : { toddler: 0.86, baby: 0.92 }[a.size] || 1;
-  const dy = p.dy || 0, sq = p.sq || 1, tilt = p.tilt || 0, sway = p.sway || 0, up = p.up || 0, X = 220;
+  const dy = p.dy || 0, sq = p.sq || 1, tilt = p.tilt || 0, sway = p.sway || 0, up = p.up || 0, X = 220, step = p.step || 0, cos = p.cos || '';
   const fill = (d, f, w = 5, ink = AVINK) => { const q = typeof d === 'string' ? new Path2D(d) : d; if (f) { x.fillStyle = f; x.fill(q); } if (w) { x.lineWidth = w; x.strokeStyle = ink; x.stroke(q); } };
   const lin = (d, c, w) => fill(d, null, w, c), el = (cx, cy, rx, ry, f, w, ink) => { const q = new Path2D(); q.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); fill(q, f, w, ink); };
   const limb = (A, B, H, c, w, pt) => { const d = `M${A}Q${B} ${H}`; lin(d, AVINK, w + 9); lin(d, c, w); if (pt) lin(d, pt, w - 1); };
@@ -951,8 +952,10 @@ function avDraw(x, a0, p, head) {
   const braid = s => { for (let i = 0; i < 5; i++) el(s * (78 + (i > 2 ? 0 : 2)), 40 + i * 19, 13 - i, 12, hair, 4); el(s * 78, 128, 7, 6, '#ef6f9f', 4); };
   const puff = (cx, cy, r) => { const q = new Path2D(); for (let i = 0; i < 10; i++) { const t = i / 10 * Math.PI * 2, ex = cx + Math.cos(t) * r * 0.78, ey = cy + Math.sin(t) * r * 0.78; q.moveTo(ex + r * 0.34, ey); q.arc(ex, ey, r * 0.34, 0, 7); } fill(q, AVINK, 9); q.moveTo(cx + r * 0.8, cy); q.arc(cx, cy, r * 0.8, 0, 7); fill(q, hair, 0); };
   if (a.top === 'cape' && !baby) fill(`M${X - 30} ${by - 2}Q${X - 90 - up * 14} ${by + 70} ${X - 74 - up * 20} ${hipY + 44}Q${X} ${hipY + 62} ${X + 74 + up * 20} ${hipY + 44}Q${X + 90 + up * 14} ${by + 70} ${X + 30} ${by - 2}Z`, topC === '#d8403a' ? '#f2b822' : '#d8403a');
+  if (cos === 'fairy' && !head) { const f = 7 * Math.sin((p.flap || 0) * Math.PI * 2); [-1, 1].forEach(s => { fill(`M${X + s * 16} 250Q${X + s * 70} ${150 - f} ${X + s * 148} ${166 - f}Q${X + s * 172} ${214 - f} ${X + s * 120} 250Q${X + s * 60} 276 ${X + s * 16} 262Z`, '#c9f3e6'); fill(`M${X + s * 16} 262Q${X + s * 76} 262 ${X + s * 122} ${288 - f * 0.5}Q${X + s * 122} ${330 - f * 0.5} ${X + s * 78} 330Q${X + s * 34} 312 ${X + s * 16} 278Z`, '#ffd6ec'); lin(`M${X + s * 40} 246Q${X + s * 80} ${200 - f} ${X + s * 126} ${192 - f}`, 'rgba(255,255,255,.9)', 5); }); }
   // hair behind
   inHead(() => {
+    if (cos === 'ninja') { [0, 1].forEach(i => { const w = 6 * Math.sin((p.flap || 0) * Math.PI * 2 + i * 1.5); fill(`M58-24Q92 ${-44 + i * 16 + w} ${118 - i * 10} ${-26 + i * 24 + w}L${112 - i * 12} ${-6 + i * 24 + w}Q88 ${-22 + i * 18 + w} 58-8Z`, '#d8403a', 4); }); }
     if (a.hat === 'scarf') { fill('M-74 0Q-92 60-70 104Q0 128 70 104Q92 60 74 0Z', '#e28bb5'); return; }
     if (L && a.hair === 'wavy') fill(`M-70-20Q-98 6-84 28Q-104 50-84 70Q-92 ${L}-52 ${L}Q0 ${L - 12} 52 ${L}Q92 ${L} 84 70Q104 50 84 28Q98 6 70-20Z`, hair);
     else if (L) fill(`M-70-20Q${-W - 6} 40 ${-W + 6 + sw} ${L}Q-50 ${L + 10} ${-34 + sw} ${L - 6}L${34 + sw} ${L - 6}Q50 ${L + 10} ${W - 6 + sw} ${L}Q${W + 6} 40 70-20Z`, hair);
@@ -983,8 +986,8 @@ function avDraw(x, a0, p, head) {
     fill(`M${X - 42} 246Q${X} 226 ${X + 42} 246Q${X + 62} 306 ${X + 46} 350Q${X} 368 ${X - 46} 350Q${X - 62} 306 ${X - 42} 246Z`, bodyC, 5); if (pt) fill(`M${X - 42} 246Q${X} 226 ${X + 42} 246Q${X + 62} 306 ${X + 46} 350Q${X} 368 ${X - 46} 350Q${X - 62} 306 ${X - 42} 246Z`, pt, 5);
   } else {
     [-1, 1].forEach(s => {
-      const lx = X + s * 22, fx = lx + s * (2 + up * 7) - sway * 0.4, fy = foot, knee = hipY + 34;
-      limb([lx, hipY - 8], [lx + s * 3, (hipY + fy) / 2], [fx, fy - 8], shorts ? skin : legC, 25, lp);
+      const lift = Math.max(0, s * step), lx = X + s * 22, fx = lx + s * (2 + up * 7 - lift * 5) - sway * 0.4, fy = foot - lift * 24, knee = hipY + 34 - lift * 7;
+      limb([lx, hipY - 8], [lx + s * (3 + lift * 9), (hipY + fy) / 2], [fx, fy - 8], shorts ? skin : legC, 25, lp);
       if (a.legs === 'shorts' && !over) fill(`M${lx - 20} ${hipY - 12}L${lx - 21} ${knee}Q${lx} ${knee + 8} ${lx + 21} ${knee}L${lx + 20} ${hipY - 12}Z`, legC);
       if (a.legs === 'flares' && !over) fill(`M${lx - 13} ${hipY + 24}L${fx - 23} ${fy - 6}Q${fx} ${fy + 1} ${fx + 23} ${fy - 6}L${lx + 13} ${hipY + 24}Z`, legC);
       footAt(fx, fy, s);
@@ -1009,6 +1012,7 @@ function avDraw(x, a0, p, head) {
   const arm = s => {
     const w1 = p.wave ? (s > 0 ? 1 : 0) : 0, A = [X + s * (bw - 4), by + 14], u = up;
     let E = [66 + 14 * u, 276 - 26 * u], H = [60 + 40 * u, 312 - 122 * u]; if (w1) { E = [92, 268]; H = [104 + (p.wave > 1 ? 14 : -12), 186]; } if (baby && !u && !w1) { E = [72, 286]; H = [66, 304]; }
+    if (step && !w1 && !u && !baby) { const q = s * step; E = [66 + q * 4, 274 + q * 4]; H = [59 - Math.max(0, -q) * 9, 311 - Math.max(0, -q) * 27]; } // the arm swings forward with the other leg
     if (s < 0 && a.hold !== 'none' && !u) { E = [baby ? 82 : 86, baby ? 292 : 282]; H = [baby ? 78 : 74, baby ? 290 : 282]; }
     E = [X + s * E[0], E[1]]; H = [X + s * H[0], H[1]]; const w = 21, l = longS || jk ? 0.86 : 0.42, m = (q, i) => (1 - q) ** 2 * A[i] + 2 * q * (1 - q) * E[i] + q * q * H[i];
     el(H[0], H[1], 13, 13, skin, 5); limb(A, E, H, skin, w - 2); el(H[0], H[1], 11.5, 11.5, skin, 0);
@@ -1052,6 +1056,10 @@ function avDraw(x, a0, p, head) {
       if (a.jacket === 'rain') { [30, 52].forEach(q => el(X + s * 26, top + q, 3.4, 3.4, '#fff', 2.5)); lin(`M${X + s * 28} ${y1 - 20}h${s * 15}`, edge, 4); }
     });
   }
+  if (cos === 'baker') { fill(`M${X - 26} ${by + 14}Q${X} ${by + 24} ${X + 26} ${by + 14}L${X + 30} ${by + 44}Q${X + 40} ${hipY} ${X + 40} ${hipY + 26}Q${X} ${hipY + 40} ${X - 40} ${hipY + 26}Q${X - 40} ${hipY} ${X - 30} ${by + 44}Z`, '#fff'); fill(`M${X - 17} ${by + 52}h34v16q-17 12-34 0Z`, '#f3e4c8', 3.5); }
+  if (cos === 'ninja') { lin(`M${X - 26} ${by - 2}L${X + 6} ${by + 40}M${X + 26} ${by - 2}L${X - 10} ${by + 46}`, '#55576a', 5); lin(`M${X - bw} ${hipY - 18}Q${X} ${hipY - 6} ${X + bw} ${hipY - 18}`, AVINK, 21); lin(`M${X - bw + 1} ${hipY - 18}Q${X} ${hipY - 6} ${X + bw - 1} ${hipY - 18}`, '#d8403a', 12); }
+  if (cos === 'fire') [by + 30, by + 62].forEach(q => { lin(`M${X - bw - 1} ${q}Q${X} ${q + 8} ${X + bw + 1} ${q}`, '#f08a34', 11); lin(`M${X - bw - 1} ${q}Q${X} ${q + 8} ${X + bw + 1} ${q}`, '#f4f6f8', 5); });
+  if (cos === 'elf') { let d = `M${X - 38} ${by + 2}`; for (let i = 0; i < 4; i++) d += 'l9.500 20l9.500-20'; fill(d + 'Z', '#d8322f', 4); lin(`M${X - bw} ${hipY - 20}Q${X} ${hipY - 8} ${X + bw} ${hipY - 20}`, AVINK, 13); fill(`M${X - 9} ${hipY - 23}h18v16h-18Z`, '#ffd84d', 4); }
   if (a.jewel === 'necklace' || a.jewel === 'both') { lin(`M${X - 22} ${by - 4}Q${X} ${by + 28} ${X + 22} ${by - 4}`, '#c99a3a', 3); el(X, by + 14, 4.6, 4.6, '#fff', 2.4, '#c99a3a'); }
   x.restore();
   // head
@@ -1102,6 +1110,11 @@ function avDraw(x, a0, p, head) {
       lin(`M-7 ${ey - 2}h14M-49 ${ey - 5}l-17-4M49 ${ey - 5}l17-4`, g === 'clear' ? '#8896a1' : c, g === 'round' ? 4 : 6);
     }
     // hats
+    if (cos === 'super') { fill('M-66 2Q-34-16 0 2Q34-16 66 2Q70 22 50 34Q24 38 0 22Q-24 38-50 34Q-70 22-66 2Z', '#d8403a', 4.5); [-1, 1].forEach(s => { el(s * 28, 14, 14, 13, '#fff', 3.5); if (shut) lin(`M${s * 28 - 8} 16q8-8 16 0`, AVINK, 4.5); else { el(s * 28 + 1, 15, 7, 8.5, AVINK, 0); el(s * 28 + 4, 11, 2.7, 2.7, '#fff', 0); } }); }
+    if (cos === 'ninja') { const q = new Path2D('M-73 0Q-76 70 0 77Q76 70 73 0Q68-80 0-80Q-68-80-73 0ZM-50-2Q0-12 50-2Q60 12 50 26Q0 36-50 26Q-60 12-50-2Z'); x.fillStyle = '#33343f'; x.fill(q, 'evenodd'); x.lineWidth = 5; x.strokeStyle = AVINK; x.stroke(q); fill('M-73-30Q0-50 73-30L74-10Q0-30-74-10Z', '#d8403a', 4.5); }
+    if (cos === 'baker') { fill('M-54-52Q-96-70-78-100Q-64-124-38-114Q-26-136 0-136Q26-136 38-114Q64-124 78-100Q96-70 54-52Z', '#fff'); lin('M-24-104L-20-76M24-104L20-76', '#d9d3c7', 4); fill('M-58-62Q0-84 58-62V-36Q0-58-58-36Z', '#fff'); }
+    if (cos === 'fire') { fill('M-74-34Q-74-116 0-118Q74-116 74-34Q0-62-74-34Z', '#d8322f'); fill('M-10-118Q0-126 10-118L8-58Q0-60-8-58Z', '#b32523', 4); fill('M-92-26Q-60-58 0-60Q60-58 92-26Q90-14 78-18Q0-48-78-18Q-90-14-92-26Z', '#e8433f'); fill('M-18-88Q0-98 18-88Q18-64 0-56Q-18-64-18-88Z', '#f6cb45', 4); }
+    if (cos === 'elf') { [-1, 1].forEach(s => fill(`M${s * 64} 4Q${s * 92}-16 ${s * 110}-14Q${s * 98} 22 ${s * 66} 28Z`, skin, 4.5)); fill('M-74-32Q-60-96 6-124Q48-138 78-104Q60-106 58-88Q74-60 74-32Q0-62-74-32Z', '#3f9a56'); fill('M-78-44Q0-74 78-44Q84-22 74-20Q0-48-74-20Q-84-22-78-44Z', '#d8322f'); el(82, -100, 10, 10, '#ffd84d', 4.5); }
     const h = a.hat;
     if (h === 'santa') { fill('M-74-34Q-66-112 8-116Q70-112 98-54Q74-74 62-34Z', '#d8322f'); fill('M-78-46Q0-74 78-46Q86-24 74-22Q0-48-74-22Q-86-24-78-46Z', '#fff'); el(98, -48, 15, 15, '#fff', 5); }
     if (h === 'beanie') { fill('M-76-30Q-74-108 0-110Q74-108 76-30Z', '#3f86d8'); lin('M-34-100Q-46-70-44-50M34-100Q46-70 44-50M0-106V-56', 'rgba(255,255,255,.4)', 4); fill('M-80-46Q0-68 80-46V-20Q0-44-80-20Z', '#f6cb45'); el(0, -114, 14, 13, '#fff', 5); }
@@ -1178,6 +1191,42 @@ function avPal(x, k, cx, y, blink) {
 }
 // The pictures: eight little poses side by side. A still <img> shows one, and CSS steps through them.
 const AVPOSE = [{}, { blink: 1 }, { sq: 0.985, tilt: 1 }, { wave: 1, tilt: 3 }, { wave: 2, tilt: 4 }, { sq: 0.92, laugh: 1, fx: 0.2 }, { up: 1, dy: -17, laugh: 2, sq: 1.02, fx: 0.55 }, { up: 0.8, dy: -8, laugh: 1, fx: 0.85 }];
+// a robot friend in the same style as the avatars, same size and same poses
+function avBot(x, p, head) {
+  const X = 220, step = p.step || 0, up = p.up || 0, sq = p.sq || 1, fill = (d, f, w = 5, ink = AVINK) => { const q = new Path2D(d); if (f) { x.fillStyle = f; x.fill(q); } if (w) { x.lineWidth = w; x.strokeStyle = ink; x.stroke(q); } }, lin = (d, c, w) => fill(d, null, w, c), el = (a, b, rx, ry, f, w) => { x.beginPath(); x.ellipse(a, b, rx, ry, 0, 0, 7); x.fillStyle = f; x.fill(); if (w) { x.lineWidth = w; x.strokeStyle = AVINK; x.stroke(); } };
+  const tube = d => { lin(d, AVINK, 21); lin(d, '#93a2b3', 12); }, M = '#c3d0dc', A = '#3fa7d6';
+  x.save(); x.lineJoin = x.lineCap = 'round'; x.translate(X, 394); x.scale(2 - sq, sq); x.translate(-X, -394 + (p.dy || 0));
+  [-1, 1].forEach(s => { const l = Math.max(0, s * step), fy = 384 - l * 26, k = X + s * (24 + l * 6); tube(`M${X + s * 23} 318L${k} ${(322 + fy) / 2}L${X + s * 24} ${fy - 8}`); el(k, (322 + fy) / 2, 9, 9, '#f6cb45', 4); fill(`M${X + s * 24 - 25} ${fy + 10}Q${X + s * 24 - 25} ${fy - 14} ${X + s * 24} ${fy - 14}Q${X + s * 24 + 25} ${fy - 14} ${X + s * 24 + 25} ${fy + 10}Z`, A); });
+  [-1, 1].forEach(s => { const w = p.wave && s > 0, q = Math.max(0, -s * step), H = w ? [104 + (p.wave > 1 ? 12 : -10), 188] : [68 + 38 * up - q * 10, 312 - 122 * up - q * 28], E = w ? [94, 264] : [78 + 12 * up, 276 - 26 * up]; tube(`M${X + s * 48} 252L${X + s * E[0]} ${E[1]}L${X + s * H[0]} ${H[1]}`); el(X + s * E[0], E[1], 8, 8, '#f6cb45', 4); el(X + s * H[0], H[1], 15, 15, A, 5); lin(`M${X + s * H[0] - 5} ${H[1]}h10`, AVINK, 3.5); });
+  fill(`M${X - 13} 208h26v28h-26Z`, '#93a2b3'); fill(`M${X - 46} 236Q${X} 226 ${X + 46} 236Q${X + 58} 278 ${X + 48} 322Q${X} 334 ${X - 48} 322Q${X - 58} 278 ${X - 46} 236Z`, M); fill(`M${X - 27} 252h54v28h-54Z`, '#27405e', 4); lin(`M${X - 20} 267h9l5-9l8 17l5-8h11`, '#6ff0c8', 3.5); ['#e8504a', '#f6cb45', '#53b86a'].forEach((c, i) => el(X - 18 + i * 18, 300, 6, 6, c, 3)); [-1, 1].forEach(s => el(X + s * 48, 250, 15, 14, '#93a2b3', 5));
+  x.translate(X, 216); x.rotate((p.tilt || 0) * Math.PI / 180); x.translate(0, -66);
+  lin('M0-70V-90', AVINK, 9); el(0, -96, 11, 11, p.blink ? '#ffd84d' : '#ff6b5e', 5); [-1, 1].forEach(s => el(s * 80, 4, 13, 21, A, 5));
+  fill('M-76-40Q-76-72-44-72H44Q76-72 76-40V38Q76 68 44 68H-44Q-76 68-76 38Z', M); lin('M-50-56Q0-64 50-56', '#eef4f9', 6); fill('M-58-26Q-58-42-42-42H42Q58-42 58-26V18Q58 34 42 34H-42Q-58 34-58 18Z', '#27405e');
+  [-1, 1].forEach(s => { if (p.blink || p.laugh === 2) lin(`M${s * 28 - 11} -2q11-12 22 0`, '#8ff2ff', 6); else { el(s * 28, -7, 12, 14, '#8ff2ff', 0); el(s * 28 + 4, -12, 4, 4, '#fff', 0); } }); lin(p.laugh ? 'M-16 14Q0 32 16 14Z' : 'M-14 17Q0 27 14 17', '#8ff2ff', 5); [-1, 1].forEach(s => el(s * 52, 50, 4, 4, '#93a2b3', 3));
+  x.restore();
+}
+// The library's own people, drawn with the avatar parts above. cos: the costume avDraw adds.
+const CAST = {
+  hero1: { cos: 'robot', a: {} },
+  hero2: { cos: 'super', a: { skin: 'golden', hair: 'short', hairColor: 'darkbrown', top: 'cape', topColor: 'blue', legs: 'pants', legsColor: 'blue', shoes: 'redsneakers', mouth: 'grin' } },
+  hero3: { cos: 'fairy', a: { skin: 'brown', hair: 'buns', hairColor: 'black', eyes: 'lashes', top: 'dress', topColor: 'mint', legs: 'tights', legsColor: 'white', shoes: 'clogs', hat: 'flower', hold: 'wand' } },
+  hero4: { cos: 'ninja', a: { skin: 'light', hair: 'none', top: 'longtee', topColor: 'black', legs: 'pants', legsColor: 'black', shoes: 'greysocks' } },
+  npc1: { cos: 'baker', a: { skin: 'caramel', hair: 'short', hairColor: 'black', top: 'longtee', topColor: 'peach', legs: 'pants', legsColor: 'grey', mouth: 'smile', face: 'rosy' } },
+  npc2: { cos: 'fire', a: { skin: 'deep', hair: 'bob', hairColor: 'black', top: 'longtee', topColor: 'yellow', legs: 'pants', legsColor: 'navy', shoes: 'snowboots', mouth: 'grin' } },
+  npc4: { cos: 'elf', a: { skin: 'fair', hair: 'short', hairColor: 'red', top: 'longtee', topColor: 'green', legs: 'leggings', legsColor: 'red', shoes: 'greenclogs', face: 'freckles', mouth: 'grin' } },
+};
+// one walking cycle in eight steps, seen from the front
+const avStep = k => { const t = (k % 8) / 8 * Math.PI * 2; return { step: Math.sin(t), dy: -Math.abs(Math.sin(t)) * 6, tilt: Math.sin(t) * 2.5, sway: Math.sin(t) * 3, flap: (k % 8) / 8 }; };
+const avWalk = (a, k) => avMemo(`w${k % 8}${avKey(a)}`, () => { const c = avCanvas(300, 300), x = c.getContext('2d'); x.scale(0.75, 0.75); x.translate(-20, -4); avDraw(x, a, avStep(k)); return c; });
+const CASTC = new Map();
+// k: 0 to 7 = walking, 's' = standing, 'b' = blinking, 'w0' to 'w7' = standing while wings and ribbons move, 'f' = only the face in a circle, for small pictures
+function castPic(id, k) {
+  const key = id + k; let c = CASTC.get(key); if (c) return c; const q = CAST[id], n = +String(k).slice(-1); c = avCanvas(k === 'f' ? 200 : 300, k === 'f' ? 200 : 300); const x = c.getContext('2d');
+  if (k === 'f') { x.scale(200 / 260, 200 / 260); x.beginPath(); x.arc(130, 130, 128, 0, 7); x.fillStyle = '#ffe3ad'; x.fill(); x.clip(); x.save(); x.translate(130, 142); x.scale(0.88, 0.88); x.translate(-220, -148); avDraw(x, q.a, { cos: q.cos }, true); x.restore(); x.lineWidth = 9; x.strokeStyle = '#fff'; x.beginPath(); x.arc(130, 130, 124, 0, 7); x.stroke(); }
+  else { x.scale(0.75, 0.75); x.translate(-20, -4); avDraw(x, q.a, Object.assign(typeof k === 'number' ? avStep(k) : k === 'b' ? { blink: 1 } : k === 's' ? {} : { flap: n / 8 }, { cos: q.cos })); }
+  CASTC.set(key, c); return c;
+}
+const isCast = a => !!(a && !a.pic && CAST[a.id]);
 const AVHEADP = [{}, { blink: 1 }, { tilt: 5, laugh: 2 }], AVC = new Map();
 function avMemo(k, make) { let v = AVC.get(k); if (v) { AVC.delete(k); AVC.set(k, v); return v; } v = make(); AVC.set(k, v); if (AVC.size > 90) AVC.delete(AVC.keys().next().value); return v; }
 const avCanvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
@@ -2468,7 +2517,7 @@ const ALONG = {
     ["s", 0.03, "🛍️", "Southland Mall"],
     ["l", 0.03, "🛩️", "Hayward Airport", "Small planes and helicopters take off from here.", -1, 34.6, 71.3],
     ["x", 0.21, "Washington Ave"],
-    ["s", 0.3, "🍫", "Ghirardelli Outlet", "Mmm! They make chocolate here in San Leandro."],
+    ["s", 0.3, "🍫", "Ghirardelli Outlet", "Mmm! This is a Ghirardelli chocolate store and ice cream shop."],
     ["x", 0.42, "Davis St"],
     ["s", 0.45, "🛒", "Costco"],
     ["l", 0.48, "🦒", "Oakland Zoo", "The Oakland Zoo is up on that hill. A gondola carries you over the animals!", 1, 33.3, 64.8],
@@ -2498,7 +2547,7 @@ const ALONG = {
     ["x", 0.2, "Redwood Rd"],
     ["l", 0.22, "🛶", "Lake Chabot", "Lake Chabot is up in these hills. You can ride a boat there!", -1, 35.6, 66.3],
     ["l", 0.25, "🦉", "Sulphur Creek", "Helpers here take care of wild animals that got hurt.", 1, 37.9, 70.1],
-    ["l", 0.35, "🏊", "Don Castro Lake", "You can swim and go fishing at Don Castro.", 1, 38.6, 69.0],
+    ["l", 0.35, "🏊", "Don Castro Lake", "People go fishing at this little lake.", 1, 38.6, 69.0],
     ["x", 0.5, "Eden Canyon Rd"],
     ["l", 0.78, "🥾", "Dublin Hills", "People hike up these grassy hills and see for miles.", -1, 42.8, 68.4],
     ["x", 0.9, "Foothill Rd"],
@@ -2533,8 +2582,8 @@ const ALONG = {
     ["l", 1.0, "🚢", "Port of Stockton", "Big ocean ships sail far up the river to this port.", -1, 79.2, 50.6],
     ["l", 1.0, "⚾", "Stockton Ballpark", "Play ball! The Stockton Ports play baseball by the water here.", 1, 80.7, 50.3]],
   "Stockton|Elk Grove": [
-    ["l", 0.03, "🎨", "Haggin Museum", "This museum has famous paintings and tractors that were invented in Stockton.", 1, 79.7, 50.0],
-    ["l", 0.06, "🧚", "Pixie Woods", "Pixie Woods is a fairy tale park with a little train!", -1, 78.1, 50.3],
+    ["l", 0.03, "🎨", "Haggin Museum", "This museum has famous paintings and tractors that were made in Stockton.", 1, 79.7, 50.0],
+    ["l", 0.06, "🧚", "Pixie Woods", "Pixie Woods is a fairy tale park made just for kids!", -1, 78.1, 50.3],
     ["l", 0.06, "⚓", "Navy Ship", "There is an old Navy ship here, and its body is made of wood!", -1, 78.1, 50.4],
     ["l", 0.09, "🎓", "Univ. of the Pacific", "Part of an Indiana Jones movie was filmed at this school!", 1, 79.7, 48.6],
     ["x", 0.12, "March Ln"],
@@ -2544,7 +2593,7 @@ const ALONG = {
     ["l", 0.26, "🚤", "The Delta", "Rivers meet here and make the Delta. People go boating and fishing!", -1, 73.8, 44.0],
     ["x", 0.72, "Twin Cities Rd"],
     ["l", 0.73, "🏮", "Town of Locke", "Locke is a tiny town that Chinese families built more than one hundred years ago.", -1, 68.8, 29.4],
-    ["l", 0.73, "🦆", "Cosumnes River Preserve", "Ducks, geese and cranes rest in these ponds.", 1, 72.7, 28.4],
+    ["l", 0.73, "🦆", "Cosumnes River Preserve", "Ducks, swans and tall cranes stop to rest here.", 1, 72.7, 28.4],
     ["x", 0.95, "Elk Grove Blvd"],
     ["l", 0.96, "🦆", "Stone Lakes", "Thousands of birds rest at Stone Lakes on their long winter trip.", -1, 69.6, 20.9]],
   "Stockton|Lodi": [
@@ -2552,14 +2601,14 @@ const ALONG = {
     ["x", 0.3, "Hammer Ln"],
     ["x", 0.5, "Eight Mile Rd"],
     ["l", 0.68, "🐒", "Micke Grove Zoo", "There is a little zoo in the park here!", -1, 82.1, 41.6],
-    ["l", 0.69, "🎏", "Japanese Garden", "This quiet garden has a little bridge and a pond.", -1, 82.0, 41.5],
+    ["l", 0.69, "🎏", "Japanese Garden", "This quiet garden has a red bridge and a pond full of koi fish.", -1, 82.0, 41.5],
     ["l", 0.7, "🚜", "Tractor Museum", "This museum has giant old tractors and a one-room school.", -1, 82.2, 41.3],
     ["x", 0.88, "Kettleman Ln"],
     ["r", 0.92, "🥤", "A&W Root Beer", "The very first A and W root beer stand was in Lodi, more than one hundred years ago!"],
-    ["l", 1.0, "🔬", "World of Wonders", "World of Wonders is a science museum where you get to touch everything!", -1, 82.1, 37.6],
+    ["l", 1.0, "🔬", "World of Wonders", "World of Wonders is a science museum where you get to try things yourself!", -1, 82.1, 37.6],
     ["l", 1.0, "🐻", "Lodi Arch", "The Lodi Arch has a golden bear standing on top!", -1, 82.1, 37.7, "arch"]],
   "Lodi|Elk Grove": [
-    ["l", 0.02, "🔬", "World of Wonders", "World of Wonders is a science museum where you get to touch everything!", -1, 82.1, 37.6],
+    ["l", 0.02, "🔬", "World of Wonders", "World of Wonders is a science museum where you get to try things yourself!", -1, 82.1, 37.6],
     ["x", 0.05, "Turner Rd"],
     ["l", 0.07, "🛶", "Lodi Lake", "Lodi Lake! You can paddle a boat there.", -1, 80.9, 36.7],
     ["l", 0.1, "🐟", "Mokelumne River", "Salmon swim up this river to lay their eggs.", -1, 82.6, 36.1],
@@ -2580,9 +2629,9 @@ const ALONG = {
     ["l", 0.78, "👑", "Fairytale Town", "At Fairytale Town you can play inside storybook places!", -1, 69.3, 9.0],
     ["r", 0.82, "🍦", "Gunther's Ice Cream", "Gunther's has made ice cream in Sacramento since your great-grandparents were little!"],
     ["l", 0.88, "🏰", "Sutter's Fort", "Sutter's Fort is an old fort from almost two hundred years ago.", 1, 70.9, 6.7],
-    ["l", 0.97, "🎬", "Tower Theatre", "The Tower Theatre has a tall tower that lights up at night.", -1, 69.7, 7.4],
+    ["l", 0.97, "🎬", "Tower Theatre", "The Tower Theatre is an old movie theater with a tall tower.", -1, 69.7, 7.4],
     ["l", 1.0, "🏀", "Kings Arena", "When the Sacramento Kings win, a purple light shines into the sky!", 1, 69.3, 6.1],
-    ["l", 1.0, "🎨", "Crocker Museum", "The Crocker is a big old house full of art.", 1, 68.9, 6.3],
+    ["l", 1.0, "🎨", "Crocker Museum", "The Crocker is an old mansion full of art, with a new part built next to it.", 1, 68.9, 6.3],
     ["l", 1.0, "🌉", "Tower Bridge", "The golden Tower Bridge! The middle lifts up so boats can pass.", 1, 68.9, 6.1, "tbridge"],
     ["l", 1.0, "🚂", "Railroad Museum", "Giant steam trains are parked inside this museum!", 1, 69.1, 5.8]],
   "Oakland|Vallejo": [
@@ -2594,9 +2643,9 @@ const ALONG = {
     ["l", 0.16, "🌁", "Golden Gate Bridge", "Look across the bay! On a clear day you can see the Golden Gate Bridge.", -1, 14.7, 59.9, "ggb"],
     ["x", 0.22, "University Ave"],
     ["l", 0.22, "🔔", "Campanile", "That tall clock tower at U C Berkeley has sixty-one bells!", 1, 27.0, 56.2, "campanile"],
-    ["l", 0.23, "🪁", "Berkeley Marina", "People fly giant kites by the water here.", -1, 23.8, 56.6],
+    ["l", 0.23, "🪁", "Berkeley Marina", "It is windy by the water here, so people come to fly kites!", -1, 23.8, 56.6],
     ["l", 0.28, "🎨", "Albany Bulb", "Artists made statues out of old junk by the water here.", -1, 23.2, 54.9],
-    ["l", 0.3, "🎠", "Tilden Park", "Tilden Park has an old merry-go-round and a little steam train.", 1, 27.1, 54.2],
+    ["l", 0.3, "🎠", "Tilden Park", "Tilden Park has an old merry-go-round with animals to ride.", 1, 27.1, 54.2],
     ["l", 0.3, "🧗", "Indian Rock", "People practice rock climbing on this giant rock.", 1, 26.2, 54.8],
     ["x", 0.32, "Central Ave"],
     ["s", 0.33, "🛒", "Costco"],
@@ -2609,13 +2658,13 @@ const ALONG = {
   "Vallejo|Sacramento": [
     ["x", 0.03, "Columbus Pkwy"],
     ["l", 0.04, "🎢", "Six Flags", "Roller coasters! That is Six Flags Discovery Kingdom.", -1, 28.4, 37.4],
-    ["l", 0.19, "⛳", "Scandia", "Mini golf! You can hit the ball past tiny castles.", 1, 34.5, 31.3],
+    ["l", 0.19, "⛳", "Scandia", "Mini golf! Can you get the ball in the hole?", 1, 34.5, 31.3],
     ["s", 0.24, "🫘", "Jelly Belly Factory", "They make jelly beans here! So many flavors!"],
     ["l", 0.27, "🚋", "Streetcar Museum", "You can ride an old streetcar through the grass here!", 1, 39.1, 29.4],
     ["l", 0.32, "🛫", "Travis Air Base", "Some of the biggest airplanes in the world fly from here.", 1, 45.5, 28.6],
     ["l", 0.37, "🧱", "Peña Adobe", "This house was made from mud bricks more than one hundred and fifty years ago.", 1, 40.6, 23.9],
     ["x", 0.45, "Nut Tree Pkwy"],
-    ["l", 0.45, "✈️", "Doolittle Museum", "This museum has old airplanes, and some of them still fly!", -1, 43.7, 20.7],
+    ["l", 0.45, "✈️", "Doolittle Museum", "This museum shows airplanes from long ago.", -1, 43.7, 20.7],
     ["l", 0.45, "🚂", "The Nut Tree", "The Nut Tree has a little train and a carousel.", -1, 43.7, 21.1],
     ["r", 0.47, "🍨", "Fentons Creamery"],
     ["l", 0.62, "🐄", "Milk Farm Sign", "Look up! A cow is jumping over the moon on that old sign.", -1, 50.3, 14.3],
@@ -2624,7 +2673,6 @@ const ALONG = {
     ["l", 0.74, "🐞", "Bug Museum", "This museum has millions of bugs. Some of them are alive!", -1, 55.2, 9.3],
     ["l", 0.76, "🚲", "Bike Hall of Fame", "Davis is famous for bikes. It has a museum just about bike racing!", -1, 55.7, 8.6],
     ["x", 0.78, "Richards Blvd"],
-    ["l", 0.79, "🔬", "Explorit", "Explorit is a science center for kids.", -1, 57.6, 7.8],
     ["s", 0.96, "🛋️", "IKEA"],
     ["l", 0.98, "⚾", "Baseball Park", "The Sacramento River Cats play baseball right by the river.", -1, 68.6, 6.1],
     ["l", 0.98, "🌉", "Tower Bridge", "The golden Tower Bridge! The middle lifts up so boats can pass.", -1, 68.9, 6.1, "tbridge"],
@@ -2651,9 +2699,9 @@ const ALONG = {
     ["l", 0.0, "🏘️", "Painted Ladies", "These colorful old houses all in a row are called the Painted Ladies.", 1, 17.2, 63.0, "ladies"],
     ["l", 0.03, "📡", "Sutro Tower", "Sutro Tower is so tall that its top pokes out of the fog!", 1, 16.1, 64.5, "sutro"],
     ["x", 0.15, "Cesar Chavez St"],
-    ["l", 0.28, "🐮", "Cow Palace", "The Cow Palace was built for cow shows. Now it has rodeos and circuses too!", 1, 18.0, 67.9],
+    ["l", 0.28, "🐮", "Cow Palace", "The Cow Palace was built for cow shows. Rodeos still happen here!", 1, 18.0, 67.9],
     ["l", 0.3, "💨", "Candlestick Point", "It is so windy here! The Giants and the 49ers used to play at Candlestick.", -1, 20.1, 67.3],
-    ["l", 0.33, "🦋", "San Bruno Mountain", "Tiny blue butterflies live on this mountain, and almost nowhere else.", 1, 17.2, 68.6],
+    ["l", 0.33, "🦋", "San Bruno Mountain", "Tiny blue butterflies live on this mountain, and in only a few other places.", 1, 17.2, 68.6],
     ["x", 0.48, "Oyster Point Blvd"],
     ["l", 0.52, "⛰️", "Sign Hill", "There are giant white letters on that hill!", 1, 18.0, 70.9],
     ["l", 0.71, "🛫", "SFO Museum", "This museum about airplanes is inside the airport!", -1, 19.7, 74.4],
@@ -2663,8 +2711,8 @@ const ALONG = {
     ["l", 0.94, "🦦", "CuriOdyssey", "CuriOdyssey is a science museum with a little zoo. It has otters!", -1, 23.6, 76.1],
     ["x", 0.97, "Third Ave"]],
   "San Mateo|Hayward": [
-    ["l", 0.0, "🚂", "Central Park", "A little train rides around this park, next to a Japanese garden.", -1, 23.4, 78.2],
-    ["l", 0.09, "🌬️", "Seal Point", "This hill was once a pile of trash. Now it is a park where big sculptures spin in the wind!", -1, 24.6, 77.3],
+    ["l", 0.0, "🚂", "Central Park", "This park has a Japanese garden with a teahouse and a tall stone tower.", -1, 23.4, 78.2],
+    ["l", 0.09, "🌬️", "Seal Point", "This hill was once a pile of trash. Now it is a windy park by the bay!", -1, 24.6, 77.3],
     ["s", 0.15, "🎯", "Bridgepointe"],
     ["x", 0.18, "Foster City Blvd"],
     ["l", 0.18, "⛵", "Foster City", "Foster City was built on land that people filled in. Boats sail right behind the houses!", 1, 26.3, 78.4],
@@ -2683,11 +2731,11 @@ const ALONG = {
     ["l", 0.44, "🦎", "Junior Museum", "This museum for kids has its own little zoo!", 1, 33.3, 86.5],
     ["l", 0.47, "🦆", "Baylands", "Ducks and herons live in this marsh by the bay.", -1, 35.5, 85.4],
     ["r", 0.53, "🍔", "In-N-Out Burger"],
-    ["l", 0.56, "🎪", "Shoreline Tent", "That giant white tent is for concerts under the stars.", -1, 36.9, 87.7, "tent"],
+    ["l", 0.56, "🎪", "Shoreline Tent", "People sit on the grass here and listen to concerts under the stars.", -1, 36.9, 87.7, "tent"],
     ["l", 0.57, "🔎", "Googleplex", "Google has its main offices here. Workers ride colorful bikes!", -1, 36.7, 88.4],
     ["x", 0.58, "Shoreline Blvd"],
-    ["l", 0.58, "💾", "Computer Museum", "This museum has computers as big as a whole room!", -1, 37.1, 88.6],
-    ["l", 0.61, "🚀", "NASA Ames", "NASA tests airplanes here in the biggest wind tunnel in the world!", -1, 37.8, 89.0],
+    ["l", 0.58, "💾", "Computer Museum", "This museum shows giant old computers from long ago.", -1, 37.1, 88.6],
+    ["l", 0.61, "🚀", "NASA Ames", "The biggest wind tunnel in the world is here. It blows air at real airplanes to test them!", -1, 37.8, 89.0],
     ["l", 0.63, "🎈", "Hangar One", "Hangar One is a giant garage that was built for airships.", -1, 38.4, 88.7, "hangar"],
     ["x", 0.77, "Great America Pkwy"],
     ["l", 0.77, "🎢", "Great America", "Roller coasters! That is Great America.", -1, 42.8, 89.8],
@@ -3831,6 +3879,7 @@ function trimmed(c) {
   const o = document.createElement('canvas'); o.width = x1 - x0 + 1; o.height = y1 - y0 + 1; o.getContext('2d').drawImage(c, -x0, -y0); return o;
 }
 function sprite(a) {
+  if (isCast(a)) return castPic(a.id, 's');
   const k = a.pic || 'e:' + a.e; let s = SPR.get(k);
   if (!s) {
     if (a.pic) { s = new Image(); s.src = a.pic; }
@@ -3842,15 +3891,19 @@ function sprite(a) {
 const CALM = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
 // Draws one moving frame. cx, fy = where its feet are, h = how tall. One picture is enough: legs, wings and wobble come from moving parts of it.
 function drawA(x, a, cx, fy, h, now, o) {
+  if (isCast(a)) { // a full drawing: it has its own legs, so it steps
+    o = o || {}; const mv = CALM ? 'none' : o.move || a.move || 'still', t = now / 1000 + (o.ph || 0), k = Math.floor(t * 10) & 7, z = h * 1.3;
+    const c = castPic(a.id, mv === 'walk' ? k : mv === 'float' ? 'w' + k : t % 3.4 < 0.14 && mv !== 'none' ? 'b' : 's'); let dy = 0, sy = 1;
+    if (mv === 'float') dy = h * (-0.1 + Math.sin(t * 2.1) * 0.05); if (mv === 'hop') dy = -Math.abs(Math.sin(t * 4.7)) * h * 0.18; if (mv === 'still') sy = 1 + Math.sin(t * 2.4) * 0.012;
+    x.save(); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.translate(cx, fy + dy + z * 0.025); x.scale(o.flip ? -1 : 1, sy); x.drawImage(c, -z / 2, -z, z, z); x.restore(); return;
+  }
   o = o || {}; const im = sprite(a), iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height; if (!iw || !ih || (im.complete === false)) return;
   let w = h * iw / ih; const mw = h * (o.mw || 1.5); if (w > mw) { h *= mw / w; w = mw; }
   const t = now / 1000 + (o.ph || 0), mv = CALM ? 'none' : o.move || a.move || 'still', S = Math.sin;
   x.save(); x.imageSmoothingEnabled = true; x.translate(cx, fy); if (o.flip) x.scale(-1, 1);
-  if (mv === 'walk') {
-    const s = S(t * 9), leg = 0.26, y = ih * (1 - leg), lh = h * leg;
-    x.translate(0, -Math.abs(s) * h * 0.04); x.rotate(s * 0.045);
-    [0, 1].forEach(i => { const q = i ? -s : s; x.drawImage(im, i * iw / 2, y, iw / 2, ih * leg, -w / 2 + i * w / 2 + q * w * 0.05, -lh - Math.max(0, q) * h * 0.09, w / 2, lh); });
-    x.drawImage(im, 0, 0, iw, y + 1, -w / 2, -h, w, h * (1 - leg) + 1);
+  if (mv === 'walk') { // a side to side waddle in one piece: a picture may have no legs to cut out
+    const s = S(t * 7), foot = s > 0 ? 1 : -1;
+    x.translate(foot * w * 0.22, 0); x.rotate(s * 0.09); x.translate(-foot * w * 0.22, -Math.abs(s) * h * 0.03); x.drawImage(im, -w / 2, -h, w, h);
   } else if (mv === 'hop') {
     const p = (t * 1.5) % 1, up = p < 0.68, j = up ? S(Math.PI * p / 0.68) : 0, sq = up ? 1 + 0.09 * j : 1 - 0.16 * S(Math.PI * (p - 0.68) / 0.32);
     x.translate(0, -j * h * 0.2); x.scale(2 - sq, sq); x.drawImage(im, -w / 2, -h, w, h);
@@ -4060,7 +4113,8 @@ function makeMyPw(then) {
 // play as yourself or as someone from the library
 const HERO = new Map();
 function heroSrc(a) {
-  const k = a.pic || a.e; if (HERO.has(k)) return HERO.get(k);
+  const k = isCast(a) ? a.id : a.pic || a.e; if (HERO.has(k)) return HERO.get(k);
+  if (isCast(a)) { const u = castPic(a.id, 'f').toDataURL('image/png'); HERO.set(k, u); return u; }
   const s = sprite(a), iw = s.naturalWidth || s.width; if (!iw || s.complete === false) return a.pic;
   const c = document.createElement('canvas'); c.width = c.height = 200; const ih = s.naturalHeight || s.height, z = Math.min(196 / iw, 196 / ih); c.getContext('2d').drawImage(s, 100 - iw * z / 2, 198 - ih * z, iw * z, ih * z);
   const u = c.toDataURL('image/png'); HERO.set(k, u); return u;
@@ -4455,7 +4509,7 @@ window.makeCheer = function (o) {
 };
 /* end of cheer.js */
 window.FT = makeCheer({ game: 'road', extra: ['🚗', '⭐', '🎈', '🌈'], level: () => tier(), likes: () => F.likes, quiet: () => !sound, earn: n => earn(n), load: () => F.ft, save: b => { F.ft = b; save(); } });
-window.FG = { house: HOUSE, driveTo, label, isSample, save, earn, spend, settle, get bells() { return purse(); }, openAvatar, cars: { list: allCars, preview: previewCar, kodiak: kodiakArt, get locked() { return !(LIB.unlocks && LIB.unlocks.semi); } }, avatar: { of: f => heroOf(f || F) ? null : avOf(f || F), options: AVO, poses: AVPOSE, draw: avDraw, face: avFace, full: avFull, frame: avFrame, still: avStill, clean: avClean }, get F() { return F; }, get R() { return R; }, grab, drawA, asCanvas, get sound() { return sound; }, nm, say, beep, show, goHome, stopAll, spoken, voice: () => VOICE || pickVoice() };
+window.FG = { house: HOUSE, driveTo, label, isSample, save, earn, spend, settle, get bells() { return purse(); }, openAvatar, cars: { list: allCars, preview: previewCar, kodiak: kodiakArt, get locked() { return !(LIB.unlocks && LIB.unlocks.semi); } }, avatar: { of: f => heroOf(f || F) ? null : avOf(f || F), options: AVO, poses: AVPOSE, draw: avDraw, face: avFace, full: avFull, frame: avFrame, walk: avWalk, still: avStill, clean: avClean }, get F() { return F; }, get R() { return R; }, grab, drawA, asCanvas, get sound() { return sound; }, nm, say, beep, show, goHome, stopAll, spoken, voice: () => VOICE || pickVoice() };
 window.bestVoice = window.FG.voice;
 
 /* ---------- boot ---------- */
@@ -4473,10 +4527,10 @@ const boot = d => { useR(d && d.R ? d.R : load()); moveRubyPic(); openWho(); };
 if (HOT && HOT.ready) HOT.ready(boot); else boot((HOT && HOT.data) || {});
 })();
 </script>
-<script src="games.js?v=5ca2182469" defer></script>
+<script src="games.js?v=9b6efd06e5" defer></script>
 <script>
 (function () { // a newer version is out: load it, but never in the middle of a game
-  var V = '5ca2182469', busy = false;
+  var V = '9b6efd06e5', busy = false;
   function look() {
     var s = document.querySelector('.screen.on'); if (busy || document.hidden || (s && s.id !== 'home' && s.id !== 'who')) return; busy = true;
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
