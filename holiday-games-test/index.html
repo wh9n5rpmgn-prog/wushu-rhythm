@@ -152,6 +152,7 @@ h1{margin:0;font-size:clamp(30px,6vmin,52px);line-height:1.05;font-weight:700}
 .bk .be{font-size:56px;line-height:1.1}
 .bk.no .be{filter:brightness(0) opacity(.25)}
 .bk small{font-size:14px;color:#4a5a52}
+.lmb{border:0;font:inherit;color:inherit;cursor:pointer}.lmi{width:120px;height:70px;object-fit:contain}.lmh{margin:14px 0 6px;width:100%;font-size:19px}.lmh small{color:#4a5a52}.lmm{margin:4px 0;width:100%;font-size:15px;color:#4a5a52}.lmc{margin:14px 0 0;width:100%;font-size:13px;color:#5b6a62}.mcr{font-size:1.75px;fill:#fff;opacity:.75;pointer-events:none}
 #dlg{position:absolute;left:0;right:0;bottom:0;z-index:7;display:none;padding:12px max(12px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
 #dlg.on{display:block}
 .dbox{margin:0 auto;width:min(860px,100%);background:#fff;color:var(--ink);border-radius:24px;box-shadow:0 8px 0 rgba(0,0,0,.25);display:flex;gap:14px;align-items:center;padding:12px 16px;cursor:pointer}
@@ -367,6 +368,8 @@ input{-webkit-user-select:text;user-select:text}
 .gpick canvas{width:100%;max-width:140px;height:auto;aspect-ratio:8/7}
 .gpick canvas.kod{width:100%;max-width:200px;height:auto;aspect-ratio:2;margin:10px 0}.gfsd{display:block;text-align:center;font-size:13px;font-weight:600;color:#0d5fa8}.gpick .plus{flex:none;height:120px}
 .fsd{grid-column:1/-1;display:block;width:100%;box-sizing:border-box;background:#e3f0fc;border:3px solid #2f7fc9;border-radius:18px;padding:10px 12px;color:#0c3c68;font-size:18px;text-align:center}.fsd b,.fsd small{display:block}.fsd small{font-size:14px;margin-top:2px}.fsd.no{background:#eef1f3;border-color:#b5c0c8;color:#4a5660}.fsd.on{font-weight:600}
+/* a phone held sideways: map on the left, words and buttons beside it */
+@media (max-height:480px) and (min-width:560px){#dmap.on{display:grid;grid-template-columns:auto 1fr;grid-auto-rows:min-content;column-gap:14px}#dmap>*{grid-column:2}#dmap>.mwrap{grid-column:1;grid-row:1/8;position:sticky;top:0;align-self:start}#dmap .msvg{width:calc(100vh - 124px);height:calc(100vh - 124px)}#dmap>.row{position:static;padding:0;gap:6px;justify-content:flex-start}#dmap>.row .btn{font-size:14px;padding:6px 10px;min-height:44px}#dmap .mmsg{font-size:16px;margin:0}#dmap .mmis{margin:0}}
 #dmap .fsd{width:min(460px,94vw);color:#0c3c68;flex:none}#dmap .fsd.no{color:#4a5660}
 #dctl .dbtn.auto{display:none;flex-direction:column;align-items:center;justify-content:center;width:clamp(56px,11vmin,78px);height:clamp(56px,11vmin,78px);padding:0;font-size:clamp(22px,4.6vmin,32px);line-height:1;background:#dfe5e9;color:#33414b}#dctl.can .auto{display:flex}
 #dctl .auto small{font-size:12px;font-weight:700;margin-top:2px}#dctl .auto.lit{background:#1f6fc0;color:#fff;outline:4px solid #9fd0ff}
@@ -721,7 +724,7 @@ function load() {
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && typeof s === 'object') r.list[0] = Object.assign(clone(DEF), s); } catch (e) {}
   return r;
 }
-const APPV = 27;
+const APPV = 28;
 try { const was = localStorage.getItem('friendGames.app'), raw = localStorage.getItem(RKEY); if (raw && was !== String(APPV)) localStorage.setItem('friendGames.backup', JSON.stringify({ from: was || 'before 8', at: new Date().toISOString(), roster: raw })); localStorage.setItem('friendGames.app', String(APPV)); } catch (e) {}
 function save() { try { localStorage.setItem(RKEY, JSON.stringify(R)); } catch (e) {} }
 // Shared library: photos of the host kids and the kids' drawn obstacles.
@@ -1908,6 +1911,7 @@ const BASECARS = [
 // Cars to win. Every star from Road Trip counts for good (F.rts); at `need` stars the car joins the friend's own cars, marked `won`.
 // It lives in F.cars, so saved car numbers never move and it can be painted in the garage like any other.
 const WINCARS = [
+  { id: 'pup', name: 'Puppy House', kind: 'mini', color: '#d5342b', need: 0 }, // everyone has this one from the start
   { id: 'bug', name: 'Volkswagen Beetle', kind: 'mini', color: '#7fb7d6', need: 10 },
   { id: 'jeep', name: 'Jeep Wrangler', kind: 'suv', color: '#e8731c', need: 20 },
   { id: 'stang', name: 'Ford Mustang GT', kind: 'racer', color: '#1f56b8', need: 35 },
@@ -1966,7 +1970,7 @@ function kodiakArt(cv) {
   kodiak(x, 90, 44, 48, '#fff');
   [30, 122, 146, 262, 284].forEach(a => { x.fillStyle = '#17191b'; x.beginPath(); x.arc(a, 119, 13, 0, 7); x.fill(); x.fillStyle = '#c3cad0'; x.beginPath(); x.arc(a, 119, 6, 0, 7); x.fill(); });
 }
-const allCars = () => BASECARS.map(c => F.paint && F.paint[c.name] ? Object.assign({}, c, { color: F.paint[c.name] }) : c).concat(Array.isArray(F.cars) ? F.cars : [], LIB.unlocks && LIB.unlocks.semi ? [SEMI()] : []);
+const allCars = () => (hasWon(WINCARS[0]) || winStars(0), BASECARS).map(c => F.paint && F.paint[c.name] ? Object.assign({}, c, { color: F.paint[c.name] }) : c).concat(Array.isArray(F.cars) ? F.cars : [], LIB.unlocks && LIB.unlocks.semi ? [SEMI()] : []);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const dots5 = n => '●'.repeat(n) + '○'.repeat(5 - n);
 function rr(x, X, Y, W, H, r) { r = Math.min(r, W / 2, H / 2); x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + W, Y, X + W, Y + H, r); x.arcTo(X + W, Y + H, X, Y + H, r); x.arcTo(X, Y + H, X, Y, r); x.arcTo(X, Y, X + W, Y, r); x.closePath(); }
@@ -1976,6 +1980,7 @@ function shade(hex, f) { const n = parseInt((hex || '#888888').slice(1), 16); co
 // and the back is drawn in a 100-wide space: x -50..50, y 0 at the road, going up as minus numbers.
 // slice: [t, width, belt height, roof width, roof height]; without a roof the last two are the top of the bonnet or boot.
 const BODY = {
+  pup: { s: [[1, .5, .3, .4, .3], [0, .5, .3, .4, .3]], r: .2, ax: [.84, .14] },
   suv: { s: [[1, .84, .46, .74, .5], [.95, .95, .53, .86, .57], [.74, 1, .57, .88, .61], [.6, 1, .58, .78, .87], [.3, 1, .58, .79, .9], [.07, 1, .58, .78, .885], [.015, .99, .57, .87, .59], [0, .97, .54, .88, .565]], g: [6, 5] },
   van: { s: [[1, .84, .44, .74, .48], [.95, .95, .5, .88, .54], [.82, 1, .55, .9, .6], [.66, 1, .55, .8, .86], [.3, 1, .55, .82, .9], [.05, 1, .55, .81, .89], [.012, .99, .54, .9, .56], [0, .98, .52, .9, .545]], g: [6, 5] },
   sedan: { s: [[1, .82, .4, .72, .43], [.95, .94, .45, .84, .48], [.74, 1, .5, .88, .52], [.58, 1, .52, .7, .74], [.42, 1, .53, .71, .765], [.36, 1, .53, .71, .755], [.1, .99, .53, .8, .56], [0, .95, .52, .84, .55]], g: [6, 5] },
@@ -2149,6 +2154,7 @@ function drawCar3D(x, P, u, z0, car, o) {
   const MB = K0 === 'brick' ? {} : BODY[modelOf(car)] || {}, AX = MB.ax || [0.8, 0.17], WX = MB.fend ? .84 : .93;
   AX.forEach((t, i) => [-WX, WX].forEach(X => tire(S0, X, t, i ? 0 : o.steer)));
   if (K0 === 'brick') return drawBrick();
+  if (modelOf(car) === 'pup') return drawPup();
   const mk = modelOf(car), B = BODY[mk] || BODY[K0] || BODY.sedan, R = REAR[mk] || REAR.sedan, lift = B.lift || 0.12, LS = B.s.length - 1, S = B.s, gi = B.g;
   const prof = s => { const [, w, b, rw, rh] = s, cab = rh - b > 0.12; return [[w * 0.94, lift], [w, b * 0.62], [w * (cab ? 0.97 : 0.965), b], [w * (cab ? 0.945 : 0.94), b + (cab ? 0.02 : 0.012)], [cab ? rw : rw * 1.03, cab ? rh - 0.045 : rh - 0.008], [rw * 0.88, rh], [0, rh + 0.012]]; };
   const PR = S.map(prof), cols = [-0.34, -0.2, -0.02, 0.04, 0.02, 0.16].map(k => shade(col, k)), topC = B.top || col, roofC = shade(B.roof || topC, 0.24), GL = '#26333f', GL2 = B.solid ? shade(topC, .05) : '#31424f'; if (B.top) [3, 4].forEach((k, i) => { cols[k] = shade(B.top, [-.04, .06][i]); }); else if (B.roof) cols[4] = shade(B.roof, -.04);
@@ -2217,6 +2223,38 @@ function drawCar3D(x, P, u, z0, car, o) {
     const out = []; for (let k = 0; k <= N; k++) out.push(pt(xb, k, r * (f ? .9 : 1))); for (let k = N; k >= 0; k--) out.push(pt(xb + (f ? .015 : 0), k, RAD + .012)); poly(out, f ? shade(col, -.2) : '#1b1e20', 'rgba(0,0,0,.3)');
   }
   function ends(F, h) { if (o.lit) [-0.82, 0.82].forEach(a => glow(F, a, h, 0, 'rgba(255,50,40,.5)', 0.24)); if (o.sig) glow(F, o.sig * 0.9, h - 0.02, 0, 'rgba(255,175,40,.75)', 0.3); }
+  function drawPup() {
+    // a toy hot rod: green frame, big engine in front, a red doghouse to sit in and a puppy on the roof
+    const G = '#2f9e57', wood = col, hw = .62, tA = .05, tB = .52, wh = .66, top = .98, ov = .76, vis = [right && 1, left && -1].filter(Boolean);
+    [-.42, .3].forEach(a => box(T, a, a + .12, .02, .96, .2, .28, G)); AX.forEach((t, i) => box(T, -.86, .86, t - .02, t + .02, .17, .23, i ? '#8d969c' : G));
+    box(T, -.3, .3, .6, .86, .28, .54, '#c5ccd1', '#9aa3a9', '#e6eaec'); box(T, -.22, .22, .64, .82, .54, .72, '#e2e6e8', '#aab2b8', '#f5f7f8');
+    [.63, .7, .77].forEach(t => [-.8, .3].forEach(a => box(T, a, a + .5, t, t + .04, .44, .52, '#eef1f2')));
+    for (const sd of vis) { tire(T, sd * .93, AX[0], o.steer, true); }
+    box(T, -hw, hw, tA, tB, .26, wh, wood);
+    for (const sd of vis) if (!tiny) [.36, .46, .56].forEach(h => poly([T(sd * hw * 1.004, h, tA), T(sd * hw * 1.004, h, tB), T(sd * hw * 1.004, h + .012, tB), T(sd * hw * 1.004, h + .012, tA)], 'rgba(0,0,0,.22)'));
+    poly([T(-hw, wh, tA), T(0, top, tA), T(hw, wh, tA)], wood);
+    // the roof: two slopes in rows of boards, hanging over the walls a little
+    const eave = wh - .07, r0 = tA - .035, r1 = tB + .035;
+    [-1, 1].forEach(sd => { for (let k = 0; k < 4; k++) { const a = k / 4, b = (k + 1) / 4, X = q => sd * ov * (1 - q), Hh = q => eave + (top + .03 - eave) * q, q = [T(X(a), Hh(a), r0), T(X(a), Hh(a), r1), T(X(b), Hh(b), r1), T(X(b), Hh(b), r0)]; face(sd > 0 ? q.slice().reverse() : q, shade(col, k % 2 ? .06 : -.02), 'rgba(90,10,8,.5)'); } });
+    plane(T, r0, .26, r0, top, () => {
+      const E = -eave * 100, U = -(top + .03) * 100; x.strokeStyle = shade(col, .2); x.lineWidth = 7; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); x.moveTo(-ov * 50, E); x.lineTo(0, U); x.lineTo(ov * 50, E); x.stroke();
+      x.beginPath(); x.moveTo(-17, -30); x.lineTo(-17, -56); x.arc(0, -56, 17, Math.PI, 0); x.lineTo(17, -30); x.closePath(); x.fillStyle = '#2a1714'; x.fill();
+      if (o.me && o.me.complete && o.me.naturalWidth) { x.save(); x.clip(); x.imageSmoothingEnabled = !isPix(); x.drawImage(o.me, -18, -66, 36, 36); x.restore(); } x.strokeStyle = '#f7e9cf'; x.lineWidth = 2.4; x.stroke();
+      if (!tiny) { x.fillStyle = '#fbf3e0'; [[-7, -80], [7, -80], [-7, -76], [7, -76]].forEach(q => { x.beginPath(); x.arc(q[0], q[1], 2.6, 0, 7); x.fill(); }); x.fillRect(-7, -80, 14, 4); }
+      both(() => { x.fillStyle = RED; x.beginPath(); x.arc(25, -34, 4.2, 0, 7); x.fill(); x.strokeStyle = '#fff'; x.lineWidth = 1; x.stroke(); }); if (o.sig) { x.fillStyle = AMB; x.beginPath(); x.arc(o.sig * 25, -45, 3.6, 0, 7); x.fill(); }
+    });
+    AX.forEach((t, i) => i && [-1, 1].forEach(sd => { tire(T, sd * .86, t, 0); if (vis.includes(sd)) tire(T, sd * .97, t, 0, true); }));
+    for (const sd of vis) AX.forEach((t, i) => { const X = sd * (i ? 1 : .955), n = 14; x.strokeStyle = G; x.lineWidth = Math.max(1, near * .028); x.beginPath(); for (let k = 0; k <= n; k++) { const a = k / n * 6.2832, q = T(X, RAD + Math.sin(a) * RAD * .7, t + Math.cos(a) * RAD * .7 * W / L); k ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1]); } x.stroke(); });
+    // our own puppy: caramel and cream with floppy ears and a blue scarf, looking back at you
+    const a = T(0, top + .02, tA + .1), u = near * .0094, R2 = (c, cx, cy, rx, ry, g) => { x.fillStyle = c; x.beginPath(); x.ellipse(cx, cy, rx, ry, g || 0, 0, 7); x.fill(); };
+    x.save(); x.translate(a[0], a[1]); x.rotate((o.roll || 0) * .8); x.scale(u, u); const wag = Math.sin(performance.now() / 120) * .3;
+    x.save(); x.translate(9, -6); x.rotate(.7 + wag); R2('#c98a4b', 6, 0, 8, 2.8); x.restore();
+    R2('#f3dfbd', 0, -8, 11, 10); R2('#c98a4b', -5, -9, 6, 7, .3); R2('#f7e8cc', -7, 0, 4.4, 2.8); R2('#f7e8cc', 7, 0, 4.4, 2.8); R2('#2f6fc4', 0, -15, 9.5, 3.4); P2('#2f6fc4', -4, -14, 4, -14, 0, -6);
+    R2('#d79a5a', 0, -24, 12, 10.5); R2('#f7e8cc', 0, -20, 6.6, 6); P2('#f7e8cc', -2.4, -34, 2.4, -34, 3.4, -20, -3.4, -20); R2('#7d4a26', -12, -22, 4.2, 9, .22); R2('#7d4a26', 12, -22, 4.2, 9, -.22);
+    R2('#2a1a12', -4.8, -25.5, 1.7, 2.1); R2('#2a1a12', 4.8, -25.5, 1.7, 2.1); if (!tiny) { R2('#fff', -4.2, -26.2, .6, .6); R2('#fff', 5.4, -26.2, .6, .6); } R2('#2a1a12', 0, -21.5, 2.3, 1.7); R2('#e4757c', 0, -16.8, 1.8, 2.3); x.restore();
+    ends(T, .32); return L;
+    function P2(c, ...p) { x.fillStyle = c; x.beginPath(); for (let i = 0; i < p.length; i += 2) i ? x.lineTo(p[i], p[i + 1]) : x.moveTo(p[i], p[i + 1]); x.closePath(); x.fill(); }
+  }
   function drawBrick() {
     // the Zoomer from Brick Racer, brick by brick: 8 studs long, 4 wide, drawn front to back
     const n = f => f / 8, bx = (a, b, ta, tb, h0, h1, c, r, tp) => box(T, a, b, ta, tb, h0, h1, c, r, tp), ALL = [0, 1, 2, 3];
@@ -2287,7 +2325,7 @@ const MODELS = { suv: ['rav4', 'cx50', 'ev9', 'esc'], van: ['ody', 'pac', 'trans
 function openGarage() {
   openPanel('Pick your car');
   const list = allCars(), nb = BASECARS.length;
-  $('tbody').innerHTML = `<div class="garage" id="gar">${list.map((c, i) => `<div class="gcar${i === (F.carSel | 0) ? ' sel' : ''}"><button class="gpick" data-i="${i}" aria-label="Drive this car"><canvas width="${c.unlock ? 480 : 240}" height="${c.unlock ? 240 : 210}"${c.unlock ? ' class="kod"' : ''}></canvas><b class="gn"></b><span class="gs">${c.won ? '<b class="gwon">⭐ You won it!</b>' : LIKE[c.rear] && i < nb ? `<b class="gwon">Like a ${LIKE[c.rear]}</b>` : ''}${c.unlock ? '🤖 It drives itself!<br>' : isTesla(c) ? `<b class="gfsd">🤖 FSD ${fsdOn() ? 'on today' : FSDCOST + ' 🔔 a day'}</b>` : ''}${STATS.map(([k, l]) => `${l} ${dots5(KINDS[c.kind][k])}`).join('<br>')}</span></button>${i >= nb && i < nb + (F.cars || []).length && !c.won ? `<button class="gx" data-x="${i - nb}" aria-label="Remove this car">✕</button><button class="gx ge" data-ed="${i - nb}" aria-label="Change this car">✏️</button>` : ''}</div>`).join('')}${LIB.unlocks && LIB.unlocks.semi ? '' : `<div class="gcar locked"><div class="gpick" aria-disabled="true"><canvas width="480" height="240" class="kod" id="kodlock"></canvas><b class="gn">🔒 Kodiak truck</b><span class="gs">Finish a trip with no tickets, or do every errand, to unlock it</span></div></div>`}${WINCARS.filter(w => !hasWon(w)).map(w => `<div class="gcar locked"><button type="button" class="gpick" data-w="${w.id}"><canvas width="240" height="210"></canvas><b class="gn">🔒 ${w.name}</b><span class="gs">Get ${w.need} ⭐ to drive it.<br>You have ${F.rts | 0}.</span><span class="wbar"><i style="width:${Math.min(100, (F.rts | 0) / w.need * 100)}%"></i></span></button></div>`).join('')}<div class="gcar"><button class="gpick add" id="gadd"><span class="plus">➕</span><b class="gn">Add a car</b><span class="gs">Like the car ${esc(nm())}'s family drives</span></button></div></div>`;
+  $('tbody').innerHTML = `<div class="garage" id="gar">${list.map((c, i) => `<div class="gcar${i === (F.carSel | 0) ? ' sel' : ''}"><button class="gpick" data-i="${i}" aria-label="Drive this car"><canvas width="${c.unlock ? 480 : 240}" height="${c.unlock ? 240 : 210}"${c.unlock ? ' class="kod"' : ''}></canvas><b class="gn"></b><span class="gs">${c.won ? `<b class="gwon">${c.won === 'pup' ? '🐾 Woof! Hop in!' : '⭐ You won it!'}</b>` : LIKE[c.rear] && i < nb ? `<b class="gwon">Like a ${LIKE[c.rear]}</b>` : ''}${c.unlock ? '🤖 It drives itself!<br>' : isTesla(c) ? `<b class="gfsd">🤖 FSD ${fsdOn() ? 'on today' : FSDCOST + ' 🔔 a day'}</b>` : ''}${STATS.map(([k, l]) => `${l} ${dots5(KINDS[c.kind][k])}`).join('<br>')}</span></button>${i >= nb && i < nb + (F.cars || []).length && !c.won ? `<button class="gx" data-x="${i - nb}" aria-label="Remove this car">✕</button><button class="gx ge" data-ed="${i - nb}" aria-label="Change this car">✏️</button>` : ''}</div>`).join('')}${LIB.unlocks && LIB.unlocks.semi ? '' : `<div class="gcar locked"><div class="gpick" aria-disabled="true"><canvas width="480" height="240" class="kod" id="kodlock"></canvas><b class="gn">🔒 Kodiak truck</b><span class="gs">Finish a trip with no tickets, or do every errand, to unlock it</span></div></div>`}${WINCARS.filter(w => !hasWon(w)).map(w => `<div class="gcar locked"><button type="button" class="gpick" data-w="${w.id}"><canvas width="240" height="210"></canvas><b class="gn">🔒 ${w.name}</b><span class="gs">Get ${w.need} ⭐ to drive it.<br>You have ${F.rts | 0}.</span><span class="wbar"><i style="width:${Math.min(100, (F.rts | 0) / w.need * 100)}%"></i></span></button></div>`).join('')}<div class="gcar"><button class="gpick add" id="gadd"><span class="plus">➕</span><b class="gn">Add a car</b><span class="gs">Like the car ${esc(nm())}'s family drives</span></button></div></div>`;
   $('gar').querySelectorAll('.gpick[data-i]').forEach(b => { const c = list[+b.dataset.i]; b.querySelector('.gn').textContent = c.name || 'My car'; c.unlock ? kodiakArt(b.querySelector('canvas')) : previewCar(b.querySelector('canvas'), c); }); if ($('kodlock')) kodiakArt($('kodlock'));
   $('gar').querySelectorAll('[data-w]').forEach(b => previewCar(b.querySelector('canvas'), winCar(WINCARS.find(w => w.id === b.dataset.w))));
   say('Pick your car!');
@@ -2391,29 +2429,354 @@ function openCards() {
   say(`You found ${ALLPLACES.filter(hasCard).length} postcards.`);
 }
 // Real places beside each road, in driving order from the first city to the second (they flip when you drive the other way).
-// x = exit sign, l = landmark, r = restaurant, s = store. Checked against exit lists and store pages in December 2026.
+// x = exit sign, l = landmark, r = restaurant, s = store. The number is how far along the road it is (0 to 1).
+// Landmarks also have a fact to read aloud, the side of the road (-1 left, 1 right), their spot on the map and sometimes a drawing (LMART).
+// Landmark positions: Overture Maps and OpenStreetMap contributors. Exits and stores checked against exit lists and store pages, December 2026.
 const ALONG = {
-  'San Jose|Fremont': [['x', 'Coleman Ave'], ['l', '✈️', 'San Jose Airport', 'That is the San Jose airport. Planes fly right over the road!'], ['r', '🍔', 'In-N-Out Burger'], ['x', 'Great Mall Pkwy'], ['l', '🧱', 'LEGOLAND Discovery Center', 'A whole place made for building with bricks!'], ['s', '🛍️', 'Great Mall'], ['r', '🥞', 'Black Bear Diner'], ['x', 'Auto Mall Pkwy'], ['s', '🛒', 'Costco']],
-  'Fremont|Hayward': [['x', 'Mowry Ave'], ['x', 'Decoto Rd'], ['l', '🌉', 'Dumbarton Bridge', 'The Dumbarton Bridge goes across the bay from here.'], ['x', 'Alvarado-Niles Rd'], ['r', '🍩', 'Krispy Kreme'], ['s', '🎬', 'Union Landing'], ['r', '🥩', 'Texas Roadhouse'], ['x', 'Tennyson Rd']],
-  'Hayward|Oakland': [['x', 'Winton Ave'], ['s', '🛍️', 'Southland Mall'], ['x', 'Washington Ave'], ['s', '🍫', 'Ghirardelli Outlet', 'Mmm! They make chocolate here in San Leandro.'], ['x', 'Davis St'], ['s', '🛒', 'Costco'], ['x', 'Hegenberger Rd'], ['l', '🏟️', 'Oakland Coliseum', 'The Oakland Coliseum! It is a giant round stadium.']],
-  'Fremont|Dublin': [['x', 'Mission Blvd'], ['l', '🚂', 'Niles Canyon Railway', 'Old trains ride through the canyon here. At Christmas they are covered in lights!'], ['x', 'Calaveras Rd'], ['x', 'Bernal Ave'], ['l', '🎡', 'County Fairgrounds', 'The county fair happens here every summer!'], ['x', 'Stoneridge Dr'], ['r', '🍰', 'Cheesecake Factory']],
-  'Hayward|Dublin': [['x', 'Redwood Rd'], ['l', '🛶', 'Lake Chabot', 'Lake Chabot is up in these hills. You can ride a boat there!'], ['x', 'Eden Canyon Rd'], ['x', 'Foothill Rd'], ['s', '🛍️', 'Stoneridge Mall'], ['r', '🍰', 'Cheesecake Factory']],
-  'Dublin|Tracy': [['x', 'Hacienda Dr'], ['s', '🎬', 'Hacienda Crossings'], ['x', 'Fallon Rd'], ['s', '👟', 'Premium Outlets'], ['x', 'N Livermore Ave'], ['r', '🍔', 'In-N-Out Burger'], ['x', 'Altamont Pass Rd']],
-  'Tracy|Stockton': [['x', 'Grant Line Rd'], ['s', '🎯', 'West Valley Mall'], ['x', 'Tracy Blvd'], ['r', '🍔', 'In-N-Out Burger'], ['x', 'Lathrop Rd'], ['x', 'French Camp Rd'], ['l', '⚾', 'Stockton Ballpark', 'Play ball! The Stockton Ports play baseball by the water here.']],
-  'Stockton|Elk Grove': [['x', 'March Ln'], ['r', '🐔', 'Chick-fil-A'], ['x', 'Eight Mile Rd'], ['l', '🚤', 'The Delta', 'Rivers meet here and make the Delta. People go boating and fishing!'], ['x', 'Twin Cities Rd'], ['l', '🦆', 'Cosumnes River Preserve', 'Ducks, geese and cranes rest in these ponds.'], ['x', 'Elk Grove Blvd']],
-  'Stockton|Lodi': [['x', 'Hammer Ln'], ['x', 'Eight Mile Rd'], ['l', '🐒', 'Micke Grove Zoo', 'There is a little zoo in the park here!'], ['x', 'Kettleman Ln'], ['r', '🥤', 'A&W Root Beer', 'The very first A and W root beer stand was in Lodi, more than one hundred years ago!']],
-  'Lodi|Elk Grove': [['x', 'Turner Rd'], ['l', '🛶', 'Lodi Lake', 'Lodi Lake! You can paddle a boat there.'], ['x', 'Central Galt'], ['s', '🧺', 'Galt Market', 'The Galt Market is a giant outdoor market.'], ['x', 'Twin Cities Rd'], ['x', 'Grant Line Rd'], ['r', '🍔', 'In-N-Out Burger']],
-  'Elk Grove|Sacramento': [['x', 'Laguna Blvd'], ['x', 'Florin Rd'], ['x', '12th Ave'], ['r', '🍦', "Gunther's Ice Cream", "Gunther's has made ice cream in Sacramento since your great-grandparents were little!"], ['l', '🎬', 'Tower Theatre', 'The Tower Theatre has a tall tower that lights up at night.'], ['l', '🏰', "Sutter's Fort", "Sutter's Fort is an old fort from almost two hundred years ago."]],
-  'Oakland|Vallejo': [['x', 'Powell St'], ['s', '🛋️', 'IKEA'], ['l', '🎞️', 'Pixar Studios', 'People make cartoon movies here in Emeryville!'], ['r', '🐔', 'Chick-fil-A'], ['x', 'University Ave'], ['x', 'Central Ave'], ['s', '🛒', 'Costco'], ['x', 'Fitzgerald Dr'], ['r', '🍔', 'In-N-Out Burger'], ['l', '🍬', 'Sugar Factory', 'The big sugar factory! Ships bring sugar here to be cleaned and packed.']],
-  'Vallejo|Sacramento': [['x', 'Columbus Pkwy'], ['l', '🎢', 'Six Flags', 'Roller coasters! That is Six Flags Discovery Kingdom.'], ['s', '🫘', 'Jelly Belly Factory', 'They make jelly beans here! So many flavors!'], ['x', 'Nut Tree Pkwy'], ['l', '🚂', 'The Nut Tree', 'The Nut Tree has a little train and a carousel.'], ['r', '🍨', 'Fentons Creamery'], ['l', '🐄', 'Milk Farm Sign', 'Look up! A cow is jumping over the moon on that old sign.'], ['l', '🎓', 'UC Davis', 'UC Davis is a big school where people learn to be animal doctors.'], ['x', 'Richards Blvd'], ['s', '🛋️', 'IKEA']],
-  'San Francisco|Oakland': [['l', '⚾', 'Oracle Park', 'Oracle Park! Sometimes home runs splash into the water.'], ['l', '🕰️', 'Ferry Building', 'The Ferry Building has a tall clock tower. Boats stop there!'], ['x', 'Treasure Island'], ['l', '🏗️', 'Port of Oakland', 'Those giant cranes lift big boxes off the ships.'], ['x', 'West Grand Ave']],
-  'San Francisco|San Mateo': [['x', 'Cesar Chavez St'], ['x', 'Oyster Point Blvd'], ['l', '⛰️', 'Sign Hill', 'There are giant white letters on that hill!'], ['x', 'Millbrae Ave'], ['r', '🍔', 'In-N-Out Burger', 'You can watch airplanes land right near this one!'], ['l', '🦦', 'CuriOdyssey', 'CuriOdyssey is a science museum with a little zoo. It has otters!'], ['x', 'Third Ave']],
-  'San Mateo|Hayward': [['s', '🎯', 'Bridgepointe'], ['x', 'Foster City Blvd'], ['s', '🛒', 'Costco'], ['l', '🐦', 'Hayward Shoreline', 'Birds walk along the mud here and look for snacks.'], ['x', 'Clawiter Rd']],
-  'San Mateo|San Jose': [['x', 'Hillsdale Blvd'], ['s', '🛍️', 'Hillsdale Mall'], ['x', 'University Ave'], ['l', '🌲', 'Stanford', 'Stanford is a famous school. It has a big tree on its logo!'], ['r', '🍔', 'In-N-Out Burger'], ['x', 'Shoreline Blvd'], ['l', '💾', 'Computer Museum', 'This museum has computers as big as a whole room!'], ['l', '🎈', 'Hangar One', 'Hangar One is a giant garage that was built for airships.'], ['x', 'Great America Pkwy'], ['l', '🎢', 'Great America', 'Roller coasters! That is Great America.'], ['l', '🏈', "Levi's Stadium", 'The 49ers play football in that stadium!']],
+  "San Jose|Fremont": [
+    ["l", 0.0, "🏒", "SAP Center", "The San Jose Sharks play ice hockey in that big shiny building!", 1, 46.9, 94.4],
+    ["l", 0.0, "🔬", "The Tech", "The Tech is a science museum where you build and test your own ideas.", 1, 47.5, 94.5],
+    ["l", 0.0, "🐫", "Egyptian Museum", "This museum has real mummies from Egypt, thousands of years old!", 1, 45.7, 94.3],
+    ["l", 0.0, "⚽", "PayPal Park", "The San Jose Earthquakes play soccer in that stadium!", -1, 45.6, 93.1],
+    ["l", 0.0, "✈️", "San Jose Airport", "That is the San Jose airport. Planes fly right over the road!", -1, 45.4, 92.2],
+    ["x", 0.02, "Coleman Ave"],
+    ["r", 0.12, "🍔", "In-N-Out Burger"],
+    ["x", 0.29, "Great Mall Pkwy"],
+    ["l", 0.3, "🧱", "LEGOLAND Discovery Center", "A whole place made for building with bricks!", 1, 47.1, 88.5],
+    ["s", 0.32, "🛍️", "Great Mall"],
+    ["r", 0.36, "🥞", "Black Bear Diner"],
+    ["l", 0.72, "🤖", "Tesla Factory", "Robots help people build electric cars in this giant factory.", 1, 44.5, 82.9],
+    ["x", 0.9, "Auto Mall Pkwy"],
+    ["s", 0.95, "🛒", "Costco"]],
+  "Fremont|Hayward": [
+    ["x", 0.02, "Mowry Ave"],
+    ["l", 0.11, "🦣", "Ice Age Fossils", "This museum keeps Ice Age fossils that were dug up right here in Fremont.", 1, 41.6, 78.9],
+    ["l", 0.2, "🎥", "Silent Film Museum", "Charlie Chaplin made funny movies here more than one hundred years ago!", 1, 42.5, 77.1],
+    ["l", 0.21, "🏊", "Quarry Lakes", "People dug gravel here long ago. Now the big holes are lakes for swimming!", 1, 41.3, 77.4],
+    ["l", 0.26, "🐁", "Wildlife Refuge", "A tiny mouse lives in this marsh. It can even drink salty water!", -1, 35.2, 81.8],
+    ["l", 0.27, "🌉", "Dumbarton Bridge", "The Dumbarton Bridge goes across the bay from here.", -1, 34.9, 82.1],
+    ["l", 0.29, "🦋", "Ardenwood Farm", "Ardenwood is a farm from the old days. Butterflies spend the winter in its trees!", -1, 38.6, 78.6],
+    ["x", 0.32, "Decoto Rd"],
+    ["l", 0.34, "🥾", "Coyote Hills", "Ohlone people lived by these hills for more than two thousand years.", -1, 36.6, 78.9],
+    ["x", 0.53, "Alvarado-Niles Rd"],
+    ["r", 0.55, "🍩", "Krispy Kreme"],
+    ["s", 0.56, "🎬", "Union Landing"],
+    ["r", 0.58, "🥩", "Texas Roadhouse"],
+    ["x", 0.8, "Tennyson Rd"]],
+  "Hayward|Oakland": [
+    ["x", 0.02, "Winton Ave"],
+    ["s", 0.03, "🛍️", "Southland Mall"],
+    ["l", 0.03, "🛩️", "Hayward Airport", "Small planes and helicopters take off from here.", -1, 34.6, 71.3],
+    ["x", 0.21, "Washington Ave"],
+    ["s", 0.3, "🍫", "Ghirardelli Outlet", "Mmm! They make chocolate here in San Leandro."],
+    ["x", 0.42, "Davis St"],
+    ["s", 0.45, "🛒", "Costco"],
+    ["l", 0.48, "🦒", "Oakland Zoo", "The Oakland Zoo is up on that hill. A gondola carries you over the animals!", 1, 33.3, 64.8],
+    ["l", 0.56, "✈️", "Aviation Museum", "Old airplanes live here, even a giant one that lands on water!", -1, 29.5, 66.0],
+    ["x", 0.58, "Hegenberger Rd"],
+    ["l", 0.61, "🎤", "Oakland Arena", "People come to this round arena for concerts and big shows.", 1, 30.0, 64.8],
+    ["l", 0.61, "🏟️", "Oakland Coliseum", "The Oakland Coliseum! It is a giant round stadium.", 1, 30.2, 64.7],
+    ["l", 0.74, "🔭", "Chabot Space Center", "Giant telescopes here look at the moon and planets. You can look too!", 1, 31.3, 60.0],
+    ["l", 0.92, "🦀", "Crab Cove", "You can meet crabs and fish from the bay at Crab Cove.", -1, 26.2, 63.7],
+    ["l", 0.95, "🦢", "Lake Merritt", "Lake Merritt was the first wildlife refuge in the whole country!", 1, 27.0, 61.2],
+    ["l", 0.97, "🧚", "Fairyland", "Children's Fairyland is a storybook park. Walt Disney visited it before he built Disneyland!", 1, 26.9, 60.7],
+    ["l", 1.0, "⚓", "USS Hornet", "This giant ship picked up astronauts who came back from the moon!", -1, 24.7, 63.3, "hornet"]],
+  "Fremont|Dublin": [
+    ["l", 0.09, "🔔", "Mission San Jose", "Mission San Jose started here more than two hundred years ago.", 1, 45.9, 80.2],
+    ["x", 0.1, "Mission Blvd"],
+    ["l", 0.34, "🦅", "Sunol Wilderness", "Hikers climb these hills and look for eagles and wildflowers.", 1, 51.3, 80.9],
+    ["l", 0.37, "🏛️", "Water Temple", "This little temple was built over water on its way to San Francisco!", -1, 47.8, 76.5],
+    ["x", 0.45, "Calaveras Rd"],
+    ["l", 0.45, "🚂", "Niles Canyon Railway", "Old trains ride through the canyon here. At Christmas they are covered in lights!", -1, 47.7, 75.9],
+    ["l", 0.74, "🎡", "County Fairgrounds", "The county fair happens here every summer!", 1, 47.7, 71.1],
+    ["x", 0.76, "Bernal Ave"],
+    ["l", 0.79, "🧱", "Alviso Adobe", "This house is made of mud bricks. It is more than one hundred and fifty years old!", -1, 46.3, 71.2],
+    ["x", 0.92, "Stoneridge Dr"],
+    ["r", 0.94, "🍰", "Cheesecake Factory"],
+    ["l", 0.96, "🌊", "The Wave", "Splash! The Wave is a water park with big twisty slides.", 1, 48.4, 67.6]],
+  "Hayward|Dublin": [
+    ["x", 0.2, "Redwood Rd"],
+    ["l", 0.22, "🛶", "Lake Chabot", "Lake Chabot is up in these hills. You can ride a boat there!", -1, 35.6, 66.3],
+    ["l", 0.25, "🦉", "Sulphur Creek", "Helpers here take care of wild animals that got hurt.", 1, 37.9, 70.1],
+    ["l", 0.35, "🏊", "Don Castro Lake", "You can swim and go fishing at Don Castro.", 1, 38.6, 69.0],
+    ["x", 0.5, "Eden Canyon Rd"],
+    ["l", 0.78, "🥾", "Dublin Hills", "People hike up these grassy hills and see for miles.", -1, 42.8, 68.4],
+    ["x", 0.9, "Foothill Rd"],
+    ["s", 0.92, "🛍️", "Stoneridge Mall"],
+    ["r", 0.93, "🍰", "Cheesecake Factory"]],
+  "Dublin|Tracy": [
+    ["x", 0.09, "Hacienda Dr"],
+    ["s", 0.1, "🎬", "Hacienda Crossings"],
+    ["l", 0.11, "🌊", "The Wave", "Splash! The Wave is a water park with big twisty slides.", -1, 48.4, 67.6],
+    ["x", 0.17, "Fallon Rd"],
+    ["s", 0.18, "👟", "Premium Outlets"],
+    ["l", 0.22, "🛩️", "Livermore Airport", "Little airplanes buzz in and out of this airport.", 1, 51.5, 68.7],
+    ["x", 0.3, "N Livermore Ave"],
+    ["l", 0.31, "🧪", "Quest Science", "Quest Science Center is a place to try experiments.", 1, 54.2, 69.6],
+    ["r", 0.33, "🍔", "In-N-Out Burger"],
+    ["l", 0.37, "💡", "Old Light Bulb", "A light bulb in this town has been glowing since the year 1901!", 1, 56.0, 69.8],
+    ["l", 0.41, "⚛️", "Livermore Lab", "Scientists here use giant lasers to make energy the way the sun does.", 1, 57.6, 69.1],
+    ["l", 0.46, "🦅", "Brushy Peak", "Golden eagles fly over these rocky hills.", -1, 57.7, 65.1],
+    ["x", 0.55, "Altamont Pass Rd"],
+    ["l", 0.65, "💧", "California Aqueduct", "A river made by people starts near here. It carries water all the way to Los Angeles!", -1, 63.2, 62.9]],
+  "Tracy|Stockton": [
+    ["x", 0.03, "Grant Line Rd"],
+    ["s", 0.05, "🎯", "West Valley Mall"],
+    ["x", 0.12, "Tracy Blvd"],
+    ["r", 0.14, "🍔", "In-N-Out Burger"],
+    ["l", 0.4, "🛶", "Mossdale", "The San Joaquin River flows by here. People put their boats in the water at Mossdale.", -1, 80.2, 62.2],
+    ["l", 0.42, "🐺", "Great Wolf Lodge", "Great Wolf Lodge is a hotel with a water park inside!", 1, 82.2, 62.3],
+    ["x", 0.5, "Lathrop Rd"],
+    ["x", 0.75, "French Camp Rd"],
+    ["l", 0.76, "🛩️", "Airplane Museum", "Old airplanes get fixed up and shown here.", 1, 83.7, 54.9],
+    ["l", 0.96, "🏎️", "Delta Speedway", "Little race cars zoom around a dirt track here.", 1, 82.4, 51.3],
+    ["l", 1.0, "🚢", "Port of Stockton", "Big ocean ships sail far up the river to this port.", -1, 79.2, 50.6],
+    ["l", 1.0, "⚾", "Stockton Ballpark", "Play ball! The Stockton Ports play baseball by the water here.", 1, 80.7, 50.3]],
+  "Stockton|Elk Grove": [
+    ["l", 0.03, "🎨", "Haggin Museum", "This museum has famous paintings and tractors that were invented in Stockton.", 1, 79.7, 50.0],
+    ["l", 0.06, "🧚", "Pixie Woods", "Pixie Woods is a fairy tale park with a little train!", -1, 78.1, 50.3],
+    ["l", 0.06, "⚓", "Navy Ship", "There is an old Navy ship here, and its body is made of wood!", -1, 78.1, 50.4],
+    ["l", 0.09, "🎓", "Univ. of the Pacific", "Part of an Indiana Jones movie was filmed at this school!", 1, 79.7, 48.6],
+    ["x", 0.12, "March Ln"],
+    ["r", 0.14, "🐔", "Chick-fil-A"],
+    ["x", 0.25, "Eight Mile Rd"],
+    ["l", 0.26, "🌳", "Oak Grove Park", "Hundreds of old oak trees grow in this park.", 1, 76.8, 43.3],
+    ["l", 0.26, "🚤", "The Delta", "Rivers meet here and make the Delta. People go boating and fishing!", -1, 73.8, 44.0],
+    ["x", 0.72, "Twin Cities Rd"],
+    ["l", 0.73, "🏮", "Town of Locke", "Locke is a tiny town that Chinese families built more than one hundred years ago.", -1, 68.8, 29.4],
+    ["l", 0.73, "🦆", "Cosumnes River Preserve", "Ducks, geese and cranes rest in these ponds.", 1, 72.7, 28.4],
+    ["x", 0.95, "Elk Grove Blvd"],
+    ["l", 0.96, "🦆", "Stone Lakes", "Thousands of birds rest at Stone Lakes on their long winter trip.", -1, 69.6, 20.9]],
+  "Stockton|Lodi": [
+    ["l", 0.19, "🏁", "99 Speedway", "Race cars zoom around this oval track!", -1, 82.5, 47.4],
+    ["x", 0.3, "Hammer Ln"],
+    ["x", 0.5, "Eight Mile Rd"],
+    ["l", 0.68, "🐒", "Micke Grove Zoo", "There is a little zoo in the park here!", -1, 82.1, 41.6],
+    ["l", 0.69, "🎏", "Japanese Garden", "This quiet garden has a little bridge and a pond.", -1, 82.0, 41.5],
+    ["l", 0.7, "🚜", "Tractor Museum", "This museum has giant old tractors and a one-room school.", -1, 82.2, 41.3],
+    ["x", 0.88, "Kettleman Ln"],
+    ["r", 0.92, "🥤", "A&W Root Beer", "The very first A and W root beer stand was in Lodi, more than one hundred years ago!"],
+    ["l", 1.0, "🔬", "World of Wonders", "World of Wonders is a science museum where you get to touch everything!", -1, 82.1, 37.6],
+    ["l", 1.0, "🐻", "Lodi Arch", "The Lodi Arch has a golden bear standing on top!", -1, 82.1, 37.7, "arch"]],
+  "Lodi|Elk Grove": [
+    ["l", 0.02, "🔬", "World of Wonders", "World of Wonders is a science museum where you get to touch everything!", -1, 82.1, 37.6],
+    ["x", 0.05, "Turner Rd"],
+    ["l", 0.07, "🛶", "Lodi Lake", "Lodi Lake! You can paddle a boat there.", -1, 80.9, 36.7],
+    ["l", 0.1, "🐟", "Mokelumne River", "Salmon swim up this river to lay their eggs.", -1, 82.6, 36.1],
+    ["l", 0.25, "🛩️", "Lodi Airport", "Little airplanes take off from this small airport.", -1, 82.5, 32.8],
+    ["x", 0.42, "Central Galt"],
+    ["s", 0.45, "🧺", "Galt Market", "The Galt Market is a giant outdoor market."],
+    ["x", 0.5, "Twin Cities Rd"],
+    ["x", 0.88, "Grant Line Rd"],
+    ["r", 0.9, "🍔", "In-N-Out Burger"],
+    ["l", 0.97, "🐎", "Stage Stop", "Long ago, horses pulling stagecoaches stopped to rest in Elk Grove.", 1, 76.0, 19.1]],
+  "Elk Grove|Sacramento": [
+    ["x", 0.04, "Laguna Blvd"],
+    ["x", 0.5, "Florin Rd"],
+    ["l", 0.68, "🛩️", "Executive Airport", "Small planes land at this airport near the city.", -1, 69.6, 10.9],
+    ["x", 0.77, "12th Ave"],
+    ["l", 0.77, "🎠", "Funderland", "Funderland has little rides just for kids!", -1, 69.2, 9.1],
+    ["l", 0.78, "🦁", "Sacramento Zoo", "Lions, giraffes and red pandas live at the Sacramento Zoo.", -1, 69.1, 9.0],
+    ["l", 0.78, "👑", "Fairytale Town", "At Fairytale Town you can play inside storybook places!", -1, 69.3, 9.0],
+    ["r", 0.82, "🍦", "Gunther's Ice Cream", "Gunther's has made ice cream in Sacramento since your great-grandparents were little!"],
+    ["l", 0.88, "🏰", "Sutter's Fort", "Sutter's Fort is an old fort from almost two hundred years ago.", 1, 70.9, 6.7],
+    ["l", 0.97, "🎬", "Tower Theatre", "The Tower Theatre has a tall tower that lights up at night.", -1, 69.7, 7.4],
+    ["l", 1.0, "🏀", "Kings Arena", "When the Sacramento Kings win, a purple light shines into the sky!", 1, 69.3, 6.1],
+    ["l", 1.0, "🎨", "Crocker Museum", "The Crocker is a big old house full of art.", 1, 68.9, 6.3],
+    ["l", 1.0, "🌉", "Tower Bridge", "The golden Tower Bridge! The middle lifts up so boats can pass.", 1, 68.9, 6.1, "tbridge"],
+    ["l", 1.0, "🚂", "Railroad Museum", "Giant steam trains are parked inside this museum!", 1, 69.1, 5.8]],
+  "Oakland|Vallejo": [
+    ["l", 0.0, "🧚", "Fairyland", "Children's Fairyland is a storybook park. Walt Disney visited it before he built Disneyland!", -1, 26.9, 60.7],
+    ["l", 0.09, "🎞️", "Pixar Studios", "People make cartoon movies here in Emeryville!", 1, 25.5, 59.0],
+    ["x", 0.12, "Powell St"],
+    ["s", 0.13, "🛋️", "IKEA"],
+    ["r", 0.15, "🐔", "Chick-fil-A"],
+    ["l", 0.16, "🌁", "Golden Gate Bridge", "Look across the bay! On a clear day you can see the Golden Gate Bridge.", -1, 14.7, 59.9, "ggb"],
+    ["x", 0.22, "University Ave"],
+    ["l", 0.22, "🔔", "Campanile", "That tall clock tower at U C Berkeley has sixty-one bells!", 1, 27.0, 56.2, "campanile"],
+    ["l", 0.23, "🪁", "Berkeley Marina", "People fly giant kites by the water here.", -1, 23.8, 56.6],
+    ["l", 0.28, "🎨", "Albany Bulb", "Artists made statues out of old junk by the water here.", -1, 23.2, 54.9],
+    ["l", 0.3, "🎠", "Tilden Park", "Tilden Park has an old merry-go-round and a little steam train.", 1, 27.1, 54.2],
+    ["l", 0.3, "🧗", "Indian Rock", "People practice rock climbing on this giant rock.", 1, 26.2, 54.8],
+    ["x", 0.32, "Central Ave"],
+    ["s", 0.33, "🛒", "Costco"],
+    ["l", 0.4, "💪", "Rosie the Riveter", "In World War Two, women built big ships here. We call them Rosies!", -1, 22.0, 53.2],
+    ["x", 0.55, "Fitzgerald Dr"],
+    ["r", 0.56, "🍔", "In-N-Out Burger"],
+    ["l", 0.86, "🍬", "Sugar Factory", "The big sugar factory! Ships bring sugar here to be cleaned and packed.", 1, 29.2, 43.2],
+    ["l", 0.91, "🧑‍✈️", "Cal Maritime", "Students here learn to drive big ships.", -1, 28.5, 42.1],
+    ["l", 0.93, "⚓", "Mare Island", "The Navy built ships and submarines on Mare Island.", -1, 27.1, 41.7]],
+  "Vallejo|Sacramento": [
+    ["x", 0.03, "Columbus Pkwy"],
+    ["l", 0.04, "🎢", "Six Flags", "Roller coasters! That is Six Flags Discovery Kingdom.", -1, 28.4, 37.4],
+    ["l", 0.19, "⛳", "Scandia", "Mini golf! You can hit the ball past tiny castles.", 1, 34.5, 31.3],
+    ["s", 0.24, "🫘", "Jelly Belly Factory", "They make jelly beans here! So many flavors!"],
+    ["l", 0.27, "🚋", "Streetcar Museum", "You can ride an old streetcar through the grass here!", 1, 39.1, 29.4],
+    ["l", 0.32, "🛫", "Travis Air Base", "Some of the biggest airplanes in the world fly from here.", 1, 45.5, 28.6],
+    ["l", 0.37, "🧱", "Peña Adobe", "This house was made from mud bricks more than one hundred and fifty years ago.", 1, 40.6, 23.9],
+    ["x", 0.45, "Nut Tree Pkwy"],
+    ["l", 0.45, "✈️", "Doolittle Museum", "This museum has old airplanes, and some of them still fly!", -1, 43.7, 20.7],
+    ["l", 0.45, "🚂", "The Nut Tree", "The Nut Tree has a little train and a carousel.", -1, 43.7, 21.1],
+    ["r", 0.47, "🍨", "Fentons Creamery"],
+    ["l", 0.62, "🐄", "Milk Farm Sign", "Look up! A cow is jumping over the moon on that old sign.", -1, 50.3, 14.3],
+    ["l", 0.73, "🦉", "Raptor Center", "Hurt hawks and owls get better at the Raptor Center.", 1, 55.2, 10.5],
+    ["l", 0.73, "🎓", "UC Davis", "UC Davis is a big school where people learn to be animal doctors.", -1, 54.7, 9.1],
+    ["l", 0.74, "🐞", "Bug Museum", "This museum has millions of bugs. Some of them are alive!", -1, 55.2, 9.3],
+    ["l", 0.76, "🚲", "Bike Hall of Fame", "Davis is famous for bikes. It has a museum just about bike racing!", -1, 55.7, 8.6],
+    ["x", 0.78, "Richards Blvd"],
+    ["l", 0.79, "🔬", "Explorit", "Explorit is a science center for kids.", -1, 57.6, 7.8],
+    ["s", 0.96, "🛋️", "IKEA"],
+    ["l", 0.98, "⚾", "Baseball Park", "The Sacramento River Cats play baseball right by the river.", -1, 68.6, 6.1],
+    ["l", 0.98, "🌉", "Tower Bridge", "The golden Tower Bridge! The middle lifts up so boats can pass.", -1, 68.9, 6.1, "tbridge"],
+    ["l", 0.98, "🚂", "Railroad Museum", "Giant steam trains are parked inside this museum!", -1, 69.1, 5.8]],
+  "San Francisco|Oakland": [
+    ["l", 0.05, "🏀", "Chase Center", "The Golden State Warriors play basketball here!", -1, 19.7, 63.6],
+    ["l", 0.17, "🌁", "Golden Gate Bridge", "Look across the bay! On a clear day you can see the Golden Gate Bridge.", -1, 14.7, 59.9, "ggb"],
+    ["l", 0.25, "🏝️", "Alcatraz", "Alcatraz is a rocky island. It used to be a prison!", -1, 17.5, 60.9, "alcatraz"],
+    ["l", 0.25, "⚾", "Oracle Park", "Oracle Park! Sometimes home runs splash into the water.", 1, 19.7, 62.8],
+    ["l", 0.26, "🐉", "Chinatown", "A gate with stone lions and dragons leads into Chinatown.", -1, 18.7, 62.0],
+    ["l", 0.26, "🚋", "Cable Car Museum", "Long moving ropes under the street pull the cable cars. You can see them here!", -1, 18.4, 61.7],
+    ["l", 0.28, "🔺", "Transamerica Pyramid", "That pointy building is the Transamerica Pyramid!", -1, 18.9, 61.7, "pyramid"],
+    ["l", 0.28, "🏙️", "Salesforce Tower", "Salesforce Tower is the tallest building in San Francisco. Its top lights up at night!", -1, 19.2, 62.0, "sforce"],
+    ["l", 0.33, "🗼", "Coit Tower", "Coit Tower stands on top of a steep hill. You can see the whole bay from it!", -1, 18.7, 61.1, "coit"],
+    ["l", 0.33, "🏹", "Cupid's Span", "A giant bow and arrow is stuck in the grass by the water!", -1, 19.6, 61.9, "cupid"],
+    ["l", 0.34, "🕰️", "Ferry Building", "The Ferry Building has a tall clock tower. Boats stop there!", -1, 19.4, 61.6, "ferry"],
+    ["l", 0.35, "🦭", "Pier 39", "Sea lions nap and bark on the docks at Pier 39!", -1, 18.5, 60.7],
+    ["l", 0.36, "🔬", "Exploratorium", "The Exploratorium is a giant science playground.", -1, 19.2, 61.2],
+    ["x", 0.53, "Treasure Island"],
+    ["l", 0.55, "🏝️", "Treasure Island", "People built Treasure Island themselves, out of rocks and sand!", -1, 20.6, 60.1],
+    ["l", 0.81, "🏗️", "Port of Oakland", "Those giant cranes lift big boxes off the ships.", 1, 23.5, 61.4],
+    ["x", 0.97, "West Grand Ave"]],
+  "San Francisco|San Mateo": [
+    ["l", 0.0, "🏘️", "Painted Ladies", "These colorful old houses all in a row are called the Painted Ladies.", 1, 17.2, 63.0, "ladies"],
+    ["l", 0.03, "📡", "Sutro Tower", "Sutro Tower is so tall that its top pokes out of the fog!", 1, 16.1, 64.5, "sutro"],
+    ["x", 0.15, "Cesar Chavez St"],
+    ["l", 0.28, "🐮", "Cow Palace", "The Cow Palace was built for cow shows. Now it has rodeos and circuses too!", 1, 18.0, 67.9],
+    ["l", 0.3, "💨", "Candlestick Point", "It is so windy here! The Giants and the 49ers used to play at Candlestick.", -1, 20.1, 67.3],
+    ["l", 0.33, "🦋", "San Bruno Mountain", "Tiny blue butterflies live on this mountain, and almost nowhere else.", 1, 17.2, 68.6],
+    ["x", 0.48, "Oyster Point Blvd"],
+    ["l", 0.52, "⛰️", "Sign Hill", "There are giant white letters on that hill!", 1, 18.0, 70.9],
+    ["l", 0.71, "🛫", "SFO Museum", "This museum about airplanes is inside the airport!", -1, 19.7, 74.4],
+    ["x", 0.76, "Millbrae Ave"],
+    ["r", 0.77, "🍔", "In-N-Out Burger", "You can watch airplanes land right near this one!"],
+    ["l", 0.94, "🏖️", "Coyote Point", "Coyote Point has a beach where people windsurf.", -1, 23.4, 76.3],
+    ["l", 0.94, "🦦", "CuriOdyssey", "CuriOdyssey is a science museum with a little zoo. It has otters!", -1, 23.6, 76.1],
+    ["x", 0.97, "Third Ave"]],
+  "San Mateo|Hayward": [
+    ["l", 0.0, "🚂", "Central Park", "A little train rides around this park, next to a Japanese garden.", -1, 23.4, 78.2],
+    ["l", 0.09, "🌬️", "Seal Point", "This hill was once a pile of trash. Now it is a park where big sculptures spin in the wind!", -1, 24.6, 77.3],
+    ["s", 0.15, "🎯", "Bridgepointe"],
+    ["x", 0.18, "Foster City Blvd"],
+    ["l", 0.18, "⛵", "Foster City", "Foster City was built on land that people filled in. Boats sail right behind the houses!", 1, 26.3, 78.4],
+    ["s", 0.2, "🛒", "Costco"],
+    ["l", 0.76, "🐦", "Hayward Shoreline", "Birds walk along the mud here and look for snacks.", -1, 33.4, 73.6],
+    ["l", 0.85, "🦩", "Eden Landing", "Old salt ponds here are turning back into homes for birds.", 1, 35.3, 74.8],
+    ["x", 0.9, "Clawiter Rd"]],
+  "San Mateo|San Jose": [
+    ["x", 0.03, "Hillsdale Blvd"],
+    ["s", 0.04, "🛍️", "Hillsdale Mall"],
+    ["l", 0.18, "🚁", "Hiller Museum", "This museum is full of helicopters. You can sit in the front of a jumbo jet!", -1, 27.3, 81.7],
+    ["l", 0.24, "🐦", "Bair Island", "Bair Island is a wet, muddy home for birds.", -1, 28.8, 82.5],
+    ["x", 0.42, "University Ave"],
+    ["l", 0.43, "🛠️", "The HP Garage", "Two friends started a big computer company in this tiny garage.", 1, 32.8, 86.6],
+    ["l", 0.43, "🌲", "Stanford", "Stanford is a famous school. It has a big tree on its logo!", 1, 31.9, 87.7],
+    ["l", 0.44, "🦎", "Junior Museum", "This museum for kids has its own little zoo!", 1, 33.3, 86.5],
+    ["l", 0.47, "🦆", "Baylands", "Ducks and herons live in this marsh by the bay.", -1, 35.5, 85.4],
+    ["r", 0.53, "🍔", "In-N-Out Burger"],
+    ["l", 0.56, "🎪", "Shoreline Tent", "That giant white tent is for concerts under the stars.", -1, 36.9, 87.7, "tent"],
+    ["l", 0.57, "🔎", "Googleplex", "Google has its main offices here. Workers ride colorful bikes!", -1, 36.7, 88.4],
+    ["x", 0.58, "Shoreline Blvd"],
+    ["l", 0.58, "💾", "Computer Museum", "This museum has computers as big as a whole room!", -1, 37.1, 88.6],
+    ["l", 0.61, "🚀", "NASA Ames", "NASA tests airplanes here in the biggest wind tunnel in the world!", -1, 37.8, 89.0],
+    ["l", 0.63, "🎈", "Hangar One", "Hangar One is a giant garage that was built for airships.", -1, 38.4, 88.7, "hangar"],
+    ["x", 0.77, "Great America Pkwy"],
+    ["l", 0.77, "🎢", "Great America", "Roller coasters! That is Great America.", -1, 42.8, 89.8],
+    ["l", 0.78, "🏈", "Levi's Stadium", "The 49ers play football in that stadium!", -1, 43.1, 89.4],
+    ["l", 0.86, "🔔", "Mission Santa Clara", "Mission Santa Clara started more than two hundred years ago. Now it is inside a college.", 1, 44.7, 93.2],
+    ["l", 0.87, "🏚️", "Mystery House", "The Winchester Mystery House has stairs that go nowhere!", 1, 44.1, 95.4],
+    ["l", 1.0, "🟣", "Purple Museum", "The Children's Discovery Museum is a big purple building full of things to play with.", 1, 47.4, 94.8],
+    ["l", 1.0, "🦙", "Happy Hollow", "Happy Hollow is a zoo and a park with rides, all in one!", 1, 49.2, 94.9]],
 };
-function alongOf(a, b) { const f = ALONG[a + '|' + b]; return f || (ALONG[b + '|' + a] || []).slice().reverse(); }
+// As [kind, emoji, name, fact] with side and drawing added. Going the other way, the order and the sides swap.
+const sightOf = (q, back) => { const [k, at] = q, it = k === 'x' ? ['x', q[2]] : [k, q[2], q[3], q[4]]; it.at = back ? 1 - at : at; if (k === 'l') { it.side = back ? -q[5] : q[5]; it.xy = [q[6], q[7]]; it.art = q[8]; } return it; };
+function alongOf(a, b) { const f = ALONG[a + '|' + b]; return f ? f.map(q => sightOf(q)) : (ALONG[b + '|' + a] || []).map(q => sightOf(q, true)).reverse(); }
+// one landmark can stand beside two roads, so they are counted by name
+const LANDMARKS = {}; Object.keys(ALONG).forEach(k => ALONG[k].forEach(q => { if (q[0] === 'l' && !LANDMARKS[q[3]]) LANDMARKS[q[3]] = Object.assign(sightOf(q), { road: k }); }));
+const LMALL = Object.keys(LANDMARKS), hasLm = n => Array.isArray(F.lm) && F.lm.includes(n), lmCount = () => LMALL.filter(hasLm).length;
+function gotLm(n) { if (hasLm(n)) return false; if (!Array.isArray(F.lm)) F.lm = []; F.lm.push(n); save(); return true; }
+// A road has more to see than fits in one drive: a few exits and shops, and the landmarks this friend has not found yet first.
+function sightsFor(a, b) {
+  const all = alongOf(a, b), of = (t, n) => shuffle(all.filter(it => t.includes(it[0]))).slice(0, n), lm = shuffle(all.filter(it => it[0] === 'l'));
+  const pick = lm.filter(it => !hasLm(it[2])).concat(lm.filter(it => hasLm(it[2]))).slice(0, tier() ? 6 : 5), keep = new Set(pick.concat(of('x', 2), of('rs', 2)));
+  return all.filter(it => keep.has(it));
+}
+const MAPCREDIT = 'Map data © OpenStreetMap contributors, Overture Maps Foundation';
+function openLandmarks() {
+  openPanel(`${nm()}'s landmarks`);
+  const pic = it => it.art ? `<img class="lmi" alt="" src="${roadSprite(it, false, true).toDataURL()}">` : `<span class="be">${it[1]}</span>`;
+  $('tbody').innerHTML = `<p class="fact">${lmCount()} of ${LMALL.length} real places found. Tap one to hear about it!</p>` + Object.keys(ALONG).map(k => { const L = LMALL.filter(n => LANDMARKS[n].road === k), got = L.filter(hasLm), more = L.length - got.length;
+    return L.length ? `<h3 class="lmh">${k.replace('|', ' to ')} <small>${got.length}/${L.length}</small></h3>` + (got.length ? `<div class="book">${got.map(n => `<button class="bk lmb" data-lm="${esc(n)}">${pic(LANDMARKS[n])}<b>${esc(n)}</b><small>${LANDMARKS[n][3]}</small></button>`).join('')}</div>` : '') + (more ? `<p class="lmm">${more} ${got.length ? 'more ' : ''}to find on this road</p>` : '<p class="lmm">You found them all! ⭐</p>') : ''; }).join('') + `<p class="lmc">${MAPCREDIT}</p>`;
+  $('tbody').onclick = ev => { const b = ev.target.closest('[data-lm]'); if (b) { beep(700); say(LANDMARKS[b.dataset.lm][3]); } };
+  say(`You found ${lmCount()} landmarks.`);
+}
+// Famous landmarks drawn by hand on their sign (360 wide, standing on y = 210). Everything else uses an emoji.
+const LMART = (() => {
+  const P = (x, f, ...p) => { x.fillStyle = f; x.beginPath(); for (let i = 0; i < p.length; i += 2) i ? x.lineTo(p[i], p[i + 1]) : x.moveTo(p[i], p[i + 1]); x.closePath(); x.fill(); };
+  const R = (x, f, a, b, w, h) => { x.fillStyle = f; x.fillRect(a, b, w, h); };
+  const L = (x, c, w, ...p) => { x.strokeStyle = c; x.lineWidth = w; x.lineCap = 'round'; x.beginPath(); for (let i = 0; i < p.length; i += 2) i ? x.lineTo(p[i], p[i + 1]) : x.moveTo(p[i], p[i + 1]); x.stroke(); };
+  const C = (x, f, a, b, r, s, e) => { x.fillStyle = f; x.beginPath(); x.arc(a, b, r, s || 0, e == null ? 7 : e); x.fill(); };
+  const win = (x, f, a, b, w, h, nx, ny, gx, gy) => { x.fillStyle = f; for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) x.fillRect(a + i * gx, b + j * gy, w, h); };
+  const cable = (x, c, x0, y0, x1, y1, sag, base, step) => { // a hanging cable with its straight ropes down to the road
+    x.strokeStyle = c; x.lineWidth = 5; x.beginPath(); x.moveTo(x0, y0); x.quadraticCurveTo((x0 + x1) / 2, sag, x1, y1); x.stroke(); x.lineWidth = 2;
+    for (let a = x0 + step; a < x1; a += step) { const t = (a - x0) / (x1 - x0), y = (1 - t) * (1 - t) * y0 + 2 * t * (1 - t) * sag + t * t * y1; x.beginPath(); x.moveTo(a, y); x.lineTo(a, base); x.stroke(); } };
+  return {
+    ggb(x) { const o = '#d2452c', d = '#a8321d';
+      P(x, '#6f9a6a', 0, 210, 0, 176, 40, 150, 84, 178, 96, 210); P(x, '#6f9a6a', 360, 210, 360, 168, 318, 156, 280, 184, 268, 210); R(x, '#4d93bd', 60, 186, 240, 24);
+      cable(x, o, 0, 130, 96, 20, 118, 158, 16); cable(x, o, 96, 20, 264, 20, 262, 158, 14); cable(x, o, 264, 20, 360, 130, 118, 158, 16);
+      [96, 264].forEach(a => { R(x, o, a - 15, 10, 10, 192); R(x, d, a + 5, 10, 10, 192); [14, 50, 88, 126].forEach(b => R(x, o, a - 15, b, 30, 10)); }); R(x, d, 0, 156, 360, 11); R(x, o, 0, 154, 360, 5);
+      x.globalAlpha = 0.85; [[40, 190, 22], [74, 196, 18], [306, 192, 22], [338, 196, 18]].forEach(q => C(x, '#fff', ...q)); x.globalAlpha = 1; },
+    tbridge(x) { const g = '#e9b93a', d = '#c08f1e'; R(x, '#5d9ec4', 0, 188, 360, 22);
+      cable(x, d, 0, 150, 108, 44, 120, 156, 18); cable(x, d, 252, 44, 360, 150, 120, 156, 18);
+      [108, 252].forEach(a => { P(x, g, a - 24, 196, a - 17, 24, a + 17, 24, a + 24, 196); R(x, d, a - 9, 60, 18, 92); R(x, g, a - 14, 12, 28, 14); R(x, d, a - 7, 4, 14, 9); R(x, '#fff6da', a - 6, 32, 12, 14); });
+      R(x, g, 128, 50, 104, 10); L(x, d, 4, 130, 72, 230, 72); for (let i = 0; i < 5; i++) L(x, d, 3, 132 + i * 20, 60, 142 + i * 20, 72, 152 + i * 20, 60); R(x, d, 0, 156, 360, 12); R(x, g, 0, 152, 360, 6); },
+    pyramid(x) { P(x, '#cfd6da', 112, 210, 180, 4, 180, 210); P(x, '#f3f5f4', 248, 210, 180, 4, 180, 210); P(x, '#b9c3c9', 128, 162, 118, 190, 118, 70, 146, 70); P(x, '#dbe2e4', 214, 70, 242, 70, 242, 190, 232, 162);
+      for (let i = 0; i < 13; i++) { const y = 58 + i * 11, w = (y - 4) * 0.33 - 6; R(x, '#7f97a5', 180 - w, y, w - 1, 4); R(x, '#94aebb', 181, y, w - 1, 4); }
+      for (let i = 0; i < 5; i++) L(x, '#e6eaea', 5, 116 + i * 26, 210, 129 + i * 26, 192, 142 + i * 26, 210); },
+    sforce(x) { x.fillStyle = '#7fa6bd'; x.beginPath(); x.moveTo(132, 210); x.lineTo(136, 70); x.bezierCurveTo(138, 26, 160, 6, 180, 6); x.bezierCurveTo(200, 6, 222, 26, 224, 70); x.lineTo(228, 210); x.closePath(); x.fill();
+      x.save(); x.clip(); for (let i = 0; i < 17; i++) R(x, '#d9e8ef', 120, 52 + i * 10, 120, 3); [154, 180, 206].forEach(a => R(x, '#a9c6d5', a - 1, 50, 3, 160)); R(x, '#8b6bd6', 120, 6, 120, 16); R(x, '#e0669a', 120, 20, 120, 12); R(x, '#f2a64b', 120, 32, 120, 12); x.restore();
+      R(x, '#c9b79a', 70, 130, 46, 80); win(x, '#6d7f8c', 77, 138, 7, 9, 3, 5, 13, 14); R(x, '#a7b4bb', 246, 104, 44, 106); win(x, '#e8f3f7', 253, 112, 7, 9, 3, 7, 12, 14); },
+    coit(x) { P(x, '#5e8a57', 40, 210, 90, 172, 270, 172, 320, 210); [70, 104, 256, 290].forEach((a, i) => C(x, i % 2 ? '#3f6f42' : '#4c7d4b', a, 178, 21));
+      R(x, '#ded5c2', 122, 156, 116, 32); R(x, '#f2ebdc', 145, 48, 70, 126); for (let i = 0; i < 6; i++) R(x, '#d6ccb6', 149 + i * 12, 58, 4, 100);
+      R(x, '#e9e0cd', 141, 38, 78, 12); R(x, '#f2ebdc', 149, 10, 62, 28); for (let i = 0; i < 4; i++) { R(x, '#6c7f8d', 154 + i * 14, 18, 8, 20); C(x, '#6c7f8d', 158 + i * 14, 18, 4); } R(x, '#6c5a48', 171, 164, 18, 24); },
+    alcatraz(x) { P(x, '#9a8a70', 20, 200, 60, 140, 130, 118, 250, 122, 310, 150, 344, 200); P(x, '#7c9a5f', 60, 142, 130, 116, 250, 120, 308, 150, 240, 140, 130, 136); R(x, '#e7dcc4', 110, 74, 136, 48); win(x, '#7b6c58', 118, 82, 7, 13, 9, 2, 14, 19);
+      R(x, '#f4f1e6', 262, 40, 16, 88); R(x, '#3d4a52', 258, 32, 24, 9); C(x, '#ffd95a', 270, 24, 9); R(x, '#cbbfa6', 66, 96, 26, 42); L(x, '#8a7a62', 4, 79, 96, 79, 64); R(x, '#8a7a62', 68, 58, 22, 12);
+      R(x, '#4d93bd', 0, 186, 360, 24); for (let i = 0; i < 8; i++) L(x, '#cfe6f2', 3, 16 + i * 44, 196, 30 + i * 44, 192, 44 + i * 44, 196); },
+    cupid(x) { P(x, '#74ad5c', 10, 210, 60, 190, 300, 190, 350, 210); x.strokeStyle = '#d8b13a'; x.lineWidth = 13; x.lineCap = 'round'; x.beginPath(); x.moveTo(28, 116); x.bezierCurveTo(48, 196, 92, 200, 150, 194); x.moveTo(210, 194); x.bezierCurveTo(268, 200, 312, 196, 332, 116); x.stroke();
+      L(x, '#8d959b', 3, 28, 116, 180, 74, 332, 116); L(x, '#c63a33', 11, 180, 192, 180, 40); P(x, '#c63a33', 180, 62, 152, 34, 152, 4, 180, 32); P(x, '#e0564b', 180, 62, 208, 34, 208, 4, 180, 32); C(x, '#c63a33', 28, 114, 9); C(x, '#c63a33', 332, 114, 9); },
+    ladies(x) { [['#7fb3cf', '#eef6fa'], ['#e9c46a', '#fff8e4'], ['#d98d8d', '#fff0ee'], ['#8fb996', '#f1f8ee'], ['#b79ad0', '#f6effb']].forEach(([c, w], i) => { const a = 14 + i * 67; R(x, c, a, 92, 64, 118); P(x, c, a, 92, a + 32, 34, a + 64, 92); L(x, w, 6, a + 2, 90, a + 32, 37, a + 62, 90); R(x, w, a, 90, 64, 5); C(x, w, a + 32, 76, 9); C(x, '#546b7a', a + 32, 76, 5);
+        R(x, w, a + 5, 100, 34, 100); R(x, w, a + 44, 104, 15, 30); [106, 142].forEach(b => { R(x, '#546b7a', a + 9, b, 11, 24); R(x, '#546b7a', a + 24, b, 11, 24); }); R(x, '#546b7a', a + 47, 108, 9, 23); R(x, c, a + 7, 172, 30, 28); R(x, '#7a4a32', a + 44, 156, 15, 44); R(x, w, a + 42, 198, 20, 12); R(x, w, a, 136, 40, 3); }); },
+    sutro(x) { P(x, '#6d9a63', 30, 210, 110, 182, 250, 182, 330, 210); const c = '#d2452c', w = '#f4f0ea';
+      L(x, c, 8, 122, 188, 148, 92, 142, 8); L(x, c, 8, 238, 188, 212, 92, 218, 8); L(x, c, 7, 180, 192, 180, 8); L(x, w, 8, 138, 128, 147, 94); L(x, w, 8, 222, 128, 213, 94); L(x, w, 8, 145, 56, 143, 32); L(x, w, 8, 215, 56, 217, 32); L(x, w, 7, 180, 128, 180, 94); L(x, w, 7, 180, 56, 180, 32);
+      [[128, 166, 6], [138, 128, 6], [147, 92, 7], [144, 58, 5]].forEach(q => R(x, c, q[0], q[1], 360 - q[0] * 2, q[2]));
+      x.globalAlpha = 0.9; [[96, 186, 20], [126, 180, 24], [160, 188, 20], [206, 184, 24], [240, 188, 20], [266, 192, 16]].forEach(q => C(x, '#fff', ...q)); x.globalAlpha = 1; },
+    campanile(x) { R(x, '#e5e0d2', 146, 60, 68, 150); for (let i = 0; i < 4; i++) R(x, '#cfc8b6', 152 + i * 17, 100, 5, 104); R(x, '#d6cfbd', 141, 54, 78, 8); R(x, '#d6cfbd', 141, 94, 78, 6); [156, 180, 204].forEach(a => { R(x, '#5b6670', a - 7, 68, 14, 26); C(x, '#5b6670', a, 68, 7); });
+      P(x, '#c4bca8', 144, 54, 180, 4, 216, 54); [144, 216].forEach(a => P(x, '#e5e0d2', a - 5, 56, a, 34, a + 5, 56)); C(x, '#fff', 180, 126, 17); x.strokeStyle = '#4b5560'; x.lineWidth = 3; x.stroke(); L(x, '#4b5560', 3, 180, 115, 180, 126, 189, 130); [104, 256].forEach(a => { C(x, '#4c7d4b', a, 178, 28); R(x, '#6d5a48', a - 4, 192, 8, 18); }); },
+    hornet(x) { P(x, '#8a959d', 6, 132, 350, 132, 330, 192, 46, 192); P(x, '#a3aeb5', 6, 122, 354, 122, 350, 136, 10, 136); R(x, '#8a959d', 206, 72, 74, 50); R(x, '#a3aeb5', 218, 50, 46, 24); R(x, '#6f7a82', 232, 30, 20, 22); L(x, '#6f7a82', 5, 242, 32, 242, 4); L(x, '#6f7a82', 3, 226, 14, 258, 14); win(x, '#dfe9ee', 214, 80, 8, 7, 5, 2, 13, 14);
+      x.fillStyle = '#fff'; x.font = '700 34px Fredoka, Arial, sans-serif'; x.fillText('12', 98, 164); [[40, 118], [96, 118], [150, 118]].forEach(([a, b]) => { P(x, '#5f7f9b', a - 24, b, a + 18, b - 2, a + 26, b - 8, a - 16, b - 10); P(x, '#5f7f9b', a - 24, b - 4, a - 28, b - 20, a - 16, b - 9); P(x, '#48667f', a - 8, b - 6, a + 6, b - 6, a - 12, b + 3); }); R(x, '#4d93bd', 0, 186, 360, 24); },
+    arch(x) { const c = '#f1e8d4', d = '#d9ccb0'; R(x, c, 20, 74, 66, 136); R(x, c, 274, 74, 66, 136); R(x, c, 20, 62, 320, 50); x.fillStyle = d; x.fillRect(14, 56, 332, 9);
+      x.strokeStyle = d; x.lineWidth = 22; x.beginPath(); x.arc(180, 212, 100, Math.PI, 0); x.stroke(); [53, 307].forEach(a => { R(x, '#b98d5a', a - 13, 138, 26, 72); C(x, '#b98d5a', a, 138, 13); P(x, '#b8573c', a - 38, 62, a, 36, a + 38, 62); });
+      x.fillStyle = '#8a3b2a'; x.font = '700 38px Fredoka, Arial, sans-serif'; x.fillText('LODI', 180, 86); // the golden bear on top
+      x.fillStyle = '#e0a92e'; x.beginPath(); x.ellipse(178, 32, 30, 15, 0, 0, 7); x.fill(); C(x, '#e0a92e', 212, 24, 12); C(x, '#e0a92e', 206, 13, 5); P(x, '#e0a92e', 218, 20, 230, 28, 216, 34); [156, 168, 188, 200].forEach(a => R(x, '#e0a92e', a - 5, 34, 10, 22)); },
+    hangar(x) { x.fillStyle = '#dfe5e8'; x.beginPath(); x.moveTo(8, 210); x.bezierCurveTo(14, 96, 76, 38, 180, 34); x.bezierCurveTo(284, 38, 346, 96, 352, 210); x.closePath(); x.fill(); x.save(); x.clip(); for (let i = 0; i < 9; i++) R(x, '#c3ccd1', 0, 52 + i * 18, 360, 3); R(x, '#aab6bd', 84, 84, 192, 126); for (let i = 0; i < 9; i++) R(x, '#8f9ca4', 84 + i * 24, 84, 3, 126); R(x, '#8f9ca4', 176, 84, 8, 126); x.restore();
+      x.fillStyle = '#c9ced3'; x.beginPath(); x.ellipse(180, 22, 66, 17, 0, 0, 7); x.fill(); P(x, '#c0473c', 118, 22, 104, 6, 128, 12); P(x, '#c0473c', 118, 22, 104, 38, 128, 32); R(x, '#5d6970', 166, 37, 30, 8); L(x, '#e9edef', 3, 122, 22, 244, 20); },
+    ferry(x) { R(x, '#d9d2c2', 10, 140, 340, 60); R(x, '#8a8475', 10, 132, 340, 9); x.fillStyle = '#5e6d78'; for (let i = 0; i < 13; i++) if (i !== 6) { x.beginPath(); x.moveTo(20 + i * 26, 196); x.lineTo(20 + i * 26, 162); x.arc(28 + i * 26, 162, 8, Math.PI, 0); x.lineTo(36 + i * 26, 196); x.fill(); }
+      R(x, '#e6dfcf', 156, 62, 48, 138); R(x, '#cbc3b1', 152, 104, 56, 5); C(x, '#fff', 180, 84, 17); x.strokeStyle = '#4b5560'; x.lineWidth = 3; x.stroke(); L(x, '#4b5560', 3, 180, 73, 180, 84, 188, 88); R(x, '#cbc3b1', 152, 58, 56, 6); R(x, '#e6dfcf', 162, 34, 36, 24); [170, 180, 190].forEach(a => R(x, '#5e6d78', a - 3, 40, 6, 18)); R(x, '#e6dfcf', 169, 18, 22, 16); C(x, '#8a8475', 180, 18, 9, Math.PI, 0); L(x, '#6b7780', 3, 180, 10, 180, 0); R(x, '#5e6d78', 170, 166, 20, 34); R(x, '#4d93bd', 0, 198, 360, 12); },
+    tent(x) { P(x, '#d5dade', 14, 196, 74, 140, 116, 20, 180, 96, 244, 20, 286, 140, 346, 196); P(x, '#fff', 116, 20, 180, 96, 180, 176, 74, 140); P(x, '#f0f3f4', 244, 20, 286, 140, 180, 176, 180, 96); P(x, '#fff', 14, 196, 74, 140, 116, 20, 104, 160); P(x, '#e4e9eb', 346, 196, 286, 140, 244, 20, 256, 160);
+      L(x, '#8d959b', 5, 116, 22, 116, 6); L(x, '#8d959b', 5, 244, 22, 244, 6); P(x, '#c0473c', 116, 4, 136, 10, 116, 16); P(x, '#c0473c', 244, 4, 264, 10, 244, 16); P(x, '#3b3554', 104, 204, 116, 164, 180, 180, 244, 164, 256, 204); C(x, '#ffd95a', 150, 186, 5); C(x, '#6bd0ff', 180, 192, 5); C(x, '#ff8fb8', 210, 186, 5); P(x, '#74ad5c', 0, 210, 30, 194, 330, 194, 360, 210); },
+  };
+})();
 // Each sign and building is drawn once on its own little canvas, then stamped along the road, which keeps old iPads smooth.
-function roadSprite(it, night) {
+function roadSprite(it, night, bare) {
   const [k, e, n] = it[0] === 'x' ? ['x', '', it[1]] : it, c = document.createElement('canvas'), w = 360, h = k === 'x' ? 150 : k === 'l' ? 330 : 300; c.width = w; c.height = h;
   const x = c.getContext('2d'); x.textAlign = 'center'; x.textBaseline = 'middle';
   const words = (cy, max, col, size) => { // one line, or two when the name is long
@@ -2421,12 +2784,13 @@ function roadSprite(it, night) {
     let fs = L.length > 1 ? size * 0.8 : size; const font = () => { x.font = `700 ${fs}px Fredoka, Arial, sans-serif`; }; font(); while (fs > 14 && Math.max(...L.map(t => x.measureText(t).width)) > max) { fs -= 2; font(); }
     x.fillStyle = col; L.forEach((t, i) => x.fillText(t, w / 2, cy + (i - (L.length - 1) / 2) * fs * 1.02)); };
   const box = (X, Y, W, H, R, f, st, lw) => { rr(x, X, Y, W, H, R); x.fillStyle = f; x.fill(); if (st) { x.strokeStyle = st; x.lineWidth = lw; x.stroke(); } };
+  if (bare) { c.height = 210; LMART[it.art](x); return c; }
   if (k === 'x') {
     box(236, 2, 112, 36, 8, '#116b3c', '#fff', 4); x.fillStyle = '#fff'; x.font = '700 24px Fredoka, Arial, sans-serif'; x.fillText('EXIT ↗', 292, 22);
     box(4, 36, 352, 110, 14, '#116b3c', '#fff', 5); words(92, 324, '#fff', 58);
   } else if (k === 'l') {
     x.fillStyle = '#6d5a48'; x.fillRect(70, 290, 12, 40); x.fillRect(278, 290, 12, 40);
-    x.font = `200px ${EMO}`; x.fillStyle = '#000'; x.fillText(e, w / 2, 112);
+    if (it.art && LMART[it.art]) { x.save(); LMART[it.art](x); x.restore(); } else { x.font = `200px ${EMO}`; x.fillStyle = '#000'; x.fillText(e, w / 2, 112); }
     box(6, 212, 348, 88, 12, '#6b4423', '#fff', 5); words(257, 322, '#fff', 46);
   } else {
     let q = 0; for (const ch of n) q = (q * 31 + ch.charCodeAt(0)) % 997;
@@ -2586,7 +2950,7 @@ const compOf = (A, B) => COMP[(Math.round(Math.atan2(B.x - A.x, A.y - B.y) / (Ma
 const dirOf = (A, B) => Math.abs(B.x - A.x) > Math.abs(B.y - A.y) ? (B.x > A.x ? ['➡️', 'Right'] : ['⬅️', 'Left']) : (B.y < A.y ? ['⬆️', 'Up'] : ['⬇️', 'Down']);
 // GTA-style map: dark land, clear roads, round icons and a legend.
 const BLIP = { you: ['#ffd23f', '🚗'], home: ['#3b82f6', '🏠'], goal: ['#22a95b', '🏡'], party: ['#22a95b', '🎄'], house: ['#a855f7', '🏡'], pick: ['#f97316', '🙋'], gift: ['#ec4899', '🎁'], lunch: ['#84cc16', '🥪'], gas: ['#eab308', '⛽'], charge: ['#06b6d4', '🔌'], treat: ['#f43f5e', '⭐'] };
-const LEGWORD = { you: 'You', home: 'Start', goal: 'You are going here', party: 'Party', house: "Friend's house", pick: 'Friend waiting', gift: 'Get a gift', lunch: 'Pick up lunch', gas: 'Get gas', charge: 'Charge up', treat: 'Surprise stop', rain: 'Rain', snow: 'Snow', wind: 'Windy', road: 'Roads you can take' };
+const LEGWORD = { lm: 'Landmark you found', you: 'You', home: 'Start', goal: 'You are going here', party: 'Party', house: "Friend's house", pick: 'Friend waiting', gift: 'Get a gift', lunch: 'Pick up lunch', gas: 'Get gas', charge: 'Charge up', treat: 'Surprise stop', rain: 'Rain', snow: 'Snow', wind: 'Windy', road: 'Roads you can take' };
 const LABELPOS = { 'San Jose': [4, 0.4, 's'], Fremont: [4.2, -1.5, 's'], Oakland: [4, -1.5, 's'], Alameda: [-3.4, 3, 'e'], 'Elk Grove': [4, 0.5, 's'], Dublin: [4, -3.6, 's'], Tracy: [0, 5.4, 'm'], Vallejo: [-4, -0.5, 'e'], Sacramento: [4, 0.5, 's'], Hayward: [4, 2, 's'], Stockton: [4.6, 1, 's'], Lodi: [4, 1, 's'], 'San Francisco': [-3.6, 0.5, 'e'], 'San Mateo': [-3.6, 1.5, 'e'] };
 // v = [zoom, x, y]: how much closer than the whole map, and what is in the middle. Places and roads move apart; signs and words keep their size.
 const WHOLE = [1, 50, 50], zoomed = (v, x, y) => [Math.round((50 + (x - v[1]) * v[0]) * 100) / 100, Math.round((50 + (y - v[2]) * v[0]) * 100) / 100];
@@ -2615,6 +2979,8 @@ function baySVG(m, T, mine, riderAt, here, view) {
   // roads: outline, then fill; roads you can take now are gold
   g += PL.map(p => `<polyline points="${line(p)}" class="mcase"/>`).join('');
   g += m.edges.map((e, i) => `<polyline points="${line(PL[i])}" class="mroad bayroad${mine.includes(e) ? ' can' : ''}"/>`).join('');
+  // landmarks this friend has found, at their true spots (when two are too close, the first one shows)
+  { const put = [], far = view[0] < 1.8, gap = far ? 5.4 : 3.6, z = far ? 0.8 : 1; g += LMALL.filter(hasLm).map(n => { const [px, py] = zoomed(view, ...LANDMARKS[n].xy); if (!inside([px, py]) || put.some(q => Math.hypot(q[0] - px, q[1] - py) < gap) || m.nodes.some(q => Math.hypot(q.x - px, q.y - py) < 3.4)) return ''; put.push([px, py]); used.add('lm'); return `<circle cx="${px}" cy="${py}" r="${1.9 * z}" fill="#fff8e6" stroke="#8a5a1c" stroke-width=".35"/><text x="${px}" y="${py + 0.85 * z}" font-size="${2.4 * z}" text-anchor="middle">${LANDMARKS[n][1]}</text>`; }).join(''); }
   // one shield per road beside it, weather on the other side, a friend waiting on the road itself
   g += m.edges.map((e, i) => {
     const [mx, my, tx, ty] = roadMid(PL[i]), room = inside([mx, my]) && (longOf(PL[i]) > 13 || (mine.includes(e) && longOf(PL[i]) > 8));
@@ -2659,10 +3025,10 @@ function baySVG(m, T, mine, riderAt, here, view) {
   // you are here
   g += `<circle cx="${here.x}" cy="${here.y}" r="4.6" fill="none" stroke="#ffd23f" stroke-width=".9" class="mpulse"/>` + blipSVG('you', here.x, here.y, 3.2);
   g += mine.map(e => { return `<polyline points="${line(PL[m.edges.indexOf(e)])}" class="mhit" data-e="${m.edges.indexOf(e)}"/>`; }).join('');
-  g += '</svg>';
-  const order = ['you', 'road', 'home', 'goal', 'party', 'house', 'pick', 'gift', 'lunch', 'gas', 'charge', 'treat', 'rain', 'snow', 'wind'];
+  g += '<text x="98.5" y="98.6" class="mcr" text-anchor="end">© OpenStreetMap contributors, Overture Maps</text></svg>';
+  const order = ['you', 'road', 'home', 'goal', 'party', 'house', 'pick', 'gift', 'lunch', 'gas', 'charge', 'treat', 'lm', 'rain', 'snow', 'wind'];
   const leg = order.filter(k => used.has(k)).map(k => {
-    const ico = BLIP[k] ? `<i style="background:${BLIP[k][0]}">${BLIP[k][1]}</i>` : k === 'road' ? '<i class="lroad"></i>' : `<i class="lwx">${WXI[k]}</i>`;
+    const ico = BLIP[k] ? `<i style="background:${BLIP[k][0]}">${BLIP[k][1]}</i>` : k === 'road' ? '<i class="lroad"></i>' : k === 'lm' ? '<i class="lwx">🏛️</i>' : `<i class="lwx">${WXI[k]}</i>`;
     return `<span class="lg">${ico}${LEGWORD[k]}</span>`;
   }).join('');
   return `<div class="mwrap">${g}<div class="mleg">${leg}</div></div>`;
@@ -2692,7 +3058,8 @@ function showMap(first) {
   else if (T.to) msg = `Keep going to ${T.to}'s house in ${m.nodes[m.party].town}! Pick your next road.`;
   else msg = waiting.length ? `Pick your next road. ${waiting.length} ${waiting.length > 1 ? 'friends are' : 'friend is'} still waiting.` : 'Everyone is in the car! Now find the road to the Christmas tree.';
   const btns = mine.map(e => { const o = e.a === T.at ? e.b : e.a, cp = compOf(here, m.nodes[o]), r = riderAt(e); return `<button class="btn mgo" data-e="${m.edges.indexOf(e)}">${cp[0]} ${tier() ? cp[1] + ' on ' : ''}${fwName(e)} to ${esc(m.nodes[o].town)}${tier() === 2 ? `, ${milesOf(here.town, m.nodes[o].town)} miles` : ''} ${WXI[e.wx]}${r ? ' 🙋' : ''}${o === m.party ? (T.to ? ' 🏡' : ' 🎄') : ''}</button>`; }).join('');
-  $('dmap').innerHTML = `<p class="mmsg"></p>${mis.length ? `<p class="mmis">Errands: ${mis.map(st => `${st.e}${st.got ? '✅' : '⬜'}`).join('  ')}</p>` : ''}${svg}${isTesla(T.car) ? fsdHtml('mfsd') : ''}<div class="row">${btns}${atParty ? '<button class="big" id="mparty">Start the party anyway 🎉</button>' : ''}${views[0] === views[1] ? '' : `<button class="btn lt" id="mzoom">${fit === WHOLE ? '🔍 Closer' : '🗺️ Whole map'}</button>`}<button class="btn lt mkeyb" id="mkey">❓ Map key</button><button class="btn lt mcards" id="mcards">📮 Postcards ${ALLPLACES.filter(hasCard).length}/${ALLPLACES.length}</button></div>`;
+  $('dmap').innerHTML = `<p class="mmsg"></p>${mis.length ? `<p class="mmis">Errands: ${mis.map(st => `${st.e}${st.got ? '✅' : '⬜'}`).join('  ')}</p>` : ''}${svg}${isTesla(T.car) ? fsdHtml('mfsd') : ''}<div class="row">${btns}${atParty ? '<button class="big" id="mparty">Start the party anyway 🎉</button>' : ''}${views[0] === views[1] ? '' : `<button class="btn lt" id="mzoom">${fit === WHOLE ? '🔍 Closer' : '🗺️ Whole map'}</button>`}<button class="btn lt mkeyb" id="mkey">❓ Map key</button><button class="btn lt mcards" id="mcards">📮 Postcards ${ALLPLACES.filter(hasCard).length}/${ALLPLACES.length}</button><button class="btn lt mcards" id="mlms">🏛️ Landmarks ${lmCount()}/${LMALL.length}</button></div>`;
+  if (T.newLm) { stopMsg += `You found ${T.newLm} new landmark${T.newLm > 1 ? 's' : ''}! `; T.newLm = 0; }
   msg = stopMsg + msg;
   $('dmap').querySelector('.mmsg').textContent = msg;
   $('dmap').classList.add('on');
@@ -2700,10 +3067,11 @@ function showMap(first) {
   say(msg);
   saveTrip();
   $('dmap').onclick = ev => {
-    if (ev.target.closest('#mkey')) { beep(600); const k = $('dmap').querySelector('.mleg').innerHTML; openPanel('Map key'); $('tbody').innerHTML = `<div class="mleg two">${k}</div>`; return; }
+    if (ev.target.closest('#mkey')) { beep(600); const k = $('dmap').querySelector('.mleg').innerHTML; openPanel('Map key'); $('tbody').innerHTML = `<div class="mleg two">${k}</div><p class="lmc">${MAPCREDIT}. Hills: Terrain Tiles.</p>`; return; }
     if (ev.target.closest('#mfsd')) { if (buyFsd()) { $('mfsd').outerHTML = fsdHtml('mfsd'); seatsHud(); } return; }
     if (ev.target.closest('#mzoom')) { beep(600); views.reverse(); const box = document.createElement('div'); box.innerHTML = baySVG(m, T, mine, riderAt, here, views[0]); $('dmap').querySelector('.mwrap').replaceWith(box.firstElementChild); $('mzoom').textContent = views[0] === WHOLE ? '🔍 Closer' : '🗺️ Whole map'; return; }
     if (ev.target.closest('#mcards')) { beep(600); openCards(); return; }
+    if (ev.target.closest('#mlms')) { beep(600); openLandmarks(); return; }
     if (ev.target.closest('#mparty')) { beep(700); $('dmap').classList.remove('on'); finishTrip(); return; }
     const t = ev.target.closest('[data-e]'); if (!t) return;
     beep(660, 0.12, 'triangle'); $('dmap').classList.remove('on'); runSeg(m.edges[+t.dataset.e]);
@@ -2882,11 +3250,11 @@ function runSeg(edge) {
   if (!tunnel) for (let d = -LEAD; d < LEN + 1400; d += 130) { const at = d + Math.random() * 60, c = landAt(at), side = Math.random() < 0.5 ? -1 : 1, sea = c === 'w' || c === (side < 0 ? 'l' : 'r'), q = Math.random();
     decor.push({ d: at, side, e: (!sea && q < 0.1 && (grab('extra', 'drive', tags) || grab('npc', 'drive', tags))) || rnd(sea ? SCENE.w : q > 0.9 ? ['🎄', '⛄'] : place.dec && !place.water && (c === 'f' || c === 'h') && q > 0.4 ? place.dec : SCENE[c] || SCENE.t), off: Math.random() }); }
   // exits, stores, restaurants and landmarks, spread out in their real order
-  const spots = []; { const L = tunnel ? [] : alongOf(T.map.nodes[T.at].town, T.map.nodes[to].town), nn = L.length; let pd = 0, sd = Math.random() < 0.5 ? 1 : -1;
+  const spots = []; { const L = tunnel ? [] : sightsFor(T.map.nodes[T.at].town, T.map.nodes[to].town), nn = L.length; let pd = 0, sd = Math.random() < 0.5 ? 1 : -1;
     L.forEach((it, i) => { const ex = it[0] === 'x'; let d = Math.max(LEN * (0.09 + 0.75 * (i + 0.3) / nn), pd + (ex && i && L[i - 1][0] === 'x' ? 280 : 150));
       // an exit sign never hangs in front of a red light or a crossing
       for (let g = 0; g < 16 && (ex ? lights.concat(evs).some(q => d > q.d - 420 && d < q.d + 110) : near(d, lights, 120) || near(d, evs, 110)); g++) d += 40;
-      pd = d; if (it[0] !== 'x') sd = -sd; const p = { d, k: it[0], e: it[1], n: it[2], t: it[3], side: it[0] === 'x' ? 0 : near(d, picks, 260) ? -1 : sd, it, im: null, seen: false }; spots.push(p); });
+      pd = d; if (it[0] !== 'x') sd = -sd; const p = { d, k: it[0], e: it[1], n: it[2], t: it[3], side: it[0] === 'x' ? 0 : near(d, picks, 260) ? -1 : it.side || sd, it, im: null, seen: false }; spots.push(p); });
     for (let i = decor.length; i--;) if (spots.some(p => p.side === decor[i].side && decor[i].d > p.d - 330 && decor[i].d < p.d + 110)) decor.splice(i, 1); }
   if (!T.told) T.told = {};
   const flakes = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), s: 0.5 + Math.random() }));
@@ -3121,7 +3489,7 @@ function runSeg(edge) {
       if (!land.seen && land.d - dist < 620 && land.d > dist && !(gate && gate.on && !gate.done) && !cop && !evOn() && !fire && !jk && !lights.some(L => L.st === 'yellow' || L.st === 'red')) { const w = isNew; const t = see(); hint((w ? '📮 ' : '') + place.n + '!'); say(t); }
       // name the places as they come up, but only when nothing important is happening
       quietT = cop || fire || evOn() || msgT > 0 || jk || lights.some(L => L.st === 'yellow' || L.st === 'red') ? 0 : quietT + dt;
-      for (const p of spots) if (!p.seen && p.d - dist < 760) { p.seen = true; if (p.k !== 'x' && !(gate && gate.on && !gate.done) && !jk && quietT > 0.2 && tipT <= 0 && p.d > dist) { hint(`${p.e} ${p.n}`); if (p.t && !T.told[p.n] && (jkDone || !LEAD) && !(window.speechSynthesis && speechSynthesis.speaking)) { T.told[p.n] = 1; say(p.t); } } }
+      for (const p of spots) if (!p.seen && p.d - dist < 760) { p.seen = true; if (p.k === 'l' && p.d > dist && gotLm(p.n)) T.newLm = (T.newLm || 0) + 1; if (p.k !== 'x' && !(gate && gate.on && !gate.done) && !jk && quietT > 0.2 && tipT <= 0 && p.d > dist) { hint(`${p.e} ${p.n}`); if (p.t && !T.told[p.n] && (jkDone || !LEAD) && !(window.speechSynthesis && speechSynthesis.speaking)) { T.told[p.n] = 1; say(p.t); } } }
       if (adv) advStep(dt);
       if (gate && !gate.done) {
         const z = gate.d - dist;
@@ -4105,10 +4473,10 @@ const boot = d => { useR(d && d.R ? d.R : load()); moveRubyPic(); openWho(); };
 if (HOT && HOT.ready) HOT.ready(boot); else boot((HOT && HOT.data) || {});
 })();
 </script>
-<script src="games.js?v=e9c2e1628a" defer></script>
+<script src="games.js?v=963289f3de" defer></script>
 <script>
 (function () { // a newer version is out: load it, but never in the middle of a game
-  var V = 'e9c2e1628a', busy = false;
+  var V = '963289f3de', busy = false;
   function look() {
     var s = document.querySelector('.screen.on'); if (busy || document.hidden || (s && s.id !== 'home' && s.id !== 'who')) return; busy = true;
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
