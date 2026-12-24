@@ -1188,7 +1188,10 @@ const hold = () => { const [x, y] = toRoom(drag.sx, drag.sy), n = keepIn(ITEM[dr
 // decorating: a thing held at the side of the screen moves the view along
 function pan(dt) { if (!drag || !drag.moved || !drag.q) return; const r = cv.getBoundingClientRect(), u = (drag.sx - r.left) / r.width, v = u < .1 ? -1 : u > .9 ? 1 : 0; if (v) { cam.x = Math.max(0, Math.min(WW(S) - vw, cam.x + v * 700 * dt)); hold(); } }
 cv.addEventListener('pointercancel', () => { if (drag && drag.moved && drag.q && mode !== 'play') save(); drag = null; });
+// the click that belongs to a tap on the scene must not press a button that this same tap has just brought up, such as "Yes, play!"
+let ghost = 0; document.addEventListener('click', e => { if (now() < ghost && e.isTrusted && e.target !== cv) { e.preventDefault(); e.stopPropagation(); } ghost = 0; }, true);
 cv.addEventListener('pointerup', e => {
+  ghost = now() + .4;
   if (!drag || drag.id !== e.pointerId) return; const d = drag, [x, y] = pt(e); drag = null;
   if (mode === 'play') { if (!d.moved) tapPlay(x, y, d.q); return; }
   if (d.moved) { if (d.q) { play('tap'); save(); } return; }
