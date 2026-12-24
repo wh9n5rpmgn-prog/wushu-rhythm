@@ -185,6 +185,7 @@ canvas.as{width:110px;height:110px;display:block}
 .bar{flex:1;height:22px;border-radius:11px;background:rgba(255,255,255,.25);overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--gold);border-radius:11px;transition:width .3s}
 #cstar{font-weight:600;font-size:22px;white-space:nowrap}
+#cwish{font-weight:700;font-size:clamp(20px,3.4vmin + 6px,30px);line-height:1.2;white-space:nowrap;background:#fff;color:var(--ink);border-radius:16px;padding:3px 12px}#cwish.yes{background:#86e494}
 #cv{flex:1;width:100%;min-height:0;touch-action:none;display:block}
 /* seek */
 #scene{flex:1;min-height:0;width:min(1000px,100%);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:6px;padding:8px;border-radius:28px;background:linear-gradient(#a9d8ff,#e3f3ff 50%,#fff 51%,#eef6ff)}
@@ -443,7 +444,7 @@ img.av{object-fit:cover!important;object-position:0 50%;aspect-ratio:1;image-ren
     </section>
 
     <section class="screen" id="catch">
-      <div id="chud"><div class="bar"><i id="cbar"></i></div><div id="cstar">⭐ 0</div></div>
+      <div id="chud"><div class="bar"><i id="cbar"></i></div><div id="cwish"></div><div id="cstar">⭐ 0</div></div>
       <canvas id="cv" aria-label="Catch game. Drag left and right."></canvas>
     </section>
 
@@ -724,7 +725,7 @@ function load() {
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && typeof s === 'object') r.list[0] = Object.assign(clone(DEF), s); } catch (e) {}
   return r;
 }
-const APPV = 29;
+const APPV = 30;
 try { const was = localStorage.getItem('friendGames.app'), raw = localStorage.getItem(RKEY); if (raw && was !== String(APPV)) localStorage.setItem('friendGames.backup', JSON.stringify({ from: was || 'before 8', at: new Date().toISOString(), roster: raw })); localStorage.setItem('friendGames.app', String(APPV)); } catch (e) {}
 function save() { try { localStorage.setItem(RKEY, JSON.stringify(R)); } catch (e) {} }
 // Shared library: photos of the host kids and the kids' drawn obstacles.
@@ -1220,11 +1221,18 @@ const avStep = k => { const t = (k % 8) / 8 * Math.PI * 2; return { step: Math.s
 const avWalk = (a, k) => avMemo(`w${k % 8}${avKey(a)}`, () => { const c = avCanvas(300, 300), x = c.getContext('2d'); x.scale(0.75, 0.75); x.translate(-20, -4); avDraw(x, a, avStep(k)); return c; });
 const CASTC = new Map();
 // k: 0 to 7 = walking, 's' = standing, 'b' = blinking, 'w0' to 'w7' = standing while wings and ribbons move, 'f' = only the face in a circle, for small pictures
-function castPic(id, k) {
+function castPic(id, k) { // 'p0' to 'p7' = the avatar poses in AVPOSE
   const key = id + k; let c = CASTC.get(key); if (c) return c; const q = CAST[id], n = +String(k).slice(-1); c = avCanvas(k === 'f' ? 200 : 300, k === 'f' ? 200 : 300); const x = c.getContext('2d');
   if (k === 'f') { x.scale(200 / 260, 200 / 260); x.beginPath(); x.arc(130, 130, 128, 0, 7); x.fillStyle = '#ffe3ad'; x.fill(); x.clip(); x.save(); x.translate(130, 142); x.scale(0.88, 0.88); x.translate(-220, -148); avDraw(x, q.a, { cos: q.cos }, true); x.restore(); x.lineWidth = 9; x.strokeStyle = '#fff'; x.beginPath(); x.arc(130, 130, 124, 0, 7); x.stroke(); }
-  else { x.scale(0.75, 0.75); x.translate(-20, -4); avDraw(x, q.a, Object.assign(typeof k === 'number' ? avStep(k) : k === 'b' ? { blink: 1 } : k === 's' ? {} : { flap: n / 8 }, { cos: q.cos })); }
+  else { x.scale(0.75, 0.75); x.translate(-20, -4); avDraw(x, q.a, Object.assign(typeof k === 'number' ? avStep(k) : k === 'b' ? { blink: 1 } : k === 's' ? {} : k[0] === 'p' ? AVPOSE[n] || {} : { flap: n / 8 }, { cos: q.cos })); }
   CASTC.set(key, c); return c;
+}
+// whoever this player plays as: kind 'frame' (k = a pose) or 'walk' (k = a step). null = no character and no avatar
+function mePic(kind, k) {
+  const h = heroOf(F), walk = kind === 'walk'; k = ((k | 0) % 8 + 8) % 8;
+  if (isCast(h)) return castPic(h.id, walk ? k : 'p' + k);
+  if (h) { const s = sprite(h), w = s.naturalWidth || s.width, q = s.naturalHeight || s.height; if (!w || s.complete === false) return null; return avMemo(`m${walk ? 'w' : ''}${k}${h.id}${(h.pic || '').length}`, () => { const c = avCanvas(300, 300), x = c.getContext('2d'), z = Math.min(270 / w, 270 / q), t = walk ? Math.sin(k / 8 * Math.PI * 2) : 0; x.translate(150, 292 - Math.abs(t) * 7); x.rotate(t * 0.08); x.drawImage(s, -w * z / 2, -q * z, w * z, q * z); return c; }); }
+  const a = avOf(F); return a ? (walk ? avWalk : avFrame)(a, k) : null;
 }
 const isCast = a => !!(a && !a.pic && CAST[a.id]);
 const AVHEADP = [{}, { blink: 1 }, { tilt: 5, laugh: 2 }], AVC = new Map();
@@ -1426,11 +1434,30 @@ function startCatch() {
   const GOAL = D().catchGoal, SPD = D().catchSpd, BADP = D().badP;
   let got = 0, stars = 0, px = W / 2, tx = W / 2, items = [], pops = [], spawn = 0.6, shake = 0, running = true, last = performance.now();
   const said = new Set();
+  // learn-page: a wish to count out. Little ones hear one kind counted up; ages 8 and up get two kinds and keep count themselves
+  let wish = null, wishN = 0, wishT = 0;
+  const WORD = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'];
+  function newWish() {
+    if (!running) return; const t = tier(), L = shuffle([...new Set(F.likes)]).slice(0, t === 2 ? 2 : 1), most = [3, 5, 4][t];
+    wish = L.map(e => ({ e, n: 2 + Math.floor(Math.random() * (most - 1)), got: 0 })); $('cwish').classList.remove('yes'); showWish();
+    say('Can you catch ' + wish.map(w => `${w.n} ${label(w.e)}`).join(' and ') + '?');
+  }
+  function showWish() { $('cwish').textContent = !wish ? '' : tier() === 2 ? wish.map(w => `${w.n} ${w.e}`).join('  ') : `${wish[0].e} ${wish[0].got} of ${wish[0].n}`; }
+  function wishGot(it) {   // true = the wish did the talking for this catch
+    const w = wish && wish.find(q => q.e === it.e && q.got < q.n); if (!w) return false;
+    w.got++; const done = wish.every(q => q.got >= q.n); if (tier() < 2) say(WORD[w.got] + '!'); showWish();
+    if (done) {
+      stars += 3; wishN++; tune([659, 784, 988]); $('cwish').classList.add('yes'); $('cwish').textContent = '✓ ' + wish.map(q => `${q.n} ${q.e}`).join('  '); pops.push({ t: 1.4, x: W / 2, y: H * 0.4, txt: '+3 ⭐' });
+      say(wish.length > 1 ? `You did it! ${wish.map(q => q.n).join(' plus ')} makes ${wish.reduce((s, q) => s + q.n, 0)}!` : `${WORD[w.n]}! You caught ${w.n} ${label(w.e)}!`); wish = null; wishT = 3.2;
+    } else if (tier() === 2 && w.got === w.n) say(`That's all the ${label(w.e)}!`);
+    return true;
+  }
+  showWish(); wishT = 4.5; $('cwish').textContent = '🧺';
   const P = () => Math.max(70, Math.min(W, H) * 0.22);
   function add() {
     const r = Math.random(); let kind, e;
     if (r >= 0.86) { const it = Math.random() < 0.55 ? grab('item', 'catch') : null; kind = it ? 'item' : 'gift'; e = it || '🎁'; }
-    else if (r < 0.86 - BADP || !F.dislikes.length) { kind = 'like'; e = rnd(F.likes); }
+    else if (r < 0.86 - BADP || !F.dislikes.length) { kind = 'like'; const left = wish ? wish.filter(q => q.got < q.n) : []; e = left.length && Math.random() < 0.5 ? rnd(left).e : rnd(F.likes); }
     else { kind = 'dis'; e = rnd(F.dislikes); }
     const s = Math.max(46, Math.min(W, H) * 0.11);
     items.push({ e, kind, x: s / 2 + Math.random() * Math.max(1, W - s), y: -s, s, v: H * SPD * (0.17 + Math.random() * 0.08 + got * 0.006 * 15 / GOAL), rot: Math.random() * 6, vr: (Math.random() - 0.5) * 3 });
@@ -1450,7 +1477,7 @@ function startCatch() {
     if (it.kind === 'like') {
       got++; stars++; beep(700 + got * 25);
       pops.push({ t: 1, x: it.x, y: it.y, txt: '+1 ⭐' });
-      if (!said.has(it.e)) { said.add(it.e); say(`${nm()} loves ${label(it.e)}!`); }
+      if (!wishGot(it) && !wish && !said.has(it.e)) { said.add(it.e); say(`${nm()} loves ${label(it.e)}!`); }
     } else if (it.kind === 'gift') {
       got = Math.min(GOAL, got + 2); stars += 3; beep(990, 0.2, 'triangle');
       pops.push({ t: 1, x: it.x, y: it.y, txt: '+3 ⭐' }); say('A present!');
@@ -1500,6 +1527,7 @@ function startCatch() {
     px += (tx - px) * Math.min(1, dt * 12);
     shake -= dt;
     if (running) {
+      if (!wish && (wishT -= dt) <= 0 && GOAL - got > 2) newWish();
       spawn -= dt;
       if (spawn <= 0) { add(); spawn = Math.max(0.55, 1.15 - got * 0.03 * 15 / GOAL) / SPD; }
       const top = H - ps - 6;
@@ -1572,12 +1600,39 @@ function startSeek() {
     left.forEach((w, i) => { spots[free[i]] = w; });
     spots.forEach((w, i) => { const el = $('scene').children[i]; if (w) paint(el.querySelector('.fr'), w); });
   }
+  // learn-page: the clue uses position words. fits(i) = does spot i match it; read from the screen, because a turned phone moves the spots
+  let clue = null;
+  const nameAt = i => 'the ' + order[i][1], opens = () => order.map((_, i) => i).filter(i => !found.includes(spots[i]));
+  function makeClue() {
+    const me = spots.indexOf(target()), bs = [...$('scene').children].map(el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height }; });
+    if (t0 === 0) return { t: `Look behind ${nameAt(me)}.`, fits: i => i === me };
+    const col = (a, b) => Math.abs(a.x - b.x) < a.w * 0.5, row = (a, b) => Math.abs(a.y - b.y) < a.h * 0.5, top = Math.min(...bs.map(b => b.y)), low = Math.max(...bs.map(b => b.y));
+    const all = [];
+    bs.forEach((b, r) => {
+      if (r === me) return; const n = nameAt(r);
+      all.push({ t: `next to ${n}`, no: `not next to ${n}`, fits: i => i !== r && row(bs[i], b) && Math.abs(bs[i].x - b.x) < b.w * 1.5 },
+        { t: `right above ${n}`, fits: i => i !== r && col(bs[i], b) && b.y - bs[i].y > 0 && b.y - bs[i].y < b.h * 1.5 }, { t: `right below ${n}`, fits: i => i !== r && col(bs[i], b) && bs[i].y - b.y > 0 && bs[i].y - b.y < b.h * 1.5 });
+    });
+    if (low - top > 4) all.push({ t: 'in the top row', no: 'not in the top row', row: 1, fits: i => bs[i].y - top < 4 }, { t: 'in the bottom row', no: 'not in the bottom row', row: 1, fits: i => low - bs[i].y < 4 });
+    const left = opens(), n = c => left.filter(c.fits).length, yes = shuffle(all.filter(c => c.fits(me)));
+    if (t0 === 1) return yes.find(c => !c.row) || yes[0];
+    const second = all.filter(c => !c.fits(me) && c.no).map(c => ({ t: c.no, fits: i => !c.fits(i) })).concat(yes);
+    let best = null;
+    for (const a of yes) for (const b of shuffle(second)) {
+      if (a === b || (a.row && b.t.includes('row'))) continue; const both = { t: `${a.t}, ${b.t.startsWith('not') ? 'but' : 'and'} ${b.t}`, fits: i => a.fits(i) && b.fits(i) }, k = n(both);
+      if (n(a) > k && n(b) > k && (!best || k < best.k)) best = Object.assign(both, { k });   // only a pair where both halves are needed
+    }
+    return best || yes.sort((a, b) => n(a) - n(b))[0];
+  }
   function ask() {
-    misses = 0; busy = false; list();
-    const q = `Where are you, ${nameOf(target())}?`;
+    misses = 0; busy = false; list(); clue = makeClue(); if (t0 && clue) FT.ask('hide ' + clue.t);
+    if (clue && t0) clue.t = `Look ${clue.t}.`;
+    const q = `Where are you, ${nameOf(target())}?${clue ? ' ' + clue.t : ''}`;
     $('seekmsg').textContent = q; say(q, 1.25);
     tease();
   }
+  { const sc = $('scene'); let was = sc.clientWidth > sc.clientHeight; const ro = new ResizeObserver(() => { const now = sc.clientWidth > sc.clientHeight; if (now !== was && sc.clientWidth) { was = now; if (!busy && clue && target()) ask(); } }); ro.observe(sc); stopGame = () => ro.disconnect(); }
+  $('seekmsg').onclick = () => { if (!busy && clue) say($('seekmsg').textContent, 1.25); };
   // little ones always see a bit of the toy sticking out; bigger kids get a quick peek now and then
   function tease() {
     $('scene').querySelectorAll('.tease').forEach(el => el.classList.remove('tease'));
@@ -1601,17 +1656,19 @@ function startSeek() {
     const el = e.target.closest('.spot'); if (!el || busy) return;
     const w = spots[+el.dataset.i], want = target();
     if (el.classList.contains('found')) { say(w === 'friend' ? nm() : `${nameOf(w)} is right here!`); return; }
-    if (el.classList.contains('peek') || el.classList.contains('show')) return;
+    if (el.classList.contains('peek') || el.classList.contains('show') || (t0 && FT.resting())) return;
     if (w && (w === want || (t0 === 0 && w !== 'friend'))) {
-      busy = true; el.classList.remove('hint', 'tease'); el.classList.add('found'); found.push(w); list(); tune([659, 784, 988]);
+      busy = true; el.classList.remove('hint', 'tease'); el.classList.add('found'); found.push(w); list(); if (t0 && clue) FT.right(el); else tune([659, 784, 988]);
       const done = !target(), f = w === 'friend' && facts.length ? ' ' + rnd(facts) : '', t = `You found ${nameOf(w)}!${f}`;
       $('seekmsg').textContent = t; say(t);
       later(() => { if (done) { ending(found.length + bonus); return; } if (t0 === 2 && found.length % 2 === 0) { hideAll(); hint('Shh! They moved!'); later(ask, 1500); } else ask(); }, w === 'friend' ? 3400 : 2000);
       return;
     }
-    beep(330); misses++;
-    if (w) { el.classList.add('show'); say(`That's ${nameOf(w)}! ${t0 === 2 ? '' : `Remember this spot. `}Where are you, ${nameOf(want)}?`); later(() => el.classList.remove('show'), 1700); }
-    else { const a = peek[+el.dataset.i]; el.classList.add('peek'); if (a && a.cat === 'item' && !a.used) { peek[+el.dataset.i] = Object.assign({}, a, { used: 1 }); bonus++; tune([784, 988]); say(`Ooh, you found a bonus! ${a.n}! One more star.`); } else say(a && a.cat !== 'item' ? `Ha ha, it's only ${a.n}! Try another spot.` : 'Nobody here! Try another spot.'); later(() => el.classList.remove('peek'), 1200); }
+    misses++;
+    const near = clue && clue.fits(+el.dataset.i), again = clue ? ` ${near && t0 ? 'Good thinking, that spot fits the clue too.' : ''} ${clue.t}` : ' Try another spot.';
+    if (t0 && clue && !near) FT.wrong(el); else beep(330);   // a spot that fits the clue is a fair guess, so it costs nothing
+    if (w) { el.classList.add('show'); say(`That's ${nameOf(w)}! ${t0 === 2 ? '' : `Remember this spot. `}Where are you, ${nameOf(want)}?${clue ? ' ' + clue.t : ''}`); later(() => el.classList.remove('show'), 1700); }
+    else { const a = peek[+el.dataset.i]; el.classList.add('peek'); if (a && a.cat === 'item' && !a.used) { peek[+el.dataset.i] = Object.assign({}, a, { used: 1 }); bonus++; tune([784, 988]); say(`Ooh, you found a bonus! ${a.n}! One more star.`); } else say((a && a.cat !== 'item' ? `Ha ha, it's only ${a.n}!` : 'Nobody here!') + again); later(() => el.classList.remove('peek'), 1200); }
     if (misses >= D().hint + 1) $('scene').children[spots.indexOf(want)].classList.add('hint');
   };
   const hint = t => { $('seekmsg').textContent = t; say(t); };
@@ -1755,6 +1812,30 @@ $('sbook').onclick = () => {
   $('tbody').innerHTML = `<div class="book">${ANIMALS.map(a => { const d = s.done.includes(a.id); return `<div class="bk${d ? '' : ' no'}"><span class="be">${a.e}</span><b>${d ? a.n[0].toUpperCase() + a.n.slice(1) : '???'}</b><small>${d ? a.fact : 'Not found yet'}</small></div>`; }).join('')}</div>`;
   say(`You have rescued ${s.done.length} of ${ANIMALS.length} animals.`);
 };
+// learn-page: on the way to the shelter, one question about the animals already saved: a fact from the rescue book, or how many are still lost
+const RIDDLE = { bunny: 'Who can turn their ears to listen all around?', squirrel: 'Who buries nuts and sniffs them out later?', hedgehog: 'Who rolls into a spiky ball when scared?', owl: 'Who can turn their head almost all the way around?', deer: 'Whose baby is called a fawn?',
+  frog: 'Who can freeze in winter and thaw out in spring?', beaver: 'Who builds a home out of sticks and mud?', turtle: 'Who sleeps in the mud at the bottom of the pond all winter?', duck: 'Whose babies follow their mother in a line?', otter: 'Who holds hands while sleeping?' };
+function askSaved(a, then) {
+  const s = ST(), saved = ANIMALS.filter(x => s.done.includes(x.id)), k = saved.length, N = ANIMALS.length; if (k < 2 || k >= N || (k === 2 && tier() === 0)) return then();
+  let q, right, opts, why, sayQ;
+  if (k % 2) {
+    right = N - k; q = `${N} animals were lost. ${k} are safe now. How many are still lost?`; why = `${N} take away ${k} is ${right}.`; opts = [right, right + 1, right > 1 ? right - 1 : right + 2].sort((x, y) => x - y).map(n => [n, n]);
+    if (tier() === 0) { q = 'How many animals are safe?'; right = k; why = `Yes, ${k}!`; opts = [k - 1, k, k + 1].map(n => [n, n]); }
+  } else {
+    const it = rnd(saved.filter(x => x !== a)); right = it.id; q = RIDDLE[it.id]; why = it.fact;
+    opts = shuffle([it].concat(shuffle(saved.filter(x => x !== it))).slice(0, 3)).map(x => [x.id, x.e]);
+  }
+  openPanel(q); let misses = 0, over = false;
+  $('tbody').innerHTML = `${k % 2 ? `<div class="pen big">${saved.map(x => x.e).join('')}${tier() === 0 ? '' : '❓'.repeat(N - k)}</div>` : ''}<div class="opts" id="opts">${opts.map(([v, e]) => `<button class="ch" data-v="${v}"><b>${e}</b></button>`).join('')}</div><p class="fact" id="twhy"></p>`;
+  say(q); FT.ask('rescue ' + CHAPS[CHI].id + ' ' + q);
+  const box = $('opts'), g = GEN, end = b => { over = true; b.classList.add('right'); $('twhy').textContent = why; later(() => { if (g === GEN && $('twhy')) { closePanel(); then(); } }, 3600); };
+  box.onclick = e => {
+    const b = e.target.closest('.ch'); if (!b || b.disabled || over || FT.resting()) return;
+    if (b.dataset.v === String(right)) { FT.right(b); end(b); say(misses ? why : 'Yes! ' + why); return; }
+    misses++; b.disabled = true; b.classList.add('wrong'); FT.wrong(b, { box });
+    if (misses >= 2 || box.querySelectorAll('.ch:not(:disabled)').length < 2) { const r = [...box.children].find(x => x.dataset.v === String(right)); end(r); say(why); } else say('Not that one. ' + q);
+  };
+}
 function rescued(a) {
   const s = ST(); if (!s.done.includes(a.id)) s.done.push(a.id); save();
   tune([523, 659, 784, 1047]);
@@ -1765,8 +1846,10 @@ function rescued(a) {
     beep(660); closePanel(); renderMap(); moveHero(HOME);
     const boss = ANIMALS.find(isBoss);
     if (s.done.length >= ANIMALS.length && !s.built) later(offerBuild, 900);
-    else if (s.done.length === ANIMALS.length - 1 && !s.done.includes(boss.id)) later(() => dlg(boss.bossHint), 900);
+    else later(() => askSaved(a, () => {
+    if (s.done.length === ANIMALS.length - 1 && !s.done.includes(boss.id)) later(() => dlg(boss.bossHint), 900);
     else later(() => say(`${s.done.length} of ${ANIMALS.length} animals are safe!`), 800);
+    }), 900);
   };
 }
 const TASKS = {
@@ -4509,7 +4592,7 @@ window.makeCheer = function (o) {
 };
 /* end of cheer.js */
 window.FT = makeCheer({ game: 'road', extra: ['🚗', '⭐', '🎈', '🌈'], level: () => tier(), likes: () => F.likes, quiet: () => !sound, earn: n => earn(n), load: () => F.ft, save: b => { F.ft = b; save(); } });
-window.FG = { house: HOUSE, driveTo, label, isSample, save, earn, spend, settle, get bells() { return purse(); }, openAvatar, cars: { list: allCars, preview: previewCar, kodiak: kodiakArt, get locked() { return !(LIB.unlocks && LIB.unlocks.semi); } }, avatar: { of: f => heroOf(f || F) ? null : avOf(f || F), options: AVO, poses: AVPOSE, draw: avDraw, face: avFace, full: avFull, frame: avFrame, walk: avWalk, still: avStill, clean: avClean }, get F() { return F; }, get R() { return R; }, grab, drawA, asCanvas, get sound() { return sound; }, nm, say, beep, show, goHome, stopAll, spoken, voice: () => VOICE || pickVoice() };
+window.FG = { house: HOUSE, driveTo, label, isSample, save, earn, spend, settle, get bells() { return purse(); }, openAvatar, cars: { list: allCars, preview: previewCar, kodiak: kodiakArt, get locked() { return !(LIB.unlocks && LIB.unlocks.semi); } }, avatar: { of: f => heroOf(f || F) ? null : avOf(f || F), options: AVO, poses: AVPOSE, draw: avDraw, face: avFace, full: avFull, frame: avFrame, walk: avWalk, me: mePic, still: avStill, clean: avClean }, get F() { return F; }, get R() { return R; }, grab, drawA, asCanvas, get sound() { return sound; }, nm, say, beep, show, goHome, stopAll, spoken, voice: () => VOICE || pickVoice() };
 window.bestVoice = window.FG.voice;
 
 /* ---------- boot ---------- */
@@ -4527,10 +4610,10 @@ const boot = d => { useR(d && d.R ? d.R : load()); moveRubyPic(); openWho(); };
 if (HOT && HOT.ready) HOT.ready(boot); else boot((HOT && HOT.data) || {});
 })();
 </script>
-<script src="games.js?v=2700ded1f5" defer></script>
+<script src="games.js?v=fb81a1f645" defer></script>
 <script>
 (function () { // a newer version is out: load it, but never in the middle of a game
-  var V = '2700ded1f5', busy = false;
+  var V = 'fb81a1f645', busy = false;
   function look() {
     var s = document.querySelector('.screen.on'); if (busy || document.hidden || (s && s.id !== 'home' && s.id !== 'who')) return; busy = true;
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
