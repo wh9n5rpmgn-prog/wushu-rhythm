@@ -233,6 +233,140 @@
     b.classList.remove('boing'); void b.offsetWidth; b.classList.add('boing'); CREW.speak(CREW.hi(c));
   }, true);
 })();
+</script><script>// First-try rewards, the same in every game, with a combo you can see and hear.
+// kit.js carries this into each mini game and index.html has its own copy; both make one window.FT. On its own a game has no FT, so games call it as window.FT && FT.right(...).
+//   FT.ask(id, {p})       a question appears. id = the same question gives the same id, because each one pays bells once a day
+//   FT.right(at, {p, of}) the right tap. at = the button, or [x, y] on the screen. p = which player, of = how many share the screen
+//   FT.wrong(at, {p, box}) a wrong tap. box = the choices, which rest for a moment so tapping everything doesn't work. Gives back the rest in ms
+//   FT.resting(p)         true while the choices rest (for games drawn on a canvas)
+//   FT.quick(at, {id, ms, rain}) one good catch or word in a fast game: only a small string of lights, so nothing is covered. id = pays 1 bell once a day (leave it out for none),
+//                         ms = how long the combo waits for the next one (left out: by age, 0: no clock), rain = false where falling favorites would look like part of the game
+//   FT.slip()             a mistake in a fast game: the combo drops the same way as after a wrong answer
+// First try: a light on the string, the next note up, favorites falling, 2 bells (1 for a question missed earlier today). After a miss: a small "you found it" and no bells.
+window.makeCheer = function (o) {
+  const NOTES = [523, 587, 659, 784, 880, 1047, 1175, 1319, 1568, 1760], STEPS = { 3: 2, 5: 3, 10: 5 }, CAP = 40;
+  const PARTY = ['⭐', '🎈', '🍪', '🌈', '🎵', '🚀'], COL = ['#ff6b5e', '#ffcf5a', '#6fdc9a', '#7cc4ff', '#ff9ad0'];
+  const LINES = { first: ['First try!', 'You knew it!', 'Good thinking!', 'You got it!'], later: ['You found it!', 'You stuck with it!'], back: ['You remembered!'], 3: '3 in a row!', 5: '5 in a row! Wow!', 10: 'All 10 lights!' };
+  const pick = a => a[Math.floor(Math.random() * a.length)], calm = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+  const S = [], of = p => S[p] || (S[p] = { combo: 0, best: 0, q: null, rest: 0 });
+
+  // ---- what already paid today, so doing one question over and over doesn't fill the purse ----
+  const day = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+  function book() { let b = null; try { b = o.load(); } catch (e) {} return b && b.d === day() && b.g ? b : { d: day(), g: {} }; }
+  function mine(b) { return b.g[o.game] || (b.g[o.game] = { n: 0, paid: {}, miss: {} }); }
+  function note(f) { const b = book(), r = f(mine(b)); try { o.save(b); } catch (e) {} return r; }
+  const pay = (g, id, n) => { if (g.paid[id] || g.n >= CAP) return 0; n = Math.min(n, CAP - g.n); g.paid[id] = 1; g.n += n; return n; };
+
+  // ---- sound ----
+  let AC = null;
+  function tone(f, at, d, v, type) {
+    if (o.quiet && o.quiet()) return;
+    try {
+      AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended' && AC.resume) { const p = AC.resume(); if (p && p.catch) p.catch(() => {}); }
+      const t = AC.currentTime + at, a = AC.createOscillator(), g = AC.createGain(); a.type = type || 'triangle'; a.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0008, t + d); a.connect(g); g.connect(AC.destination); a.start(t); a.stop(t + d + 0.02);
+    } catch (e) {}
+  }
+  const ring = n => { const f = NOTES[Math.min(n, 10) - 1]; tone(f, 0.05, 0.5, 0.14); tone(f * 2, 0.05, 0.35, 0.045, 'sine'); };
+  const fanfare = n => { n = Math.min(n, 10); for (let i = 0; i < n; i++) tone(NOTES[i], 0.15 + i * 0.07, 0.3, 0.1); [523, 659, 784].forEach(f => tone(f, 0.22 + n * 0.07, 0.9, 0.075)); };
+
+  // ---- the string of lights and the words, over the top of the game for a moment ----
+  const el = (css, html) => { const d = document.createElement('div'); d.setAttribute('aria-hidden', 'true'); d.style.cssText = css; d.innerHTML = html || ''; document.body.appendChild(d); return d; };
+  const bulbs = Array.from({ length: 10 }, (_, i) => [20 + i * 40, 10 + 13 * Math.sin((i % 5 + 0.5) / 5 * Math.PI)]), bars = [];
+  function show(p, n, k, words, bells, ms) {
+    const b = bars[p] || (bars[p] = { t: 0, el: el('position:fixed;top:calc(6px + env(safe-area-inset-top,0px));z-index:99990;pointer-events:none;text-align:center;opacity:0;transition:opacity .25s') }), wide = innerWidth / n, w = Math.min(400, wide - 16);
+    b.el.style.width = w + 'px'; b.el.style.left = wide * p + (wide - w) / 2 + 'px';
+    b.el.innerHTML = '<svg viewBox="0 0 400 54" style="display:block;width:100%;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))"><polyline fill="none" stroke="#173b2c" stroke-width="3" points="0,6 ' + bulbs.map(q => q.join(',')).join(' ') + ' 400,6"/>' +
+      bulbs.map((q, i) => '<g transform="translate(' + q[0] + ' ' + q[1] + ')"><rect x="-4" y="-2" width="8" height="7" rx="2" fill="#173b2c"/><path d="M-5 5Q-13 17 0 28Q13 17 5 5Z" stroke="#173b2c" stroke-width="1.5" fill="' + (i < k ? COL[i % 5] : '#5d6f67') + '"' + (i === Math.min(k, 10) - 1 ? ' class="ftnew"' : '') + '/></g>').join('') + '</svg>' +
+      '<span class="ftsay" style="display:inline-block;margin-top:2px;background:#0e3527;color:#ffcf5a;border-radius:20px;padding:5px 18px 7px;font:700 ' + Math.max(19, Math.min(32, w / 13)) + 'px/1.15 Fredoka,\'Trebuchet MS\',system-ui,sans-serif;box-shadow:0 4px 0 rgba(0,0,0,.3)"></span>';
+    b.el.lastChild.textContent = words + (bells ? '  +' + bells + ' 🔔' : ''); b.el.style.opacity = 1; clearTimeout(b.t); b.t = setTimeout(() => { b.el.style.opacity = 0; }, ms);
+    if (!calm() && b.el.animate) { b.el.lastChild.animate([{ transform: 'scale(.4)' }, { transform: 'scale(1.12)', offset: 0.6 }, { transform: 'scale(1)' }], { duration: 380, easing: 'ease-out' }); const g = b.el.querySelector('.ftnew'); if (g) g.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.8)' }, { transform: 'scale(1)' }], { duration: 480 }); }
+  }
+
+  // ---- favorites falling, on one canvas that is only there while something falls ----
+  let cv = null, cx, R = 1, W = 0, H = 0, P = [], last = 0; const art = {};
+  const sprite = e => { if (art[e]) return art[e]; const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 112; g.font = '84px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(e, 56, 60); return (art[e] = c); };
+  function frame(now) {
+    const dt = Math.min(0.04, Math.max(0, now - last) / 1000); last = now; cx.setTransform(R, 0, 0, R, 0, 0); cx.clearRect(0, 0, W, H);
+    P = P.filter(p => {
+      p.t += dt; if (p.t < 0) return true; p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.a += p.va * dt; const k = p.t / p.life; if (k >= 1 || p.y > H + 60) return false;
+      cx.save(); cx.translate(p.x, p.y); cx.rotate(p.a); cx.globalAlpha = k > 0.75 ? (1 - k) * 4 : 1;
+      if (p.e) cx.drawImage(sprite(p.e), -p.s / 2, -p.s / 2, p.s, p.s);
+      else { cx.fillStyle = p.c; cx.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? p.s * 0.45 : p.s, b = i * Math.PI / 5; cx.lineTo(Math.sin(b) * r, -Math.cos(b) * r); } cx.fill(); }
+      cx.restore(); return true;
+    });
+    if (P.length) requestAnimationFrame(frame); else { cv.remove(); cv = null; }
+  }
+  function go() {
+    if (cv || !P.length) return; cv = document.createElement('canvas'); cv.setAttribute('aria-hidden', 'true'); cv.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:99989'; cx = cv.getContext('2d');
+    R = Math.min(1.5, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * R; cv.height = H * R; document.body.appendChild(cv); last = performance.now(); requestAnimationFrame(frame);
+  }
+  function sparks(at, n) {
+    if (!at || calm()) return; const b = at.getBoundingClientRect ? at.getBoundingClientRect() : null, x = b ? b.left + b.width / 2 : at[0], y = b ? b.top + b.height / 2 : at[1];
+    for (let i = 0; i < n; i++) { const a = Math.random() * 6.3, v = 120 + Math.random() * 260; P.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 80, g: 500, a: a, va: 4, s: 5 + Math.random() * 7, c: pick(['#ffcf5a', '#ff7d6b', '#7ee0b0', '#8ec9ff', '#fff']), t: 0, life: 0.8 }); } go();
+  }
+  function drop(n, p, of) {
+    let L = []; try { L = (o.likes() || []).filter(e => typeof e === 'string' && e); } catch (e) {} if (!L.length) L = o.extra && o.extra.length ? o.extra : PARTY;
+    const w = innerWidth / of, x0 = w * p, still = calm(); n = Math.min(still ? 5 : n, 80 - P.length);
+    for (let i = 0; i < n; i++) P.push(still ? { e: L[i % L.length], x: x0 + w * (i + 1) / (n + 1), y: innerHeight * 0.3, vx: 0, vy: 0, g: 0, a: 0, va: 0, s: 50, t: 0, life: 1.6 }
+      : { e: pick(L), x: x0 + Math.random() * w, y: -50, vx: (Math.random() - 0.5) * 60, vy: 90 + Math.random() * 160, g: 260, a: Math.random() * 6, va: (Math.random() - 0.5) * 4, s: 36 + Math.random() * 24, t: -Math.random() * (n > 20 ? 1.3 : 0.5), life: 6 });
+    go();
+  }
+
+  // ---- fast games: the small string and the bar that runs down ----
+  const lose = (s, lv) => { s.combo = lv === 0 ? s.combo : lv === 2 ? 0 : s.combo > 5 ? 5 : s.combo > 3 ? 3 : 0; };
+  let mini = null;
+  function strip(k, words, ms) {
+    const w = Math.min(230, innerWidth * 0.5); if (!mini) mini = { t: 0, el: el('position:fixed;left:50%;z-index:99990;pointer-events:none;text-align:center;opacity:0;transition:opacity .25s;transform:translateX(-50%);top:calc(2px + env(safe-area-inset-top,0px))') };
+    mini.el.style.width = w + 'px';
+    mini.el.innerHTML = '<svg viewBox="0 0 400 46" style="display:block;width:100%;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))">' + bulbs.map((q, i) => '<g transform="translate(' + q[0] + ' ' + q[1] + ')"><path d="M-7 1Q-17 15 0 28Q17 15 7 1Z" stroke="#173b2c" stroke-width="2" fill="' + (i < k ? COL[i % 5] : '#5d6f67') + '"/></g>').join('') + '</svg>' +
+      '<div style="height:6px;border-radius:3px;background:rgba(14,53,39,.55);overflow:hidden;margin-top:1px;visibility:' + (ms ? 'visible' : 'hidden') + '"><i style="display:block;height:100%;background:#ffcf5a;transform-origin:0 0"></i></div>' +
+      (words ? '<span style="display:inline-block;white-space:nowrap;margin:2px -60px 0;background:#0e3527;color:#ffcf5a;border-radius:16px;padding:3px 13px 4px;font:700 18px/1.15 Fredoka,\'Trebuchet MS\',system-ui,sans-serif">' + words + '</span>' : '');
+    mini.el.style.opacity = 1; const bar = mini.el.querySelector('i'); if (ms && bar.animate) bar.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: ms, fill: 'forwards' });
+    clearTimeout(mini.t); mini.t = setTimeout(() => { mini.el.style.opacity = 0; }, ms || 2000);
+  }
+
+  return {
+    state: of,
+    quick(at, a) {
+      a = a || {}; const s = of(0), lv = o.level(), now = performance.now(), ms = a.ms === undefined ? [5000, 3500, 2500][lv] : a.ms; if (s.till && now > s.till) s.combo = 0;
+      s.till = ms ? now + ms : 0; s.combo++; s.best = Math.max(s.best, s.combo); const step = STEPS[s.combo], big = step || (s.combo > 10 && s.combo % 5 === 0);
+      const bells = a.id || step ? note(g => (a.id ? pay(g, a.id, 1) : 0) + (step ? pay(g, '#' + s.combo, step) : 0)) : 0; if (bells) o.earn(bells);
+      ring(s.combo); sparks(at, big ? 34 : 8); if (big) { fanfare(s.combo); if (a.rain !== false) drop(12, 0, 1); }
+      strip(s.combo, step ? LINES[s.combo] + (bells ? '  +' + bells + ' 🔔' : '') : big ? s.combo + ' in a row!' : '', ms); return { bells: bells, combo: s.combo };
+    },
+    slip() { lose(of(0), o.level()); if (mini) mini.el.style.opacity = 0; },
+    ask(id, a) { const s = of(a && a.p || 0); s.q = { id: String(id), wrong: 0, t: performance.now(), back: note(g => !!g.miss[id]) }; s.rest = 0; },
+    right(at, a) {
+      a = a || {}; const p = a.p || 0, n = a.of || 1, s = of(p), q = s.q || { id: 'x', wrong: 0 }, lv = o.level(), first = !q.wrong; let bells = 0, words; s.q = null; s.rest = 0;
+      if (!first) { tone(659, 0.05, 0.3, 0.09); sparks(at, 6); show(p, n, s.combo, pick(LINES.later), 0, 1500); return { first: false, bells: 0, combo: s.combo }; }
+      s.combo++; s.best = Math.max(s.best, s.combo); const step = STEPS[s.combo], big = step || (s.combo > 10 && s.combo % 5 === 0);
+      bells = note(g => pay(g, q.id, q.back ? 1 : 2) + (step ? pay(g, '#' + s.combo, step) : 0)); if (bells) o.earn(bells);
+      words = step ? LINES[s.combo] : q.back ? LINES.back[0] : pick(LINES.first);
+      ring(s.combo); sparks(at, 14 + Math.min(s.combo, 10) * 2); if (big) fanfare(s.combo);
+      drop(Math.ceil((big ? (s.combo >= 10 ? 56 : s.combo >= 5 ? 38 : 24) : [14, 9, 6][lv]) * (a.few || n > 1 ? 0.5 : 1)), p, n); show(p, n, s.combo, words, bells, big ? 2800 : 2000);
+      return { first: true, bells: bells, combo: s.combo, words: words };
+    },
+    wrong(at, a) {
+      a = a || {}; const p = a.p || 0, s = of(p), q = s.q || (s.q = { id: 'x', wrong: 0, t: 0 }), lv = o.level(), now = performance.now(), rest = now - q.t < 1000 ? 2600 : 1300;
+      if (!q.wrong++) { lose(s, lv); note(g => { g.miss[q.id] = 1; }); }
+      q.t = now + rest; s.rest = now + rest; const b = a.box; if (b) { b.style.pointerEvents = 'none'; b.style.opacity = 0.55; clearTimeout(b.ftT); b.ftT = setTimeout(() => { b.style.pointerEvents = ''; b.style.opacity = ''; }, rest); }
+      return rest;
+    },
+    resting(p) { return performance.now() < of(p || 0).rest; }
+  };
+};
+
+// The rewards inside a mini game: the player's level, favorites, bells and sound switch come from the page around it. build.py adds this after kit.js and cheer.js.
+(() => {
+  let FG = null; try { FG = parent !== window && parent.FG || null; } catch (e) {}
+  window.FT = makeCheer({
+    game: "story", extra: [],
+    level: () => { let a = 0; try { a = +FG.F.age; } catch (e) {} return !a ? 1 : a <= 4 ? 0 : a >= 8 ? 2 : 1; },
+    likes: () => FG && FG.F && FG.F.likes, quiet: () => !!FG && !FG.sound, earn: n => { if (FG && FG.earn) FG.earn(n); },
+    load: () => JSON.parse(localStorage.getItem('firstTry')), save: b => localStorage.setItem('firstTry', JSON.stringify(b)) // kit.js files it under the player's name
+  });
+})();
 </script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
@@ -429,6 +563,7 @@ button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparen
 #endCard .btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 #endCard .btns button{border-radius:20px;padding:12px 20px;font-size:clamp(18px,3vmin,24px);font-weight:bold;background:#ff8a3d;color:#fff;box-shadow:0 5px 0 #c45a17}
 #endCard .btns button.alt{background:#7a3fb8;box-shadow:0 5px 0 #4f2580}
+#endCard .quizRes{font-size:clamp(16px,2.6vmin,21px);font-weight:bold;color:#2f6f3a;margin:-4px 0 12px}
 #endCard .idea{font-size:clamp(15px,2.4vmin,19px);margin-top:12px;color:#6b5a3a}
 @media (orientation:portrait){#textbar{min-height:26%}}
 </style>
@@ -462,6 +597,63 @@ button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparen
   </div>
 </div>
 
+<script>// ===== learn-card: one question card for games that have no question screen of their own (games/tools/learn-card.js; build.py pastes it in) =====
+// LearnCard.level() = 0 (4 and under), 1 (5 to 7, or age not known), 2 (8 and up), from the page around the game
+// LearnCard.ask({ id, head, q, say, choices: [html...], right: index, why, done(firstTry) })     a question: after two misses it shows the answer and goes on
+// LearnCard.ask({ id, head, q, say, choices, guess: true, right: index, reveal: html, revealSay, done(wasRight) })   a guess before a test: no wrong answers, the test shows what happens
+// window.FT = the first-try rewards that Friend gift games adds; without it the card works on its own
+window.LearnCard = (() => {
+  const level = () => { try { const a = +(parent !== window && parent.FG && parent.FG.F && parent.FG.F.age) || 0; return !a ? 1 : a <= 4 ? 0 : a <= 7 ? 1 : 2; } catch (e) { return 1; } };
+  const css = '#lc{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(14,20,40,.72);touch-action:manipulation;font-family:Fredoka,"Baloo 2","Trebuchet MS",system-ui,sans-serif}' +
+    '#lc .lcb{box-sizing:border-box;width:min(560px,100%);max-height:100%;overflow:auto;background:#fffaf0;color:#22283c;border-radius:24px;padding:16px 18px 18px;text-align:center;box-shadow:0 10px 0 rgba(0,0,0,.3)}' +
+    '#lc .lch{font-size:17px;font-weight:700;color:#8a4b12;margin-bottom:4px}#lc .lcq{font-size:clamp(21px,3.6vmin + 8px,30px);font-weight:700;line-height:1.25;margin:4px 0 12px}' +
+    '#lc .lcc{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}#lc button{box-sizing:border-box;flex:1 1 140px;min-height:64px;margin:0;padding:8px 14px;border:0;border-radius:18px;background:#2f6fe0;color:#fff;font-family:inherit;font-weight:700;font-size:clamp(19px,3vmin + 7px,26px);line-height:1.15;box-shadow:0 5px 0 rgba(0,0,0,.28);cursor:pointer}' +
+    '#lc button.sel{outline:5px solid #ffb300}#lc button.mine{outline:4px solid #22283c;outline-offset:-1px}#lc button.no{background:#b9bfcc;color:#4b5264;box-shadow:none}#lc button.yes{background:#1f8a43}#lc .lcw{font-size:clamp(18px,2.6vmin + 8px,23px);line-height:1.35;margin:12px 0 10px}#lc .lcgo{background:#1f8a43;flex:0 1 220px}' +
+    '#lc .bar{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:18px;font-weight:700;text-align:left}#lc .bar b{width:38%;font-weight:700}#lc .bar i{display:block;height:26px;border-radius:8px;background:#ff9f1c;min-width:6px}#lc .bar.b2 i{background:#22a6c9}#lc .bar span{white-space:nowrap}' +
+    '@media (max-height:430px){#lc .lcb{padding:8px 14px 12px}#lc button{min-height:48px}#lc .lcq{margin:2px 0 8px}}';
+  const clean = h => String(h).replace(/<[^>]*>/g, ' ').replace(/[\u{1F000}-\u{1FFFF}\u{2190}-\u{2BFF}\u{FE0F}\u{200D}]/gu, '').replace(/\s+/g, ' ').trim();
+  function talk(t) { if (api.quiet && api.quiet()) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(clean(t)); u.rate = 0.92; u.pitch = 1.1; speechSynthesis.speak(u); } catch (e) {} }
+  let el = null, keyFn = null;
+  const stopAll = e => { e.stopPropagation(); };
+  function close() { if (el) el.remove(); el = null; removeEventListener('keydown', keyFn, true); keyFn = null; try { speechSynthesis.cancel(); } catch (e) {} }
+  function ask(o) {
+    if (el) close();
+    if (!document.getElementById('lcCss')) { const s = document.createElement('style'); s.id = 'lcCss'; s.textContent = css; document.head.appendChild(s); }
+    el = document.createElement('div'); el.id = 'lc'; el.setAttribute('role', 'dialog');
+    el.innerHTML = '<div class="lcb"><div class="lch">' + (o.head || '') + '</div><div class="lcq">' + o.q + '</div><div class="lcc">' + o.choices.map((c, i) => '<button data-i="' + i + '">' + c + '</button>').join('') + '</div><div class="lcw" hidden></div></div>';
+    for (const n of ['pointerdown', 'pointerup', 'pointermove', 'touchstart', 'touchend', 'mousedown', 'mouseup', 'click']) el.addEventListener(n, stopAll);
+    document.body.appendChild(el);
+    const box = el.querySelector('.lcc'), why = el.querySelector('.lcw'), born = Date.now(); let misses = 0, rest = 0, over = false, sel = -1;
+    const go = first => { const d = o.done; close(); if (d) d(first); };
+    function finish(html, sayIt, first) {
+      over = true; why.hidden = false; why.innerHTML = html + '<div class="lcc" style="margin-top:10px"><button class="lcgo">' + (o.go || 'Go on ▶') + '</button></div>';
+      const b = why.querySelector('.lcgo'); b.onclick = () => go(first); talk(sayIt); try { b.scrollIntoView({ block: 'nearest' }); } catch (e) {} sel = -1;
+    }
+    function pickIt(b) {
+      if (over || !b || b.classList.contains('no') || Date.now() < rest || Date.now() - born < 350) return; const i = +b.dataset.i, bs = [...box.children];
+      if (o.guess) { const ok = i === o.right; bs.forEach((x, k) => { x.classList.toggle('yes', k === o.right); x.classList.toggle('mine', k === i); }); if (ok && window.FT) FT.right(b); finish((ok ? '<b>You guessed it!</b><br>' : '<b>Surprise! Look what happens.</b><br>') + o.reveal, (ok ? 'You guessed it! ' : 'Surprise! ') + (o.revealSay || o.reveal), ok); return; }
+      if (i === o.right) { b.classList.add('yes'); if (window.FT) FT.right(b); finish(o.why || 'Yes!', 'Yes! ' + (o.whySay || o.why || ''), !misses); return; }
+      misses++; b.classList.add('no'); rest = Date.now() + (window.FT && FT.wrong(b, { box }) || 700);
+      if (misses >= 2 || bs.filter(x => !x.classList.contains('no')).length < 2) { bs[o.right].classList.add('yes'); finish('It’s <b>' + o.choices[o.right] + '</b>. ' + (o.why || ''), 'It’s ' + clean(o.choices[o.right]) + '. ' + (o.whySay || o.why || ''), false); }
+      else talk('Not that one. ' + (o.hint || 'Try again.'));
+    }
+    box.onclick = e => pickIt(e.target.closest('button'));
+    keyFn = e => {   // a keyboard player: arrows choose, Enter or Space picks, 1 2 3 pick straight away
+      e.stopImmediatePropagation(); if (e.repeat) return e.preventDefault(); const bs = over ? [why.querySelector('.lcgo')] : [...box.children], n = '123'.indexOf(e.key);
+      if (!over && n >= 0 && bs[n]) pickIt(bs[n]);
+      else if (/^Arrow/.test(e.key)) { sel = (sel + (/Left|Up/.test(e.key) ? bs.length - 1 : 1) + (sel < 0 && /Left|Up/.test(e.key) ? 1 : 0)) % bs.length; bs.forEach((b, i) => b.classList.toggle('sel', i === sel)); }
+      else if (e.key === 'Enter' || e.key === ' ') { if (over) { if (Date.now() - born > 900) go(misses === 0); } else if (sel >= 0) pickIt(bs[sel]); }
+      else return; e.preventDefault();
+    };
+    if (!api.hands) addEventListener('keydown', keyFn, true);
+    if (window.FT) FT.ask(o.id || clean(o.q)); talk(o.say || o.q);
+  }
+  // two bars side by side, for showing a test
+  const bars = (a, b, unit) => { const m = Math.max(a[1], b[1]) || 1; return [a, b].map((r, i) => '<div class="bar' + (i ? ' b2' : '') + '"><b>' + r[0] + '</b><i style="width:' + Math.max(3, r[1] / m * 44) + '%"></i><span>' + r[1] + (unit || '') + '</span></div>').join(''); };
+  const api = { ask, close, level, bars, quiet: null, hands: false, get open() { return !!el; } };   // quiet = a game's own sound switch, if it has one. hands = true where the keyboard hand of Friend gift games does the tapping
+  return api;
+})();
+</script>
 <script>
 'use strict';
 // ---------- cast ----------
@@ -771,14 +963,108 @@ function showChoice(ch) {
     else if (o.ok) { idx++; show(); }
   });
 }
-function finish() {
-  hush(); const first = !SAVE.done[story.id];
+// ---------- story questions at the end, matched to age (LearnCard.level(): 0 = 4 and under, 1 = 5 to 7 or not known, 2 = 8 and up) ----------
+// each question: [question, [right answer, other, other], why]. The right answer is always listed first here; the card shuffles them.
+const QUIZ = {
+  race: [
+    [['Who won the race?', ['🐢 Shelly', '🏃 Speedy'], 'Shelly went slow and steady, and never stopped.'],
+     ['What did Shelly ride in?', ['🛞 A cart', '⛵ A boat'], 'Shelly built a little cart, one step at a time.']],
+    [['Why did everyone laugh at the start?', ['Shelly is slow, and she wanted to race', 'Shelly told a joke', 'Speedy fell down'], 'Nobody thought a slow tortoise could win. But she did!'],
+     ['What did Shelly build first?', ['The cart box', 'The flag', 'The seat'], 'First the box, then the wheels, the seat, and last the flag.'],
+     ['What does "slow and steady" mean?', ['Keep going and don\'t stop', 'Go as fast as you can', 'Take lots of naps'], 'Slow and steady means you keep going, even when it is slow.']],
+    [['Speedy was much faster. Why did he lose?', ['He rushed, then he stopped', 'His legs got tired', 'Shelly took a shortcut'], 'Speed is no help if you stop. Shelly never stopped.'],
+     ['Which one is most like "slow and steady"?', ['Practicing piano a little every day', 'Doing all your homework at bedtime', 'Quitting after one try'], 'A little every day adds up, just like Shelly\'s steps.'],
+     ['How did Speedy change at the end?', ['He asked Shelly to build a cart with him', 'He ran away', 'He bragged even more'], 'Speedy learned from Shelly, and they became a team.']]],
+  crow: [
+    [['What did Crow drop in the pitcher?', ['🪨 Pebbles', '🍎 Apples'], 'Crow dropped in pebbles, one at a time.'],
+     ['Was the day hot or cold?', ['☀️ Hot', '❄️ Cold'], 'It was the hottest day of summer, so everyone was thirsty.']],
+    [['Why couldn\'t Crow drink at first?', ['The water was too low', 'The water was too hot', 'Crow wasn\'t thirsty'], 'The water was way down at the bottom, too far for Crow\'s beak.'],
+     ['Why not blast the pitcher with the cannon?', ['The water would spill out', 'It was too loud', 'The cannon was broken'], 'Icy Hot was right: a broken pitcher can\'t hold water.'],
+     ['When the first idea didn\'t work, what did Crow do?', ['Tried a new idea', 'Gave up', 'Went home'], 'Crow kept thinking, and the next idea worked.']],
+    [['Why did the water go up when the pebbles went in?', ['The pebbles took up room and pushed the water up', 'The pebbles were made of water', 'The sun made more water'], 'Pebbles take up space, so the water has to move up. That is called displacement.'],
+     ['How many pebbles did Crow drop in?', ['8', '3', '20'], 'Eight pebbles brought the water up to the line.'],
+     ['Which one is like Crow\'s lesson?', ['A puzzle piece won\'t fit, so you turn it and try another way', 'You stop because it\'s hard', 'You ask someone else to do it all'], 'When one idea doesn\'t work, try another one.']]],
+  houses: [
+    [['Which house stood strong?', ['🧱 Bricks', '🌾 Straw'], 'The brick house stood strong when Dinosaurboss roared.'],
+     ['Who roared at the houses?', ['🦖 Dinosaurboss', '🐢 Shelly'], 'Dinosaurboss roared, but the bricks did not move.']],
+    [['Which house took the longest to build?', ['Bricks', 'Straw', 'Sticks'], 'Bricks took all day. Strong houses take time.'],
+     ['What happened to the straw house?', ['It blew away', 'It stood strong', 'It turned to ice'], 'Straw is light, so the roar blew it away.'],
+     ['What did the friends do for Dinosaurboss?', ['Built him a brick house', 'Laughed at him', 'Made him leave'], 'They were kind, and built him a house of his own.']],
+    [['Why did Speedy build with straw?', ['He wanted to finish fast and play', 'Straw is the strongest', 'He ran out of bricks'], 'Speedy rushed. Fast building was not strong building.'],
+     ['You build a tower that has to stand in a storm. What should you do?', ['Test it first, like we tested the houses', 'Build it as fast as you can', 'Hope for the best'], 'Engineers test what they build, then fix what fails.'],
+     ['Why did Dinosaurboss roar at the houses?', ['He wanted a house too, and felt left out', 'He was hungry for straw', 'Someone told him to'], 'He felt left out. Kindness fixed that better than bricks.']]],
+  song: [
+    [['Who played the song?', ['🐤 Melody', '🐘 Drumbo'], 'Melody the Songbird played, and Mia sang along.'],
+     ['How did Mega Robot feel at the end?', ['😌 Calm', '😠 Angry'], 'The gentle song made him calm.']],
+    [['Why was Mega Robot stomping?', ['He was lonely and sad', 'He was dancing', 'He lost a shoe'], 'He said he was angry because he was lonely.'],
+     ['Melody was shy. Who helped her?', ['Mia', 'Speedy', 'Toe Cut'], 'Mia held her wing, and they did it together.'],
+     ['What kind of song helped Mega Robot?', ['A gentle song', 'A loud stomping song', 'No song at all'], 'Stomping back made it worse. Gentle helped.']],
+    [['Why does a gentle answer help when someone is angry?', ['It helps them calm down so you can talk', 'It makes them angrier', 'It means you agree with them'], 'Kindness can calm big feelings.'],
+     ['What did Mega Robot really need?', ['Friends', 'A bigger factory', 'More stomping'], 'He was lonely, so he asked to join the band.'],
+     ['Melody was too shy alone. What helped her be brave?', ['Doing it with a friend', 'Shouting louder', 'Waiting until nobody was there'], 'Brave is easier together.']]],
+  wall: [
+    [['What fell down?', ['🧱 The wall', '🌳 A tree'], 'The wall tumbled down after the music and the shout.'],
+     ['What did the friends play?', ['🥁 Drums and music', '⚽ Soccer'], 'They marched and played music.']],
+    [['How many times did they march around the wall?', ['7', '3', '10'], 'Seven laps, then everyone played and shouted.'],
+     ['Why did they need to get past the wall?', ['The town\'s water well was inside', 'To get toys', 'To find Speedy'], 'Everyone needed water from the well.'],
+     ['What happened when Gray Tank blasted the wall?', ['Nothing, it didn\'t even crack', 'It fell down', 'It turned to gold'], 'Force didn\'t work. Teamwork did.']],
+    [['Gray Tank thought the plan sounded silly. What did he do?', ['He trusted Drumbo and marched anyway', 'He went home', 'He blasted the wall again'], 'Trusting a friend\'s plan is part of teamwork.'],
+     ['Why was Lightning King lonely?', ['His wall kept everyone out', 'He had no lightning', 'He was sleepy'], 'A wall that keeps everyone out keeps friends out too.'],
+     ['What is the lesson of this story?', ['Trust and teamwork can do more than force', 'The loudest one always wins', 'Big walls make you happy'], 'Trust and teamwork are stronger than force.']]],
+  coat: [
+    [['What did Grandpa Gears give Mia?', ['🧥 A coat', '🚲 A bike'], 'A coat of many colors.'],
+     ['When winter came, was it cold or hot?', ['❄️ Cold', '☀️ Hot'], 'It got colder and colder, so everyone needed a coat.']],
+    [['Why did Toe Cut cut the coat?', ['He felt jealous', 'He needed cloth', 'It was an accident'], 'He wanted what Mia had, and felt grumpy. That is jealous.'],
+     ['What did Mia do when Toe Cut said sorry?', ['She forgave him', 'She cut his toes', 'She ran away'], 'She forgave him, and they made a coat together.'],
+     ['What does "jealous" mean?', ['Wanting what someone else has, and feeling grumpy', 'Feeling sleepy', 'Feeling happy for a friend'], 'Jealous is a grumpy wanting feeling. Everybody feels it sometimes.']],
+    [['Why did they make the new coat so big?', ['So everyone could share it', 'So Mia could grow into it', 'So it could be a tent'], 'A coat big enough to share kept everyone warm.'],
+     ['How did forgiving help Mia?', ['She stopped feeling heavy and grumpy inside', 'She got a new bike', 'Toe Cut went away'], 'Staying mad hurts the one who is mad, too.'],
+     ['At the end, what did Toe Cut use his sharp toes for?', ['Cutting cloth to make coats', 'Cutting more coats to pieces', 'Cutting down trees'], 'The same toes can wreck or help. He chose to help.']]],
+  fib: [
+    [['What did Fox shout?', ['⛈️ Storm!', '🍰 Cake!'], 'Fox shouted "Storm!", even when there was no storm.'],
+     ['What rings when the wind blows?', ['🔔 A bell', '📞 A phone'], 'The storm alarm rings a bell.']],
+    [['When the real storm came, why did nobody believe Fox?', ['Fox had fibbed before', 'They were asleep', 'They couldn\'t hear'], 'Fox tricked them twice, so they stopped believing.'],
+     ['What did the friends build?', ['A storm alarm', 'A boat', 'A house'], 'A storm alarm that can\'t fib.'],
+     ['Why was the storm alarm a good idea?', ['It can\'t tell fibs', 'It plays music', 'It keeps the rain off'], 'The wind rings the bell only when the wind really blows.']],
+    [['What does it mean to trust someone?', ['To believe what they say', 'To be scared of them', 'To race them'], 'Trust means you believe someone.'],
+     ['After a fib, how can you earn trust back?', ['Tell the truth again and again', 'Say sorry once, then fib again', 'Hide'], 'Trust grows back slowly, one true thing at a time.'],
+     ['The wind spins the fan, the fan pulls the string, and then...?', ['The bell rings', 'The tower falls', 'The rain stops'], 'Each part moves the next one: wind, fan, string, bell.']]],
+  soup: [
+    [['What was in the pot at the start?', ['🪨 A stone', '🍕 Pizza'], 'Just one round stone, and some water.'],
+     ['How many carrots did Gray Tank add?', ['🥕🥕🥕 Three', '🥕 One'], 'One, two, three carrots!']],
+    [['Who brought the pot and the stone?', ['Little Red Hen', 'Speedy', 'Puppy'], 'Little Red Hen came with a big pot and a stone.'],
+     ['How many carrots did Gray Tank bring?', ['3', '2', '5'], 'Gray Tank brought 3 carrots.'],
+     ['What did Speedy do with his corn in the end?', ['He shared it', 'He ate it alone', 'He threw it away'], 'Plop, plop, plop! In went the corn.']],
+    [['Could one stone make soup by itself?', ['No, it needed everyone\'s food', 'Yes, stones are tasty', 'Only a very big stone'], 'The stone just got everyone to share.'],
+     ['2 cups of water, 2 potatoes, 3 carrots, a tomato and a bone. How many things in all?', ['9', '8', '10'], '2 + 2 + 3 + 1 + 1 = 9.'],
+     ['What was the real trick of stone soup?', ['Getting everyone to share a little', 'A magic stone', 'Cooking it a long time'], 'When everyone shares a little, there is plenty for all.']]]
+};
+function askQuiz(st, then) {
+  const L = window.LearnCard; if (!L || !QUIZ[st.id]) return then(null);
+  const lv = L.level(), qs = QUIZ[st.id][lv]; let k = 0, right = 0;
+  L.quiet = () => muted; L.hands = !!window.FRIEND;   // in Friend gift games the keyboard hand does the tapping
+  setText('Story questions! Let\'s see what you remember.', [], false); drawFx();
+  const one = () => {
+    if (k >= qs.length) return then({ right, of: qs.length });
+    const [q, ans, why] = qs[k], order = ans.map((a, i) => i).sort(() => Math.random() - .5);
+    L.ask({ id: 'story-' + st.id + '-' + lv + '-' + k, head: `📖 ${st.title} · question ${k + 1} of ${qs.length}`, q: q,
+      choices: order.map(i => ans[i]), right: order.indexOf(0), why: why,
+      done: first => { if (first) right++; k++; setTimeout(one, 250); } });
+  };
+  setTimeout(one, 300);
+}
+function finish() { hush(); $('next').disabled = true; $('prev').disabled = true; askQuiz(story, showEnd); }
+function showEnd(qr) {
+  hush(); $('prev').disabled = false; const first = !SAVE.done[story.id];
   SAVE.done[story.id] = (SAVE.done[story.id] || 0) + 1; store();
-  const stars = first ? 3 : 1; prStars(stars); sfx.yay(); drawFx('confetti');
+  let stars = first ? 3 : 1;
+  if (qr) { SAVE.quiz = SAVE.quiz || {}; const was = SAVE.quiz[story.id] || 0; if (qr.right > was) { stars += qr.right - was; SAVE.quiz[story.id] = qr.right; } store(); }   // a star for each first-try answer, once per question
+  prStars(stars); sfx.yay(); drawFx('confetti');
   const j = story.joins;
   $('endInner').innerHTML = `<h2>The End</h2><div class="lesson">💡 ${esc(story.lesson)}</div>
     ${j ? `<div class="joined"><img alt="" src="${IMG[j]}"><span><b>${NAME[j]}</b> is on the team now!</span></div>` : ''}
     ${CREW.row(3, { h: 58, cls: 'tall' })}<div class="stars">${'⭐'.repeat(stars)} ${first ? 'You read a new story!' : 'Read it again!'}</div>
+    ${qr ? `<div class="quizRes">📝 Story questions: ${qr.right} of ${qr.of} right on the first try${qr.right === qr.of ? '. Great listening!' : ''}</div>` : ''}
     <div class="btns"><button id="eShelf">📚 More stories</button><button class="alt" id="eAgain">🔁 Read again</button></div>
     <div class="idea">Try at home: ${esc(story.idea)}</div>`;
   $('endCard').style.display = 'flex';
