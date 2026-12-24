@@ -178,7 +178,7 @@ canvas.as{width:110px;height:110px;display:block}
 .lk2{justify-content:center}.lk2 .chip{border-radius:18px;padding:8px 12px;display:flex;flex-direction:column;align-items:center;min-width:92px}.lk2 .chip span{font-size:34px;line-height:1.15}.big[disabled]{opacity:.5}
 .sbud{width:clamp(48px,9vmin,76px);height:clamp(48px,9vmin,76px);border-radius:18px;background:#fff;padding:0;display:grid;place-items:center}.sbud canvas{width:100%;height:100%}.pk canvas.as{width:clamp(70px,14vmin,120px);height:clamp(70px,14vmin,120px)}.cov canvas.as{width:1.1em;height:1.1em}
 #dseats canvas.as{width:36px;height:36px}#gr canvas.as{width:1.25em;height:1.25em}.bhelp{position:absolute;left:6%;bottom:2%;z-index:2}.bhelp canvas.as{width:clamp(80px,16vmin,130px);height:clamp(80px,16vmin,130px)}
-#gear{background:rgba(255,255,255,.16);border-radius:16px;padding:10px 16px;font-size:16px;min-height:44px}
+.foot{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}#games,#moreGames{width:min(1180px,100%)!important}#games>[data-g]{display:none}#hcard{flex-wrap:nowrap;gap:12px;text-align:left;justify-content:flex-start;width:min(1180px,100%)}#home #hpic{width:84px;height:84px;flex:none}#hcard>div{flex:1;min-width:0}#home #hname{font-size:clamp(23px,4.4vmin,38px)}#bme{flex:none;background:#fff;color:#1f2a24;border-radius:99px;padding:8px 16px;min-height:52px;font-size:18px;font-weight:600}@media (max-width:620px){#home #hpic{width:64px;height:64px}#hcard{gap:8px}#home #hname{font-size:21px}#hfrom{font-size:14px;margin-top:2px}#bme{padding:8px 13px}}#home #bplace{padding:8px 12px 10px}#home #bplace .ic{font-size:44px}#bfb,#gear{background:rgba(255,255,255,.16);border-radius:16px;padding:10px 16px;font-size:16px;min-height:44px}
 /* catch */
 #catch{padding:0;gap:0}
 #chud{display:flex;align-items:center;gap:10px;width:min(700px,94%);padding:4px 0 6px}
@@ -429,17 +429,18 @@ img.av{object-fit:cover!important;object-position:0 50%;aspect-ratio:1;image-ren
         <div id="hcard">
           <img id="hpic" alt="">
           <div><h1 id="hname">Christmas games</h1><div class="sub" id="hfrom"></div></div>
+          <button type="button" id="bme" aria-expanded="false" aria-controls="hbtns">🙂 Me</button>
         </div>
-        <div id="hbtns"><button type="button" id="bav">🙂 My character</button><button type="button" id="bwho">👋 Switch player</button><button type="button" id="bas">🎭 Play as</button><button type="button" id="bpw">🔒 My password</button><button type="button" id="bart" hidden>🎨 Add my pictures</button><button type="button" id="bfb">💬 Tell us</button></div>
+        <div id="hbtns" hidden><button type="button" id="bav">🙂 My character</button><button type="button" id="bwho">👋 Switch player</button><button type="button" id="bas">🎭 Play as</button><button type="button" id="bpw">🔒 My password</button><button type="button" id="bart" hidden>🎨 Add my pictures</button></div>
         <div id="games">
-          <button class="g wide" id="bplace" style="background:#c2562b"><span class="ic">🏡🛋️🚗</span>My Place<em class="age">Ages 3 to 12</em><small id="t-place">Decorate your house and garage</small></button>
-          <button class="g wide" data-g="story" style="background:#6b3fb8"><span class="ic">🐰🦔🦉</span>Story: Animal Rescue<em class="age">Ages 4 to 9</em><small id="t-story">Chapter 1 Snowy Meadow, Chapter 2 Frozen Pond</small></button>
-          <button class="g wide" data-g="drive" style="background:#2b7a4b"><span class="ic">🚗🚦</span>Road Trip to the Party<em class="age">Ages 5 to 12</em><small>Drive safely, pick up friends and beat the weather</small></button>
+          <button class="g wide" id="bplace" style="background:#c2562b"><span class="ic">🏡</span>My house<em class="age">Ages 3 to 12</em><small id="t-place">Decorate your house and garage</small></button>
+          <button class="g" data-g="story" style="background:#6b3fb8"><span class="ic">🦔</span>Animal Rescue<em class="age">Ages 4 to 9</em><small id="t-story">Find the lost animals in the snow</small></button>
+          <button class="g" data-g="drive" style="background:#2b7a4b"><span class="ic">🚗</span>Road Trip<em class="age">Ages 5 to 12</em><small>Drive safely, pick up friends and beat the weather</small></button>
           <button class="g" data-g="catch" style="background:#d93b30"><span class="ic">🧺</span>Catch!<em class="age">Ages 3 to 8</em><small id="t-catch">Catch the things they love</small></button>
-          <button class="g" data-g="seek" style="background:#2f8fd8"><span class="ic">⛄</span>Hide and seek<em class="age">Ages 2 to 6</em><small id="t-seek">Find the owl and the stuffed animals</small></button>
+          <button class="g" data-g="seek" style="background:#1f74b8"><span class="ic">⛄</span>Hide and seek<em class="age">Ages 2 to 6</em><small id="t-seek">Find the owl and the stuffed animals</small></button>
         </div>
         <div id="moreGames"></div>
-        <button id="gear">⚙️ Grown-ups</button>
+        <div class="foot"><button type="button" id="bfb">💬 Tell us</button><button id="gear">⚙️ Grown-ups</button></div>
       </div>
     </section>
 
@@ -725,7 +726,7 @@ function load() {
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && typeof s === 'object') r.list[0] = Object.assign(clone(DEF), s); } catch (e) {}
   return r;
 }
-const APPV = 30;
+const APPV = 31;
 try { const was = localStorage.getItem('friendGames.app'), raw = localStorage.getItem(RKEY); if (raw && was !== String(APPV)) localStorage.setItem('friendGames.backup', JSON.stringify({ from: was || 'before 8', at: new Date().toISOString(), roster: raw })); localStorage.setItem('friendGames.app', String(APPV)); } catch (e) {}
 function save() { try { localStorage.setItem(RKEY, JSON.stringify(R)); } catch (e) {} }
 // Shared library: photos of the host kids and the kids' drawn obstacles.
@@ -1333,7 +1334,7 @@ const backWord = () => HOUSE.back ? '🏡 My house' : '🏠 Games';
 function goHouse() { HOUSE.back = false; goHome(); if (window.FGmini && FGmini.games.some(g => g.id === 'place')) FGmini.open('place'); }
 function goHome() {
   stopAll(); $('end').classList.remove('on'); current = null;
-  show('home', '');
+  show('home', ''); $('hbtns').hidden = true; $('bme').setAttribute('aria-expanded', 'false');
   setPic($('hpic'));
   $('hname').textContent = `${nm()}'s Christmas games`;
   $('hfrom').textContent = F.from.trim() ? `From ${F.from.trim()}` : '';
@@ -1393,8 +1394,13 @@ document.addEventListener('keydown', e => {
 });
 const GAMES = { drive: startDrive, story: startStory, catch: startCatch, seek: startSeek };
 $('bplace').onclick = e => { e.stopPropagation(); beep(660); window.FGmini && FGmini.open('place'); };
-$('games').onclick = e => { const b = e.target.closest('.g'); if (!b) return; beep(660); start(b.dataset.g); };
-function start(g) { if (g === 'catch' && F.likes.length < 3) { askLikes(() => start(g)); return; } stopAll(); $('end').classList.remove('on'); current = g; GAMES[g](); }
+// the cards of these four sit in the groups that games.js draws; the ones it isn't showing wait in #games
+$('bme').onclick = () => { const h = $('hbtns'); h.hidden = !h.hidden; $('bme').setAttribute('aria-expanded', String(!h.hidden)); beep(560); };
+$('bfb').onclick = () => { beep(560); openNotes(); };
+// what this player played last, newest first: 'n:' a game on this page, 'm:' one of the mini games
+const played = k => { F.recent = [k].concat((Array.isArray(F.recent) ? F.recent : []).filter(q => q !== k)).slice(0, 3); save(); };
+$('home').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b) return; beep(660); start(b.dataset.g); });
+function start(g) { if (g === 'catch' && F.likes.length < 3) { askLikes(() => start(g)); return; } played('n:' + g); stopAll(); $('end').classList.remove('on'); current = g; GAMES[g](); }
 $('gear').onclick = $('wgear').onclick = () => { beep(520); askAdmin(openSetup); };
 
 // what the end of a drive says about cars: the new ones, or how far the next one is
@@ -4209,7 +4215,7 @@ function playAs() {
   $('pas').onclick = e => { const b = e.target.closest('[data-h]'); if (!b) return; F.hero = b.dataset.h || null; if (b.dataset.p) F.usePic = +b.dataset.p; save(); tune([659, 880]); closePanel(); goHome(); };
 }
 $('hpic').onclick = () => { if (!avOf(F) || heroOf(F)) return; tune([659, 784, 988]); $('hpic').classList.add('joy'); setTimeout(() => $('hpic').classList.remove('joy'), 1300); };
-$('hbtns').onclick = e => { const b = e.target.closest('button'); if (!b) return; beep(560); if (b.id === 'bwho') openWho(); else if (b.id === 'bas') playAs(); else if (b.id === 'bfb') openNotes(); else if (b.id === 'bav') openAvatar(goHome); else if (b.id === 'bpw') makeMyPw(goHome); else if (b.id === 'bart') openLib(true); };
+$('hbtns').onclick = e => { const b = e.target.closest('button'); if (!b) return; beep(560); if (b.id === 'bwho') openWho(); else if (b.id === 'bas') playAs(); else if (b.id === 'bav') openAvatar(goHome); else if (b.id === 'bpw') makeMyPw(goHome); else if (b.id === 'bart') openLib(true); };
 
 /* ---------- avatar maker ---------- */
 const AVSTART = [
@@ -4592,7 +4598,7 @@ window.makeCheer = function (o) {
 };
 /* end of cheer.js */
 window.FT = makeCheer({ game: 'road', extra: ['🚗', '⭐', '🎈', '🌈'], level: () => tier(), likes: () => F.likes, quiet: () => !sound, earn: n => earn(n), load: () => F.ft, save: b => { F.ft = b; save(); } });
-window.FG = { house: HOUSE, driveTo, label, isSample, save, earn, spend, settle, get bells() { return purse(); }, openAvatar, cars: { list: allCars, preview: previewCar, kodiak: kodiakArt, get locked() { return !(LIB.unlocks && LIB.unlocks.semi); } }, avatar: { of: f => heroOf(f || F) ? null : avOf(f || F), options: AVO, poses: AVPOSE, draw: avDraw, face: avFace, full: avFull, frame: avFrame, walk: avWalk, me: mePic, still: avStill, clean: avClean }, get F() { return F; }, get R() { return R; }, grab, drawA, asCanvas, get sound() { return sound; }, nm, say, beep, show, goHome, stopAll, spoken, voice: () => VOICE || pickVoice() };
+window.FG = { house: HOUSE, played, driveTo, label, isSample, save, earn, spend, settle, get bells() { return purse(); }, openAvatar, cars: { list: allCars, preview: previewCar, kodiak: kodiakArt, get locked() { return !(LIB.unlocks && LIB.unlocks.semi); } }, avatar: { of: f => heroOf(f || F) ? null : avOf(f || F), options: AVO, poses: AVPOSE, draw: avDraw, face: avFace, full: avFull, frame: avFrame, walk: avWalk, me: mePic, still: avStill, clean: avClean }, get F() { return F; }, get R() { return R; }, grab, drawA, asCanvas, get sound() { return sound; }, nm, say, beep, show, goHome, stopAll, spoken, voice: () => VOICE || pickVoice() };
 window.bestVoice = window.FG.voice;
 
 /* ---------- boot ---------- */
@@ -4610,10 +4616,10 @@ const boot = d => { useR(d && d.R ? d.R : load()); moveRubyPic(); openWho(); };
 if (HOT && HOT.ready) HOT.ready(boot); else boot((HOT && HOT.data) || {});
 })();
 </script>
-<script src="games.js?v=5721f5a47d" defer></script>
+<script src="games.js?v=a0dee17f54" defer></script>
 <script>
 (function () { // a newer version is out: load it, but never in the middle of a game
-  var V = '5721f5a47d', busy = false;
+  var V = 'a0dee17f54', busy = false;
   function look() {
     var s = document.querySelector('.screen.on'); if (busy || document.hidden || (s && s.id !== 'home' && s.id !== 'who')) return; busy = true;
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
