@@ -474,7 +474,7 @@ img.av{object-fit:cover!important;object-position:0 50%;aspect-ratio:1;image-ren
     </section>
 
     <section class="screen" id="who">
-      <div class="wrap"><div id="wgift"><span aria-hidden="true">🎁</span><h2>Christmas games</h2><p>A gift from Aliya, Isaiah and Audrey</p></div><div id="wgrid"></div><div class="wrow"><button type="button" id="wfr" class="gearb" hidden>👫 My friends</button><button type="button" id="waway" class="gearb" hidden>📦 Files put away</button><button type="button" id="wswap" class="gearb" hidden>🔁 Make room</button></div><p id="wnote"><b>Grown-ups:</b> save files stay in this browser on this device. In another browser, or on another device, the game starts with its own empty files. <button type="button" id="wmore">More about save files</button></p></div>
+      <div class="wrap"><div id="wgift"><span aria-hidden="true">🎁</span><h2>Christmas games</h2><p>A gift from Aliya, Isaiah and Audrey</p></div><div id="wgrid"></div><div class="wrow"><button type="button" id="wfr" class="gearb" hidden>👫 My friends</button><button type="button" id="waway" class="gearb" hidden>📦 Files put away</button><button type="button" id="wswap" class="gearb" hidden>🔁 Make room</button></div><p id="wnote"><b>Grown-ups:</b> save files stay in this browser on this device. In another browser, or on another device, the game starts with its own empty files. The games work best in Safari or Google Chrome. <button type="button" id="wmore">More about save files</button></p></div>
     </section>
 
     <section class="screen" id="lib">
@@ -616,7 +616,7 @@ img.av{object-fit:cover!important;object-position:0 50%;aspect-ratio:1;image-ren
   </div>
 </div>
 
-<script src="gift.js?v=91de4ec6fd"></script>
+<script src="gift.js?v=5b55c03073"></script>
 <script>
 // A function, not a bare { } block: Safari 16 and older can't see a block's own const/let from its functions.
 (() => {
@@ -4223,6 +4223,7 @@ $('wmore').onclick = () => {
   beep(560); openPanel('About save files');
   $('tbody').innerHTML = `<div class="saveq"><p>Save files are kept only in the browser where your child plays. Nothing is sent online, so we can't see them or get them back.</p>
     <h3>Playing somewhere else</h3><p>Another browser or device starts with its own empty files. The files here stay as they are. To keep going, open the game in the same browser on the same device.</p>
+    <h3>Which browser to use</h3><p>The games work best in Safari or Google Chrome. Some other browsers may play them without sound. Pick one browser and keep using it, because each has its own files.</p>
     <h3>What erases them</h3><p>Clearing the browser's history or website data erases the files. A private window forgets them when it closes. Safari can also erase them after 7 days of browsing without opening the game.</p>
     <h3>On an iPhone or iPad</h3><p>Add the game to the Home Screen before the first play, then always open it from there. Safari's 7-day clean-up doesn't affect it there. The Home Screen game has its own files, separate from the ones in Safari.</p></div>`;
 };
@@ -4733,10 +4734,10 @@ const boot = d => { useR(d && d.R ? d.R : load()); openWho(); };
 if (HOT && HOT.ready) HOT.ready(boot); else boot((HOT && HOT.data) || {});
 })();
 </script>
-<script src="games.js?v=91de4ec6fd" defer></script>
+<script src="games.js?v=5b55c03073" defer></script>
 <script>
 (function () { // a newer version is out: load it, but never in the middle of a game
-  var V = '91de4ec6fd', busy = false;
+  var V = '5b55c03073', busy = false;
   function calm() { var s = document.querySelector('.screen.on'), k = document.getElementById('task'); return (!s || s.id === 'home' || s.id === 'who') && !(k && k.classList.contains('on')); }
   function house() { var f = document.querySelector('iframe'), k = document.getElementById('task'); return !!f && !(k && k.classList.contains('on')) && /\/place(\.html)?(\?|$)/.test(f.src); } // the house saves with every tap, so coming back to it is a safe moment too
   function look(e) {
