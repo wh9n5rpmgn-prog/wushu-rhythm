@@ -165,15 +165,23 @@ h1{margin:0;font-size:clamp(30px,6vmin,52px);line-height:1.05;font-weight:700}
 .age{font-style:normal;font-size:clamp(14px,2.1vmin,17px);font-weight:600;background:rgba(0,0,0,.28);border-radius:99px;padding:3px 12px;text-shadow:none}
 .g small{font-size:clamp(14px,2.2vmin,17px);font-weight:400}
 #fpick .chip{font-weight:600}
-#who .wrap,.lwrap{width:min(1000px,100%)}#wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(96px,17vw,150px),1fr));gap:12px;width:100%}
+#who .wrap,.lwrap{width:min(1000px,100%)}#wgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,270px));justify-content:center;gap:16px;width:100%}
 .wc{position:relative;background:rgba(255,255,255,.95);color:var(--pine);border-radius:22px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:clamp(17px,2.8vmin,22px);box-shadow:0 6px 0 rgba(0,0,0,.25)}
 .wc img{width:clamp(64px,12vmin,96px);height:clamp(64px,12vmin,96px);object-fit:contain}.wc b{overflow-wrap:anywhere}.wc .lk{position:absolute;top:6px;right:8px;font-size:18px}.plus{height:clamp(64px,12vmin,96px);display:grid;place-items:center;font-size:40px}.wc .plus{font-size:36px;line-height:1}.wc .plus+b{line-height:1.05}
-#wgrid.few{grid-template-columns:repeat(auto-fit,minmax(96px,150px));justify-content:center}.wrow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:100%}.wrow:not(:has(button:not([hidden]))){display:none}.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;width:100%}#hbtns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}#hbtns button,.gearb{background:rgba(255,255,255,.16);border-radius:16px;padding:10px 16px;font-size:16px;min-height:44px}[hidden]{display:none!important}
+.wrow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:100%}.wrow:not(:has(button:not([hidden]))){display:none}.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;width:100%}#hbtns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}#hbtns button,.gearb{background:rgba(255,255,255,.16);border-radius:16px;padding:10px 16px;font-size:16px;min-height:44px}[hidden]{display:none!important}
 .lwrap{margin:0 auto;display:flex;flex-direction:column;gap:12px;align-items:center;background:#fff;color:var(--ink);border-radius:24px;padding:14px}#lcats{justify-content:center}#ldesc{margin:0;font-size:17px;text-align:center}
 .agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;width:100%}.acard{background:#eef5f1;color:var(--ink);border:3px solid transparent;border-radius:18px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:17px}.acard.sel{border-color:var(--gold);background:#fff6dc}.acard.off canvas{opacity:.35}.acard small{font-size:13px;color:#4a5a52}.acard .plus{height:110px}.acard .me{width:96px;height:96px;margin:7px}
 canvas.as{width:110px;height:110px;display:block}
 .aed{display:grid;grid-template-columns:minmax(200px,1fr) minmax(240px,1.3fr);gap:16px;width:100%;text-align:left}@media (max-width:640px){.aed{grid-template-columns:1fr}}.apre,.actl{display:flex;flex-direction:column;gap:12px}.apre{align-items:center}.apre canvas{width:200px;height:200px;border-radius:20px;background:linear-gradient(#cfe8fb 60%,#8fb59a 61%)}.apre p{margin:0;font-size:15px;text-align:center}.apre input[type=file]{display:none}.apre #acut{width:100%;display:grid;gap:8px}
 .lb{display:flex;flex-direction:column;gap:6px;font-weight:600}.lb .chip{font-weight:400}.ck{display:flex;align-items:center;gap:10px;font-size:16px;min-height:44px}.ck input{width:24px;height:24px;accent-color:var(--pine);flex:none}select{font:inherit;font-size:17px;padding:10px;border:2px solid #cfdcd5;border-radius:12px;background:#fff;color:var(--ink);width:100%}
+/* save files */
+.wc{padding:0 10px 14px;overflow:hidden}.wc .wn{align-self:stretch;margin:0 -10px 4px;padding:6px 10px;background:var(--gold);color:#4a2c00;font-size:16px;font-weight:600;line-height:1.2}.wc img{width:clamp(96px,18vmin,150px);height:clamp(96px,18vmin,150px)}.wc small{font-size:16px;color:#4a5a52;min-height:1.3em}.wc .lk{top:4px}
+.wc.new{background:rgba(255,255,255,.14);color:#fff;border:3px dashed rgba(255,255,255,.6);box-shadow:none;padding-bottom:11px}.wc.new .wn{background:rgba(255,255,255,.16);color:#fff}.wc.new small{color:#fff}.wc.new .plus{height:clamp(96px,18vmin,150px);font-size:52px}
+@media (max-width:640px){#wgrid{grid-template-columns:1fr;gap:12px}.wc{display:grid;grid-template-columns:84px 1fr;column-gap:14px;text-align:left;padding:0 12px 8px}.wc .wn{grid-column:1/-1;margin:0 -12px 6px;padding:4px 12px;text-align:left}.wc img,.wc.new .plus{width:84px;height:84px;grid-row:2/4}.wc b{align-self:end;font-size:21px}.wc small{align-self:start}}
+@media (max-height:480px) and (min-width:641px){#wgrid{gap:10px;grid-template-columns:repeat(auto-fit,minmax(180px,250px))}.wc{display:grid;grid-template-columns:64px 1fr;column-gap:10px;text-align:left}.wc .wn{grid-column:1/-1;padding:3px 10px;text-align:left}.wc img,.wc.new .plus{width:64px;height:64px;grid-row:2/4}.wc b{align-self:end}.wc small{align-self:start}}
+#wnote{margin:4px 0 0;max-width:620px;text-align:center;font-size:16px;line-height:1.4;color:#e6f2ec}#wmore{background:none;color:#ffe08a;text-decoration:underline;font-size:16px;min-height:44px;padding:4px 6px}
+.saveq{text-align:left;width:min(560px,100%);font-size:17px;line-height:1.45}.saveq h3{margin:14px 0 2px;font-size:18px}.saveq p{margin:0}
+.kh{margin:14px 0 6px;font-size:18px}.kp{margin:0 0 8px;font-size:16px}
 .pwbox{display:flex;flex-direction:column;gap:12px;align-items:center;width:min(420px,100%);text-align:center}.pwbox p{margin:0;font-size:17px}#pwnote{color:#b3261e;font-weight:600;min-height:1.3em}.pwbox .ck{align-self:flex-start}
 .lk2{justify-content:center}.lk2 .chip{border-radius:18px;padding:8px 12px;display:flex;flex-direction:column;align-items:center;min-width:92px}.lk2 .chip span{font-size:34px;line-height:1.15}.big[disabled]{opacity:.5}
 .sbud{width:clamp(48px,9vmin,76px);height:clamp(48px,9vmin,76px);border-radius:18px;background:#fff;padding:0;display:grid;place-items:center}.sbud canvas{width:100%;height:100%}.pk canvas.as{width:clamp(70px,14vmin,120px);height:clamp(70px,14vmin,120px)}.cov canvas.as{width:1.1em;height:1.1em}
@@ -432,7 +440,7 @@ img.av{object-fit:cover!important;object-position:0 50%;aspect-ratio:1;image-ren
           <div><h1 id="hname">Christmas games</h1><div class="sub" id="hfrom"></div></div>
           <button type="button" id="bme" aria-expanded="false" aria-controls="hbtns">🙂 Me</button>
         </div>
-        <div id="hbtns" hidden><button type="button" id="bav">🙂 My character</button><button type="button" id="bfr">👫 My friends</button><button type="button" id="bwho">👋 Switch player</button><button type="button" id="bas">🎭 Play as</button><button type="button" id="bpw">🔒 My password</button><button type="button" id="bart" hidden>🎨 Add my pictures</button></div>
+        <div id="hbtns" hidden><button type="button" id="bav">🙂 My character</button><button type="button" id="bfr">👫 My friends</button><button type="button" id="bwho">💾 Save files</button><button type="button" id="bas">🎭 Play as</button><button type="button" id="bpw">🔒 My password</button><button type="button" id="bart" hidden>🎨 Add my pictures</button></div>
         <div id="games">
           <button class="g wide" id="bplace" style="background:#c2562b"><span class="ic">🏡</span>My house<em class="age">Ages 3 to 12</em><small id="t-place">Decorate your house and garage</small></button>
           <button class="g" data-g="story" style="background:#6b3fb8"><span class="ic">🦔</span>Animal Rescue<em class="age">Ages 4 to 9</em><small id="t-story">Find the lost animals in the snow</small></button>
@@ -457,7 +465,7 @@ img.av{object-fit:cover!important;object-position:0 50%;aspect-ratio:1;image-ren
     </section>
 
     <section class="screen" id="who">
-      <div class="wrap"><div id="wgift"><span aria-hidden="true">🎁</span><h2>Christmas games</h2><p>A gift from Aliya, Isaiah and Audrey</p></div><div id="wgrid"></div><div class="wrow"><button type="button" id="wfr" class="gearb" hidden>👫 My friends</button><button type="button" id="wback" class="gearb" hidden>◀ Back</button><button type="button" id="wswap" class="gearb" hidden>🔁 Change players</button></div><button type="button" id="wgear" class="gearb">⚙️ Grown-ups</button></div>
+      <div class="wrap"><div id="wgift"><span aria-hidden="true">🎁</span><h2>Christmas games</h2><p>A gift from Aliya, Isaiah and Audrey</p></div><div id="wgrid"></div><div class="wrow"><button type="button" id="wfr" class="gearb" hidden>👫 My friends</button><button type="button" id="waway" class="gearb" hidden>📦 Files put away</button><button type="button" id="wswap" class="gearb" hidden>🔁 Make room</button></div><p id="wnote"><b>Grown-ups:</b> save files stay in this browser on this device. In another browser, or on another device, the game starts with its own empty files. <button type="button" id="wmore">More about save files</button></p><button type="button" id="wgear" class="gearb">⚙️ Grown-ups</button></div>
     </section>
 
     <section class="screen" id="lib">
@@ -709,7 +717,7 @@ function load() {
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && typeof s === 'object') r.list[0] = Object.assign(clone(DEF), s); } catch (e) {}
   return r;
 }
-const APPV = 32;
+const APPV = 33;
 try { const was = localStorage.getItem('friendGames.app'), raw = localStorage.getItem(RKEY); if (raw && was !== String(APPV)) localStorage.setItem('friendGames.backup', JSON.stringify({ from: was || 'before 8', at: new Date().toISOString(), roster: raw })); localStorage.setItem('friendGames.app', String(APPV)); } catch (e) {}
 function save() { try { localStorage.setItem(RKEY, JSON.stringify(R)); } catch (e) {} }
 // Shared library: photos of the host kids and the kids' drawn obstacles.
@@ -718,7 +726,8 @@ let LIB = (() => { try { const l = JSON.parse(localStorage.getItem(LKEY)); if (l
 function saveLib() { try { localStorage.setItem(LKEY, JSON.stringify(LIB)); return true; } catch (e) { return false; } }
 // My friends: characters the players make (a name and an avatar). They show up in the games and never have a save of their own.
 const PKEY = 'friendGames.friends', MAXPALS = 8, palName = s => String(s || '').replace(/[<>&"'`\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 14);
-let PALS = (() => { try { const l = JSON.parse(localStorage.getItem(PKEY)); return Array.isArray(l) ? l.filter(p => p && palName(p.name) && p.avatar && typeof p.avatar === 'object').slice(0, MAXPALS) : []; } catch (e) { return []; } })();
+// p.kid = one of the made-up kids (MADE) that a player changed; it doesn't count toward the 8
+let PALS = (() => { try { const l = JSON.parse(localStorage.getItem(PKEY)); return Array.isArray(l) ? l.filter(p => p && palName(p.name) && p.avatar && typeof p.avatar === 'object').slice(0, MAXPALS + 10) : []; } catch (e) { return []; } })();
 const savePals = () => { try { localStorage.setItem(PKEY, JSON.stringify(PALS)); return true; } catch (e) { return false; } };
 const palOf = n => PALS.find(p => p.name.toLowerCase() === String(n).trim().toLowerCase());
 const HOSTKIDS = ['Mia', 'Theo', 'Nora'];
@@ -1782,7 +1791,7 @@ function renderMap() {
 }
 const readyToBuild = () => ST().done.length >= ANIMALS.length && !ST().built;
 const offerBuild = () => dlg([{ who: 'theo', t: `All ${ANIMALS.length} animals are safe!` }, { who: 'mia', t: `Now let's build them a cozy ${CHAPS[CHI].home}.` }], startBuild);
-function openPanel(title) { $('ttitle').textContent = title; $('tbody').innerHTML = ''; $('task').classList.add('on'); }
+function openPanel(title) { $('ttitle').textContent = title; $('tbody').innerHTML = ''; $('task').classList.add('on'); $('task').querySelector('.panel').scrollTop = 0; }
 function closePanel() { $('task').classList.remove('on'); }
 $('tclose').onclick = () => {
   if (likeX) { const go = likeX; likeX = null; beep(440); closePanel(); go(); return; }
@@ -4148,81 +4157,138 @@ function askAdmin(then) {
 const isSample = f => (f.name || '') === 'Sam' && !f.pic && !f.avatar && !f.played && JSON.stringify(f.likes) === JSON.stringify(DEF.likes);
 // How many can play on one device. The friends' copy (window.GIFT) has 2. A device that already has more keeps everyone.
 const MAXP = window.GIFT ? 2 : 3;
-const started = f => !!(f.played || f.lock || f.trip || f.place || f.bells || (f.recent || []).length || (f.cards || []).length);
+// names with progress in a mini game: older saves can lack every other sign that someone played
+const saveKeys = () => Object.keys(localStorage); // the only place that lists them: public-test/own-saves.py rewrites it
+const HADP = (() => { try { return saveKeys().filter(k => k.startsWith('friendGames.p.')).map(k => k.slice(14)); } catch (e) { return []; } })();
+const hadP = f => { const n = (f.name || '').trim().toLowerCase(); return !!n && HADP.some(k => k.startsWith(n + '.')); };
+const started = f => !!(f.played || f.avAsk || f.likeAsk || hadP(f) || f.lock || f.trip || f.place || f.bells || (f.recent || []).length || (f.cards || []).length);
 const isPlayer = f => !isSample(f) && !!(f.name || '').trim() && !f.gone && started(f); // gone = put away by a grown-up; the save stays
 const room = () => MAXP - R.list.filter(isPlayer).length;
-let adding = false; // the page is showing who could join, not who plays here
-function openWho(add) {
+// Save files: each player sits in a numbered file. Nobody is offered ready-made; an empty file starts a new game.
+// A device with more players than files shows a file for every one of them.
+function files() {
+  const by = {}, late = [];
+  R.list.filter(isPlayer).forEach(f => { const s = f.slot | 0; if (s >= 1 && s <= MAXP && !by[s]) by[s] = f; else late.push(f); });
+  late.sort((a, b) => (a.slot || 99) - (b.slot || 99)).forEach(f => { let s = 1; while (by[s]) s++; by[s] = f; });
+  Object.keys(by).forEach(s => { by[s].slot = +s; });
+  return by;
+}
+const away = () => R.list.filter(f => f.gone && !isSample(f) && (f.name || '').trim());
+function openWho() {
   HOUSE.back = false;
-  const has = R.list.some(isPlayer); adding = !has || (add === true && room() > 0);
-  const title = has && adding ? 'Who wants to join?' : "Who's playing?";
-  stopAll(); $('end').classList.remove('on'); current = null; show('who', title);
-  $('wgrid').classList.toggle('few', !adding); $('wfr').hidden = !has || adding; $('wback').hidden = !has || !adding; $('wswap').hidden = !has || adding || room() > 0;
-  $('wgrid').innerHTML = R.list.map((f, i) => isSample(f) || !(f.name || '').trim() || isPlayer(f) === adding ? '' : `<button type="button" class="wc" data-i="${i}"><img alt=""><b></b>${f.lock ? '<span class="lk">🔒</span>' : ''}</button>`).join('') + (adding ? '<button type="button" class="wc" data-new="1"><span class="plus">➕</span><b>Someone new</b></button>' : room() > 0 ? '<button type="button" class="wc" data-add="1"><span class="plus">➕</span><b>Add a player</b></button>' : '');
+  const by = files(), has = Object.keys(by).length > 0, full = room() <= 0;
+  stopAll(); $('end').classList.remove('on'); current = null; show('who', 'Save files');
+  $('wfr').hidden = !has; $('wswap').hidden = !full; $('waway').hidden = full || !away().length;
+  let h = ''; for (let s = 1; s <= MAXP || by[s]; s++) { const f = by[s];
+    h += f ? `<button type="button" class="wc" data-i="${R.list.indexOf(f)}"><span class="wn">File ${s}</span><img alt=""><b></b><small>${f.mk ? 'Finish your character' : [f.bells > 0 ? `🔔 ${f.bells | 0}` : '', f.rts > 0 ? `⭐ ${f.rts | 0}` : ''].filter(Boolean).join('  ') || 'Keep playing'}</small>${f.lock ? '<span class="lk">🔒</span>' : ''}</button>`
+      : full ? '' : `<button type="button" class="wc new" data-new="${s}"><span class="wn">File ${s}</span><span class="plus">+</span><b>New game</b><small>Empty</small></button>`; }
+  $('wgrid').innerHTML = h;
   $('wgrid').querySelectorAll('[data-i]').forEach(b => { const f = R.list[+b.dataset.i], im = b.querySelector('img'); b.querySelector('b').textContent = f.name.trim(); const h = f.hero && assetOf(f.hero); if (h) im.src = heroSrc(h); else setFace(im, f); });
-  if (has && adding) say(title); else say((window.giftSaid ? '' : 'This is a gift from Aliya, Isaiah and Audrey! ') + "Who's playing? Tap your picture."); window.giftSaid = 1;
+  say((window.giftSaid ? '' : 'This is a gift from Aliya, Isaiah and Audrey! ') + "Who's playing? Tap your file, or an empty one to start a new game."); window.giftSaid = 1;
 }
 $('wfr').onclick = () => { beep(600); openFriends(() => openWho()); };
-$('wback').onclick = () => { beep(440); openWho(); };
+$('waway').onclick = () => { beep(600); awayFiles(); };
 $('wswap').onclick = () => { beep(600); swapPlayers(); };
-// A full device: a grown-up puts a player away to make room. Nothing is deleted, and tapping that picture under Add a player brings it all back.
+// for parents: where the saves live
+$('wmore').onclick = () => {
+  beep(560); openPanel('About save files');
+  $('tbody').innerHTML = `<div class="saveq"><p>Save files are kept only in the browser where your child plays. Nothing is sent online, so we can't see them or get them back.</p>
+    <h3>Playing somewhere else</h3><p>Another browser or device starts with its own empty files. The files here stay as they are. To keep going, open the game in the same browser on the same device.</p>
+    <h3>What erases them</h3><p>Clearing the browser's history or website data erases the files. A private window forgets them when it closes. Safari can also erase them after 7 days of browsing without opening the game.</p>
+    <h3>On an iPhone or iPad</h3><p>Add the game to the Home Screen before the first play, then always open it from there. Safari's 7-day clean-up doesn't affect it there. The Home Screen game has its own files, separate from the ones in Safari.</p></div>`;
+};
+// files a grown-up put away; tapping one brings everything back
+function awayFiles() {
+  openPanel('Files put away'); say('Tap your file to bring it back.');
+  $('tbody').innerHTML = `<div class="pwbox"><p>Tap your file to bring it back, with everything in it.</p><div class="fgrid" id="pin">${away().map(f => `<button type="button" class="acard" data-i="${R.list.indexOf(f)}"><img class="me" alt=""><b>${esc(f.name.trim())}</b></button>`).join('')}</div></div>`;
+  $('pin').querySelectorAll('[data-i]').forEach(q => setFace(q.querySelector('img'), R.list[+q.dataset.i]));
+  $('pin').onclick = e => { const q = e.target.closest('[data-i]'); if (!q) return; beep(600); closePanel(); openFile(+q.dataset.i); };
+}
+// Every file is full: a grown-up puts one away to make room. Nothing is deleted.
 function swapPlayers() {
   const a = 12 + Math.floor(Math.random() * 7), b = 6 + Math.floor(Math.random() * 4);
   openPanel('Ask a grown-up'); say('Ask a grown-up to help.');
-  $('tbody').innerHTML = `<div class="pwbox"><p>${R.list.filter(isPlayer).length > 1 ? `Up to ${MAXP} players fit on this device. ` : ''}To make room, a grown-up can put a player away. Their stars and saves stay.</p><p>Grown-ups, what is ${a} × ${b}?</p><input type="text" inputmode="numeric" id="psum" autocomplete="off" aria-label="Answer"><p id="pwnote" role="alert"></p><button type="button" class="big" id="pgo">Next</button></div>`;
+  $('tbody').innerHTML = `<div class="pwbox"><p>All the files are full. To make room, a grown-up can put one away. Everything in it is kept.</p><p>Grown-ups, what is ${a} × ${b}?</p><input type="text" inputmode="numeric" id="psum" autocomplete="off" aria-label="Answer"><p id="pwnote" role="alert"></p><button type="button" class="big" id="pgo">Next</button></div>`;
   const pickOne = () => {
-    openPanel('Who takes a break?');
-    $('tbody').innerHTML = `<div class="pwbox"><p>Everything they have is kept. To come back, they tap Add a player and then their picture.</p><div class="fgrid" id="pout">${R.list.map((f, i) => isPlayer(f) ? `<button type="button" class="acard" data-i="${i}"><img class="me" alt=""><b>${esc(f.name.trim())}</b></button>` : '').join('')}</div></div>`;
+    openPanel('Which file do we put away?');
+    $('tbody').innerHTML = `<div class="pwbox"><p>Everything in it is kept. To bring it back later, tap Files put away.</p><div class="fgrid" id="pout">${R.list.map((f, i) => isPlayer(f) ? `<button type="button" class="acard" data-i="${i}"><img class="me" alt=""><b>${esc(f.name.trim())}</b></button>` : '').join('')}</div></div>`;
     $('pout').querySelectorAll('[data-i]').forEach(q => setFace(q.querySelector('img'), R.list[+q.dataset.i]));
-    $('pout').onclick = e => { const q = e.target.closest('[data-i]'); if (!q) return; R.list[+q.dataset.i].gone = 1; save(); beep(660); closePanel(); openWho(room() > 0); };
+    $('pout').onclick = e => { const q = e.target.closest('[data-i]'); if (!q) return; const f = R.list[+q.dataset.i]; f.gone = 1; delete f.slot; save(); beep(660); closePanel(); openWho(); };
   };
   const go = () => { if (+$('psum').value === a * b) { beep(880); pickOne(); } else { $('psum').value = ''; $('pwnote').textContent = "That's not it. Try again."; beep(220); } };
   $('pgo').onclick = go; $('tbody').onkeydown = e => { if (e.key === 'Enter' && e.target.id === 'psum') { e.preventDefault(); go(); } }; $('psum').focus();
 }
 /* ---------- my friends ---------- */
+// Made-up kids: invented names and looks, none of them a real friend. The mini games read them from FG.made.
+const MADE = [
+  ['Juno', { size: 'kid', skin: 'deep', hair: 'puffs', hairColor: 'black', eyes: 'sparkle', mouth: 'grin', glasses: 'star', top: 'overalls', topColor: 'yellow', shoes: 'boots', jewel: 'earrings' }],
+  ['Otto', { size: 'kid', skin: 'fair', hair: 'curly', hairColor: 'red', eyes: 'round', eyeColor: 'green', mouth: 'gap', face: 'freckles', top: 'stripes', topColor: 'green', legs: 'shorts', legsColor: 'navy', shoes: 'redsneakers' }],
+  ['Tulip', { size: 'toddler', skin: 'golden', hair: 'buns', hairColor: 'brown', eyes: 'lashes', eyeColor: 'brown', mouth: 'smile', top: 'dress', topColor: 'orange', legs: 'tights', legsColor: 'white', shoes: 'greenclogs', hat: 'flower' }],
+  ['Kenji', { size: 'teen', skin: 'light', hair: 'spiky', hairColor: 'blue', eyes: 'round', mouth: 'smile', top: 'hoodie', topColor: 'orange', legs: 'pants', legsColor: 'grey', shoes: 'sneakers', hat: 'headphones' }],
+  ['Zuri', { size: 'kid', skin: 'dark', hair: 'braids', hairColor: 'black', eyes: 'happy', mouth: 'laugh', top: 'star', topColor: 'mint', legs: 'stars', legsColor: 'navy', shoes: 'redsneakers' }],
+  ['Bodhi', { size: 'toddler', skin: 'caramel', hair: 'short', hairColor: 'darkbrown', eyes: 'round', eyeColor: 'brown', mouth: 'tongue', top: 'rocket', topColor: 'red', legs: 'shorts', legsColor: 'yellow', shoes: 'boots', hat: 'dino' }],
+  ['Mabel', { size: 'teen', skin: 'light', hair: 'wavy', hairColor: 'green', eyes: 'lashes', eyeColor: 'grey', mouth: 'smile', glasses: 'round', top: 'sweater', topColor: 'red', legs: 'skirt', legsColor: 'black', shoes: 'snowboots' }],
+  ['Rocco', { size: 'kid', skin: 'honey', hair: 'buzz', hairColor: 'black', eyes: 'round', mouth: 'grin', glasses: 'black', top: 'cape', topColor: 'blue', legs: 'pants', legsColor: 'red', shoes: 'boots' }],
+  ['Wren', { size: 'kid', skin: 'brown', hair: 'afro', hairColor: 'lightbrown', eyes: 'sparkle', eyeColor: 'hazel', mouth: 'smile', top: 'longtee', topColor: 'lilac', legs: 'flares', legsColor: 'gold', shoes: 'sneakers', hat: 'bow' }],
+  ['Pippin', { size: 'toddler', skin: 'fair', hair: 'bob', hairColor: 'blonde', eyes: 'round', eyeColor: 'blue', mouth: 'small', top: 'tee', topColor: 'green', jacket: 'rain', legs: 'leggings', legsColor: 'blue', shoes: 'boots', hat: 'frog' }],
+];
+const madeLeft = () => MADE.filter(m => ![].concat(PALS, R.list.filter(isPlayer)).some(p => p.kid === m[0] || p.name.trim().toLowerCase() === m[0].toLowerCase()));
+// the cards of everyone in the games: friends the players made, then the made-up kids. Any of them can get a new name and look
+const cast = () => { const l = madeLeft();
+  return `<div class="fgrid">${PALS.map((p, i) => `<button type="button" class="acard" data-p="${i}"><img class="me" alt="" src="${avStill(p.avatar)}"><b>${esc(p.name)}</b></button>`).join('')}${PALS.filter(p => !p.kid).length < MAXPALS ? '<button type="button" class="acard" data-p="new"><span class="plus me" style="height:96px">➕</span><b>Add a friend</b></button>' : ''}</div>${l.length ? `<h3 class="kh">More kids in your games</h3><p class="kp">Tap one to change the name and the look.</p><div class="fgrid">${l.map(m => `<button type="button" class="acard" data-kid="${m[0]}"><img class="me" alt="" src="${avStill(avClean(m[1]))}"><b>${m[0]}</b></button>`).join('')}</div>` : ''}`; };
+const castTap = (e, back) => { const b = e.target.closest('[data-p],[data-kid]'); if (!b) return; beep(600);
+  if (b.dataset.kid) { const m = MADE.find(q => q[0] === b.dataset.kid); friendCard({ name: m[0], avatar: avClean(m[1]), done: 1, kid: m[0] }, back); } else friendCard(b.dataset.p === 'new' ? null : PALS[+b.dataset.p], back); };
 function openFriends(then) {
   const back = () => openFriends(then);
   openPanel('My friends'); say(PALS.length ? 'Your friends show up in your games.' : 'Make a friend! They will show up in your games.');
-  $('tbody').innerHTML = `<div class="pwbox" style="width:min(640px,100%)"><p>${PALS.length ? 'Your friends show up in your games and at your house. Tap one to change it.' : 'Make characters of your friends. They show up in your games and at your house!'}</p><div class="fgrid" id="fl">${PALS.map((p, i) => `<button type="button" class="acard" data-p="${i}"><img class="me" alt="" src="${avStill(p.avatar)}"><b>${esc(p.name)}</b></button>`).join('')}${PALS.length < MAXPALS ? '<button type="button" class="acard" data-p="new"><span class="plus me" style="height:96px">➕</span><b>Add a friend</b></button>' : ''}</div><button type="button" class="big" id="fdone">Done</button></div>`;
-  $('fl').onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; beep(600); friendCard(b.dataset.p === 'new' ? null : PALS[+b.dataset.p], back); };
+  $('tbody').innerHTML = `<div class="pwbox" style="width:min(640px,100%)"><p>${PALS.length ? 'Your friends show up in your games and at your house. Tap one to change it.' : 'Make characters of your friends. They show up in your games and at your house!'}</p><div id="fl" style="width:100%">${cast()}</div><button type="button" class="big" id="fdone">Done</button></div>`;
+  $('fl').onclick = e => castTap(e, back);
   $('fdone').onclick = () => { beep(660); closePanel(); then(); };
 }
+const keepPal = p => { const add = !PALS.includes(p); if (add) PALS.push(p); const ok = savePals(); if (!ok && add) PALS.pop(); return ok; };
 function friendCard(p, back) {
   openPanel(p ? p.name : "What's your friend's name?"); if (!p) say("What's your friend's name?");
-  $('tbody').innerHTML = `<div class="pwbox">${p ? `<img alt="" src="${avStill(p.avatar)}" width="130" height="130"><button type="button" class="big" id="flook">🙂 Change how they look</button>` : ''}<input type="text" id="fpn" autocomplete="off" maxlength="14" placeholder="First name" aria-label="Friend's first name"><p id="pwnote" role="alert"></p><button type="button" class="${p ? 'btn' : 'big'}" id="fpok">${p ? 'Save the name' : 'Next'}</button>${p ? '<button type="button" class="btn lt" id="fpx">🗑️ Take out this friend</button>' : ''}<button type="button" class="btn lt" id="fpb">◀ Back</button></div>`;
+  $('tbody').innerHTML = `<div class="pwbox">${p ? `<img alt="" src="${avStill(p.avatar)}" width="130" height="130"><button type="button" class="big" id="flook">🙂 Change how they look</button>` : ''}<input type="text" id="fpn" autocomplete="off" maxlength="14" placeholder="First name" aria-label="Friend's first name"><p id="pwnote" role="alert"></p><button type="button" class="${p ? 'btn' : 'big'}" id="fpok">${p ? 'Save the name' : 'Next'}</button>${p && PALS.includes(p) ? `<button type="button" class="btn lt" id="fpx">${p.kid ? `↩️ Change back to ${esc(p.kid)}` : '🗑️ Take out this friend'}</button>` : ''}<button type="button" class="btn lt" id="fpb">◀ Back</button></div>`;
   $('fpn').value = p ? p.name : '';
   const bad = t => { $('pwnote').textContent = t; beep(220); say(t); };
   const go = () => {
     const n = palName($('fpn').value), k = n.toLowerCase(); if (!n) return bad('Type a name first.');
     if (PALS.some(q => q !== p && q.name.toLowerCase() === k)) return bad(`You already have a friend called ${n}.`);
     const pl = R.list.find(f => isPlayer(f) && f.name.trim().toLowerCase() === k); if (pl) return bad(pl === F ? "That's you! Type a friend's name." : `${pl.name.trim()} already plays here, so ${pl.name.trim()} is in your games anyway.`);
-    if (p) { p.name = n; savePals(); beep(880); back(); return; }
-    if (PALS.length >= MAXPALS) return back();
-    const q = { name: n, avatar: avClean(Object.assign({}, rnd(AVSTART), { size: avAge() })) }; PALS.push(q);
+    if (p) { if (p.name !== n) { const was = p.name; p.name = n; if (!keepPal(p)) { p.name = was; return bad('This browser is out of room, so the name was not saved.'); } } beep(880); back(); return; }
+    if (PALS.filter(q => !q.kid).length >= MAXPALS) return back();
+    const q = { name: n, avatar: avClean({ size: avAge() }) }; PALS.push(q);
     if (!savePals()) { PALS.pop(); return bad('This browser is out of room, so the friend was not saved.'); }
     beep(880, 0.15, 'triangle'); closePanel(); openAvatar(back, false, q);
   };
   $('fpok').onclick = go; $('fpb').onclick = () => { beep(440); back(); }; $('tbody').onkeydown = e => { if (e.key === 'Enter' && e.target.id === 'fpn') { e.preventDefault(); go(); } };
   if (!p) { $('fpn').focus(); return; }
   $('flook').onclick = () => { beep(600); closePanel(); openAvatar(back, false, p); };
-  $('fpx').onclick = () => { const b = $('fpx'); if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = `Tap again to take out ${p.name}`; beep(330); return; } PALS = PALS.filter(q => q !== p); savePals(); beep(330); back(); };
+  if ($('fpx')) $('fpx').onclick = () => { const b = $('fpx'); if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = p.kid ? 'Tap again to be sure' : `Tap again to take out ${p.name}`; beep(330); return; } PALS = PALS.filter(q => q !== p); savePals(); beep(330); back(); };
 }
 $('wgrid').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; beep(600);
-  if (b.dataset.new) { newPlayer(); return; } if (b.dataset.add) { openWho(true); return; }
-  const i = +b.dataset.i, f = R.list[i], go = () => { pick(i); F.played = 1; delete F.gone; save(); goHome();
+  if (b.dataset.new) newPlayer(+b.dataset.new); else openFile(+b.dataset.i);
+};
+function openFile(i) {
+  const f = R.list[i], go = () => { pick(i); F.played = 1; delete F.gone; save(); if (F.mk) { create(); return; } goHome();
     const likes = () => { if (F.likeAsk || (!fresh && F.likes.length > 2)) goHouse(); else askLikes(() => { F.likeAsk = 1; save(); goHouse(); }, true); }, fresh = !F.avatar && !F.avAsk;
     if (fresh) { F.avAsk = 1; save(); openAvatar(likes, true); } else likes(); };
   if (f.lock) askPw({ title: `Hi ${f.name.trim()}!`, text: 'Type your password.', say: `Hi ${f.name.trim()}! Type your password.`, lock: f.lock, wrong: "That's not it. Try again, or ask a grown-up to reset it.", ok: go }); else go();
-};
-function newPlayer() {
-  openPanel("What's your name?"); say("What's your name?"); let lv = 6;
-  $('tbody').innerHTML = `<div class="pwbox"><input type="text" id="nname" autocomplete="off" maxlength="20" placeholder="Your first name" aria-label="Your first name"><p>How old are you?</p><div class="chips" id="nage" style="justify-content:center">${[[4, '4 or under'], [6, '5 to 7'], [9, '8 and up']].map(([a, t]) => `<button type="button" class="chip${a === 6 ? ' sel' : ''}" data-a="${a}">${t}</button>`).join('')}</div><p id="pwnote" role="alert"></p><button type="button" class="big" id="nok">Let's play!</button></div>`;
+}
+// a new game: build a character, then favorites and a password. F.mk marks a character that isn't finished, so the file picks up there
+const create = () => openAvatar(() => askLikes(() => { F.likeAsk = 1; save(); makeMyPw(goHouse); }, true), true);
+function newPlayer(slot) {
+  openPanel('New game'); say("What's your name?"); let lv = 6;
+  $('tbody').innerHTML = `<div class="pwbox"><p>What's your name?</p><input type="text" id="nname" autocomplete="off" maxlength="20" placeholder="Your first name" aria-label="Your first name"><p>How old are you?</p><div class="chips" id="nage" style="justify-content:center">${[[4, '4 or under'], [6, '5 to 7'], [9, '8 and up']].map(([a, t]) => `<button type="button" class="chip${a === 6 ? ' sel' : ''}" data-a="${a}">${t}</button>`).join('')}</div><p id="pwnote" role="alert"></p><button type="button" class="big" id="nok">Make my character</button></div>`;
   $('nage').onclick = e => { const b = e.target.closest('[data-a]'); if (!b) return; lv = +b.dataset.a; beep(600); $('nage').querySelectorAll('.chip').forEach(q => q.classList.toggle('sel', q === b)); };
   const go = () => {
     const n = $('nname').value.trim().replace(/\s+/g, ' '); if (!n) { $('pwnote').textContent = 'Type your name first.'; beep(220); return; }
-    if (R.list.some(f => !isSample(f) && (f.name || '').trim().toLowerCase() === n.toLowerCase())) { $('pwnote').textContent = `There is already a ${n}. If that's you, close this and tap your picture. If not, add a letter, like ${n} B.`; beep(220); return; }
-    R.list.push(Object.assign(blank(n), { age: lv, played: 1, avAsk: 1 })); pick(R.list.length - 1); closePanel(); openAvatar(() => askLikes(() => { F.likeAsk = 1; save(); makeMyPw(goHouse); }, true), true);
+    let i = R.list.findIndex(f => !isSample(f) && (f.name || '').trim().toLowerCase() === n.toLowerCase()); const was = R.list[i];
+    if (was && (was.gone || started(was))) { $('pwnote').textContent = was.gone ? `${n} has a file that was put away. If that's you, close this and tap Files put away. If not, add a letter, like ${n} B.` : `There is already a ${n}. If that's you, close this and tap your file. If not, add a letter, like ${n} B.`; beep(220); return; }
+    // a name a grown-up already filled in keeps what they gave it
+    if (!was) { i = R.list.length; R.list.push(blank(n)); }
+    Object.assign(R.list[i], { age: lv, played: 1, avAsk: 1, mk: 1, slot }); pick(i); openWho(); closePanel(); create();
   };
   $('nok').onclick = go; $('tbody').onkeydown = e => { if (e.key === 'Enter' && e.target.id === 'nname') { e.preventDefault(); go(); } }; $('nname').focus();
 }
@@ -4257,17 +4323,7 @@ $('hpic').onclick = () => { if (!avOf(F) || heroOf(F)) return; tune([659, 784, 9
 $('hbtns').onclick = e => { const b = e.target.closest('button'); if (!b) return; beep(560); if (b.id === 'bwho') openWho(); else if (b.id === 'bfr') openFriends(goHome); else if (b.id === 'bas') playAs(); else if (b.id === 'bav') openAvatar(goHome); else if (b.id === 'bpw') makeMyPw(goHome); else if (b.id === 'bart') openLib(true); };
 
 /* ---------- avatar maker ---------- */
-const AVSTART = [
-  { skin: 'warm', hair: 'short', hairColor: 'black', top: 'rocket', topColor: 'navy', legs: 'shorts', legsColor: 'mint', mouth: 'grin' },
-  { skin: 'deep', hair: 'puffs', hairColor: 'black', eyes: 'lashes', top: 'rainbow', topColor: 'yellow', legs: 'pants', legsColor: 'purple', shoes: 'clogs', mouth: 'grin' },
-  { skin: 'tan', hair: 'bangs', hairColor: 'black', top: 'pj', topColor: 'lilac', legs: 'pj', legsColor: 'lilac', shoes: 'socks' },
-  { skin: 'fair', hair: 'curly', hairColor: 'red', face: 'freckles', eyeColor: 'green', top: 'stripes', topColor: 'green', legs: 'pants', legsColor: 'navy', shoes: 'redsneakers', mouth: 'gap' },
-  { skin: 'honey', hair: 'verylong', hairColor: 'darkbrown', eyes: 'lashes', top: 'heart', topColor: 'white', legs: 'checks', legsColor: 'black', jacket: 'denim' },
-  { skin: 'brown', hair: 'buzz', hairColor: 'black', top: 'cape', topColor: 'blue', legs: 'pants', legsColor: 'red', shoes: 'redsneakers', mouth: 'laugh' },
-  { skin: 'light', hair: 'pigtails', hairColor: 'blonde', eyeColor: 'blue', top: 'overalls', topColor: 'pink', legs: 'pants', shoes: 'boots', mouth: 'smile' },
-  { skin: 'caramel', hair: 'bob', hairColor: 'black', glasses: 'purple', top: 'hoodie', topColor: 'mint', legs: 'plaid', legsColor: 'navy', mouth: 'grin' },
-];
-const AVTABS = [['start', '⭐', 'Start', []], ['size', '📏', 'Size', ['size']], ['skin', '✋', 'Skin', ['skin']], ['hair', '💇', 'Hair', ['hair', 'hairColor']], ['face', '😀', 'Face', ['eyes', 'eyeColor', 'mouth', 'face']], ['glasses', '👓', 'Glasses', ['glasses']], ['top', '👕', 'Shirt', ['top', 'topColor']], ['jacket', '🧥', 'Jacket', ['jacket']], ['legs', '👖', 'Pants', ['legs', 'legsColor']], ['shoes', '👟', 'Shoes', ['shoes']], ['hat', '🎩', 'Hats', ['hat']], ['hold', '🧸', 'Hold', ['hold', 'holdColor']], ['jewel', '💍', 'Jewelry', ['jewel']], ['power', '⚡', 'Power', ['power']], ['pal', '🐾', 'Pet', ['pal']]];
+const AVTABS = [['size', '📏', 'Size', ['size']], ['skin', '✋', 'Skin', ['skin']], ['hair', '💇', 'Hair', ['hair', 'hairColor']], ['face', '😀', 'Face', ['eyes', 'eyeColor', 'mouth', 'face']], ['glasses', '👓', 'Glasses', ['glasses']], ['top', '👕', 'Shirt', ['top', 'topColor']], ['jacket', '🧥', 'Jacket', ['jacket']], ['legs', '👖', 'Pants', ['legs', 'legsColor']], ['shoes', '👟', 'Shoes', ['shoes']], ['hat', '🎩', 'Hats', ['hat']], ['hold', '🧸', 'Hold', ['hold', 'holdColor']], ['jewel', '💍', 'Jewelry', ['jewel']], ['power', '⚡', 'Power', ['power']], ['pal', '🐾', 'Pet', ['pal']], ['friends', '👫', 'Friends', []]];
 const AVBOX = { top: [130, 214, 180], jacket: [130, 206, 180], legs: [135, 276, 170], shoes: [160, 326, 120], hold: [66, 150, 200] }; // which part of the figure a choice shows
 const AVSWATCH = /Color$|^skin$/, AVNONE = { hat: 0.5, jacket: 0.55, glasses: 0.6, hold: 0.45, face: 0.6, jewel: 0.7, power: 0.4, pal: 0.35 };
 const avAge = () => ['toddler', 'kid', 'teen'][tier()];
@@ -4277,17 +4333,16 @@ function avRandom(was) {
 }
 let avLoop = 0;
 // pal = one of the players' own friends; without it, the maker works on the player
-function openAvatar(then, first, pal) {
+function openAvatar(then, first, pal, at) {
   const who = pal ? pal.name : nm(), F_ = pal || F;
-  const size = avAge(), starts = AVSTART.map(q => avClean(Object.assign({}, q, { size: F_.avatar ? avOpt(F_.avatar, 'size')[0] : size })));
-  let a = F_.avatar ? avClean(F_.avatar) : rnd(starts), tab = F_.avatar && !(pal && !pal.done) ? 'hair' : 'start', undo = [], hop = 0, me = F_;
-  openPanel(pal ? `Make ${who}!` : first ? `Make your character, ${nm()}!` : 'My character'); say(pal ? `What does ${who} look like? Tap one you like, then change anything.` : first ? `Let's make your character, ${nm()}! Tap one you like, then change anything.` : 'Change anything you like!');
-  $('tbody').innerHTML = `<div class="avm"><div class="avp"><canvas id="avc" width="400" height="400" role="img" aria-label="${pal ? esc(who) : 'Your character'}"></canvas><div class="avb1"><button type="button" class="big" id="avok">${first ? "That's me!" : 'Done'}</button><button type="button" class="btn" id="avr">🎲 Surprise me</button><button type="button" class="btn lt" id="avu" disabled>↶ Undo</button>${first ? '<button type="button" class="btn lt" id="avno">Not now</button>' : ''}</div></div><div class="avo"><div class="avt" id="avt">${AVTABS.map(t => `<button type="button" data-t="${t[0]}"><span>${t[1]}</span>${t[2]}</button>`).join('')}</div><div id="avs"></div></div></div>`;
-  const keep = () => { me.avatar = a; if (pal) { savePals(); return; } me.usePic = 0; save(); }; // saved with every tap, so closing never loses it
+  let a = avClean(F_.avatar || { size: avAge() }), tab = at || (F_.avatar && !(pal && !pal.done) && !F_.mk ? 'hair' : 'skin'), undo = [], hop = 0, me = F_;
+  openPanel(pal ? `Make ${who}!` : first ? `Make your character, ${nm()}!` : 'My character'); say(pal ? `What does ${who} look like? Pick the skin, the hair and the clothes.` : first ? `Let's make your character, ${nm()}! Pick your skin, your hair and your clothes.` : 'Change anything you like!');
+  $('tbody').innerHTML = `<div class="avm"><div class="avp"><canvas id="avc" width="400" height="400" role="img" aria-label="${pal ? esc(who) : 'Your character'}"></canvas><div class="avb1"><button type="button" class="big" id="avok">${first ? "That's me!" : 'Done'}</button><button type="button" class="btn" id="avr">🎲 Surprise me</button><button type="button" class="btn lt" id="avu" disabled>↶ Undo</button>${first && !F.mk ? '<button type="button" class="btn lt" id="avno">Not now</button>' : ''}</div></div><div class="avo"><div class="avt" id="avt">${AVTABS.filter(t => !pal || t[0] !== 'friends').map(t => `<button type="button" data-t="${t[0]}"><span>${t[1]}</span>${t[2]}</button>`).join('')}</div><div id="avs"></div></div></div>`;
+  const keep = () => { me.avatar = a; if (pal) { keepPal(pal); return; } me.usePic = 0; save(); }; // saved with every tap, so closing never loses it
   const paint = () => {
     $('avs').querySelectorAll('canvas').forEach(c => {
-      const x = c.getContext('2d'), b = c.parentNode, k = b.dataset.k, o = b.dataset.s != null ? starts[+b.dataset.s] : Object.assign({}, a, { [k]: b.dataset.o }); x.clearRect(0, 0, 150, 200);
-      if (b.dataset.s != null || k === 'size' || k === 'power') { if (k === 'power') o.pal = 'none'; x.save(); x.scale(0.5, 0.5); x.translate(-70, -4); avDraw(x, o, k === 'power' && o.power !== 'none' ? AVPOSE[6] : {}); x.restore(); return; }
+      const x = c.getContext('2d'), b = c.parentNode, k = b.dataset.k, o = Object.assign({}, a, { [k]: b.dataset.o }); x.clearRect(0, 0, 150, 200);
+      if (k === 'size' || k === 'power') { if (k === 'power') o.pal = 'none'; x.save(); x.scale(0.5, 0.5); x.translate(-70, -4); avDraw(x, o, k === 'power' && o.power !== 'none' ? AVPOSE[6] : {}); x.restore(); return; }
       if (k === 'pal') { if (o.pal !== 'none') { x.save(); x.scale(1.15, 1.15); avPal(x, o.pal, 65, 125); x.restore(); } else { x.lineWidth = 9; x.strokeStyle = '#b9c9c1'; x.beginPath(); x.arc(75, 75, 34, 0, 7); x.moveTo(51, 99); x.lineTo(99, 51); x.stroke(); } return; }
       const q = AVBOX[k]; if (!q) { if (k === 'eyes' || k === 'face' || k === 'mouth') { o.glasses = 'none'; if (k !== 'face') o.face = 'none'; } if (k === 'hair') o.hat = 'none'; avFace(x, o, 0, 150); return; }
       o.size = 'kid'; if (k === 'top') { o.jacket = o.hold = 'none'; o.hair = 'short'; } if (k === 'jacket' || k === 'legs' || k === 'shoes') { o.hold = 'none'; o.hair = 'short'; } if (k === 'legs') { o.jacket = 'none'; if (a.top !== 'overalls') o.top = 'tee'; } if (k === 'hold') o.hair = 'short';
@@ -4299,20 +4354,20 @@ function openAvatar(then, first, pal) {
   };
   const fill = () => {
     $('avt').querySelectorAll('button').forEach(b => b.classList.toggle('sel', b.dataset.t === tab));
-    $('avs').innerHTML = tab === 'start' ? `<div class="avg">${starts.map((_, i) => `<button type="button" class="avx" data-s="${i}" aria-label="Character ${i + 1}"><canvas width="150" height="200"></canvas></button>`).join('')}</div>`
+    $('avs').innerHTML = tab === 'friends' ? cast()
       : AVTABS.find(t => t[0] === tab)[3].map(k => `<div class="${AVSWATCH.test(k) ? 'avw' : 'avg'}" data-row="${k}">${AVO[k].map(o => `<button type="button" class="${AVSWATCH.test(k) ? 'avd' : 'avx'}" data-k="${k}" data-o="${o[0]}" aria-label="${esc(o[1])}"${AVSWATCH.test(k) ? ` style="background:${o[0] === 'streaks' ? 'linear-gradient(110deg,#33231f 45%,#8a5a3c 45% 58%,#33231f 58%)' : o[2]}"` : ''}>${AVSWATCH.test(k) ? '' : `<canvas width="150" height="${k === 'size' || k === 'power' ? 200 : 150}"></canvas>`}</button>`).join('')}</div>`).join('');
     paint();
   };
   const change = b => { undo.push(a); if (undo.length > 30) undo.shift(); a = b; hop = performance.now(); keep(); };
   $('avt').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; tab = b.dataset.t; beep(560); say(b.textContent.replace(/^\W+/, '')); fill(); };
   $('avs').onclick = e => {
+    if (tab === 'friends') { castTap(e, () => openAvatar(then, first, null, 'friends')); return; }
     const b = e.target.closest('button'); if (!b) return; beep(700, 0.1, 'triangle');
-    if (b.dataset.s != null) { change(Object.assign({}, starts[+b.dataset.s])); paint(); return; }
     if (a[b.dataset.k] !== b.dataset.o) change(Object.assign({}, a, { [b.dataset.k]: b.dataset.o })); say(avOpt(a, b.dataset.k)[1]); paint();
   };
-  $('avr').onclick = () => { tune([523, 659, 784]); change(avRandom(a)); if (tab === 'start') { tab = 'hair'; fill(); } else paint(); };
+  $('avr').onclick = () => { tune([523, 659, 784]); change(avRandom(a)); paint(); };
   $('avu').onclick = () => { if (!undo.length) return; beep(440); a = undo.pop(); keep(); paint(); };
-  $('avok').onclick = () => { if (pal) pal.done = 1; else me.hero = null; keep(); tune([659, 880]); closePanel(); then(); say(pal ? `${who} is ready! Look for ${who} in your games.` : `Looking good, ${nm()}!`); };
+  $('avok').onclick = () => { if (pal) pal.done = 1; else { me.hero = null; delete me.mk; } keep(); tune([659, 880]); closePanel(); then(); say(pal ? `${who} is ready! Look for ${who} in your games.` : `Looking good, ${nm()}!`); };
   if ($('avno')) $('avno').onclick = () => { beep(440); if (!undo.length) { delete me.avatar; save(); } closePanel(); then(); };
   const run = ++avLoop, cv = $('avc'), x = cv.getContext('2d');
   const tick = now => {
@@ -4475,7 +4530,7 @@ let nameWas = '';
 $('fname').onfocus = () => { nameWas = nm().toLowerCase(); };
 $('fname').onchange = () => {
   const now = nm().toLowerCase(), a = `friendGames.p.${nameWas}.`, b = `friendGames.p.${now}.`; if (!nameWas || now === nameWas || R.list.some(f => f !== F && (f.name || '').trim().toLowerCase() === nameWas)) { nameWas = now; return; }
-  try { Object.keys(localStorage).filter(k => k.startsWith(a)).forEach(k => { const to = b + k.slice(a.length); if (localStorage.getItem(to) == null) { localStorage.setItem(to, localStorage.getItem(k)); localStorage.removeItem(k); } }); } catch (e) {}
+  try { saveKeys().filter(k => k.startsWith(a)).forEach(k => { const to = b + k.slice(a.length); if (localStorage.getItem(to) == null) { localStorage.setItem(to, localStorage.getItem(k)); localStorage.removeItem(k); } }); } catch (e) {}
   nameWas = now;
 };
 function ages() {
@@ -4639,7 +4694,7 @@ window.makeCheer = function (o) {
 };
 /* end of cheer.js */
 window.FT = makeCheer({ game: 'road', extra: ['🚗', '⭐', '🎈', '🌈'], level: () => tier(), likes: () => F.likes, quiet: () => !sound, earn: n => earn(n), load: () => F.ft, save: b => { F.ft = b; save(); } });
-window.FG = { house: HOUSE, played, driveTo, label, isSample, save, earn, spend, settle, get bells() { return purse(); }, openAvatar, cars: { list: allCars, preview: previewCar, kodiak: kodiakArt, get locked() { return !(LIB.unlocks && LIB.unlocks.semi); } }, avatar: { of: f => heroOf(f || F) ? null : avOf(f || F), options: AVO, poses: AVPOSE, draw: avDraw, face: avFace, full: avFull, frame: avFrame, walk: avWalk, me: mePic, still: avStill, clean: avClean }, get F() { return F; }, get R() { return R; }, get friends() { return PALS; }, openFriends, grab, drawA, asCanvas, get sound() { return sound; }, nm, say, beep, show, goHome, stopAll, spoken, voice: () => VOICE || pickVoice() };
+window.FG = { house: HOUSE, played, driveTo, label, isSample, made: MADE, save, earn, spend, settle, get bells() { return purse(); }, openAvatar, cars: { list: allCars, preview: previewCar, kodiak: kodiakArt, get locked() { return !(LIB.unlocks && LIB.unlocks.semi); } }, avatar: { of: f => heroOf(f || F) ? null : avOf(f || F), options: AVO, poses: AVPOSE, draw: avDraw, face: avFace, full: avFull, frame: avFrame, walk: avWalk, me: mePic, still: avStill, clean: avClean }, get F() { return F; }, get R() { return R; }, get friends() { return PALS; }, openFriends, grab, drawA, asCanvas, get sound() { return sound; }, nm, say, beep, show, goHome, stopAll, spoken, voice: () => VOICE || pickVoice() };
 window.bestVoice = window.FG.voice;
 
 /* ---------- boot ---------- */
@@ -4657,10 +4712,10 @@ const boot = d => { useR(d && d.R ? d.R : load()); moveRubyPic(); openWho(); };
 if (HOT && HOT.ready) HOT.ready(boot); else boot((HOT && HOT.data) || {});
 })();
 </script>
-<script src="games.js?v=78adeb44c2" defer></script>
+<script src="games.js?v=2ecd92f940" defer></script>
 <script>
 (function () { // a newer version is out: load it, but never in the middle of a game
-  var V = '78adeb44c2', busy = false;
+  var V = '2ecd92f940', busy = false;
   function look() {
     var s = document.querySelector('.screen.on'); if (busy || document.hidden || (s && s.id !== 'home' && s.id !== 'who')) return; busy = true;
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
