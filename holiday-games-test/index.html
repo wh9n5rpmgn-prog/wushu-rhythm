@@ -412,6 +412,7 @@ img.av{object-fit:cover!important;object-position:0 50%;aspect-ratio:1;image-ren
 .fb{width:min(560px,100%);display:flex;flex-direction:column;gap:12px;align-self:center}.fb p{margin:0;font-size:16px}.fb .fbs{font-size:15px;color:#4a5a52}.fb textarea{font:inherit;font-weight:400;font-size:17px;width:100%;padding:10px;border:2px solid #cfdcd5;border-radius:12px;color:var(--ink);background:#fff;resize:vertical}.fb textarea[hidden]{display:none}.fb h3{margin:4px 0 0}
 .fbf{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.fbf button{background:#eef5f1;color:var(--ink);border:3px solid transparent;border-radius:16px;padding:6px 2px;font-size:14px;line-height:1.15;display:flex;flex-direction:column;align-items:center}.fbf span{font-size:clamp(32px,8vmin,46px);line-height:1.2}.fbf .sel{border-color:var(--gold);background:#fff6dc}
 #fbn{font-weight:600;color:var(--pine);min-height:1.3em;text-align:center}#fbl{display:flex;flex-direction:column;gap:8px}.fbx{display:flex;gap:8px;align-items:center;justify-content:space-between;background:#f4f8f6;border-radius:14px;padding:8px 8px 8px 12px;font-size:16px}.fbx span{overflow-wrap:anywhere;min-width:0}.fbx i{font-style:normal;color:#2f7f45;font-weight:600}.fbx .btn{flex:none;padding:6px 10px;min-height:44px}
+#wgift{text-align:center;background:#fffaf0;color:#1f2a24;border-radius:22px;padding:12px 24px 14px;max-width:100%}#wgift span{font-size:44px;line-height:1.1;display:block}#wgift h2{margin:0;font-size:clamp(24px,5vmin,38px);line-height:1.15}#wgift p{margin:4px 0 0;font-size:clamp(18px,3.6vmin,26px);font-weight:600;color:#a3271d}@media (max-height:480px){#wgift{padding:6px 18px 8px}#wgift span{display:none}}
 </style>
 <meta name="robots" content="noindex,nofollow">
 </head>
@@ -456,7 +457,7 @@ img.av{object-fit:cover!important;object-position:0 50%;aspect-ratio:1;image-ren
     </section>
 
     <section class="screen" id="who">
-      <div class="wrap"><div id="wgrid"></div><div class="wrow"><button type="button" id="wfr" class="gearb" hidden>👫 My friends</button><button type="button" id="wback" class="gearb" hidden>◀ Back</button><button type="button" id="wswap" class="gearb" hidden>🔁 Change players</button></div><button type="button" id="wgear" class="gearb">⚙️ Grown-ups</button></div>
+      <div class="wrap"><div id="wgift"><span aria-hidden="true">🎁</span><h2>Christmas games</h2><p>A gift from Aliya, Isaiah and Audrey</p></div><div id="wgrid"></div><div class="wrow"><button type="button" id="wfr" class="gearb" hidden>👫 My friends</button><button type="button" id="wback" class="gearb" hidden>◀ Back</button><button type="button" id="wswap" class="gearb" hidden>🔁 Change players</button></div><button type="button" id="wgear" class="gearb">⚙️ Grown-ups</button></div>
     </section>
 
     <section class="screen" id="lib">
@@ -615,27 +616,12 @@ const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.f
 const FROM = 'Mia, Theo and Nora';
 const blank = name => ({ name, pic: null, style: 'pixel', likes: [], dislikes: [], mem: ['', '', ''], from: FROM });
 // second value is the level: 4 easy, 6 medium, 9 harder
-const AGES = [['Poppy', 6], ['Finn', 4], ['Hazel', 9], ['Iris', 6], ['Juno', 6], ['Wren', 9], ['Skye', 6], ['Otto', 6], ['Kiki', 4], ['Nina', 9], ['Ruby', 6], ['Remy', 6]];
+const AGES = [];
 const RVER = 21;
 const NBASE = 7; // built-in cars come first in the garage; saved carSel numbers count from there
 const HOSTCAR = { name: "Mia, Theo and Nora's van", kind: 'van', color: '#f4f5f2', pic: null };
-const PCAR = {
-  a: { name: "Kiki and Otto's silver SUV", kind: 'suv', color: '#d9dcd6', pic: null, ev: true, arches: true, rear: 'ev9' },
-  b: { name: "Kiki and Otto's grey car", kind: 'sedan', color: '#8a9198', pic: null, ev: true, rear: 'm3' },
-  c: { name: "Hazel and Iris's van", kind: 'van', color: '#d9dde1', pic: null },
-  d: { name: "Nina's red SUV", kind: 'suv', color: '#b3122a', oldColor: '#9aa3a8', pic: null, rear: 'cx50' },
-  e: { name: "Poppy and Finn's SUV", kind: 'suv', color: '#b8bec4', pic: null, rear: 'rav4' },
-};
-const PRESETS = {
-  kiki: { likes: ['🍕', '🚀', '🐶', '🌈'], car: PCAR.a, more: [PCAR.b] },
-  otto: { likes: ['🍕', '🚀', '🐶', '🌈'], car: PCAR.a, more: [PCAR.b] },
-  iris: { car: PCAR.c },
-  hazel: { car: PCAR.c },
-  ruby: { likes: ['🍕', '🚀', '🐶', '🌈'] },
-  nina: { likes: ['🍕', '🚀', '🐶', '🌈'], car: PCAR.d },
-  poppy: { likes: ['🍕', '🚀', '🐶', '🌈'], car: PCAR.e },
-  finn: { likes: ['🍕', '🚀', '🐶', '🌈'], car: PCAR.e },
-};
+const PCAR = {};
+const PRESETS = {};
 // v17: everyone gets the same game, so saved friends drop their town and family details and cars get plain names
 function scrub(f) {
   delete f.town; delete f.family;
@@ -678,13 +664,7 @@ function migrate(r) {
   // v19 put a Tesla in slot 6; trips already on the road keep going
   if (!(r.v >= 19)) r.list.forEach(f => { if ((f.carSel | 0) >= 6) f.carSel = (f.carSel | 0) + 1; if (f.trip && f.trip.rv === 18 && f.trip.carN === 'Self-driving truck') f.trip.carN = 'Kodiak truck'; });
   r.list.forEach(f => { if (f.trip && f.trip.rv >= 18) f.trip.rv = RVER; });
-  // v20 added Ruby to the friends
-  if (r.v >= 2 && !r.list.some(f => (f.name || '').trim().toLowerCase() === 'ruby')) {
-    const at = r.list.findIndex(f => (f.name || '').trim().toLowerCase() === 'remy'), i = at < 0 ? r.list.length : at;
-    r.list.splice(i, 0, Object.assign(blank('Ruby'), { age: 6 })); if ((r.cur | 0) >= i) r.cur = (r.cur | 0) + 1;
-  }
   // v21 filled in Ruby's favorites, only where nobody has picked any
-  if (r.v >= 2) r.list.forEach(f => { if ((f.name || '').trim().toLowerCase() === 'ruby' && !(f.likes || []).length) f.likes = PRESETS.ruby.likes.slice(); });
   if (r.v >= 15) { r.v = RVER; return r; }
   if (r.v >= 2) { applyPresets(r); r.v = RVER; return r; }
   const curF = r.list[r.cur | 0];
@@ -712,7 +692,10 @@ const RKEY = 'friendGames.roster';
 let R = DEFR();
 let F = R.list[0];
 const fix = f => Object.assign(blank(''), f);
-function useR(r) { r = migrate(r); R = r && Array.isArray(r.list) && r.list.length ? { list: r.list.map(fix), cur: Math.max(0, Math.min(r.list.length - 1, r.cur | 0)), v: r.v } : DEFR(); F = R.list[R.cur]; }
+const MADEUP = ["ash", "finn", "hazel", "iris", "juno", "kiki", "nina", "otto", "poppy", "remy", "ruby", "skye", "wren"];
+function useR(r) { r = migrate(r);
+  if (r && Array.isArray(r.list)) { const cur = r.list[r.cur | 0], used = f => f.played || f.lock || f.trip || f.place || f.bells || f.pic || f.avatar || (f.recent || []).length || (f.cards || []).length; r.list = r.list.filter(f => used(f) || !MADEUP.includes((f.name || '').trim().toLowerCase())); r.cur = Math.max(0, r.list.indexOf(cur)); }
+  R = r && Array.isArray(r.list) && r.list.length ? { list: r.list.map(fix), cur: Math.max(0, Math.min(r.list.length - 1, r.cur | 0)), v: r.v } : DEFR(); F = R.list[R.cur]; }
 function pick(i) { R.cur = i; F = R.list[i]; save(); }
 const nm = () => (F.name || '').trim() || 'your friend';
 const cleanMem = s => s.trim().replace(/^remember when we\s*/i, '').replace(/[.?!]+$/, '');
@@ -1342,7 +1325,7 @@ function goHome() {
   show('home', ''); $('hbtns').hidden = true; $('bme').setAttribute('aria-expanded', 'false');
   setPic($('hpic'));
   $('hname').textContent = `${nm()}'s Christmas games`;
-  $('hfrom').textContent = F.from.trim() ? `From ${F.from.trim()}` : '';
+  $('hfrom').textContent = 'A gift from Aliya, Isaiah and Audrey';
   settle();
   $('t-catch').textContent = `Catch the things ${nm()} loves`;
   $('t-seek').textContent = `Find ${toyName(TOYS[0])}, the stuffed animals and ${nm()}`;
@@ -2956,12 +2939,7 @@ const SURPRISES = [
 ];
 // Everyone gets this same game, so no city belongs to a friend: the houses, the start and the party move to new cities on every trip.
 const HOSTS = { who: 'Mia, Theo and Nora', car: HOSTCAR, kids: ['Mia', 'Theo', 'Nora'] };
-const HOUSES = [
-  { who: 'Hazel and Iris', car: PCAR.c, kids: ['Hazel', 'Iris'] },
-  { who: 'Nina', car: PCAR.d, kids: ['Nina', 'Ruby'] },
-  { who: 'Poppy and Finn', car: PCAR.e, kids: ['Poppy', 'Finn'] },
-  { who: 'Kiki and Otto', car: PCAR.a, kids: ['Kiki', 'Otto'] },
-];
+const HOUSES = [['A blue van', 'van', '#5b8fd8'], ['A green SUV', 'suv', '#4f9a62'], ['A yellow car', 'sedan', '#e2b93b'], ['A white SUV', 'suv', '#eef0ee']].map(([name, kind, color]) => ({ who: '', kids: [], car: { name, kind, color, pic: null } }));
 // Real cities, highways, hills and water at their true positions (north is up, the same scale everywhere).
 // Traced from open map data: Overture Maps and OpenStreetMap contributors for roads and water, Terrain Tiles for the hills. City dots are city centers.
 const CITIES = [['San Jose', 47.7, 94], ['Fremont', 42, 79.1], ['Oakland', 26.2, 61], ['Alameda', 27.9, 63.8], ['Elk Grove', 76.5, 18.2], ['Dublin', 45, 68.2], ['Tracy', 73.5, 65.6], ['Vallejo', 27.1, 39.8], ['Sacramento', 69.6, 6], ['Hayward', 36.9, 70.6], ['Stockton', 81, 50.2], ['Lodi', 82, 37.9], ['San Francisco', 18, 63.1], ['San Mateo', 23.2, 78.1]];
@@ -3020,7 +2998,7 @@ function makeBayMap(riders, car, short, to) {
   nodes[party].fam = to ? { who: to, kids: [to] } : HOSTS;
   const mine = nm().toLowerCase(), houses = shuffle(HOUSES.filter(h => !h.kids.some(k => k.toLowerCase() === mine)));
   // the friends the players made live in the first houses; a name never has two houses
-  if (!to && houses.length) { const own = shuffle(PALS.filter(p => p.name.toLowerCase() !== mine)).slice(0, houses.length), cars = houses.map(h => h.car), rest = houses.filter(h => !h.kids.some(palOf)); houses.splice(0, houses.length, ...own.map((p, i) => ({ who: p.name, car: cars[i], kids: [p.name] })).concat(rest).slice(0, cars.length)); }
+  if (!to && houses.length) { const own = shuffle(PALS.filter(p => p.name.toLowerCase() !== mine)).slice(0, houses.length), cars = houses.map(h => h.car), rest = houses.filter(h => h.kids.length && !h.kids.some(palOf)); houses.splice(0, houses.length, ...own.map((p, i) => ({ who: p.name, car: cars[i], kids: [p.name] })).concat(rest).slice(0, cars.length)); }
   const off = nodes.filter(n => n.id !== start && n.id !== party && !mid.includes(n.id)), empty = (mid.length > 1 ? [nodes[mid[1]]] : []).concat(shuffle(off)); if (short) houses.length = to ? 0 : Math.min(houses.length, 2);
   const stops = houses.map((h, i) => { const n = empty[i]; n.fam = h; return { node: n.id, got: false, e: '🏡', name: `${h.who}'s house`, say: `You waved hi to ${h.who}! ${h.car.name} is in the driveway. Merry Christmas!` }; });
   nodes.forEach(n => { n.junc = !n.fam && n.id !== start; });
@@ -4182,7 +4160,7 @@ function openWho(add) {
   $('wgrid').classList.toggle('few', !adding); $('wfr').hidden = !has || adding; $('wback').hidden = !has || !adding; $('wswap').hidden = !has || adding || room() > 0;
   $('wgrid').innerHTML = R.list.map((f, i) => isSample(f) || !(f.name || '').trim() || isPlayer(f) === adding ? '' : `<button type="button" class="wc" data-i="${i}"><img alt=""><b></b>${f.lock ? '<span class="lk">🔒</span>' : ''}</button>`).join('') + (adding ? '<button type="button" class="wc" data-new="1"><span class="plus">➕</span><b>Someone new</b></button>' : room() > 0 ? '<button type="button" class="wc" data-add="1"><span class="plus">➕</span><b>Add a player</b></button>' : '');
   $('wgrid').querySelectorAll('[data-i]').forEach(b => { const f = R.list[+b.dataset.i], im = b.querySelector('img'); b.querySelector('b').textContent = f.name.trim(); const h = f.hero && assetOf(f.hero); if (h) im.src = heroSrc(h); else setFace(im, f); });
-  if (has && adding) say(title); else say("Who's playing? Tap your picture.");
+  if (has && adding) say(title); else say((window.giftSaid ? '' : 'This is a gift from Aliya, Isaiah and Audrey! ') + "Who's playing? Tap your picture."); window.giftSaid = 1;
 }
 $('wfr').onclick = () => { beep(600); openFriends(() => openWho()); };
 $('wback').onclick = () => { beep(440); openWho(); };
@@ -4679,10 +4657,10 @@ const boot = d => { useR(d && d.R ? d.R : load()); moveRubyPic(); openWho(); };
 if (HOT && HOT.ready) HOT.ready(boot); else boot((HOT && HOT.data) || {});
 })();
 </script>
-<script src="games.js?v=c28f5fbe99" defer></script>
+<script src="games.js?v=78adeb44c2" defer></script>
 <script>
 (function () { // a newer version is out: load it, but never in the middle of a game
-  var V = 'c28f5fbe99', busy = false;
+  var V = '78adeb44c2', busy = false;
   function look() {
     var s = document.querySelector('.screen.on'); if (busy || document.hidden || (s && s.id !== 'home' && s.id !== 'who')) return; busy = true;
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
