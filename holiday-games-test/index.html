@@ -4243,7 +4243,7 @@ function newPlayer() {
   $('nage').onclick = e => { const b = e.target.closest('[data-a]'); if (!b) return; lv = +b.dataset.a; beep(600); $('nage').querySelectorAll('.chip').forEach(q => q.classList.toggle('sel', q === b)); };
   const go = () => {
     const n = $('nname').value.trim().replace(/\s+/g, ' '); if (!n) { $('pwnote').textContent = 'Type your name first.'; beep(220); return; }
-    if (R.list.some(f => (f.name || '').trim().toLowerCase() === n.toLowerCase())) { $('pwnote').textContent = `There is already a ${n}. If that's you, close this and tap your picture. If not, add a letter, like ${n} B.`; beep(220); return; }
+    if (R.list.some(f => !isSample(f) && (f.name || '').trim().toLowerCase() === n.toLowerCase())) { $('pwnote').textContent = `There is already a ${n}. If that's you, close this and tap your picture. If not, add a letter, like ${n} B.`; beep(220); return; }
     R.list.push(Object.assign(blank(n), { age: lv, played: 1, avAsk: 1 })); pick(R.list.length - 1); closePanel(); openAvatar(() => askLikes(() => { F.likeAsk = 1; save(); makeMyPw(goHouse); }, true), true);
   };
   $('nok').onclick = go; $('tbody').onkeydown = e => { if (e.key === 'Enter' && e.target.id === 'nname') { e.preventDefault(); go(); } }; $('nname').focus();
@@ -4679,10 +4679,10 @@ const boot = d => { useR(d && d.R ? d.R : load()); moveRubyPic(); openWho(); };
 if (HOT && HOT.ready) HOT.ready(boot); else boot((HOT && HOT.data) || {});
 })();
 </script>
-<script src="games.js?v=0acd5a16a8" defer></script>
+<script src="games.js?v=c28f5fbe99" defer></script>
 <script>
 (function () { // a newer version is out: load it, but never in the middle of a game
-  var V = '0acd5a16a8', busy = false;
+  var V = 'c28f5fbe99', busy = false;
   function look() {
     var s = document.querySelector('.screen.on'); if (busy || document.hidden || (s && s.id !== 'home' && s.id !== 'who')) return; busy = true;
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
