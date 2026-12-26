@@ -932,7 +932,7 @@ function starterCars() {
     { name: 'Zoomer', len: 8, drv: 'tank', wheels: [{ c: 1, t: 's' }, { c: 6, t: 's' }],
       parts: [{ t: 'eng', c: 0, r: 1, col: 7 }, { t: 'seat', c: 3, r: 1, col: 0 },
               { t: 'b3', c: 5, r: 1, col: 0 }, { t: 'wedge', c: 6, r: 2, col: 0 }, { t: 'wing', c: 0, r: 2, col: 7 }] },
-    { name: 'Climber', len: 7, drv: 'mia', wheels: [{ c: 0, t: 's' }, { c: 3, t: 's' }, { c: 6, t: 's' }],
+    { name: 'Climber', len: 7, drv: 'aliya', wheels: [{ c: 0, t: 's' }, { c: 3, t: 's' }, { c: 6, t: 's' }],
       parts: [{ t: 'eng', c: 0, r: 1, col: 5 }, { t: 'seat', c: 2, r: 1, col: 1 }, { t: 'eng', c: 4, r: 1, col: 5 }, { t: 'b1', c: 6, r: 1, col: 1 }] },
     { name: 'My Build', len: 6, drv: 'axo', wheels: [{ c: 0, t: 'b' }, { c: 5, t: 'b' }],
       parts: [{ t: 'seat', c: 2, r: 1, col: 0 }] },
@@ -1195,7 +1195,7 @@ let RS = rideSave();
 const hit = (x, y, a, b, c, d) => x >= a && x <= c && y >= b && y <= d;
 const car = () => { play(myCar().unlock ? 'train' : 'boing'); bounce.set('car', now()); mode === 'play' ? where() : pickCat('cars'); };
 // things that are always there: [id, name, its middle (0 to 1000), left, top, right, bottom on the plan around that middle, unused, where you stand, what it does, its icon, its game]
-const FIXED = { garage: [['car', 'Road Trip', 395, -170, YL('garage', 740) - 200, 170, YL('garage', 740) + 20, 0, 760, car, '🚗'], ['bike', '', 805, -120, YL('garage', 650) - 190, 130, YL('garage', 650) + 10, 0, 660, () => { play('mail'); bounce.set('bike', now()); mode === 'play' ? launch('m:ride') : pickCat('bikes'); }, '▶', 'm:ride'], ['brick', '', 757, -150, 60, 150, 260, 0, 0, () => { play('blocks'); bounce.set('brick', now()); if (mode === 'play') return launch('m:brickracer'); pickCat('cars'); msg('Your car from Brick Racer'); }, '▶', 'm:brickracer']], yard: [['house', '', 500, -WW('yard') / 2, -BACK, WW('yard') / 2, WALLH, 0, 0, () => { play('boing'); pickCat('house'); }, '']] };
+const FIXED = { garage: [['car', 'Road Trip', 395, -170, YL('garage', 740) - 200, 170, YL('garage', 740) + 20, 0, 760, car, '🚗'], ['bike', '', 805, -120, YL('garage', 650) - 190, 130, YL('garage', 650) + 10, 0, 660, () => { play('mail'); bounce.set('bike', now()); mode === 'play' ? launch('m:ride') : pickCat('bikes'); }, '▶', 'm:ride'], ['brick', '', 757, -150, 60, 150, 260, 0, 0, () => { play('blocks'); bounce.set('brick', now()); if (mode === 'play') return launch('m:brickracer'); pickCat('cars'); msg('Your car from Isaiah\'s Brick Racer'); }, '▶', 'm:brickracer']], yard: [['house', '', 500, -WW('yard') / 2, -BACK, WW('yard') / 2, WALLH, 0, 0, () => { play('boing'); pickCat('house'); }, '']] };
 const fixedAt = (x, y) => (FIXED[S] || []).find(f => hit(x, y, X(f[2]) + f[3], f[4], X(f[2]) + f[5], f[6]));
 // ----- what you can walk up to. x and y are places in the room, r is half as wide as the thing -----
 function targets() {
@@ -1441,7 +1441,7 @@ function list() {
   const Q = $('list'); purse(); if (mode === 'play') { Q.innerHTML = ''; return; }
   if (cat === 'cars') {
     const l = CARS ? CARS.list() : [myCar()], c = myCar(), cur = F().carSel | 0;
-    Q.innerHTML = (c.unlock || c.kind === 'brick' ? '' : `<h3>Paint ${esc(c.name)}</h3>${csw(FREEC.concat(PREM), c.color, 'car')}`) + `<button class="wide" data-go="drive">🚗 Go for a drive</button><h3>Pick your car</h3>` + l.map((q, i) => `<button class="it${i === cur ? ' sel' : ''}" data-car="${i}"><canvas width="150" height="125"></canvas>${esc(q.name || 'My car')}</button>`).join('') + (CARS && CARS.locked ? '<div class="it"><canvas width="150" height="125" id="kod"></canvas>🔒 Kodiak truck<small>Finish a road trip with no tickets</small></div>' : '') + '<h3>My brick car</h3><button class="wide alt" data-go="brickracer">🏎️ Build and race in Brick Racer</button>';
+    Q.innerHTML = (c.unlock || c.kind === 'brick' ? '' : `<h3>Paint ${esc(c.name)}</h3>${csw(FREEC.concat(PREM), c.color, 'car')}`) + `<button class="wide" data-go="drive">🚗 Go for a drive</button><h3>Pick your car</h3>` + l.map((q, i) => `<button class="it${i === cur ? ' sel' : ''}" data-car="${i}"><canvas width="150" height="125"></canvas>${esc(q.name || 'My car')}</button>`).join('') + (CARS && CARS.locked ? '<div class="it"><canvas width="150" height="125" id="kod"></canvas>🔒 Kodiak truck<small>Finish a road trip with no tickets</small></div>' : '') + '<h3>My brick car</h3><button class="wide alt" data-go="brickracer">🏎️ Build and race in Isaiah\'s Brick Racer</button>';
     const put = (el, q) => { const p = carPic(q, q.unlock ? 300 : 200, q.unlock ? 150 : 300), x = el.getContext('2d'), go = () => { x.clearRect(0, 0, 150, 125); q.unlock ? x.drawImage(p, 3, 26, 144, 72) : x.drawImage(p, 0, 100, 200, 200, 13, 2, 122, 122); }; go(); if (q.pic || q.kind === 'brick') setTimeout(go, 400); };
     Q.querySelectorAll('[data-car]').forEach(b => put(b.querySelector('canvas'), l[+b.dataset.car])); if ($('kod')) { put($('kod'), { unlock: 1 }); $('kod').style.opacity = .45; }
     return;

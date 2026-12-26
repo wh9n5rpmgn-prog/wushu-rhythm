@@ -1,6 +1,25 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>(() => { try { const L = localStorage, FLAG = 'friendGames.realNames'; if (L.getItem(FLAG)) return;
+  const M = { mia: 'aliya', theo: 'isaiah', nora: 'audrey' }, R = /(^|[^A-Za-z])(mia|theo|nora)(?![a-z])/g, TYPED = /^(name|n|nm|nick|from|label|title|t|text|word|words)$/;
+  const id = s => s.length < 60 && /^[\w.:|,\/-]+$/.test(s) ? s.replace(R, (m, a, k) => a + M[k]) : s;
+  const walk = (o, k) => typeof o === 'string' ? (TYPED.test(k) ? o : id(o)) : Array.isArray(o) ? o.map(q => walk(q, k)) : o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).map(([q, v]) => [id(q), walk(v, q)])) : o;
+  const keys = []; for (let i = 0; i < L.length; i++) keys.push(L.key(i)); let ok = true;
+  const put = (from, to, v) => { try { L.setItem(to, v); if (from !== to) L.removeItem(from); } catch (e) { ok = false; } };
+  for (const k of keys) {
+    const v = L.getItem(k);
+    if (k === 'friendGames.roster') { let r; try { r = JSON.parse(v); } catch (e) { continue; } if (!r || !Array.isArray(r.list)) continue;
+      r.list.forEach(f => { if (!f) return; if (f.trip) f.trip = walk(f.trip, ''); if (f.from === 'Mia, Theo and Nora') f.from = 'Aliya, Isaiah and Audrey';
+        const van = c => { if (c && c.name === "Mia, Theo and Nora's van") c.name = 'The party van'; }; (f.cars || []).forEach(van); if (f.trip && f.trip.carN === "Mia, Theo and Nora's van") f.trip.carN = 'The party van'; });
+      const s = JSON.stringify(r); if (s !== JSON.stringify(JSON.parse(v))) put(k, k, s); continue; }
+    if (!k.startsWith('friendGames.p.')) continue;
+    const at = k.lastIndexOf('.') + 1, to = k.slice(0, at) + id(k.slice(at)); if (to !== k && L.getItem(to) !== null) continue;
+    let s = v; try { const o = JSON.parse(v); if (o && typeof o === 'object') { const w = JSON.stringify(walk(o, '')); if (w !== JSON.stringify(o)) s = w; } } catch (e) {}
+    if (to !== k || s !== v) put(k, to, s);
+  }
+  if (ok) L.setItem(FLAG, '1'); } catch (e) {} })();</script>
+
 <script>/* loud.js */
 // Lets the games be heard on an iPhone or iPad in silent mode. Goes first in <head> of the page and of every mini game (loud_put.py).
 // iOS files sound made by code (Web Audio) under "ambient", which silent mode mutes. Asking for "playback" puts it with music and video, which play anyway.
@@ -179,8 +198,8 @@ canvas.as{width:110px;height:110px;display:block}
 .wc.new{background:rgba(255,255,255,.14);color:#fff;border:3px dashed rgba(255,255,255,.6);box-shadow:none;padding-bottom:11px}.wc.new .wn{background:rgba(255,255,255,.16);color:#fff}.wc.new small{color:#fff}.wc.new .plus{height:clamp(96px,18vmin,150px);font-size:52px}
 @media (max-width:640px){#wgrid{grid-template-columns:1fr;gap:12px}.wc{display:grid;grid-template-columns:84px 1fr;column-gap:14px;text-align:left;padding:0 12px 8px}.wc .wn{grid-column:1/-1;margin:0 -12px 6px;padding:4px 12px;text-align:left}.wc img,.wc.new .plus{width:84px;height:84px;grid-row:2/4}.wc b{align-self:end;font-size:21px}.wc small{align-self:start}}
 @media (max-height:480px) and (min-width:641px){#wgrid{gap:10px;grid-template-columns:repeat(auto-fit,minmax(180px,250px))}.wc{display:grid;grid-template-columns:64px 1fr;column-gap:10px;text-align:left}.wc .wn{grid-column:1/-1;padding:3px 10px;text-align:left}.wc img,.wc.new .plus{width:64px;height:64px;grid-row:2/4}.wc b{align-self:end}.wc small{align-self:start}}
-#wnote{margin:4px 0 0;max-width:620px;text-align:center;font-size:16px;line-height:1.4;color:#e6f2ec}#wmore{background:none;color:#ffe08a;text-decoration:underline;font-size:16px;min-height:44px;padding:4px 6px}
-.saveq{text-align:left;width:min(560px,100%);font-size:17px;line-height:1.45}.saveq h3{margin:14px 0 2px;font-size:18px}.saveq p{margin:0}
+#wnote{margin:4px 0 0;max-width:620px;text-align:center;font-size:16px;line-height:1.4;color:#e6f2ec}#wmore,#wbk{background:none;color:#ffe08a;text-decoration:underline;font-size:16px;min-height:44px;padding:4px 6px}
+.saveq{text-align:left;width:min(560px,100%);font-size:17px;line-height:1.45}.saveq h3{margin:14px 0 2px;font-size:18px}#wlast{display:block;margin-top:6px}.saveq p{margin:0}.saveq .big,.saveq .btn{margin:10px 0 4px}.bkl{list-style:none;margin:8px 0;padding:0}.bkl li{padding:10px 0;border-top:2px solid #e3ece7}.bkl b{overflow-wrap:anywhere}.bkl .chips{margin-top:6px}#bkn{font-weight:600;color:var(--pine);min-height:1.4em}#bkn.bad{color:#b3261e}
 .kh{margin:14px 0 6px;font-size:18px}.kp{margin:0 0 8px;font-size:16px}
 .pwbox{display:flex;flex-direction:column;gap:12px;align-items:center;width:min(420px,100%);text-align:center}.pwbox p{margin:0;font-size:17px}#pwnote{color:#b3261e;font-weight:600;min-height:1.3em}.pwbox .ck{align-self:flex-start}
 .lk2{justify-content:center}.lk2 .chip{border-radius:18px;padding:8px 12px;display:flex;flex-direction:column;align-items:center;min-width:92px}.lk2 .chip span{font-size:34px;line-height:1.15}.big[disabled]{opacity:.5}
@@ -463,7 +482,7 @@ img.av{object-fit:cover!important;object-position:0 50%;aspect-ratio:1;image-ren
     </section>
 
     <section class="screen" id="who">
-      <div class="wrap"><div id="wgift"><span aria-hidden="true">🎁</span><h2>Christmas games</h2><p>A gift from Aliya, Isaiah and Audrey</p></div><div id="wgrid"></div><div class="wrow"><button type="button" id="wfr" class="gearb" hidden>👫 My friends</button><button type="button" id="waway" class="gearb" hidden>📦 Files put away</button><button type="button" id="wswap" class="gearb" hidden>🔁 Make room</button></div><p id="wnote"><b>Grown-ups:</b> save files stay in this browser on this device. In another browser, or on another device, the game starts with its own empty files. The games work best in Safari or Google Chrome. <button type="button" id="wmore">More about save files</button></p><button type="button" id="wgear" class="gearb">⚙️ Grown-ups</button></div>
+      <div class="wrap"><div id="wgift"><span aria-hidden="true">🎁</span><h2>Christmas games</h2><p>A gift from Aliya, Isaiah and Audrey</p></div><div id="wgrid"></div><div class="wrow"><button type="button" id="wfr" class="gearb" hidden>👫 My friends</button><button type="button" id="waway" class="gearb" hidden>📦 Files put away</button><button type="button" id="wswap" class="gearb" hidden>🔁 Make room</button></div><p id="wnote"><b>Grown-ups:</b> save files stay in this browser on this device. In another browser, or on another device, the game starts with its own empty files. The games work best in Safari or Google Chrome. <span id="wlast"></span><button type="button" id="wmore">More about save files</button> <button type="button" id="wbk">Back up or restore</button></p><button type="button" id="wgear" class="gearb">⚙️ Grown-ups</button></div>
     </section>
 
     <section class="screen" id="lib">
@@ -559,7 +578,7 @@ img.av{object-fit:cover!important;object-position:0 50%;aspect-ratio:1;image-ren
         </div>
         <div class="box">
           <h3>Who it's from</h3>
-          <input type="text" id="ffrom" autocomplete="off" placeholder="Mia, Theo and Nora">
+          <input type="text" id="ffrom" autocomplete="off" placeholder="Aliya, Isaiah and Audrey">
         </div>
         <div class="box">
           <h3>Comments and requests</h3>
@@ -615,17 +634,17 @@ const LIKES = [['🍕','pizza'],['🦖','dinosaurs'],['🐶','puppies'],['🐱',
 const DISLIKES = [['🥦','broccoli'],['🕷️','spiders'],['🐝','bees'],['🌧️','rain'],['🧅','onions'],['🐍','snakes'],['😴','naps'],['🍄','mushrooms'],['🧹','chores'],['🌶️','spicy food'],['🥒','pickles'],['🦟','mosquitoes'],['🛁','bath time'],['🧦','stinky socks'],['🥬','lettuce'],['⛈️','thunder']];
 const LABEL = Object.fromEntries(LIKES.concat(DISLIKES));
 const label = e => LABEL[e] || e;
-const DEF = { name: 'Sam', pic: null, style: 'pixel', likes: ['🍕','🦖','🐶','⚽','🍦','🚀'], dislikes: ['🥦','🕷️','🌧️'], mem: ['built a snow fort','had a pizza party','raced bikes at the park'], from: 'Mia, Theo and Nora' };
+const DEF = { name: 'Sam', pic: null, style: 'pixel', likes: ['🍕','🦖','🐶','⚽','🍦','🚀'], dislikes: ['🥦','🕷️','🌧️'], mem: ['built a snow fort','had a pizza party','raced bikes at the park'], from: 'Aliya, Isaiah and Audrey' };
 const clone = o => JSON.parse(JSON.stringify(o));
 const rnd = a => a[Math.floor(Math.random() * a.length)];
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const FROM = 'Mia, Theo and Nora';
+const FROM = 'Aliya, Isaiah and Audrey';
 const blank = name => ({ name, pic: null, style: 'pixel', likes: [], dislikes: [], mem: ['', '', ''], from: FROM });
 // second value is the level: 4 easy, 6 medium, 9 harder
 const AGES = [];
 const RVER = 21;
 const NBASE = 7; // built-in cars come first in the garage; saved carSel numbers count from there
-const HOSTCAR = { name: "Mia, Theo and Nora's van", kind: 'van', color: '#f4f5f2', pic: null };
+const HOSTCAR = { name: "The party van", kind: 'van', color: '#f4f5f2', pic: null };
 const PCAR = {};
 const PRESETS = {};
 // v17: everyone gets the same game, so saved friends drop their town and family details and cars get plain names
@@ -717,7 +736,7 @@ function load() {
 }
 const APPV = 33;
 try { const was = localStorage.getItem('friendGames.app'), raw = localStorage.getItem(RKEY); if (raw && was !== String(APPV)) localStorage.setItem('friendGames.backup', JSON.stringify({ from: was || 'before 8', at: new Date().toISOString(), roster: raw })); localStorage.setItem('friendGames.app', String(APPV)); } catch (e) {}
-function save() { try { localStorage.setItem(RKEY, JSON.stringify(R)); } catch (e) {} }
+function save() { try { localStorage.setItem(RKEY, JSON.stringify(R)); return true; } catch (e) { return false; } }
 // Shared library: photos of the host kids and the kids' drawn obstacles.
 const LKEY = 'friendGames.lib';
 let LIB = (() => { try { const l = JSON.parse(localStorage.getItem(LKEY)); if (l && typeof l === 'object') return Object.assign({ kids: {}, obs: [] }, l); } catch (e) {} return { kids: {}, obs: [] }; })();
@@ -728,7 +747,7 @@ const PKEY = 'friendGames.friends', MAXPALS = 8, palName = s => String(s || '').
 let PALS = (() => { try { const l = JSON.parse(localStorage.getItem(PKEY)); return Array.isArray(l) ? l.filter(p => p && palName(p.name) && p.avatar && typeof p.avatar === 'object').slice(0, MAXPALS + 10) : []; } catch (e) { return []; } })();
 const savePals = () => { try { localStorage.setItem(PKEY, JSON.stringify(PALS)); return true; } catch (e) { return false; } };
 const palOf = n => PALS.find(p => p.name.toLowerCase() === String(n).trim().toLowerCase());
-const HOSTKIDS = ['Mia', 'Theo', 'Nora'];
+const HOSTKIDS = ['Aliya', 'Isaiah', 'Audrey'];
 function kidSrc(name) {
   const k = name.toLowerCase();
   if (LIB.kids[k]) return LIB.kids[k];
@@ -1677,11 +1696,11 @@ function startSeek() {
 }
 
 /* ---------- story mode: Snowy Meadow Rescue ---------- */
-const PEOPLE = { mia: drawKid({ h: '#2b1a10', r: '#e25d9c' }), theo: drawKid({ h: '#1a120c', r: '#2f6fd8' }), nora: drawKid({ h: '#6a4426', r: '#f2b01e' }) };
+const PEOPLE = { aliya: drawKid({ h: '#2b1a10', r: '#e25d9c' }), isaiah: drawKid({ h: '#1a120c', r: '#2f6fd8' }), audrey: drawKid({ h: '#6a4426', r: '#f2b01e' }) };
 const SPK = {
-  mia: { n: () => 'Mia', img: PEOPLE.mia, p: 1.3 },
-  theo: { n: () => 'Theo', img: PEOPLE.theo, p: 1.0 },
-  nora: { n: () => 'Nora', img: PEOPLE.nora, p: 1.5 },
+  aliya: { n: () => 'Aliya', img: PEOPLE.aliya, p: 1.3 },
+  isaiah: { n: () => 'Isaiah', img: PEOPLE.isaiah, p: 1.0 },
+  audrey: { n: () => 'Audrey', img: PEOPLE.audrey, p: 1.5 },
   friend: { n: nm, p: 1.15 },
   grumble: { n: () => 'Grumble', e: '⛈️', p: 0.6 },
   brrr: { n: () => 'Brrr', e: '🌬️', p: 0.8 },
@@ -1692,10 +1711,10 @@ const CHAPS = [
     bg: 'linear-gradient(#9fd3ff,#d9efff 34%,#fff 35%,#eef6ff)',
     beds: ['🪺', '🧺', '🛏️'],
     intro: () => [
-      { who: 'mia', t: `Hi ${nm()}! It's Mia, Theo and Nora. We need your help!` },
-      { who: 'theo', t: 'The Grumble Cloud blew a big snowstorm across the meadow.' },
-      { who: 'nora', t: 'The animals are lost!' },
-      { who: 'mia', t: 'Can you find them and bring them to the Snow Shelter? Tap a spot with a question mark to go look.' },
+      { who: 'aliya', t: `Hi ${nm()}! It's Aliya, Isaiah and Audrey. We need your help!` },
+      { who: 'isaiah', t: 'The Grumble Cloud blew a big snowstorm across the meadow.' },
+      { who: 'audrey', t: 'The animals are lost!' },
+      { who: 'aliya', t: 'Can you find them and bring them to the Snow Shelter? Tap a spot with a question mark to go look.' },
     ],
     animals: [
       { id: 'bunny', e: '🐰', n: 'bunny', at: [16, 56], scen: '🌲', task: 'dig', fact: 'Bunnies can turn their ears to listen all around them.' },
@@ -1704,9 +1723,9 @@ const CHAPS = [
       { id: 'owl', e: '🦉', n: 'owl', at: [86, 36], scen: '🪨', task: 'tracks', fact: 'Owls can turn their heads almost all the way around.' },
       { id: 'deer', e: '🦌', n: 'baby deer', at: [58, 14], scen: '⛈️', doneScen: '☁️', task: 'boss', fact: 'A baby deer is called a fawn.',
         spk: 'grumble', bossE: '☁️', place: 'storm cloud',
-        bossIn: what => [{ who: 'grumble', t: "Grumble grumble! I'm a grumpy cloud, and I'm keeping this baby deer!" }, { who: 'mia', t: `Grumble is throwing ${what}! Pop them all to cheer Grumble up.` }],
+        bossIn: what => [{ who: 'grumble', t: "Grumble grumble! I'm a grumpy cloud, and I'm keeping this baby deer!" }, { who: 'aliya', t: `Grumble is throwing ${what}! Pop them all to cheer Grumble up.` }],
         bossOut: "Oh! That was fun. I'm sorry I was grumpy. Here is the baby deer.",
-        bossHint: [{ who: 'nora', t: 'Look! The Grumble Cloud!' }, { who: 'mia', t: 'The baby deer is up there. Tap the storm cloud!' }],
+        bossHint: [{ who: 'audrey', t: 'Look! The Grumble Cloud!' }, { who: 'aliya', t: 'The baby deer is up there. Tap the storm cloud!' }],
         bossWait: "That's the Grumble Cloud! Let's rescue the other animals first, then we'll be brave together." },
     ],
   },
@@ -1715,9 +1734,9 @@ const CHAPS = [
     bg: 'linear-gradient(#b7e3ff,#e6f6ff 26%,#fff 27%,#fff 38%,#bfe6fb 39%,#d9f2ff 72%,#fff 73%)',
     beds: ['🪺', '🧺', '🛶'],
     intro: () => [
-      { who: 'theo', t: `${nm()}! Grumble is our friend now, but Grumble's cousin Brrr the wind froze the whole pond!` },
-      { who: 'nora', t: 'Brrr! Cold!' },
-      { who: 'mia', t: 'The pond animals need help. Can you rescue them and build them a Pond Lodge?' },
+      { who: 'isaiah', t: `${nm()}! Grumble is our friend now, but Grumble's cousin Brrr the wind froze the whole pond!` },
+      { who: 'audrey', t: 'Brrr! Cold!' },
+      { who: 'aliya', t: 'The pond animals need help. Can you rescue them and build them a Pond Lodge?' },
     ],
     animals: [
       { id: 'frog', e: '🐸', n: 'frog', at: [18, 58], scen: '🧊', task: 'dig', ice: true, fact: 'Some frogs can freeze in winter and thaw out again in spring.' },
@@ -1726,9 +1745,9 @@ const CHAPS = [
       { id: 'duck', e: '🦆', n: 'mama duck', at: [86, 34], scen: '🌾', task: 'tracks', step: '🐥', homeE: '🏞️', lost: 'The ducklings are lost!', lostSay: 'The ducklings are lost! Tap each duckling so mama duck can find them.', homeSay: 'Quack quack! All together!', fact: 'Ducklings follow their mother in a line.' },
       { id: 'otter', e: '🦦', n: 'baby otter', at: [56, 10], scen: '🌬️', doneScen: '🌤️', task: 'boss', fact: 'Otters hold hands while they sleep so they don\'t float apart.',
         spk: 'brrr', bossE: '❄️', place: 'icy wind', extra: ['❄️', '❄️'],
-        bossIn: what => [{ who: 'brrr', t: "Whoooosh! I'm Brrr the wind. I froze the pond, and this baby otter is mine!" }, { who: 'mia', t: `Brrr is blowing ${what}! Pop them all to warm Brrr up.` }],
+        bossIn: what => [{ who: 'brrr', t: "Whoooosh! I'm Brrr the wind. I froze the pond, and this baby otter is mine!" }, { who: 'aliya', t: `Brrr is blowing ${what}! Pop them all to warm Brrr up.` }],
         bossOut: "Hee hee, that tickled! I'm sorry I froze everything. Here is the baby otter. Can we be friends?",
-        bossHint: [{ who: 'nora', t: 'Whoosh! Brrr is up there!' }, { who: 'theo', t: 'The baby otter is with Brrr. Tap the icy wind!' }],
+        bossHint: [{ who: 'audrey', t: 'Whoosh! Brrr is up there!' }, { who: 'isaiah', t: 'The baby otter is with Brrr. Tap the icy wind!' }],
         bossWait: "That's Brrr the wind! Let's rescue the other animals first." },
     ],
   },
@@ -1788,7 +1807,7 @@ function renderMap() {
   $('scount').textContent = `🐾 ${s.done.length} of ${ANIMALS.length} animals safe`;
 }
 const readyToBuild = () => ST().done.length >= ANIMALS.length && !ST().built;
-const offerBuild = () => dlg([{ who: 'theo', t: `All ${ANIMALS.length} animals are safe!` }, { who: 'mia', t: `Now let's build them a cozy ${CHAPS[CHI].home}.` }], startBuild);
+const offerBuild = () => dlg([{ who: 'isaiah', t: `All ${ANIMALS.length} animals are safe!` }, { who: 'aliya', t: `Now let's build them a cozy ${CHAPS[CHI].home}.` }], startBuild);
 function openPanel(title) { $('ttitle').textContent = title; $('tbody').innerHTML = ''; $('task').classList.add('on'); $('task').querySelector('.panel').scrollTop = 0; }
 function closePanel() { $('task').classList.remove('on'); }
 $('tclose').onclick = () => {
@@ -1803,7 +1822,7 @@ $('map').onclick = e => {
   const b = e.target.closest('.loc'); if (!b || dq) return;
   const a = ANIMALS.find(x => x.id === b.dataset.id), s = ST();
   if (s.done.includes(a.id)) { say(`The ${a.n} is safe in the shelter.`); return; }
-  if (locked(a)) { dlg([{ who: 'theo', t: a.bossWait }]); return; }
+  if (locked(a)) { dlg([{ who: 'isaiah', t: a.bossWait }]); return; }
   beep(560); moveHero([a.at[0] - 4, a.at[1] + 10]);
   later(() => TASKS[a.task](a), 750);
 };
@@ -1989,10 +2008,10 @@ function startBuild() {
 }
 function party() {
   dlg([
-    { who: 'nora', t: 'Yay! A party!' },
-    { who: 'mia', t: `Thank you, ${nm()}! You rescued every animal ${CHAPS[CHI].where}.` },
+    { who: 'audrey', t: 'Yay! A party!' },
+    { who: 'aliya', t: `Thank you, ${nm()}! You rescued every animal ${CHAPS[CHI].where}.` },
     { who: 'friend', t: 'That was the best rescue ever!' },
-    { who: 'theo', t: 'Merry Christmas!' },
+    { who: 'isaiah', t: 'Merry Christmas!' },
   ], () => ending(15));
 }
 function startStory() {
@@ -2945,7 +2964,7 @@ const SURPRISES = [
   { e: '🚚', name: 'the truck yard', say: 'You saw a big friendly truck that drives itself! It always waits at red lights.' },
 ];
 // Everyone gets this same game, so no city belongs to a friend: the houses, the start and the party move to new cities on every trip.
-const HOSTS = { who: 'Mia, Theo and Nora', car: HOSTCAR, kids: ['Mia', 'Theo', 'Nora'] };
+const HOSTS = { who: 'Aliya, Isaiah and Audrey', car: HOSTCAR, kids: ['Aliya', 'Isaiah', 'Audrey'] };
 const HOUSES = [['A blue van', 'van', '#5b8fd8'], ['A green SUV', 'suv', '#4f9a62'], ['A yellow car', 'sedan', '#e2b93b'], ['A white SUV', 'suv', '#eef0ee']].map(([name, kind, color]) => ({ who: '', kids: [], car: { name, kind, color, pic: null } }));
 // Real cities, highways, hills and water at their true positions (north is up, the same scale everywhere).
 // Traced from open map data: Overture Maps and OpenStreetMap contributors for roads and water, Terrain Tiles for the hills. City dots are city centers.
@@ -3032,7 +3051,7 @@ function driveTo(name) { HOUSE.back = false; goHome(); HOUSE.back = true; HOUSE.
 function startTrip(car, short, to) {
   roboSaid = false;
   // the player is driving, so they are never on the pick-up list
-  const riders = to ? [] : ['mia', 'theo', 'nora'].filter(k => SPK[k].n().toLowerCase() !== nm().trim().toLowerCase()).slice(0, tier() === 0 ? 1 : short ? 2 : 3);
+  const riders = to ? [] : ['aliya', 'isaiah', 'audrey'].filter(k => SPK[k].n().toLowerCase() !== nm().trim().toLowerCase()).slice(0, tier() === 0 ? 1 : short ? 2 : 3);
   const bud = grab('side', 'drive');
   TRIP = { car, bud, riders, to: to || '', short: !!short, map: makeBayMap(riders, car, short, to), at: null, got: [], stars: 0, bumps: 0, tickets: 0, bells: 0, legs: 0, last: null };
   TRIP.at = TRIP.map.start;
@@ -4177,6 +4196,7 @@ function openWho() {
       : full ? '' : `<button type="button" class="wc new" data-new="${s}"><span class="wn">File ${s}</span><span class="plus">+</span><b>New game</b><small>Empty</small></button>`; }
   $('wgrid').innerHTML = h;
   $('wgrid').querySelectorAll('[data-i]').forEach(b => { const f = R.list[+b.dataset.i], im = b.querySelector('img'); b.querySelector('b').textContent = f.name.trim(); const h = f.hero && assetOf(f.hero); if (h) im.src = heroSrc(h); else setFace(im, f); });
+  $('wlast').textContent = lastBackup(has);
   say((window.giftSaid ? '' : 'This is a gift from Aliya, Isaiah and Audrey! ') + "Who's playing? Tap your file, or an empty one to start a new game."); window.giftSaid = 1;
 }
 $('wfr').onclick = () => { beep(600); openFriends(() => openWho()); };
@@ -4185,12 +4205,118 @@ $('wswap').onclick = () => { beep(600); swapPlayers(); };
 // for parents: where the saves live
 $('wmore').onclick = () => {
   beep(560); openPanel('About save files');
-  $('tbody').innerHTML = `<div class="saveq"><p>Save files are kept only in the browser where your child plays. Nothing is sent online, so we can't see them or get them back.</p>
-    <h3>Playing somewhere else</h3><p>Another browser or device starts with its own empty files. The files here stay as they are. To keep going, open the game in the same browser on the same device.</p>
+  $('tbody').innerHTML = `<div class="saveq"><p>Save files are kept only in the browser where your child plays. Nothing is sent online, so we can't see them or get them back for you. A backup can: it puts every save file in one file that you keep somewhere safe.</p>
+    <h3>Playing somewhere else</h3><p>Another browser or device starts with its own empty files. The files here stay as they are. To keep going, open the game in the same browser on the same device, or bring your files along with a backup.</p>
     <h3>Which browser to use</h3><p>The games work best in Safari or Google Chrome. Some other browsers may play them without sound. Pick one browser and keep using it, because each has its own files.</p>
     <h3>What erases them</h3><p>Clearing the browser's history or website data erases the files. A private window forgets them when it closes. Safari can also erase them after 7 days of browsing without opening the game.</p>
     <h3>On an iPhone or iPad</h3><p>Add the game to the Home Screen before the first play, then always open it from there. Safari's 7-day clean-up doesn't affect it there. The Home Screen game has its own files, separate from the ones in Safari.</p></div>`;
 };
+/* ---------- backups ---------- */
+// One text file with every player, their mini-game saves and the friends they made. A grown-up keeps it; nothing is sent anywhere by the game.
+// Password hashes and the grown-ups' setup stay out. The file has no key prefixes in it, so it restores in any copy of the game.
+const BKEY = 'friendGames.backupAt', BKAPP = 'christmas-games-backup', BKPRE = n => `friendGames.p.${n}.`, lowName = f => (f.name || '').trim().toLowerCase();
+const saved = f => !isSample(f) && !!lowName(f) && (f.gone || started(f));
+function lastBackup(has) {
+  let at = 0; try { at = +localStorage.getItem(BKEY) || 0; } catch (e) {}
+  return !has ? '' : !at ? 'No backup yet.' : Date.now() - at > 14 * 864e5 ? "It's been more than 2 weeks since the last backup." : `Last backup: ${new Date(at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}.`;
+}
+// a player's mini-game keys; a longer name that starts the same way ("ann" and "ann.b") keeps its own
+const progKeys = (n, names) => saveKeys().filter(k => k.startsWith(BKPRE(n)) && !names.some(o => o !== n && o.startsWith(n + '.') && k.startsWith(BKPRE(o))));
+function backupText() {
+  const list = R.list.filter(saved), names = list.map(lowName), games = {};
+  list.forEach(f => { const n = lowName(f), g = {}; progKeys(n, names).forEach(k => { g[k.slice(BKPRE(n).length)] = localStorage.getItem(k); }); games[n] = g; });
+  return JSON.stringify({ app: BKAPP, v: 1, at: Date.now(), rver: RVER, players: list.map(f => { const c = clone(f); delete c.lock; delete c.gid; return c; }), games, friends: PALS, unlocks: LIB.unlocks || {} });
+}
+// The file is somebody's file, so nothing in it is trusted: only plain data, no markup, and names cleaned like typed ones.
+const BKPIC = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/;
+function plain(v, deep) {
+  if (deep > 14) return null;
+  if (typeof v === 'string') { if (BKPIC.test(v)) return v; if (/^[\[{]/.test(v)) { try { return JSON.stringify(plain(JSON.parse(v), deep + 1)); } catch (e) {} } return v.replace(/[<>"`]/g, ''); }
+  if (Array.isArray(v)) return v.map(q => plain(q, deep + 1));
+  if (v && typeof v === 'object') { const o = {}; Object.keys(v).forEach(k => { if (!/[<>"`]/.test(k) && k.length < 200 && !['__proto__', 'constructor', 'prototype'].includes(k)) o[k] = plain(v[k], deep + 1); }); return o; }
+  return typeof v === 'number' ? (isFinite(v) ? v : 0) : typeof v === 'boolean' ? v : null;
+}
+function readBackup(text) {
+  const no = m => { throw Object.assign(new Error(m), { told: m }); }; let j;
+  try { j = JSON.parse(text); } catch (e) { no("This file isn't a backup from this game, or it's damaged. Nothing was changed."); }
+  if (!j || j.app !== BKAPP || !Array.isArray(j.players)) no("This file isn't a backup from this game. Nothing was changed.");
+  if (j.v !== 1 || !(j.rver <= RVER)) no('This backup is from a newer version of the game. Close the game, open it again, and try once more. Nothing was changed.');
+  const seen = {}, arr = ['likes', 'dislikes', 'mem', 'cards', 'recent', 'cars'];
+  let list = j.players.slice(0, 40).filter(f => f && typeof f === 'object' && !Array.isArray(f)).map(f => { const o = plain(f, 0);
+    o.name = String(o.name || '').replace(/[&\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 20); delete o.lock; delete o.gid;
+    arr.forEach(k => { if (k in o && !Array.isArray(o[k])) delete o[k]; }); if (o.cars) o.cars = o.cars.filter(c => c && typeof c === 'object').map(c => Object.assign(c, { pic: BKPIC.test(c.pic) ? c.pic : null }));
+    ['trip', 'place'].forEach(k => { if (o[k] != null && typeof o[k] !== 'object') delete o[k]; });
+    if (!BKPIC.test(o.pic)) o.pic = null; if (o.avatar) o.avatar = typeof o.avatar === 'object' ? avClean(o.avatar) : null; if (!o.avatar) delete o.avatar;
+    ['bells', 'rts'].forEach(k => { if (k in o) o[k] = Math.max(0, Math.floor(+o[k]) || 0); }); return o; })
+    .filter(f => { const n = lowName(f); if (!n || seen[n]) return false; seen[n] = 1; return true; });
+  if (!list.length) no('There are no save files in this backup. Nothing was changed.');
+  if (j.rver < RVER) { const m = migrate({ v: +j.rver || 1, list, cur: 0 }); list = m.list.filter(f => seen[lowName(f)]); }
+  list = list.map(f => { const g = {}, src = j.games && typeof j.games === 'object' && Object.prototype.hasOwnProperty.call(j.games, lowName(f)) ? j.games[lowName(f)] : null;
+    if (src && typeof src === 'object') Object.keys(src).forEach(k => { if (/^\w[\w.-]{0,60}$/.test(k) && typeof src[k] === 'string') g[k] = plain(src[k], 0); });
+    return { f: Object.assign(fix(f), { played: 1 }), games: g }; });
+  const pals = (Array.isArray(j.friends) ? j.friends : []).slice(0, MAXPALS + 10).map(p => p && p.avatar && typeof p.avatar === 'object' && palName(p.name) ? Object.assign({ name: palName(p.name), avatar: avClean(p.avatar), done: 1 }, MADE.some(m => m[0] === p.kid) ? { kid: p.kid } : {}) : null).filter(Boolean);
+  return { at: +j.at || 0, list, pals, semi: !!(j.unlocks && j.unlocks.semi === true) };
+}
+// take = the names to bring in. Every key is remembered first, so a full browser puts everything back as it was
+function restoreBackup(b, take) {
+  const oldR = JSON.stringify(R), oldPals = clone(PALS), oldLib = clone(LIB.unlocks || {}), was = new Map(), parked = [];
+  const put = (k, v) => { if (!was.has(k)) was.set(k, localStorage.getItem(k)); if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); };
+  try {
+    const names = R.list.filter(saved).map(lowName);
+    b.list.filter(q => take.includes(lowName(q.f))).forEach(({ f, games }) => {
+      const n = lowName(f), i = R.list.findIndex(q => !isSample(q) && lowName(q) === n), old = R.list[i], live = old && isPlayer(old), g = clone(f);
+      if (old && old.lock) g.lock = old.lock; if (old && old.gid) g.gid = old.gid; if (live) { g.slot = old.slot; delete g.gone; } else if (!g.gone && room() <= 0) { g.gone = 1; delete g.slot; parked.push(g.name); }
+      progKeys(n, names).forEach(k => { if (!(k.slice(BKPRE(n).length) in games)) put(k, null); }); Object.keys(games).forEach(k => put(BKPRE(n) + k, games[k]));
+      if (i < 0) R.list.push(g); else { R.list[i] = g; if (i === R.cur) F = g; }
+    });
+    b.pals.forEach(p => { const n = p.name.toLowerCase(); if (PALS.some(q => q.name.toLowerCase() === n || (p.kid && q.kid === p.kid)) || (!p.kid && PALS.filter(q => !q.kid).length >= MAXPALS)) return; PALS.push(p); });
+    if (b.semi) LIB.unlocks = Object.assign({}, LIB.unlocks, { semi: true });
+    if (!save() || !savePals() || (b.semi && !saveLib())) throw new Error('full');
+    return parked;
+  } catch (e) {
+    was.forEach((v, k) => { try { localStorage.removeItem(k); } catch (x) {} }); was.forEach((v, k) => { try { if (v != null) localStorage.setItem(k, v); } catch (x) {} });
+    const r = JSON.parse(oldR); R = r; F = R.list[R.cur]; PALS = oldPals; LIB.unlocks = oldLib; save(); savePals(); if (b.semi) saveLib(); return null;
+  }
+}
+const shares = file => { try { return matchMedia('(pointer:coarse)').matches && !!navigator.canShare && navigator.canShare({ files: [file] }); } catch (e) { return false; } };
+async function saveBackup(note) {
+  const d = new Date(), z = n => String(n).padStart(2, '0'), filename = `christmas-games-backup-${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}.txt`, data = backupText();
+  const done = m => { try { localStorage.setItem(BKEY, String(Date.now())); } catch (e) {} if ($('who').classList.contains('on')) $('wlast').textContent = lastBackup(true); beep(880); note(m); };
+  if (window.claude) {
+    try { const s = await saver(); if (!s) throw new Error(); await s.save({ filename, data }); done(`Saved as ${filename}.`); } catch (e) { note(e && e.code === 'declined' ? 'The backup was not saved. Tap the button to try again.' : "The backup could not be saved here. Open the game in a web browser and try again there.", 1); } return;
+  }
+  const file = new File([data], filename, { type: 'text/plain' });
+  if (shares(file)) { try { await navigator.share({ files: [file] }); done('Backup made. Check that the file is where you want it.'); return; } catch (e) { if (e && e.name === 'AbortError') { note('The backup was not saved. Tap the button to try again.', 1); return; } } }
+  try { const a = document.createElement('a'), url = URL.createObjectURL(file); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); done(`Look in your downloads for ${filename}.`); } catch (e) { note('The backup could not be saved in this browser.', 1); }
+}
+function openBackup() {
+  openPanel('Back up save files'); const has = R.list.some(saved);
+  $('tbody').innerHTML = `<div class="saveq"><p>A backup puts every save file in one small file, with their games, bells, stars and friends. Keep it somewhere safe. Passwords are left out.</p>
+    <button type="button" class="big" id="bks"${has ? '' : ' disabled hidden'}>💾 Save a backup</button><p>${has ? 'On an iPhone or iPad, choose Save to Files, then pick iCloud Drive or your device.' : 'There are no save files here to back up yet.'}</p><p id="bkn" role="status"></p>
+    <h3>Bring a backup back</h3><p>This works in another browser or on a new device too. You see what is in the file before anything changes.</p><button type="button" class="btn" id="bko">📂 Choose a backup file</button><input type="file" id="bkf" accept=".txt,text/plain" hidden aria-label="Backup file"></div>`;
+  const note = (m, bad) => { const n = $('bkn'); if (n) { n.textContent = m; n.classList.toggle('bad', !!bad); if (bad) beep(220); } };
+  $('bks').onclick = () => { note('Getting the file ready...'); saveBackup(note).catch(() => note('The backup could not be saved in this browser.', 1)); };
+  $('bko').onclick = () => { beep(560); $('bkf').click(); };
+  $('bkf').onchange = async () => { const f = $('bkf').files[0]; $('bkf').value = ''; if (!f) return; let b;
+    try { if (f.size > 3e7) throw Object.assign(new Error(), { told: "This file is too big to be a backup from this game. Nothing was changed." }); b = readBackup(await f.text()); } catch (e) { note(e.told || "This file could not be read. Nothing was changed.", 1); return; }
+    beep(660); lookBackup(b); };
+}
+function lookBackup(b) {
+  const here = f => R.list.find(q => saved(q) && lowName(q) === lowName(f)), pick = {}, line = f => `${f.bells | 0} bells, ${f.rts | 0} stars`;
+  openPanel('Bring this backup back?');
+  $('tbody').innerHTML = `<div class="saveq"><p>${b.at ? `This backup was made on ${new Date(b.at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}.` : ''}</p><ul class="bkl">${b.list.map(({ f }, i) => { const h = here(f); return `<li><b>${esc(f.name)}</b>${h ? ` is already here. Which one do you want?<div class="chips" data-r="${i}"><button type="button" class="chip sel" data-v="0">Keep the one here (${line(h)})</button><button type="button" class="chip" data-v="1">Use the backup (${line(f)})</button></div>` : `: ${line(f)}`}</li>`; }).join('')}</ul>${b.pals.length ? '<p>Friends in the backup who are not here yet are added too.</p>' : ''}<p id="bkn" role="status"></p><button type="button" class="big" id="bkgo">Bring it back</button> <button type="button" class="btn lt" id="bkno">Cancel</button></div>`;
+  b.list.forEach(({ f }, i) => { pick[i] = !here(f); });
+  $('tbody').querySelectorAll('[data-r]').forEach(r => { r.onclick = e => { const c = e.target.closest('[data-v]'); if (!c) return; beep(600); pick[+r.dataset.r] = c.dataset.v === '1'; r.querySelectorAll('.chip').forEach(q => q.classList.toggle('sel', q === c)); }; });
+  $('bkno').onclick = () => { beep(440); openBackup(); };
+  $('bkgo').onclick = () => {
+    const take = b.list.filter((q, i) => pick[i]).map(q => q.f), parked = restoreBackup(b, take.map(lowName));
+    if (!parked) { $('bkn').textContent = 'This browser is out of room. Nothing was changed.'; $('bkn').classList.add('bad'); beep(220); return; }
+    beep(880, 0.15, 'triangle'); openWho(); openPanel('All done');
+    $('tbody').innerHTML = `<div class="saveq"><p>${take.length ? `${esc(take.map(f => f.name).join(', '))} ${take.length > 1 ? 'are' : 'is'} back.` : 'The save files here stay as they were.'}</p>${parked.length ? `<p>The files are full, so ${esc(parked.join(', '))} ${parked.length > 1 ? 'are' : 'is'} under Files put away. To use one, tap Make room first.</p>` : ''}<button type="button" class="big" id="bkok">OK</button></div>`;
+    $('bkok').onclick = () => { beep(660); closePanel(); openWho(); };
+  };
+}
+$('wbk').onclick = () => { beep(560); openBackup(); };
 // files a grown-up put away; tapping one brings everything back
 function awayFiles() {
   openPanel('Files put away'); say('Tap your file to bring it back.');
@@ -4708,10 +4834,10 @@ const boot = d => { useR(d && d.R ? d.R : load()); moveRubyPic(); emptyOnce(); o
 if (HOT && HOT.ready) HOT.ready(boot); else boot((HOT && HOT.data) || {});
 })();
 </script>
-<script src="games.js?v=4ea0f2f1f7" defer></script>
+<script src="games.js?v=0484acbe33" defer></script>
 <script>
 (function () { // a newer version is out: load it, but never in the middle of a game
-  var V = '4ea0f2f1f7', busy = false;
+  var V = '0484acbe33', busy = false;
   function look() {
     var s = document.querySelector('.screen.on'); if (busy || document.hidden || (s && s.id !== 'home' && s.id !== 'who')) return; busy = true;
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
