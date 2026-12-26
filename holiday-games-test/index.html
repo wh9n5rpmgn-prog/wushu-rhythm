@@ -2064,6 +2064,7 @@ const BASECARS = [
 // It lives in F.cars, so saved car numbers never move and it can be painted in the garage like any other.
 const WINCARS = [
   { id: 'pup', name: 'Puppy House', kind: 'mini', color: '#d5342b', need: 0 }, // everyone has this one from the start
+  { id: 'optima', name: 'Kia Optima', kind: 'sedan', color: '#5b7fa6', need: 0 }, // and this one
   { id: 'bug', name: 'Volkswagen Beetle', kind: 'mini', color: '#7fb7d6', need: 10 },
   { id: 'jeep', name: 'Jeep Wrangler', kind: 'suv', color: '#e8731c', need: 20 },
   { id: 'stang', name: 'Ford Mustang GT', kind: 'racer', color: '#1f56b8', need: 35 },
@@ -2122,7 +2123,7 @@ function kodiakArt(cv) {
   kodiak(x, 90, 44, 48, '#fff');
   [30, 122, 146, 262, 284].forEach(a => { x.fillStyle = '#17191b'; x.beginPath(); x.arc(a, 119, 13, 0, 7); x.fill(); x.fillStyle = '#c3cad0'; x.beginPath(); x.arc(a, 119, 6, 0, 7); x.fill(); });
 }
-const allCars = () => (hasWon(WINCARS[0]) || winStars(0), BASECARS).map(c => F.paint && F.paint[c.name] ? Object.assign({}, c, { color: F.paint[c.name] }) : c).concat(Array.isArray(F.cars) ? F.cars : [], LIB.unlocks && LIB.unlocks.semi ? [SEMI()] : []);
+const allCars = () => (WINCARS.some(w => !w.need && !hasWon(w)) && winStars(0), BASECARS).map(c => F.paint && F.paint[c.name] ? Object.assign({}, c, { color: F.paint[c.name] }) : c).concat(Array.isArray(F.cars) ? F.cars : [], LIB.unlocks && LIB.unlocks.semi ? [SEMI()] : []);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const dots5 = n => '●'.repeat(n) + '○'.repeat(5 - n);
 function rr(x, X, Y, W, H, r) { r = Math.min(r, W / 2, H / 2); x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + W, Y, X + W, Y + H, r); x.arcTo(X + W, Y + H, X, Y + H, r); x.arcTo(X, Y + H, X, Y, r); x.arcTo(X, Y, X + W, Y, r); x.closePath(); }
@@ -2150,6 +2151,7 @@ const BODY = {
   ody: { s: [[1, .82, .42, .72, .46], [.95, .95, .49, .88, .53], [.84, 1, .53, .9, .58], [.66, 1, .54, .8, .85], [.34, 1, .54, .83, .895], [.06, 1, .57, .81, .875], [.015, .99, .56, .9, .58], [0, .98, .54, .9, .56]], g: [6, 5], posts: [.04, .3, .66], track: .5 },
   pac: { s: [[1, .8, .4, .7, .44], [.95, .95, .48, .87, .52], [.82, 1, .53, .9, .57], [.64, 1, .55, .78, .835], [.36, 1, .56, .81, .88], [.08, 1, .57, .78, .85], [.018, .99, .56, .9, .58], [0, .97, .54, .9, .56]], g: [6, 5], posts: [.04, .33, .68], track: .5, rails: '#c9ced3' },
   m3: { s: [[1, .8, .37, .7, .4], [.95, .94, .43, .84, .46], [.76, 1, .49, .88, .51], [.6, 1, .51, .7, .71], [.46, 1, .52, .72, .765], [.34, 1, .525, .7, .745], [.1, .99, .53, .8, .565], [0, .95, .51, .84, .55]], g: [6, 5], r: .175, posts: [.02, .46] },
+  optima: { s: [[1, .82, .38, .72, .41], [.95, .95, .44, .86, .47], [.75, 1, .5, .9, .52], [.58, 1, .515, .7, .715], [.44, 1, .525, .715, .765], [.34, 1, .53, .7, .745], [.12, .99, .55, .8, .585], [.02, .98, .545, .84, .575], [0, .96, .52, .86, .555]], g: [6, 5], r: .175, posts: [.02, .46], low: '#24272b' },
   bug: { s: [[1, .5, .4, .4, .44], [.93, .66, .5, .54, .55], [.74, .78, .56, .66, .62], [.66, .8, .58, .56, .87], [.56, .82, .58, .58, .95], [.44, .82, .58, .58, .985], [.31, .82, .58, .57, .94], [.09, .8, .58, .54, .69], [0, .74, .54, .52, .6]], g: [7, 6], solid: true, fend: true, lift: .14, r: .18, posts: [.04, .55], ax: [.83, .15] },
   jeep: { s: [[1, .74, .56, .7, .59], [.97, .8, .6, .76, .63], [.7, .86, .62, .8, .65], [.65, .88, .63, .8, .98], [.4, .88, .63, .82, 1.02], [.02, .88, .63, .82, 1.02], [.01, .88, .62, .82, .66], [0, .88, .61, .82, .65]], g: [6, 5], top: '#212427', flare: true, lift: .22, r: .22, posts: [.03, .4, .7], ax: [.82, .17] },
   stang: { s: [[1, .84, .36, .74, .39], [.95, .96, .42, .86, .45], [.68, 1, .47, .88, .49], [.54, 1, .48, .64, .69], [.42, 1, .49, .66, .72], [.34, 1, .5, .64, .705], [.07, 1, .54, .78, .575], [0, .98, .54, .88, .57]], g: [6, 5], stripes: '#f6f6f2', r: .18, posts: [.3], ax: [.81, .17] },
@@ -2238,6 +2240,12 @@ const REAR = {
   m3: { win: 'M-35-58L-29-73Q-28-75-26-75H26Q28-75 29-73L35-58Q35-56 33-56H-33Q-35-56-35-58Z', plate: -39, glassRoof: true,
     // hook-shaped lights, a lip on the boot, dark bottom, one sheet of glass over the top
     low: a => { a.trim(-17, 1); a.p('M-42-54.500Q0-57.500 42-54.500L41-52Q0-55 -41-52Z', a.c(-.28)); a.line('M-33-51L-31-33Q-30-31-28-31H28Q30-31 31-33L33-51', 1); a.light('M-48.500-50Q-47-52-42-51.500L-25-49.500Q-24-47-27-46L-40-46.500Q-43-46-42.500-41L-46-38.500Q-49-43-48.500-50Z', 'M-46.500-41V-47.500Q-46-49.300-42-49L-27-47.800'); a.sig('M-47-46H-43.500L-43.500-41L-46-39.500Z'); a.p('M-22-14L-18-20H18L22-14Z', '#15181b'); a.refl(-22); }, up: () => 0 },
+  // Kia Optima: slim lights that sweep in from the corners and dip toward the plate, a lip on the boot, a black lower bumper with a pipe each side
+  optima: { win: 'M-35-59L-28-73Q-27-75-25-75H25Q27-75 28-73L35-59Q35-57 33-57H-33Q-35-57-35-59Z', plate: -36, wrap: 0,
+    low: a => { a.p('M-41-56.500Q0-60 41-56.500L40-53.500Q0-57-40-53.500Z', a.c(-.25)); a.line('M-31-45L-29-30Q-28-28-26-28H0', 1); a.p('M-13-47.500H13V-45.500H-13Z', '#d6dbdf', '#8b949b', .5);
+      a.light('M-49-52Q-47-54-42-53.500L-20-49.500Q-17-48.500-19-46L-25-43.500L-38-44.500Q-42-44-44-39.500L-48-38.500Q-50-45-49-52Z', 'M-46.500-41V-48.500Q-46-51-42-50.500L-21.500-47.300'); a.p('M-37-48.300L-25-46.700V-44.800L-37-46Z', '#eceff1', null, 0, 1); a.sig('M-47-44.500L-43.500-46L-44-40.500L-47-39.500Z');
+      a.text('OPTIMA', -33, -33, 4.200, '#d6dbdf'); a.p('M-46-22Q0-25 46-22L42-9H-42Z', '#1b1e21'); a.line('M-40-20Q0-22.500 40-20', .9, '#c9ced3'); a.refl(-25); },
+    over: a => { a.p('M-38-17.500H-24L-26-11.500H-36.500Z', '#d6dbdf', '#6f777e', .7, 1); a.p('M-36-16H-26L-27.300-13H-35Z', '#15171a', null, 0, 1); }, up: () => 0 },
   sedan: { win: 'M-34-58L-29-72Q-28-74-26-74H26Q28-74 29-72L34-58Q34-56 32-56H-32Q-34-56-34-58Z', plate: -39,
     low: a => { a.trim(-15); a.line('M-32-52L-31-32H31L32-52', 1); a.light('M-48-51L-28-50V-41L-46-39Q-49-44-48-51Z', 'M-46-48L-30-47.500'); a.sig('M-47-44L-37-44.500V-41L-45.500-40Z'); a.refl(-21); a.pipe(-34, -13, 3); }, up: () => 0 },
   mini: { win: 'M-34-60L-31-78Q-30-81-27-81H27Q30-81 31-78L34-60Q34-58 32-58H-32Q-34-58-34-60Z', plate: -30,
@@ -2472,12 +2480,12 @@ function previewCar(cv, car) {
   if (car.kind === 'brick') { const d = friendImg(); if (!d.complete) d.addEventListener('load', go); }
 }
 // models a family can pick for its own car, by kind
-const LIKE = { f40: 'Ferrari F40', coop: 'classic Mini', esc: 'Cadillac Escalade', transit: 'Ford Transit', f150: 'Ford F-150', ev9: 'Kia EV9', rav4: 'Toyota RAV4', cx50: 'Mazda CX-50', ody: 'Honda Odyssey', pac: 'Chrysler Pacifica', m3: 'Tesla Model 3' };
-const MODELS = { suv: ['rav4', 'cx50', 'ev9', 'esc'], van: ['ody', 'pac', 'transit'], sedan: ['m3'], mini: ['coop'], truck: ['f150'], racer: ['f40'] };
+const LIKE = { f40: 'Ferrari F40', coop: 'classic Mini', esc: 'Cadillac Escalade', transit: 'Ford Transit', f150: 'Ford F-150', ev9: 'Kia EV9', rav4: 'Toyota RAV4', cx50: 'Mazda CX-50', ody: 'Honda Odyssey', pac: 'Chrysler Pacifica', m3: 'Tesla Model 3', optima: 'Kia Optima' };
+const MODELS = { suv: ['rav4', 'cx50', 'ev9', 'esc'], van: ['ody', 'pac', 'transit'], sedan: ['m3', 'optima'], mini: ['coop'], truck: ['f150'], racer: ['f40'] };
 function openGarage() {
   openPanel('Pick your car');
   const list = allCars(), nb = BASECARS.length;
-  $('tbody').innerHTML = `<div class="garage" id="gar">${list.map((c, i) => `<div class="gcar${i === (F.carSel | 0) ? ' sel' : ''}"><button class="gpick" data-i="${i}" aria-label="Drive this car"><canvas width="${c.unlock ? 480 : 240}" height="${c.unlock ? 240 : 210}"${c.unlock ? ' class="kod"' : ''}></canvas><b class="gn"></b><span class="gs">${c.won ? `<b class="gwon">${c.won === 'pup' ? '🐾 Woof! Hop in!' : '⭐ You won it!'}</b>` : LIKE[c.rear] && i < nb ? `<b class="gwon">Like a ${LIKE[c.rear]}</b>` : ''}${c.unlock ? '🤖 It drives itself!<br>' : isTesla(c) ? `<b class="gfsd">🤖 FSD ${fsdOn() ? 'on today' : FSDCOST + ' 🔔 a day'}</b>` : ''}${STATS.map(([k, l]) => `${l} ${dots5(KINDS[c.kind][k])}`).join('<br>')}</span></button>${i >= nb && i < nb + (F.cars || []).length && !c.won ? `<button class="gx" data-x="${i - nb}" aria-label="Remove this car">✕</button><button class="gx ge" data-ed="${i - nb}" aria-label="Change this car">✏️</button>` : ''}</div>`).join('')}${LIB.unlocks && LIB.unlocks.semi ? '' : `<div class="gcar locked"><div class="gpick" aria-disabled="true"><canvas width="480" height="240" class="kod" id="kodlock"></canvas><b class="gn">🔒 Kodiak truck</b><span class="gs">Finish a trip with no tickets, or do every errand, to unlock it</span></div></div>`}${WINCARS.filter(w => !hasWon(w)).map(w => `<div class="gcar locked"><button type="button" class="gpick" data-w="${w.id}"><canvas width="240" height="210"></canvas><b class="gn">🔒 ${w.name}</b><span class="gs">Get ${w.need} ⭐ to drive it.<br>You have ${F.rts | 0}.</span><span class="wbar"><i style="width:${Math.min(100, (F.rts | 0) / w.need * 100)}%"></i></span></button></div>`).join('')}<div class="gcar"><button class="gpick add" id="gadd"><span class="plus">➕</span><b class="gn">Add a car</b><span class="gs">Like the car ${esc(nm())}'s family drives</span></button></div></div>`;
+  $('tbody').innerHTML = `<div class="garage" id="gar">${list.map((c, i) => `<div class="gcar${i === (F.carSel | 0) ? ' sel' : ''}"><button class="gpick" data-i="${i}" aria-label="Drive this car"><canvas width="${c.unlock ? 480 : 240}" height="${c.unlock ? 240 : 210}"${c.unlock ? ' class="kod"' : ''}></canvas><b class="gn"></b><span class="gs">${c.won ? `<b class="gwon">${c.won === 'pup' ? '🐾 Woof! Hop in!' : WINCARS.some(w => w.id === c.won && !w.need) ? 'Ready to drive!' : '⭐ You won it!'}</b>` : LIKE[c.rear] && i < nb ? `<b class="gwon">Like a ${LIKE[c.rear]}</b>` : ''}${c.unlock ? '🤖 It drives itself!<br>' : isTesla(c) ? `<b class="gfsd">🤖 FSD ${fsdOn() ? 'on today' : FSDCOST + ' 🔔 a day'}</b>` : ''}${STATS.map(([k, l]) => `${l} ${dots5(KINDS[c.kind][k])}`).join('<br>')}</span></button>${i >= nb && i < nb + (F.cars || []).length && !c.won ? `<button class="gx" data-x="${i - nb}" aria-label="Remove this car">✕</button><button class="gx ge" data-ed="${i - nb}" aria-label="Change this car">✏️</button>` : ''}</div>`).join('')}${LIB.unlocks && LIB.unlocks.semi ? '' : `<div class="gcar locked"><div class="gpick" aria-disabled="true"><canvas width="480" height="240" class="kod" id="kodlock"></canvas><b class="gn">🔒 Kodiak truck</b><span class="gs">Finish a trip with no tickets, or do every errand, to unlock it</span></div></div>`}${WINCARS.filter(w => !hasWon(w)).map(w => `<div class="gcar locked"><button type="button" class="gpick" data-w="${w.id}"><canvas width="240" height="210"></canvas><b class="gn">🔒 ${w.name}</b><span class="gs">Get ${w.need} ⭐ to drive it.<br>You have ${F.rts | 0}.</span><span class="wbar"><i style="width:${Math.min(100, (F.rts | 0) / w.need * 100)}%"></i></span></button></div>`).join('')}<div class="gcar"><button class="gpick add" id="gadd"><span class="plus">➕</span><b class="gn">Add a car</b><span class="gs">Like the car ${esc(nm())}'s family drives</span></button></div></div>`;
   $('gar').querySelectorAll('.gpick[data-i]').forEach(b => { const c = list[+b.dataset.i]; b.querySelector('.gn').textContent = c.name || 'My car'; c.unlock ? kodiakArt(b.querySelector('canvas')) : previewCar(b.querySelector('canvas'), c); }); if ($('kodlock')) kodiakArt($('kodlock'));
   $('gar').querySelectorAll('[data-w]').forEach(b => previewCar(b.querySelector('canvas'), winCar(WINCARS.find(w => w.id === b.dataset.w))));
   say('Pick your car!');
@@ -4834,10 +4842,10 @@ const boot = d => { useR(d && d.R ? d.R : load()); moveRubyPic(); emptyOnce(); o
 if (HOT && HOT.ready) HOT.ready(boot); else boot((HOT && HOT.data) || {});
 })();
 </script>
-<script src="games.js?v=0484acbe33" defer></script>
+<script src="games.js?v=73d5b00b69" defer></script>
 <script>
 (function () { // a newer version is out: load it, but never in the middle of a game
-  var V = '0484acbe33', busy = false;
+  var V = '73d5b00b69', busy = false;
   function look() {
     var s = document.querySelector('.screen.on'); if (busy || document.hidden || (s && s.id !== 'home' && s.id !== 'who')) return; busy = true;
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
