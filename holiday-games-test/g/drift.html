@@ -431,22 +431,15 @@ h2{margin:0;font-weight:700;font-size:clamp(24px,4.6vmin,38px);line-height:1.1;t
 /* science panel */
 .tag{position:fixed;left:0;top:0;background:var(--ink);border-radius:9px;padding:2px 8px;font-weight:600;font-size:15px;pointer-events:none;white-space:nowrap;opacity:0}
 #key{list-style:none;margin:0;padding:0;font-size:16px;line-height:1.25;display:grid;gap:6px}#key li{display:flex;align-items:center;gap:10px}#key i{flex:none;width:18px;height:18px;border-radius:6px}#key .ds{border:3px dashed #ff9a2e;border-radius:50%}
-#sci{position:fixed;left:var(--l);top:calc(var(--t) + 58px);width:140px;background:rgba(42,33,64,.86);color:#fff;border-radius:18px;padding:8px 10px 10px;display:flex;flex-direction:column;align-items:center;pointer-events:none;line-height:1.15}
-#dial{width:120px;height:92px}#dg{font-size:32px;line-height:1;font-variant-numeric:tabular-nums}#sci small{font-size:14px}
-.sx{display:grid;grid-template-columns:auto auto;gap:3px 6px;width:100%;font-size:14px;margin-top:6px;align-items:center}.sx b{text-align:right;white-space:nowrap}
-#sFb{height:10px;border-radius:5px;background:rgba(255,255,255,.22);overflow:hidden}#sF{display:block;height:100%;background:#ff9a2e;border-radius:5px;width:0}
-#sMu{font-size:24px;margin-top:6px;line-height:1.05;text-align:center}.sx.one{grid-template-columns:1fr;text-align:center;margin-top:2px}
-#sci.ez .sx{display:none}#sci.ez #sMu{font-size:17px}
-@media (max-width:560px){#sci{top:calc(var(--t) + 140px);width:112px;padding:6px 7px 8px}#dial{width:96px;height:74px}#dg{font-size:26px}.sx{grid-template-columns:1fr}.sx b{text-align:left}#sMu{font-size:21px}}
-@media (max-height:520px){#sci{flex-flow:row wrap;width:250px;padding:6px 10px;column-gap:10px;justify-content:flex-start}#dial{width:78px;height:60px}#sci small{margin-right:auto}#dg{font-size:26px}.sx{margin-top:3px}#sMu{margin-top:2px;font-size:20px}.sx.one{width:auto;flex:1;text-align:left}}
+#qk{position:fixed;left:var(--l);top:calc(var(--t) + 56px);display:flex;flex-direction:column;gap:6px;pointer-events:none;color:#fff;font-size:15px;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap}#qk>div{display:flex;align-items:center;gap:6px}#qk>div>div{background:rgba(42,33,64,.86);border-radius:12px;padding:6px 10px}
+#qk button{pointer-events:auto;width:58px;height:46px;min-height:46px;padding:0;font-size:13px;line-height:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:15px}#qk button b{font-size:16px}#qk [aria-pressed=true]{background:var(--sun)}#dg{color:#ffd93b;display:inline-block;min-width:2em}#cal span{color:#cfc7e6}
+#pM{width:100%;font-size:16px;line-height:1.3;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px 14px;font-variant-numeric:tabular-nums}#pM h3,#pM p{grid-column:1/-1;margin:0}#pM h3{font-size:18px}#pM span{color:#6a6180;font-size:15px}
+#noS{position:fixed;right:var(--r);top:calc(var(--t) + 58px);min-height:44px;padding:0 12px;font-size:15px;border-radius:14px}#sound{background:rgba(42,33,64,.72)}#sound p{margin:0;text-align:center;font-size:17px;line-height:1.3}#soR{font-size:14px!important;color:#6a6180}
 /* setup and switches */
 #setup{background:rgba(42,33,64,.72)}#setup .card{gap:10px}#setup p{margin:0;font-size:16px;line-height:1.3;text-align:center}#setup h3{margin:0;font-size:17px}#suL{width:100%;display:grid;gap:5px}#suL h3{margin-top:5px}#suL p{text-align:left;min-height:42px}#suL .seg button{font-size:17px}
 #suB{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;width:100%;align-items:center;font-size:16px}#suB div{height:14px;border-radius:7px;background:#f0edf6;overflow:hidden}#suB i{display:block;height:100%;border-radius:7px;background:var(--pink)}#suR,#setup .sel{background:#e8e4f1}#setup .seg .sel,#setB.sel{background:var(--sun)}
 .sws{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.sws button{display:flex;align-items:center;gap:10px;padding:0 14px}.sws i{width:44px;height:26px;border-radius:13px;background:#b9b2c8;position:relative;flex:none}.sws i:after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s}.sws [aria-checked=true] i{background:var(--go)}.sws [aria-checked=true] i:after{transform:translateX(18px)}#pause .sws button{background:#e8e4f1;font-size:16px;padding:0 10px}
-#cal{position:fixed;right:var(--r);top:calc(var(--t) + 58px);width:236px;background:rgba(42,33,64,.86);color:#fff;border-radius:16px;padding:8px 12px;pointer-events:none;font-size:15px;line-height:1.25;font-variant-numeric:tabular-nums}#cal span{color:#cfc7e6;font-size:14px}#cal div{margin-bottom:4px}#cal div:last-child{margin:0}
-@media (max-width:560px){#cal{top:calc(var(--t) + 140px);width:204px;font-size:13.500px;padding:6px 9px}#cal span{font-size:12.500px}}
-@media (max-height:520px){#cal{font-size:12.500px;width:204px;line-height:1.15;padding:5px 9px}#cal span{font-size:12px}#cal div{margin-bottom:1px}}
-@media (max-width:360px){#cal{width:180px;font-size:12.500px}#cal span{font-size:11.500px}#tools button{font-size:16px}#pause .sws{gap:6px}#pause .sws button{font-size:14px;gap:6px;padding:0 6px}#suL .seg{gap:4px}#suL .seg button{font-size:15px}}
+@media (max-width:360px){#tools button{font-size:16px}#pause .sws{gap:6px}#pause .sws button{font-size:14px;gap:6px;padding:0 6px}#suL .seg{gap:4px}#suL .seg button{font-size:15px}}
 @media (max-height:520px){#trk .sws button{min-height:40px;font-size:16px}#tools button{min-height:44px;font-size:16px;padding:3px}#tools small{font-size:13px}}
 /* drift school */
 #tools{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:680px}#tools button{padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:18px;font-weight:700;line-height:1.15}#tools small{font-weight:400;font-size:15px}#tools .st i{width:18px;height:18px}
@@ -473,8 +466,8 @@ h2{margin:0;font-weight:700;font-size:clamp(24px,4.6vmin,38px);line-height:1.1;t
 #hud{position:fixed;left:var(--l);right:var(--r);top:var(--t);display:flex;align-items:flex-start;gap:8px;pointer-events:none}
 #hud>div{background:var(--ink);color:#fff;border-radius:16px;padding:4px 14px;font-weight:600;font-size:18px;line-height:1.2;min-height:48px;display:flex;align-items:center;gap:8px;white-space:nowrap}
 #score{font-weight:700;font-size:26px!important;font-variant-numeric:tabular-nums}
-#hud button{pointer-events:auto;width:48px;padding:0}#phy{margin-left:auto}
-#meter{position:fixed;left:50%;top:calc(var(--t) + 62px);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none;opacity:0;transition:opacity .2s}
+#hud button{pointer-events:auto;width:48px;padding:0}#pz{margin-left:auto}
+#meter{position:fixed;left:50%;top:calc(var(--t) + 92px);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none;opacity:0;transition:opacity .2s}
 #meter.on{opacity:1}
 #mP{font-weight:700;font-size:clamp(34px,7vmin,58px);line-height:1;color:#fff;-webkit-text-stroke:8px var(--ink);paint-order:stroke fill;font-variant-numeric:tabular-nums;white-space:nowrap}
 #mP b{color:var(--sun);font-size:.8em;margin-left:.25em}
@@ -484,25 +477,22 @@ h2{margin:0;font-weight:700;font-size:clamp(24px,4.6vmin,38px);line-height:1.1;t
 @keyframes pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}30%{transform:translate(-50%,-50%) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-90%) scale(1)}}
 #ver{position:absolute;left:8px;bottom:6px;font-size:13px;font-weight:600;color:#fff;background:rgba(42,33,64,.7);border-radius:9px;padding:2px 8px;pointer-events:none}
 @media (max-width:620px){#ver{top:6px;bottom:auto}}
-#tip{position:fixed;left:50%;top:calc(var(--t) + 62px);transform:translateX(-50%);background:#fff;border-radius:20px;padding:10px 18px;font-weight:600;font-size:clamp(18px,3.2vmin,26px);line-height:1.2;text-align:center;width:max-content;max-width:min(92vw,620px);pointer-events:none}
-@media (max-width:1100px) and (min-height:560px){#tip.low{top:calc(var(--t) + 290px)}}
-@media (max-width:560px) and (min-height:500px){#tip.low{top:calc(var(--t) + 306px);left:calc(var(--l) + 120px);right:var(--r);transform:none;width:auto;font-size:16px;padding:8px 10px}}
-@media (max-height:520px){#tip{left:calc(var(--l) + 262px);right:var(--r);transform:none;width:auto;max-width:none;font-size:16px;padding:7px 12px}#tip.low{right:calc(var(--r) + 214px)}}
-@media (max-height:520px) and (max-width:700px){#tip.low{right:var(--r);top:calc(var(--t) + 200px)}}
+#tip{position:fixed;left:50%;top:calc(var(--t) + 122px);transform:translateX(-50%);background:#fff;border-radius:20px;padding:10px 18px;font-weight:600;font-size:clamp(18px,3.2vmin,26px);line-height:1.2;text-align:center;width:max-content;max-width:min(92vw,620px);pointer-events:none}
+@media (max-height:520px){#tip{top:calc(var(--t) + 92px);font-size:16px;padding:7px 14px}}
+@media (max-width:560px){#tip{top:calc(var(--t) + 164px);font-size:17px;padding:8px 12px}#meter{top:calc(var(--t) + 164px)}}@media (max-width:380px){#mB{width:120px}}@media (min-width:900px) and (min-height:600px){#qk{font-size:20px}#meter{top:calc(var(--t) + 116px)}#qk button{width:76px;height:64px;font-size:16px}#qk button b{font-size:21px}#qk svg{width:30px;height:25px}}
 #ctl{position:fixed;inset:auto 0 0 0;height:0;touch-action:none}
 #ctl>div{position:absolute;bottom:var(--b);touch-action:none;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;border:4px solid rgba(255,255,255,.9);box-shadow:0 6px 0 rgba(42,33,64,.5)}
 #ctl>div.dn{transform:translateY(4px);box-shadow:0 2px 0 rgba(42,33,64,.5)}
 #cS{left:var(--l);width:var(--sw);height:var(--h);border-radius:calc(var(--h) / 2);background:rgba(42,33,64,.62);justify-content:space-between!important;padding:0 20px}
 #cS svg{width:34px;height:34px;position:relative;z-index:1}#cS i{position:absolute;left:50%;top:50%;width:calc(var(--h) - 26px);height:calc(var(--h) - 26px);margin:calc(var(--h) / -2 + 13px);border-radius:50%;background:#fff;opacity:.9}
 #cD{right:var(--r);width:var(--dw);height:var(--h);border-radius:32px;background:var(--pink);font-size:clamp(20px,3.6vmin,30px);text-shadow:0 2px 0 rgba(120,10,60,.5)}
-#cG{right:var(--r);bottom:calc(var(--b) + var(--h) + 14px)!important;width:var(--dw);height:74px;border-radius:26px;background:var(--go);font-size:22px}
 #cB{right:calc(var(--r) + var(--dw) + 12px);width:72px;height:72px;border-radius:24px;background:var(--stop);font-size:16px}
 #ctl{--h:104px;--sw:min(46vw,240px);--dw:min(34vw,150px)}
 #ctl.m0 #cD{font-size:clamp(30px,6vmin,46px);right:50%;margin-right:calc(var(--dw) / -2);--dw:min(70vw,360px)}
-#ctl.m0 #cS,#ctl.m0 #cG,#ctl.m0 #cB,#ctl.m1 #cG,#ctl.m1 #cB{display:none}
+#ctl.m0 #cS,#ctl.m0 #cB,#ctl.m1 #cB{display:none}
 #ctl.m2{--h:92px;--sw:min(40vw,240px);--dw:min(30vw,150px)}
 @media (min-width:900px) and (min-height:600px){#ctl{--h:128px;--sw:280px;--dw:190px}#ctl.m2{--h:116px;--sw:280px;--dw:180px}#cB{width:92px;height:92px;font-size:19px}}
-@media (max-width:480px){#cS{padding:0 10px!important}#cS svg{width:26px;height:26px}#cS i{width:calc(var(--h) - 48px)!important;height:calc(var(--h) - 48px)!important;margin:calc(var(--h) / -2 + 24px)!important}#cB{bottom:calc(var(--b) + var(--h) + 14px)!important;right:calc(var(--r) + var(--dw) + 10px);width:64px}}
+@media (max-width:480px){#cS{padding:0 10px!important}#cS svg{width:26px;height:26px}#cS i{width:calc(var(--h) - 48px)!important;height:calc(var(--h) - 48px)!important;margin:calc(var(--h) / -2 + 24px)!important}#cB{bottom:calc(var(--b) + var(--h) + 14px)!important;right:calc(var(--r) + var(--dw) + 10px);width:64px}#cB{right:var(--r)!important;width:var(--dw)!important;height:58px!important;border-radius:22px!important}}
 @keyframes pul{50%{outline-color:#fff;outline-offset:10px;transform:scale(1.06)}}
 #cD.pulse{outline:6px solid rgba(255,255,255,0);animation:pul .6s ease-in-out infinite}
 #keysH{position:fixed;left:50%;bottom:calc(var(--b) + 8px);transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:16px;padding:10px 18px;font-weight:600;font-size:18px;white-space:nowrap;pointer-events:none}
@@ -526,8 +516,9 @@ body.keys #ctl.m1,body.keys #ctl.m2{display:none}body:not(.keys) #keysH{display:
 <div id="home" class="scr"><h1>Donut Drift</h1><div class="grow"></div>
   <div id="pick"><div class="top"><button class="arr" id="cPrev" aria-label="Car before">◀</button><div><div id="carN"></div></div><button class="arr" id="cNext" aria-label="Next car">▶</button></div><div id="carS"></div>
     <div class="sw" id="paints"></div><div class="sw" id="smokes"></div></div>
-  <div id="go"><button id="allC">All cars</button><button class="big" id="drive">Drive!</button></div><div id="ver">Version 10</div></div>
+  <div id="go"><button id="allC">All cars</button><button class="big" id="drive">Drive!</button></div><div id="ver">Version 11</div></div>
 <div id="cars" class="scr hide"><div class="ch"><button id="caB">Back</button><div><h2>All cars</h2><div id="caN"></div></div></div><div id="caL"></div></div>
+<button id="noS" class="hide">No sound?</button><div id="sound" class="scr hide"><div class="card"><h2 id="soT"></h2><p id="soX"></p><div class="row"><button class="big" id="soY">Yes</button><button id="soN">No</button></div><p id="soR"></p></div></div>
 <button id="mute" aria-label="Sound on or off"></button>
 <div id="trk" class="scr hide"><div class="in"><h2>Pick a track</h2><div id="modes"></div><div id="tools"><button id="schB"></button><button id="setB"></button><button id="labB"></button></div><div class="sws"><button data-sw="phys" role="switch"></button><button data-sw="calc" role="switch"></button></div><div id="tks"></div><div class="row"><button id="tBack">Back to my car</button></div></div></div>
 <div id="lab" class="scr hide"><div class="card"><h2>Road lab</h2><p>Friction is grip. The number for it is μ (say “mew”). A bigger μ means more grip.</p><div class="seg" id="lS"></div><div class="seg" id="lW"></div><label id="lFl">Temperature <b id="lFt"></b><input type="range" id="lF" min="0" max="110" step="1" aria-label="Temperature"></label><div id="lR"><b id="lMu"></b><span id="lN"></span></div><p id="lWhy"></p><h3>Stopping from 40 mph takes about</h3><div id="lB"></div><button class="big" id="lGo">Use this road</button><button id="lOff">Use each track’s own road</button></div></div>
@@ -538,13 +529,12 @@ body.keys #ctl.m1,body.keys #ctl.m2{display:none}body:not(.keys) #keysH{display:
     <div id="leM"><div class="lb"><span id="le1"></span><span id="le2"></span></div><div class="tr"><i id="leB"></i><u id="leK"></u></div><p id="le3"></p></div><div id="leA"></div>
     <div class="nv"><button id="leP">Back</button><button id="leN">Next</button></div></div></div>
 <div id="race" class="hide">
-  <div id="hud"><div id="score">0</div><div id="lap"></div><button id="phy" aria-label="Show or hide the science" aria-pressed="true"><svg viewBox="0 0 24 24" width="30" height="30" style="display:block;margin:auto"><path d="M3 19h18M3 19A16 16 0 0 1 14 6.500L3 19" fill="#ffd93b" stroke="#2a2140" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round"/><path d="M3 19L17 4" stroke="#2a2140" stroke-width="2.200" stroke-linecap="round"/></svg></button><button id="pz" aria-label="Pause"><svg viewBox="0 0 24 24" width="26" height="26" style="display:block;margin:auto"><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="#2a2140"/></svg></button></div>
-  <div id="sci"><canvas id="dial" width="240" height="184"></canvas><b id="dg">0°</b><small>drift angle</small><div class="sx"><span style="color:#6fcbff">Speed</span><b id="sV"></b><span style="color:#ffb35c">Grip used</span><div id="sFb"><i id="sF"></i></div></div><b id="sMu"></b><div class="sx one"><span id="sC"></span><span id="sT"></span></div></div>
-  <div id="cal" class="hide"></div>
+  <div id="hud"><div id="score">0</div><div id="lap"></div><button id="pz" aria-label="Pause"><svg viewBox="0 0 24 24" width="26" height="26" style="display:block;margin:auto"><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="#2a2140"/></svg></button></div>
+  <div id="qk"><div><button id="phy" aria-pressed="false"><svg viewBox="0 0 24 24" width="24" height="20"><path d="M3 20h18L17 4z" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linejoin="round"/></svg>Physics</button><div id="sci" class="hide">Drift <b id="dg">0°</b></div></div><div><button id="clc" aria-pressed="false"><b>1+2</b>Math</button><div id="cal" class="hide"></div></div></div>
   <div id="meter"><div id="mP"></div><div id="mB"><i></i></div></div><div id="tip" class="hide" role="status"></div><div id="keysH"></div>
-  <div id="ctl"><div id="cS"><svg viewBox="0 0 24 24"><path d="M17 3v18L4 12z" fill="#fff"/></svg><svg viewBox="0 0 24 24"><path d="M7 3v18l13-9z" fill="#fff"/></svg><i></i></div><div id="cB">Brake</div><div id="cG">Go</div><div id="cD">DRIFT</div></div>
+  <div id="ctl"><div id="cS"><svg viewBox="0 0 24 24"><path d="M17 3v18L4 12z" fill="#fff"/></svg><svg viewBox="0 0 24 24"><path d="M7 3v18l13-9z" fill="#fff"/></svg><i></i></div><div id="cB">Brake</div><div id="cD">DRIFT</div></div>
 </div>
-<div id="pause" class="scr hide"><div class="card"><h2>Paused</h2><ul id="key"><li><i style="background:#39b7ff"></i>Speed: the way the car is going</li><li><i style="background:#ffd93b"></i>Drift angle: how far it points away from that</li><li><i style="background:#ff9a2e"></i>Grip force: how the road pushes the car</li><li><i class="ds"></i>Most grip this road can give: μ × weight</li></ul><div class="sws"><button data-sw="phys" role="switch"></button><button data-sw="calc" role="switch"></button></div><button class="big" id="pGo">Keep driving</button><div class="row"><button id="pRe">Start over</button><button id="pOut">Pick a track</button></div></div></div>
+<div id="pause" class="scr hide"><div class="card"><h2>Paused</h2><ul id="key"><li><i style="background:#39b7ff"></i>Speed: the way the car is going</li><li><i style="background:#ffd93b"></i>Drift angle: how far it points away from that</li><li><i style="background:#ff9a2e"></i>Grip force: how the road pushes the car</li><li><i class="ds"></i>Most grip this road can give: μ × weight</li></ul><div class="sws"><button data-sw="phys" role="switch"></button><button data-sw="calc" role="switch"></button></div><button class="big" id="pGo">Keep driving</button><div class="row"><button id="pRe">Start over</button><button id="pOut">Pick a track</button></div><div id="pM"></div></div></div>
 <div id="end" class="scr hide"><div class="card"><img id="eV" class="hide" alt=""><h2 id="eT"></h2><div id="eS"></div><div id="eP"></div><div id="eL"></div><div id="eN" class="hide"></div><p id="eF"></p><button class="big" id="again">Drive again</button><div class="row"><button id="eTrk">Pick a track</button><button id="eCar">Change car</button></div></div></div>
 <script>
 (() => {
@@ -1248,11 +1238,40 @@ function dropWorld(W) { for (const m of [W.gM, W.pM, W.lM]) if (m) gl.deleteBuff
 
 // ===== sound: engine hum, tire squeal and wind that follow the car, small effects, a light tune =====
 let AC = null, EN = null;
-function ac() { if (!AC) { const C = window.AudioContext || window.webkitAudioContext; if (C) try { AC = new C(); } catch (e) {} } if (AC && AC.state !== 'running') { const p = AC.resume(); if (p && p.catch) p.catch(() => {}); } if (AC && !EN) engine(); return AC; }
+// One sound switch: inside Friend gift games the page's own speaker button decides, because it hides this game's button on most screens. By itself, the game uses its own.
+const pageSound = () => { try { return PG && typeof PG.sound === 'boolean' ? PG.sound : null; } catch (e) { return null; } }, muted = () => { const p = pageSound(); return p === null ? !!SAVE.mute : !p; };
+const IOS = !!window.GestureEvent && navigator.maxTouchPoints > 0;
+// iPhones and iPads can leave a sound engine that says it runs but is silent: its clock stands still, or the page was in the background (WebKit bugs 276016 and 276687).
+// ac(true) is called when a finger lifts, a click or a key, the only moments sound may start. There a broken engine is thrown away and a new one made.
+let old = false, seen = null, outEl = null, outN = null;
+function dropAC() { const c = AC; AC = EN = MUS = outN = seen = null; mT = 0; voxId = null; bellT = 0; old = false; if (outEl) { try { outEl.pause(); outEl.srcObject = null; } catch (e) {} outEl = null; } try { const p = c.close(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+function ac(tap) {
+  if (tap && AC) { const now = performance.now(); if (old) dropAC(); else if (!seen) seen = [now, AC.currentTime]; else if (now - seen[0] > 700) { if (AC.currentTime - seen[1] < .05) dropAC(); else seen = [now, AC.currentTime]; } }
+  if (!AC && tap) { const C = window.AudioContext || window.webkitAudioContext; if (C) try { AC = new C(); } catch (e) {} }
+  if (AC && AC.state !== 'running') { const p = AC.resume(); if (p && p.catch) p.catch(() => {}); } if (AC && !EN) engine(); if (tap) loudOn(); return AC;
+}
+// where all sound goes. SAVE.out = 1: through a media player, for a phone that plays videos but not games (picked in the sound helper)
+function outNode() {
+  if (!SAVE.out || !AC.createMediaStreamDestination) return AC.destination; if (outN) return outN; outN = AC.createMediaStreamDestination(); outEl = document.createElement('audio'); outEl.setAttribute('playsinline', ''); outEl.srcObject = outN.stream; const p = outEl.play(); if (p) p.catch(() => {}); return outN;
+}
+// a tune as a sound file: v = how loud, 0 = nothing at all
+function wav(v, notes) {
+  const r = 11025, d = .28, n = Math.round(r * d) * notes.length, u = new Uint8Array(44 + n * 2), w = new DataView(u.buffer), s = (o, t) => { for (let i = 0; i < t.length; i++) u[o + i] = t.charCodeAt(i); };
+  s(0, 'RIFF'); w.setUint32(4, 36 + n * 2, true); s(8, 'WAVEfmt '); w.setUint32(16, 16, true); w.setUint16(20, 1, true); w.setUint16(22, 1, true); w.setUint32(24, r, true); w.setUint32(28, r * 2, true); w.setUint16(32, 2, true); w.setUint16(34, 16, true); s(36, 'data'); w.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++) { const t = i / r, k = Math.min(notes.length - 1, t / d | 0), q = t - k * d; w.setInt16(44 + i * 2, v * 32000 * Math.sin(TAU * notes[k] * t) * Math.min(1, q * 60) * Math.exp(-q * 7), true); }
+  let t = ''; for (let i = 0; i < u.length; i++) t += String.fromCharCode(u[i]); return 'data:audio/wav;base64,' + btoa(t);
+}
+// Silent mode mutes game sound on an iPhone, but not music or video. So the game says it is playing music, and keeps a silent sound file going while its sound is on and the page shows
+let hum = null;
+function loudOn() {
+  if (!IOS) return; const on = !muted() && !document.hidden; try { if (navigator.audioSession && (on || !PG)) navigator.audioSession.type = on ? 'playback' : 'auto'; } catch (e) {}
+  if (!on) { if (hum) { try { hum.pause(); hum.removeAttribute('src'); hum.load(); } catch (e) {} hum = null; } return; }
+  if (!hum) { hum = document.createElement('audio'); hum.setAttribute('playsinline', ''); hum.setAttribute('x-webkit-airplay', 'deny'); hum.loop = true; hum.src = wav(0, [1, 1, 1, 1]); } if (hum.paused) { const p = hum.play(); if (p) p.catch(() => {}); } if (outEl && outEl.paused) { const p = outEl.play(); if (p) p.catch(() => {}); }
+}
 function noiseBuf(s) { const b = AC.createBuffer(1, AC.sampleRate * s | 0, AC.sampleRate), a = b.getChannelData(0); for (let i = 0; i < a.length; i++) a[i] = Math.random() * 2 - 1; return b; }
 function engine() {
   const G = v => { const g = AC.createGain(); g.gain.value = v; return g; }, F = (t, f, q) => { const b = AC.createBiquadFilter(); b.type = t; b.frequency.value = f; b.Q.value = q; return b; }, O = (t, f) => { const o = AC.createOscillator(); o.type = t; o.frequency.value = f; o.start(); return o; };
-  const m = G(0); m.connect(AC.destination); const e = G(0), lp = F('lowpass', 500, 1), o1 = O('sawtooth', 60), o2 = O('square', 30), g2 = G(.5); o1.connect(lp); o2.connect(g2); g2.connect(lp); lp.connect(e); e.connect(m);
+  const m = G(0); m.connect(outNode()); const e = G(0), lp = F('lowpass', 500, 1), o1 = O('sawtooth', 60), o2 = O('square', 30), g2 = G(.5); o1.connect(lp); o2.connect(g2); g2.connect(lp); lp.connect(e); e.connect(m);
   const n = AC.createBufferSource(); n.buffer = noiseBuf(2); n.loop = true; n.start(); const sq = G(0), b1 = F('bandpass', 1150, 9), b2 = F('bandpass', 1720, 12), hs = F('bandpass', 900, .7), hg = G(.35); n.connect(b1); n.connect(b2); n.connect(hs); hs.connect(hg); b1.connect(sq); b2.connect(sq); hg.connect(sq); sq.connect(m);
   const wh = O('sine', 900), whg = G(0); wh.connect(whg); whg.connect(m); const lo = O('sine', 9), log = G(0); lo.connect(log); log.connect(e.gain); const w = G(0), wf = F('bandpass', 700, .8); n.connect(wf); wf.connect(w); w.connect(m); EN = { wh, whg, lo, log, m, e, lp, o1, o2, sq, b1, b2, hg, w, wf };
 }
@@ -1260,12 +1279,12 @@ function engine() {
 const VOX = { ae86: { p: 1.3, c: 1.25 }, s15: { p: 1.1, tur: .012 }, rx7: { p: 1.55, a: 'square', b: 'sawtooth', c: 1.5, v: .8, tur: .01 }, m3: { p: 1.25, c: 1.1, b: 'triangle' }, supra: { p: .95, c: 1.1, tur: .022 }, stang: { p: .62, c: .8, v: 1.35, rum: .5 }, zip: { p: 1.7, a: 'triangle', c: 1, v: 1.1 }, comet: { p: 1.8, c: 1.7, v: .8 }, boulder: { p: .52, a: 'square', c: .7, v: 1.2, rum: .3 }, jingle: { v: 0, bells: 1 }, sprinkle: { p: 1.2, a: 'square', c: 1, tur: .014, rum: .2 }, rod: { p: .58, c: 1.05, v: 1.5, rum: .75 }, sundae: { p: .5, a: 'triangle', c: .7, v: 1.5, rum: .35 } };
 let voxId = null, bellT = 0;
 function vox(id) { const V = VOX[id] || {}; if (voxId !== id) { voxId = id; EN.o1.type = V.a || 'sawtooth'; EN.o2.type = V.b || 'square'; } return V; }
-function engineSet(on, v, top, slip, boost, soft, gas, id, spool) { if (!EN) return; const t = AC.currentTime, s = (p, x, k = .05) => p.setTargetAtTime(x, t, k); s(EN.m.gain, on && !SAVE.mute ? 1 : 0, .08); if (!on) return; const r = clamp(v / top, 0, 1.4), gear = r < .3 ? r / .3 : r < .62 ? .45 + (r - .3) / .32 * .55 : .55 + (r - .62) / .5 * .5, f = 48 + 78 * gear + (boost ? 26 : 0); const V = vox(id), p = V.p || 1, loud = (.035 + .03 * gear) * (V.v == null ? 1 : V.v); s(EN.o1.frequency, f * p); s(EN.o2.frequency, f * p / 2); s(EN.lp.frequency, (260 + 520 * gear + (gas ? 160 : 0)) * (V.c || 1)); s(EN.e.gain, loud);
+function engineSet(on, v, top, slip, boost, soft, gas, id, spool) { if (!EN) return; const t = AC.currentTime, s = (p, x, k = .05) => p.setTargetAtTime(x, t, k); s(EN.m.gain, on && !muted() ? 1 : 0, .08); if (!on) return; const r = clamp(v / top, 0, 1.4), gear = r < .3 ? r / .3 : r < .62 ? .45 + (r - .3) / .32 * .55 : .55 + (r - .62) / .5 * .5, f = 48 + 78 * gear + (boost ? 26 : 0); const V = vox(id), p = V.p || 1, loud = (.035 + .03 * gear) * (V.v == null ? 1 : V.v); s(EN.o1.frequency, f * p); s(EN.o2.frequency, f * p / 2); s(EN.lp.frequency, (260 + 520 * gear + (gas ? 160 : 0)) * (V.c || 1)); s(EN.e.gain, loud);
   s(EN.lo.frequency, f * p / 8); s(EN.log.gain, loud * (V.rum || 0) * (1 - .6 * gear)); s(EN.whg.gain, (V.tur || 0) * (spool || 0) * (.3 + gear)); s(EN.wh.frequency, 1500 + 2300 * (spool || 0) * gear, .15);
   if (V.bells && v > 2 && t > bellT) { bellT = t + clamp(3.6 / v, .13, .5); for (const [q, g] of [[2637, .035], [3951, .022], [5274, .012]]) tone(q * (.985 + Math.random() * .03), 0, .13, 'triangle', g); }
   const q = clamp((slip - .15) / .6, 0, 1) * clamp(v / 8, 0, 1); s(EN.sq.gain, soft ? q * .11 : q * .34, .04); s(EN.hg.gain, soft ? 1.3 : .3); s(EN.b1.frequency, (soft ? 500 : 980) + 260 * q + v * 6 + Math.sin(t * 13) * 30); s(EN.b2.frequency, (soft ? 800 : 1500) + 300 * q + Math.sin(t * 9) * 50); s(EN.w.gain, boost ? .2 : 0, .08); s(EN.wf.frequency, boost ? 1300 : 500, .2); }
-function tone(f, t = 0, d = .2, type = 'sine', v = .14, to) { if (SAVE.mute || !AC) return; const n = AC.currentTime + t, o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.setValueAtTime(f, n); if (to) o.frequency.exponentialRampToValueAtTime(to, n + d); g.gain.setValueAtTime(0, n); g.gain.linearRampToValueAtTime(v, n + .008); g.gain.exponentialRampToValueAtTime(.0008, n + d); o.connect(g); g.connect(AC.destination); o.start(n); o.stop(n + d + .03); }
-let nb = null; function hiss(t, d, f, v) { if (SAVE.mute || !AC) return; nb = nb || noiseBuf(.5); const n = AC.currentTime + t, s = AC.createBufferSource(), q = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = nb; q.type = f > 3000 ? 'highpass' : 'lowpass'; q.frequency.value = f; g.gain.setValueAtTime(v, n); g.gain.exponentialRampToValueAtTime(.0008, n + d); s.connect(q); q.connect(g); g.connect(AC.destination); s.start(n); s.stop(n + d + .02); }
+function tone(f, t = 0, d = .2, type = 'sine', v = .14, to) { if (muted() || !AC) return; const n = AC.currentTime + t, o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.setValueAtTime(f, n); if (to) o.frequency.exponentialRampToValueAtTime(to, n + d); g.gain.setValueAtTime(0, n); g.gain.linearRampToValueAtTime(v, n + .008); g.gain.exponentialRampToValueAtTime(.0008, n + d); o.connect(g); g.connect(outNode()); o.start(n); o.stop(n + d + .03); }
+let nb = null; function hiss(t, d, f, v) { if (muted() || !AC) return; nb = nb || noiseBuf(.5); const n = AC.currentTime + t, s = AC.createBufferSource(), q = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = nb; q.type = f > 3000 ? 'highpass' : 'lowpass'; q.frequency.value = f; g.gain.setValueAtTime(v, n); g.gain.exponentialRampToValueAtTime(.0008, n + d); s.connect(q); q.connect(g); g.connect(outNode()); s.start(n); s.stop(n + d + .02); }
 const SC = [523, 587, 659, 784, 880, 1047, 1175, 1319];
 const SFX = { click: () => tone(660, 0, .08, 'triangle', .12), donut: () => { tone(990, 0, .09, 'triangle', .12); tone(1480, .06, .16, 'triangle', .1); }, charge: l => { tone(SC[l * 2], 0, .16, 'triangle', .13); tone(SC[l * 2 + 1], .07, .2, 'triangle', .11); }, boost: l => { hiss(0, .5, 1800, .18); tone(180, 0, .45, 'sawtooth', .06, 520 + l * 120); }, bank: () => [784, 1047].forEach((f, i) => tone(f, i * .07, .18, 'triangle', .11)), link: n => [0, 1, 2].forEach(i => tone(SC[Math.min(7, n + i)], i * .06, .16, 'square', .045)), bonk: () => { tone(150, 0, .2, 'triangle', .3, 60); hiss(0, .16, 700, .25); }, spin: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .05, .16, 'triangle', .12)), beep: () => tone(440, 0, .18, 'square', .06), go: () => tone(880, 0, .45, 'square', .07), lap: () => [659, 784, 988].forEach((f, i) => tone(f, i * .1, .24, 'triangle', .13)), win: () => [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, i * .12, .34, 'triangle', .14)), star: i => tone(SC[2 + i * 2], 0, .35, 'triangle', .15), tow: () => tone(300, 0, .3, 'sine', .16, 700) };
 // ----- music: "Midnight Donuts", an original street-racing beat written for this game: half-time drums, sliding bass, koto-like plucks -----
@@ -1275,9 +1294,9 @@ const PLK = [ // two-bar phrases: [step, note]
   [[0, 5], [3, 7], [6, 8], [10, 7], [12, 5], [16, 4], [19, 3], [22, 5], [26, 2], [28, 3]], [[0, 5], [3, 7], [6, 8], [10, 9], [12, 10], [16, 9], [18, 8], [20, 7], [24, 5], [27, 4], [30, 3]],
   [[0, 10], [2, 9], [4, 7], [8, 8], [14, 7], [16, 5], [18, 7], [20, 9], [24, 8], [28, 7]], [[0, 3], [2, 4], [4, 5], [6, 7], [8, 9], [12, 8], [16, 7], [22, 5], [24, 4], [26, 5]]];
 const LEAD = [[[0, 8, 7], [8, 7, 4], [12, 5, 10], [24, 7, 7]], [[0, 9, 7], [8, 8, 7], [16, 10, 14]]], ROOT = [0, 0, -4, -5], KICK = [[0, 6, 14], [0, 3, 10]], BEATS = 512;
-let mT = 0, mI = 0, MUS = null;
+let mT = 0, mI = 64, MUS = null; // starts at bar 5, where the drums come in
 function mus() { // everything in the tune goes through one volume knob, so it can step back when the game talks
-  if (MUS) return MUS; MUS = AC.createGain(); MUS.gain.value = .7; const c = AC.createDynamicsCompressor(); c.threshold.value = -16; c.ratio.value = 5; MUS.connect(c); c.connect(AC.destination); return MUS;
+  if (MUS) return MUS; MUS = AC.createGain(); MUS.gain.value = .85; const c = AC.createDynamicsCompressor(); c.threshold.value = -16; c.ratio.value = 5; MUS.connect(c); c.connect(outNode()); return MUS;
 }
 function mTone(f, t, d, type, v, o = {}) { const a = AC.createOscillator(), g = AC.createGain(); a.type = type; a.frequency.setValueAtTime(o.from || f, t); if (o.from) a.frequency.exponentialRampToValueAtTime(f, t + (o.slide || .06)); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + (o.in || .004)); if (o.hold) g.gain.setValueAtTime(v, t + d * o.hold); g.gain.exponentialRampToValueAtTime(.0008, t + d); let e = g; if (o.cut) { const q = AC.createBiquadFilter(); q.type = 'lowpass'; q.Q.value = o.q || 1; q.frequency.setValueAtTime(o.cut, t); q.frequency.exponentialRampToValueAtTime(Math.max(200, o.cut * .25), t + d); g.connect(q); e = q; } if (o.vib) { const w = AC.createOscillator(), k = AC.createGain(); w.frequency.value = 5.5; k.gain.setValueAtTime(0, t); k.gain.linearRampToValueAtTime(f * .009, t + d * .6); w.connect(k); k.connect(a.frequency); w.start(t); w.stop(t + d + .03); } a.connect(g); e.connect(mus()); a.start(t); a.stop(t + d + .03); }
 function mHit(t, d, f, type, v, q = .8) { nb = nb || noiseBuf(.5); const s = AC.createBufferSource(), b = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = nb; b.type = type; b.frequency.value = f; b.Q.value = q; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0008, t + d); s.connect(b); b.connect(g); g.connect(mus()); s.start(t, Math.random() * .2); s.stop(t + d + .02); }
@@ -1293,13 +1312,16 @@ function beat(i, t) {
   if (part === 2) { for (const [at, n, len] of LEAD[(bar >> 1) % 2]) if (at === two) { mTone(note(n) * 2, t, len * STEP, 'sine', .2, { in: .05, hold: .7, vib: 1 }); mTone(note(n) * 4, t, len * STEP * .8, 'triangle', .06, { in: .04 }); } if (s % 4 === 2) pluck([0, 3, 5, 3][s >> 2], t, .12); }
   if (part === 3 && bar % 2 === 0 && (s === 0 || s === 3)) for (const n of [0, 3, 5]) mTone(note(n), t, .16, 'sawtooth', .13, { cut: 3000 }); // short brassy stabs
 }
+let talkTo = 0; // when the voice should be done. Some phones say "speaking" for ever, and that must not keep the music down
 function music(on) {
-  if (!AC || SAVE.mute || !on) { if (MUS && mT) MUS.gain.setTargetAtTime(0, AC.currentTime, .05); if (!on) mI = 0; mT = 0; return; }
-  const now = AC.currentTime; let talk = false; try { talk = !!window.speechSynthesis && speechSynthesis.speaking; } catch (e) {} mus().gain.setTargetAtTime(talk ? .16 : LS ? .4 : .7, now, talk ? .06 : .4); if (mT < now) mT = now + .05; while (mT < now + .25) { beat(mI, mT); mT += STEP; mI = (mI + 1) % BEATS; }
+  if (!AC || muted() || !on) { if (MUS && mT) MUS.gain.setTargetAtTime(0, AC.currentTime, .05); mT = 0; if (hum && muted()) loudOn(); return; }
+  const now = AC.currentTime; let talk = false; try { talk = performance.now() < talkTo && speechSynthesis.speaking; } catch (e) {} const loud = LS ? .4 : mode === 'home' ? .6 : .85;
+  mus().gain.setTargetAtTime(talk ? (IOS ? loud * .6 : .16) : loud, now, talk ? .06 : .4); // iPhones already turn everything else down while they talk
+  if (mT < now) mT = now + .05; while (mT < now + .25) { beat(mI, mT); mT += STEP; mI = (mI + 1) % BEATS; }
 }
 let voice = null; const pickVoice = () => { try { const l = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)); voice = l.find(v => /premium|enhanced|natural/i.test(v.name)) || l.find(v => /samantha|google us|aria|jenny/i.test(v.name)) || l.find(v => /US/.test(v.lang)) || l[0] || null; } catch (e) {} };
 if (window.speechSynthesis) { pickVoice(); try { speechSynthesis.addEventListener('voiceschanged', pickVoice); } catch (e) {} }
-function say(t) { if (SAVE.mute || !window.speechSynthesis) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); if (voice) { u.voice = voice; u.lang = voice.lang; } u.rate = 1; speechSynthesis.speak(u); } catch (e) {} }
+function say(t) { if (muted() || !window.speechSynthesis) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); if (voice) { u.voice = voice; u.lang = voice.lang; } u.rate = 1; talkTo = performance.now() + 1500 + t.length * 90; u.onend = u.onerror = () => { talkTo = 0; }; speechSynthesis.speak(u); } catch (e) {} }
 
 // ===== the game: saves, screens, controls, the loop =====
 let PG = null; try { PG = parent !== window && parent.FG || null; } catch (e) {}
@@ -1307,7 +1329,7 @@ const AGE = (() => { try { return +(PG.F && PG.F.age) || 7; } catch (e) { return
 function prStars(n) { try { const k = 'playroomStars', s = JSON.parse(localStorage.getItem(k) || '{}'); if (!(n > 0) || !s.now || !s.now.length) return; s.jar = s.jar || {}; s.now.forEach(w => { s.jar[w] = (s.jar[w] || 0) + n; }); localStorage.setItem(k, JSON.stringify(s)); } catch (e) {} }
 const KEY = 'donutDrift', PAINTS = ['#e5383b', '#ff8a1f', '#ffd02e', '#35b257', '#2f86eb', '#7d4fe0', '#ff5f9e', '#353a4a', '#f3f4f7'];
 const SMOKES = [{ c: ['#ffffff'], need: 0 }, { c: ['#ff9ccb'], need: 0 }, { c: ['#8fdcff'], need: 0 }, { c: ['#ffd24a'], need: 3 }, { c: ['#ff7b7b', '#ffc44d', '#fff07a', '#8be87f', '#7ccbff', '#c79bff'], need: 7 }];
-const SAVE = { car: 'ae86', own: {}, paint: { zip: 0, comet: 4, boulder: 1, jingle: 0, sprinkle: 5, rod: 7, sundae: 4, ae86: 8, s15: 4, rx7: 2, m3: 0, supra: 1, stang: 7 }, smoke: 0, mode: AGE <= 5 ? 0 : AGE <= 8 ? 1 : 2, track: 0, phys: 1, calc: 0, setup: Object.assign({}, STOCK), lab: { on: 0, surf: 'pave', wx: 'dry', F: 75 }, best: {}, st: {}, seen: {}, mute: 0, rar: 0 };
+const SAVE = { car: 'ae86', own: {}, paint: { zip: 0, comet: 4, boulder: 1, jingle: 0, sprinkle: 5, rod: 7, sundae: 4, ae86: 8, s15: 4, rx7: 2, m3: 0, supra: 1, stang: 7 }, smoke: 0, mode: AGE <= 5 ? 0 : AGE <= 8 ? 1 : 2, track: 0, phys: 0, calc: 0, clear: 0, out: 0, setup: Object.assign({}, STOCK), lab: { on: 0, surf: 'pave', wx: 'dry', F: 75 }, best: {}, st: {}, seen: {}, mute: 0, rar: 0 };
 let HAD = false; try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && typeof o === 'object') HAD = true; if (HAD) for (const k in SAVE) if (o[k] != null && typeof o[k] === typeof SAVE[k]) SAVE[k] = typeof SAVE[k] === 'object' ? Object.assign(SAVE[k], o[k]) : o[k]; } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(SAVE)); } catch (e) {} };
 if (!CARS.some(c => c.id === SAVE.car)) SAVE.car = 'ae86'; SAVE.mode = clamp(SAVE.mode | 0, 0, 2); SAVE.smoke = clamp(SAVE.smoke | 0, 0, SMOKES.length - 1); SAVE.track = clamp(SAVE.track | 0, 0, TRACKS.length - 1);
@@ -1316,6 +1338,7 @@ const total = () => Object.values(SAVE.st).reduce((a, b) => a + (+b || 0), 0);
 // Version 10 put the cars in order of rarity, so some need more stars than before. Every car that was open in an older save stays open
 const NEED9 = { ae86: 0, zip: 0, comet: 0, boulder: 0, jingle: 0, s15: 2, rx7: 4, sprinkle: 4, m3: 6, supra: 8, rod: 9, stang: 10, sundae: 12 };
 if (!SAVE.rar) { if (HAD) for (const k in NEED9) if (total() >= NEED9[k]) SAVE.own[k] = 1; SAVE.rar = 1; if (HAD) save(); }
+if (!SAVE.clear) { SAVE.clear = 1; SAVE.phys = SAVE.calc = 0; if (HAD) save(); } // Version 11: every race starts with a clear road, until a player turns Physics or Math on
 // cars open up with stars. A car that an older save was already driving stays open
 const isOpen = c => total() >= c.need || !!SAVE.own[c.id]; { const c = CARS.find(q => q.id === SAVE.car); if (!isOpen(c)) SAVE.own[c.id] = 1; }
 // points for 2 and 3 stars: [Easy, Medium, Pro]. Finishing is always 1 star. Numbers come from tests/bots.js
@@ -1343,7 +1366,7 @@ const smokeC = () => { const s = SMOKES[SAVE.smoke].c; return hex(s[(smokeI++ >>
 const LVC = ['#ffffff', '#57c8ff', '#ff9a2e', '#ff5fd0'];
 const calm = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
 
-function show(id) { for (const s of ['home', 'cars', 'trk', 'lab', 'setup', 'les', 'race', 'pause', 'end']) $(s).classList.toggle('hide', s !== id && !(s === 'race' && (id === 'pause'))); $('mute').classList.toggle('hide', id === 'race' || id === 'end' || id === 'les' || id === 'setup' || id === 'cars'); if (id !== 'les') { LS = null; $('pop').style.left = $('pop').style.top = ''; } }
+function show(id) { paintMute(); $('noS').classList.toggle('hide', id !== 'home' || !IOS); for (const s of ['home', 'sound', 'cars', 'trk', 'lab', 'setup', 'les', 'race', 'pause', 'end']) $(s).classList.toggle('hide', s !== id && !(s === 'race' && (id === 'pause'))); $('mute').classList.toggle('hide', id === 'race' || id === 'end' || id === 'les' || id === 'setup' || id === 'cars'); if (id !== 'les') { LS = null; $('pop').style.left = $('pop').style.top = ''; } }
 function focusOn(id) { const e = $(id); if (e && document.body.classList.contains('keys')) try { e.focus({ preventScroll: true }); } catch (_) {} else if (document.activeElement) document.activeElement.blur(); }
 
 function home() { mode = 'home'; paused = false; tkI = 1; T = trackOf(1); W = worldOf(1); S = null; FX.length = 0; clearSkids(); show('home'); paintHome(); focusOn('drive'); }
@@ -1385,7 +1408,7 @@ $('allC').onclick = () => { SFX.click(); cars(); }; $('caB').onclick = () => { S
 $('caL').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; setCar(CARS.find(c => c.id === b.dataset.c)); home(); };
 $('drive').onclick = () => { if (view) { say(`Get ${view.need} stars to drive this one.`); return; } SFX.click(); tracks(); };
 
-const MODES = [['Easy', 'It steers for you'], ['Medium', 'You steer, it helps'], ['Pro', 'You do it all']];
+const MODES = [['Easy', 'It steers for you'], ['Medium', 'You steer, it helps'], ['Pro', 'You steer and brake']];
 function tracks() { mode = 'home'; paused = false; if (tkI !== 1 || LS) { T = trackOf(1); W = worldOf(1); tkI = 1; S = null; FX.length = 0; clearSkids(); } show('trk'); paintTracks(); focusOn('tk' + SAVE.track); }
 function paintTracks() {
   $('modes').innerHTML = MODES.map((m, i) => `<button data-m="${i}" class="${i === SAVE.mode ? 'sel' : ''}" aria-pressed="${i === SAVE.mode}">${m[0]}<small>${m[1]}</small></button>`).join('');
@@ -1401,14 +1424,14 @@ $('modes').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) retu
 $('tks').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; SFX.click(); start(+b.dataset.t); };
 $('tBack').onclick = () => { SFX.click(); home(); };
 
-const TIPS = ['Hold DRIFT when the road bends', 'Hold DRIFT in the bends. Start the next slide soon to grow your chain', 'Chain your slides. Swing side to side and brush the donut posts'], KEYS = ['Hold Space to drift', '◀ ▶ steer, hold Space to drift, ▼ brakes', '▲ go, ▼ brake, ◀ ▶ steer, hold Space to drift'];
+const TIPS = ['Hold DRIFT when the road bends', 'Hold DRIFT in the bends. Start the next slide soon to grow your chain', 'Chain your slides. Swing side to side and brush the donut posts'], KEYS = ['Hold Space to drift', '◀ ▶ steer, hold Space to drift, ▼ brakes', '◀ ▶ steer, hold Space to drift, ▼ brakes'];
 function start(i) {
   SAVE.track = i; save(); tkI = i; T = trackOf(i); const cond = condOf(T.D); W = worldOf(i, cond); clearSkids(); FX.length = 0; S = makeSim(T, SAVE.mode, CARS.find(c => c.id === SAVE.car), cond, SAVE.setup); mode = 'race'; paused = false; count = 3.4; endT = 0; shake = 0; seenDrift = 0; shown = 0; hs = 1; for (const k in K) K[k] = 0; PT.clear(); readIn(); cyaw = S.ph; cd = 0; flash = 0;
   show('race'); if (document.activeElement) document.activeElement.blur(); $('ctl').className = 'm' + SAVE.mode; $('meter').className = ''; $('cD').classList.remove('pulse'); $('pop').classList.remove('go'); const slick = S.C.wx === 'ice' ? 'Ice! Slow down early' : S.C.wx === 'snow' ? 'Snow is slippery. Slow down before bends' : ''; $('tip').textContent = SAVE.mode === 2 && slick ? slick : T.open && SAVE.mode ? T.D.id === 'lot' ? 'Hold DRIFT and steer to spin donuts' : 'Slide around the containers, left and right' : TIPS[SAVE.mode]; $('tip').classList.remove('hide'); $('keysH').textContent = KEYS[SAVE.mode]; $('keysH').classList.remove('hide'); hud(true); $('sci').className = SAVE.mode ? '' : 'ez'; sciDraw(true); calDraw(true); say($('tip').textContent.replace('DRIFT', 'drift'));
 }
 function hud(all) { const v = Math.round(S.score / 10) * 10; if (all || v !== shown) { shown = v; $('score').textContent = v.toLocaleString('en-US'); } const l = T.open ? Math.max(0, Math.ceil(T.D.secs - S.t)) + ' s' : S.laps > 1 ? `Lap ${Math.min(S.lap + 1, S.laps)} of ${S.laps}` : `${Math.min(100, Math.floor(S.prog / T.len * 100))}%`; if (l !== hud.l || all) { hud.l = l; $('lap').textContent = l; } }
 function pop(t, c = '#fff', sm) { const p = $('pop'); p.classList.toggle('sm', !!sm); p.textContent = t; p.style.color = c; p.classList.remove('go'); void p.offsetWidth; p.classList.add('go'); }
-function pause(on) { if (mode !== 'race' || S.over) return; paused = on; show(on ? 'pause' : 'race'); if (on) { engineSet(false); paintSw(); focusOn('pGo'); } else { last = 0; if (document.activeElement) document.activeElement.blur(); } for (const k in K) K[k] = 0; PT.clear(); readIn(); }
+function pause(on) { if (mode !== 'race' || S.over) return; paused = on; show(on ? 'pause' : 'race'); if (on) { engineSet(false); paintSw(); pauseMath(); focusOn('pGo'); } else { last = 0; if (document.activeElement) document.activeElement.blur(); } for (const k in K) K[k] = 0; PT.clear(); readIn(); }
 $('pz').onclick = () => pause(true); $('pGo').onclick = () => { SFX.click(); pause(false); }; $('pRe').onclick = () => start(tkI); $('pOut').onclick = $('eTrk').onclick = () => { SFX.click(); tracks(); }; $('again').onclick = () => start(tkI); $('eCar').onclick = () => { SFX.click(); home(); };
 const newCars = (was, now) => CARS.filter(c => c.need > was && c.need <= now && !SAVE.own[c.id]).map(c => 'New car: ' + c.name + '!');
 const nextCar = n => { const c = CARS.filter(q => !isOpen(q)).sort((a, b) => a.need - b.need)[0]; return c ? `${c.need - n} more ${c.need - n === 1 ? 'star' : 'stars'} for the ${c.name}.` : ''; };
@@ -1423,16 +1446,16 @@ function finish() {
 }
 
 // ----- controls: every finger is looked at each time it moves, so a thumb can slide from one button to the next -----
-const PT = new Map(), BT = { cS: 'steer', cD: 'drift', cG: 'gas', cB: 'brake' };
+const PT = new Map(), BT = { cS: 'steer', cD: 'drift', cB: 'brake' };
 function readIn() {
-  let st = (K.r ? 1 : 0) - (K.l ? 1 : 0), dr = !!K.p, ga = K.u ? 1 : 0, br = K.d ? 1 : 0; const dn = {}; let kn = 0;
-  for (const [, p] of PT) { let on = p.own; if (p.own !== 'cS') { on = null; for (const id of ['cD', 'cG', 'cB']) { const r = $(id).getBoundingClientRect(); if (r.width && p.x > r.left - 14 && p.x < r.right + 14 && p.y > r.top - 10 && p.y < r.bottom + 40) { on = id; break; } } } if (!on) continue; dn[on] = 1; if (on === 'cS') { const r = $('cS').getBoundingClientRect(), v = clamp((p.x - r.left - r.width / 2) / (r.width * .3), -1, 1); st = Math.abs(v) < .12 ? 0 : v; kn = v; } else if (on === 'cD') dr = true; else if (on === 'cG') ga = 1; else br = 1; }
+  let st = (K.r ? 1 : 0) - (K.l ? 1 : 0), dr = !!K.p, br = K.d ? 1 : 0; const dn = {}; let kn = 0;
+  for (const [, p] of PT) { let on = p.own; if (p.own !== 'cS') { on = null; for (const id of ['cD', 'cB']) { const r = $(id).getBoundingClientRect(); if (r.width && p.x > r.left - 14 && p.x < r.right + 14 && p.y > r.top - 10 && p.y < r.bottom + 40) { on = id; break; } } } if (!on) continue; dn[on] = 1; if (on === 'cS') { const r = $('cS').getBoundingClientRect(), v = clamp((p.x - r.left - r.width / 2) / (r.width * .3), -1, 1); st = Math.abs(v) < .12 ? 0 : v; kn = v; } else if (on === 'cD') dr = true; else br = 1; }
   if (SAVE.mode === 0 && (K.l || K.r || K.u || K.d)) dr = true; for (const id in BT) $(id).classList.toggle('dn', !!dn[id] || id === 'cD' && dr); $('cS').lastElementChild.style.transform = `translateX(${(kn || st) * 30}%)`;
-  IN.steer = st; IN.drift = dr; IN.gas = ga; IN.brake = br;
+  IN.steer = st; IN.drift = dr; IN.gas = br ? 0 : 1; // the car speeds up by itself in every mode IN.brake = br;
 }
 const touchy = e => { if (e.pointerType !== 'mouse') document.body.classList.remove('keys'); };
-addEventListener('pointerdown', e => { ac(); touchy(e); }, true);
-for (const n of ['touchend', 'pointerup', 'click']) addEventListener(n, () => ac(), true); // a phone or iPad only lets sound start when a finger LIFTS, not when it lands
+addEventListener('pointerdown', e => { ac(e.pointerType === 'mouse'); touchy(e); }, true);
+for (const n of ['touchend', 'pointerup', 'click']) addEventListener(n, e => ac(e.isTrusted !== false), true); // a phone or iPad only lets sound start when a finger LIFTS, not when it lands
 $('ctl').addEventListener('pointerdown', e => { const b = e.target.closest('#ctl>div'); if (!b) return; e.preventDefault(); PT.set(e.pointerId, { x: e.clientX, y: e.clientY, own: b.id }); try { if (b.releasePointerCapture) b.releasePointerCapture(e.pointerId); } catch (_) {} readIn(); });
 addEventListener('pointermove', e => { const p = PT.get(e.pointerId); if (!p) return; p.x = e.clientX; p.y = e.clientY; readIn(); });
 for (const k of ['pointerup', 'pointercancel']) addEventListener(k, e => { if (PT.delete(e.pointerId)) readIn(); });
@@ -1440,22 +1463,35 @@ for (const k of ['touchstart', 'touchmove']) $('race').addEventListener(k, e => 
 addEventListener('contextmenu', e => e.preventDefault());
 const KM = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', Space: 'p', ShiftLeft: 'p', ShiftRight: 'p' };
 addEventListener('keydown', e => {
-  if (e.ctrlKey || e.metaKey || e.altKey) return; ac(); document.body.classList.add('keys');
-  if (e.key === 'Escape') { e.preventDefault(); if (mode === 'race') pause(!paused); else if (mode === 'end') tracks(); else if (!$('lab').classList.contains('hide') || !$('setup').classList.contains('hide') || mode === 'les') tracks(); else if (!$('trk').classList.contains('hide') || !$('cars').classList.contains('hide')) home(); else try { parent.FGmini && parent.FGmini.leave(); } catch (_) {} return; }
+  if (e.ctrlKey || e.metaKey || e.altKey) return; ac(true); document.body.classList.add('keys');
+  if (e.key === 'Escape') { e.preventDefault(); if (mode === 'race') pause(!paused); else if (mode === 'end') tracks(); else if (!$('lab').classList.contains('hide') || !$('setup').classList.contains('hide') || mode === 'les') tracks(); else if (!$('trk').classList.contains('hide') || !$('cars').classList.contains('hide') || !$('sound').classList.contains('hide')) home(); else try { parent.FGmini && parent.FGmini.leave(); } catch (_) {} return; }
   if (e.target.type === 'range' && /Left|Right/.test(e.code)) return;
   const k = KM[e.code]; if (!k) return;
   if (mode === 'les' && k === 'p' && $('leH')) { e.preventDefault(); lesHold(true); return; }
   if (mode === 'race' && !paused) { e.preventDefault(); if (!e.repeat) { K[k] = 1; readIn(); } return; }
   if (k === 'p') return; e.preventDefault(); // menus: arrows walk through the buttons
   if (!$('home').classList.contains('hide') && (k === 'l' || k === 'r') && !document.activeElement.closest('.sw')) { turnCar(k === 'l' ? -1 : 1); return; }
-  const scr = ['end', 'pause', 'lab', 'setup', 'les', 'trk', 'cars', 'home'].map($).find(s => !s.classList.contains('hide')), all = [...scr.querySelectorAll('button,input')].filter(b => b.offsetWidth), cur = document.activeElement; if (!all.includes(cur)) { all[0].focus(); return; }
+  const scr = ['end', 'pause', 'lab', 'setup', 'les', 'trk', 'cars', 'sound', 'home'].map($).find(s => !s.classList.contains('hide')), all = [...scr.querySelectorAll('button,input')].filter(b => b.offsetWidth), cur = document.activeElement; if (!all.includes(cur)) { all[0].focus(); return; }
   const a = cur.getBoundingClientRect(), cx = a.left + a.width / 2, cy = a.top + a.height / 2; let best = null, bd = 1e9; for (const b of all) { if (b === cur) continue; const r = b.getBoundingClientRect(), dx = r.left + r.width / 2 - cx, dy = r.top + r.height / 2 - cy, m = { l: -dx, r: dx, u: -dy, d: dy }[k], o = k === 'l' || k === 'r' ? Math.abs(dy) : Math.abs(dx); if (m < 8 || (k === 'l' || k === 'r') && Math.abs(dy) > (r.height + a.height) / 2) continue; const d = m + o * (k === 'l' || k === 'r' ? 7 : 1.5); if (d < bd) { bd = d; best = b; } } if (!best) best = all[all.indexOf(cur) + (k === 'r' || k === 'd' ? 1 : -1)]; if (best) { best.focus(); best.scrollIntoView({ block: 'nearest' }); }
 });
 addEventListener('keyup', e => { const k = KM[e.code]; if (k === 'p' && LS && $('leH')) { e.preventDefault(); lesHold(false); } if (k && K[k]) { K[k] = 0; readIn(); } });
 addEventListener('blur', () => { for (const k in K) K[k] = 0; PT.clear(); readIn(); });
-document.addEventListener('visibilitychange', () => { if (document.hidden) { if (mode === 'race' && !paused && !S.over) pause(true); if (LS) lesHold(false); engineSet(false); if (AC && AC.suspend) AC.suspend().catch(() => {}); } else if (AC) ac(); });
-const paintMute = () => { $('mute').innerHTML = `<svg viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9z" fill="#2a2140"/><path d="${SAVE.mute ? 'M16 9l6 6M22 9l-6 6' : 'M16 8.500c2 2 2 5 0 7M18.500 6c3.500 3.500 3.500 8.500 0 12'}" stroke="#2a2140" stroke-width="2.200" fill="none" stroke-linecap="round"/></svg>`; };
-$('mute').onclick = () => { SAVE.mute = SAVE.mute ? 0 : 1; save(); paintMute(); if (SAVE.mute) { engineSet(false); try { speechSynthesis.cancel(); } catch (e) {} } else SFX.click(); };
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (mode === 'race' && !paused && !S.over) pause(true); if (LS) lesHold(false); engineSet(false); if (AC && AC.suspend) AC.suspend().catch(() => {}); if (IOS) old = true; loudOn(); } else if (AC) ac(); });
+const paintMute = () => { $('mute').innerHTML = `<svg viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9z" fill="#2a2140"/><path d="${muted() ? 'M16 9l6 6M22 9l-6 6' : 'M16 8.500c2 2 2 5 0 7M18.500 6c3.500 3.500 3.500 8.500 0 12'}" stroke="#2a2140" stroke-width="2.200" fill="none" stroke-linecap="round"/></svg>`; };
+$('mute').onclick = () => { if (pageSound() !== null) { try { parent.document.getElementById('spk').click(); } catch (e) {} } else { SAVE.mute = SAVE.mute ? 0 : 1; save(); } paintMute(); loudOn(); if (muted()) { engineSet(false); try { speechSynthesis.cancel(); } catch (e) {} } else SFX.click(); };
+// ----- the sound helper, for a phone that stays silent -----
+let helpN = 0;
+const NOTES3 = [523, 659, 784, 1047];
+function soundHelp() {
+  helpN = 0; show('sound'); if (muted()) { $('mute').onclick(); } if (AC) dropAC(); ac(true); NOTES3.forEach((f, i) => tone(f, .1 + i * .28, .3, 'triangle', .3)); $('soT').textContent = 'Did you hear a tune?'; $('soX').textContent = 'Turn the volume up first, with the buttons on the side.'; $('soY').textContent = 'Yes'; $('soN').classList.remove('hide'); $('soR').textContent = ''; focusOn('soY');
+}
+$('soN').onclick = () => {
+  helpN++; if (helpN === 1) { const a = new Audio(wav(.7, NOTES3)); const p = a.play(); if (p) p.catch(e => { $('soR').textContent = 'Player: ' + e.name; }); $('soT').textContent = 'Here is another one. Did you hear it?'; $('soX').textContent = 'This one plays the way a video does.'; return; }
+  $('soT').textContent = 'Let’s look at the phone'; $('soX').textContent = 'Check that headphones or a speaker are not connected, and that silent mode is off. Then close this page, open it again and try once more. If it stays quiet, open the game in Safari.'; $('soN').classList.add('hide'); $('soY').textContent = 'Done';
+  let t = ''; try { t = navigator.audioSession ? navigator.audioSession.type : 'none'; } catch (e) {} $('soR').textContent = `For a grown-up: ${AC ? AC.state + ' ' + AC.currentTime.toFixed(1) + ' s, ' + AC.sampleRate : 'no engine'}, session ${t}, ${(navigator.userAgent.match(/OS [\d_]+/) || [''])[0].replace(/_/g, '.')}, ${(navigator.userAgent.match(/Version\/[\d.]+/) || ['no Safari'])[0]}`;
+};
+$('soY').onclick = () => { if (helpN === 1) { SAVE.out = 1; save(); dropAC(); ac(true); SFX.win(); } SFX.click(); home(); };
+$('noS').onclick = soundHelp;
 
 // ----- one moment of the race -----
 let lostT = -1;
@@ -1575,7 +1611,7 @@ function crowdDraw(W, x, z, wild) {
   gl.disable(gl.CULL_FACE); gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.disableVertexAttribArray(2); gl.bindBuffer(gl.ARRAY_BUFFER, crB); gl.bufferData(gl.ARRAY_BUFFER, crA.subarray(0, n * 30), gl.DYNAMIC_DRAW); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 20, 0); gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 20, 12); gl.drawArrays(gl.TRIANGLES, 0, n * 6); gl.enableVertexAttribArray(2);
 }
 // a cheer from the people close by, louder when more of them are near
-function cheer(k) { cheerT = 1.6; if (!crowdN || SAVE.mute || !AC) return; const v = Math.min(1, crowdN / 10) * (.04 + .02 * k); hiss(0, .9, 1500, v); hiss(.05, .7, 3400, v * .35); for (let i = 0; i < 3; i++) tone(560 + i * 130 + k * 20, .02 + i * .07, .4, 'sine', v * .4, 760 + i * 150); }
+function cheer(k) { cheerT = 1.6; if (!crowdN || muted() || !AC) return; const v = Math.min(1, crowdN / 10) * (.04 + .02 * k); hiss(0, .9, 1500, v); hiss(.05, .7, 3400, v * .35); for (let i = 0; i < 3; i++) tone(560 + i * 130 + k * 20, .02 + i * .07, .4, 'sine', v * .4, 760 + i * 150); }
 
 // ===== the science on screen: slide angle dial, arrows on the road, and the Road lab =====
 const BLUE = '#39b7ff', ORANGE = '#ff9a2e', YEL = '#ffd93b', MPH = 2.237;
@@ -1609,13 +1645,12 @@ function tags(show) {
   put2('tgS', show && S.v > 5, S ? S.ph : 0, S ? (5 + S.v * .3) * (LS ? 1.55 : 1) : 0); put2('tgG', show && f > .12, S ? S.ph + Math.atan2(S.fLat, S.fLong) : 0, LS ? f * 12.4 + 2.5 : f * 11 + 1.6);
 }
 let sciT = 0;
-function sciDraw(force) {
-  const on = SAVE.phys && !S.over; $('sci').classList.toggle('hide', !SAVE.phys); if (!on || !force && ++sciT % 3) return; dial($('dial'), S.be); $('dg').textContent = DEG(S.be) + '°';
-  const set = (id, t) => { const e = $(id); if (e.textContent !== t) e.textContent = t; };
-  if (S.mode === 0) { set('sMu', S.mu > .7 ? 'Grippy road' : S.mu > .3 ? 'A bit slippery' : 'Very slippery'); return; }
-  set('sV', Math.round(Math.abs(S.v) * MPH) + ' mph'); set('sMu', 'μ ' + S.mu.toFixed(2)); set('sC', S.off > .5 && S.C.wx !== 'snow' && S.C.wx !== 'ice' ? 'Off the road' : condName(S.C)); const u = clamp(Math.hypot(S.fLat, S.fLong) / S.mu, 0, 1); $('sF').style.width = u * 100 + '%'; const t = Math.round(S.tire / 5) * 5; set('sT', `Tires ${t}°F`); $('sT').style.color = t > 215 ? '#ff8f7a' : t > 120 ? '#ffd93b' : '#a8dcff';
+function sciDraw(force) { // Physics while driving: the arrows on the car, and the drift angle in one small tag
+  const on = SAVE.phys && !S.over; $('sci').classList.toggle('hide', !on); if (!on || !force && ++sciT % 3) return; const t = DEG(S.be) + '°'; if ($('dg').textContent !== t) $('dg').textContent = t;
 }
-$('phy').onclick = () => { SAVE.phys = SAVE.phys ? 0 : 1; save(); SFX.click(); if (S) sciDraw(true); paintSw(); if (mode === 'race') pop(SAVE.phys ? 'Physics on' : 'Physics off'); if (document.activeElement) document.activeElement.blur(); };
+// the two quick buttons. They work on a lifted finger, because a phone sends no click while another finger is steering
+function quick(id, k, name) { const go = () => { SAVE[k] = SAVE[k] ? 0 : 1; save(); SFX.click(); paintSw(); if (S) { sciDraw(true); calDraw(true); } if (document.activeElement) document.activeElement.blur(); }; let up = 0; $(id).addEventListener('pointerup', e => { up = performance.now(); go(); }); $(id).addEventListener('click', () => { if (performance.now() - up > 700) go(); }); }
+quick('phy', 'phys'); quick('clc', 'calc');
 
 // ----- Road lab: choose the road and see what happens to mu and to stopping -----
 const condOf = D => SAVE.lab.on ? settle(SAVE.lab) : settle(D.cond);
@@ -1674,7 +1709,7 @@ const steps = () => STEPS.filter(s => grown() || !s.big), quiz = () => grown() ?
 
 function school() {
   mode = 'les'; paused = false; tkI = 1; T = trackOf(1); LS = { n: 0, R: 16, cond: DRY, v: 7, hold: false, done: false, tried: {}, zone: 0, q: 0, miss: 0, wide: 0, wait: 0, all: steps(), Q: quiz(), free: null };
-  S = { mode: SAVE.mode, x: -16, z: 0, ph: 0, be: 0, bw: 0, v: 6, st: .3, dr: false, off: 0, over: false, lv: 0, boost: 0, roll: 0, C: settle(DRY), mu: .88, tire: 75, fLat: 0, fLong: 0, top: 20, brakeOn: false, need: 0, taken: [] };
+  S = { mode: SAVE.mode, x: -16, z: 0, ph: 0, be: 0, bw: 0, v: 6, st: .3, dr: false, off: 0, over: false, lv: 0, boost: 0, roll: 0, C: settle(DRY), mu: .88, tire: 75, fLat: 0, fLong: 0, top: 20, brakeOn: false, need: 0, taken: [], U: tune(STOCK, CARS.find(c => c.id === SAVE.car)) };
   clearSkids(); FX.length = 0; cd = 0; $('pop').classList.remove('go'); show('les'); lesStep(0);
 }
 const lesMu = () => muOf(S.C, S.C.F) * TIRES[LS.tire || 'street'][S.C.surf === 'gravel' ? 'gravel' : S.C.wx];
@@ -1776,14 +1811,19 @@ $('suL').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return
 $('suGo').onclick = () => { SFX.click(); tracks(); }; $('suR').onclick = () => { Object.assign(SAVE.setup, STOCK); save(); SFX.click(); setDraw(); focusOn('suGo'); }; $('setB').onclick = () => { SFX.click(); setup2(); };
 
 // the switches sit on the track screen and the pause screen, and work the same in both places
-function paintSw() { for (const b of document.querySelectorAll('[data-sw]')) { const on = !!SAVE[b.dataset.sw]; b.setAttribute('aria-checked', on); b.innerHTML = `${b.dataset.sw === 'phys' ? 'Physics' : 'Calculations'}<i></i>`; } $('phy').setAttribute('aria-pressed', !!SAVE.phys); }
+function paintSw() { for (const b of document.querySelectorAll('[data-sw]')) { const on = !!SAVE[b.dataset.sw]; b.setAttribute('aria-checked', on); b.innerHTML = `${b.dataset.sw === 'phys' ? 'Physics' : 'Math'}<i></i>`; } $('phy').setAttribute('aria-pressed', !!SAVE.phys); $('clc').setAttribute('aria-pressed', !!SAVE.calc); }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-sw]'); if (!b) return; const k = b.dataset.sw; SAVE[k] = SAVE[k] ? 0 : 1; save(); SFX.click(); paintSw(); if (S && mode === 'race') { sciDraw(true); calDraw(true); } });
 let calT = 0;
-function calDraw(force) { // the sums behind the arrows, with the numbers of this very moment
-  const on = !!SAVE.calc && !S.over; $('cal').classList.toggle('hide', !on); $('tip').classList.toggle('low', on); if (!on || !force && ++calT % 8) return;
+function sums() { // the sums behind the arrows, with the numbers of this very moment: [name, sum, short name]
   const W = S.U.lbs, n = v => Math.round(v / 10) * 10, f = v => n(v).toLocaleString('en-US'), g = clamp(Math.hypot(S.fLat, S.fLong), 0, S.mu), deg = a => ((Math.round(a * 180 / Math.PI) % 360) + 360) % 360, a = deg(S.ph), b = deg(S.ph + S.be); let d = b - a; if (d > 180) d -= 360; if (d < -180) d += 360;
   const r = Math.abs(S.fLat) > .04 && S.v > 2 ? S.v * S.v / (Math.abs(S.fLat) * GRAV) : 0;
-  $('cal').innerHTML = [['Most grip = μ × weight', `${S.mu.toFixed(2)} × ${f(W)} = <b>${f(S.mu * W)} lb</b>`], ['Grip used now', `<b>${f(g * W)} lb</b>, ${Math.round(g / S.mu * 100)}% of the most`], ['Turn push = v² ÷ (r × g)', r && r < 400 ? `${S.v.toFixed(0)}² ÷ (${r.toFixed(0)} × ${GRAV}) = <b>${(Math.round(S.v) ** 2 / (Math.round(r) * GRAV)).toFixed(2)}</b>` : 'going straight = <b>0</b>'], ['Drift angle = points − goes', `${b}° − ${a}° = <b>${Math.abs(d)}°</b>`]].map(([t, v]) => `<span>${t}</span><div>${v}</div>`).join('');
+  return [['Most grip = μ × weight', `${S.mu.toFixed(2)} × ${f(W)} = <b>${f(S.mu * W)} lb</b>`, 'Most grip'], ['Grip used now', `<b>${f(g * W)} lb</b>, ${Math.round(g / S.mu * 100)}% of the most`, 'Grip used'], ['Turn push = v² ÷ (r × g)', r && r < 400 ? `${S.v.toFixed(0)}² ÷ (${r.toFixed(0)} × ${GRAV}) = <b>${(Math.round(S.v) ** 2 / (Math.round(r) * GRAV)).toFixed(2)}</b>` : 'going straight = <b>0</b>'], ['Drift angle = points − goes', `${b}° − ${a}° = <b>${Math.abs(d)}°</b>`, 'Drift angle']];
+}
+function calDraw(force) { // Math while driving: one short line. Sliding: the angle, or the grip used when Physics already shows the angle. Not sliding: the grip this road gives
+  const on = !!SAVE.calc && !S.over; $('cal').classList.toggle('hide', !on); if (!on || !force && ++calT % 8) return; const q = sums()[!S.dr ? 0 : SAVE.phys ? 1 : 3], h = `<span>${q[2]}</span> ${q[1].replace(' of the most', '')}`; if (calDraw.h !== h) { calDraw.h = h; $('cal').innerHTML = h; }
+}
+function pauseMath() { // everything, on the pause screen: there is time to read there
+  if (!S) return; $('pM').innerHTML = `<h3>This moment</h3><p>${Math.round(Math.abs(S.v) * MPH)} mph, ${DEG(S.be)}° drift angle. ${condName(S.C)}, μ ${S.mu.toFixed(2)}, tires ${Math.round(S.tire / 5) * 5}°F.</p>` + sums().map(([t, v]) => `<div><span>${t}</span><br>${v}</div>`).join('');
 }
 paintSw();
 
@@ -1796,7 +1836,7 @@ function loop(now) {
   if (!paused) { acc += dt; let n = 0; while (acc >= 1 / 120 && n++ < 7) { acc -= 1 / 120; tick(1 / 120); } if (n > 6) acc = 0; }
   if (mode === 'race' && !paused) { hud(); meterDraw(); sciDraw(); calDraw(); const near = !S.over && count <= .4 && T.corner[wrapI(T, Math.round(S.idx || 0) + 4)]; $('cD').classList.toggle('pulse', !!near && !S.dr && (S.mode === 0 || S.mode === 1 && seenDrift < 5)); }
   if (mode === 'les') lesDraw();
-  if (S && !paused && mode !== 'home') engineSet(true, count > .4 ? 3 + 3 * Math.sin(clock * 9) : S.v, S.top, Math.abs(S.be), S.boost > 0, !!(W.H.cold || W.H.gravel || W.H.rain), !S.over, mode === 'les' ? 0 : SAVE.car, S.sp || 0); else engineSet(false); music(mode !== 'home' && !paused);
+  if (S && !paused && mode !== 'home') engineSet(true, count > .4 ? 3 + 3 * Math.sin(clock * 9) : S.v, S.top, Math.abs(S.be), S.boost > 0, !!(W.H.cold || W.H.gravel || W.H.rain), !S.over, mode === 'les' ? 0 : SAVE.car, S.sp || 0); else engineSet(false); music(!paused);
   frame();
 }
 cv.addEventListener('webglcontextlost', e => { e.preventDefault(); dead = true; }); cv.addEventListener('webglcontextrestored', () => { setup(); dead = false; });
@@ -1805,7 +1845,7 @@ try { if (matchMedia('(hover:hover) and (pointer:fine)').matches) document.body.
 paintMute();
 if (!gl) { document.body.innerHTML = '<div class="scr"><div class="card"><h2>This game needs a newer browser</h2></div></div>'; }
 else { setup(); home(); requestAnimationFrame(loop); }
-if (location.hash === '#test') window.DD = { finish, isOpen, get mus() { return MUS && [AC.state, +MUS.gain.value.toFixed(2), mI]; }, set hs(v) { hs = v; }, calDraw, setup2, tune, STOCK, get LS() { return LS; }, school, lesDraw, lesStep, lesPick, lesHold, get S() { return S; }, get T() { return T; }, get mode() { return mode; }, SAVE, start, home, tracks, tick, frame, IN, FX, CAM, hud, meterDraw, sciDraw, lab, settle, condName, muOf, get W() { return W; }, get last() { return lastR; }, stop() { dead = true; }, size, turnCar, paintHome, GOAL, wrapI, spot, angd };
+if (location.hash === '#test') window.DD = { get snd() { return { AC, EN, MUS, hum, outEl, old, muted: muted() }; }, soundHelp, pause, finish, isOpen, get mus() { return MUS && [AC.state, +MUS.gain.value.toFixed(2), mI]; }, set hs(v) { hs = v; }, calDraw, setup2, tune, STOCK, get LS() { return LS; }, school, lesDraw, lesStep, lesPick, lesHold, get S() { return S; }, get T() { return T; }, get mode() { return mode; }, SAVE, start, home, tracks, tick, frame, IN, FX, CAM, hud, meterDraw, sciDraw, lab, settle, condName, muOf, get W() { return W; }, get last() { return lastR; }, stop() { dead = true; }, size, turnCar, paintHome, GOAL, wrapI, spot, angd };
 
 })();
 </script>
