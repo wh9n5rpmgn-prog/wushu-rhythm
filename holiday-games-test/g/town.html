@@ -142,7 +142,7 @@
   });
 })();
 </script><script>// The players' avatars as characters in the mini games. build.py puts this after kit.js in every game; crew.py says where each game uses it.
-// Who shows up: the other players on this device who made an avatar, then made-up kids. Nothing is saved or sent, and other players' saves are only read.
+// Who shows up: the friends the players made (FG.friends), the other players on this device who made an avatar, then made-up kids. Nothing is saved or sent, and other players' saves are only read.
 // Without the page around it (a game opened by itself) the cast is empty and every call draws nothing.
 (() => {
   let A = null, FG = null; try { FG = parent !== window && parent.FG || null; A = FG && FG.avatar && FG.avatar.frame ? FG.avatar : null; } catch (e) {}
@@ -167,9 +167,11 @@
       try { const c = { id: 'av_' + encodeURIComponent(k).replace(/[^\w]/g, '_'), n, a: A.clean(look), ph: list.length * 1.7 }; if (by[c.id] || !A.frame(c.a, 0)) return; seen[k] = 1; list.push(c); by[c.id] = c; } catch (e) {}
     };
     let me = null; try { me = FG.F; seen[tidy(me.name).toLowerCase()] = 1; } catch (e) {}
+    try { mix_(FG.friends || []).forEach(p => add(p.name, p.avatar)); } catch (e) {}
+    const own = list.length;
     // a friend who is only listed, with no avatar made yet, never shows up
     try { mix_(FG.R.list.filter(f => f && f !== me && f.avatar && A.of(f) && !(FG.isSample && FG.isSample(f)))).slice(0, 6).forEach(f => add(f.name, A.of(f))); } catch (e) {}
-    mix_(MADE).forEach(m => add(m[0], m[1]));
+    mix_(MADE).forEach(m => { if (!own || list.length < 6) add(m[0], m[1]); }); // fewer made-up kids once there are friends of their own
   }
   const frames = {}, frame = (c, i) => { const k = c.id + i; return frames[k] || (frames[k] = A.frame(c.a, i)); };
   const now = () => performance.now() / 1000;

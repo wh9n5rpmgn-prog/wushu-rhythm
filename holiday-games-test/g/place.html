@@ -143,7 +143,7 @@
   });
 })();
 </script><script>// The players' avatars as characters in the mini games. build.py puts this after kit.js in every game; crew.py says where each game uses it.
-// Who shows up: the other players on this device who made an avatar, then made-up kids. Nothing is saved or sent, and other players' saves are only read.
+// Who shows up: the friends the players made (FG.friends), the other players on this device who made an avatar, then made-up kids. Nothing is saved or sent, and other players' saves are only read.
 // Without the page around it (a game opened by itself) the cast is empty and every call draws nothing.
 (() => {
   let A = null, FG = null; try { FG = parent !== window && parent.FG || null; A = FG && FG.avatar && FG.avatar.frame ? FG.avatar : null; } catch (e) {}
@@ -168,9 +168,11 @@
       try { const c = { id: 'av_' + encodeURIComponent(k).replace(/[^\w]/g, '_'), n, a: A.clean(look), ph: list.length * 1.7 }; if (by[c.id] || !A.frame(c.a, 0)) return; seen[k] = 1; list.push(c); by[c.id] = c; } catch (e) {}
     };
     let me = null; try { me = FG.F; seen[tidy(me.name).toLowerCase()] = 1; } catch (e) {}
+    try { mix_(FG.friends || []).forEach(p => add(p.name, p.avatar)); } catch (e) {}
+    const own = list.length;
     // a friend who is only listed, with no avatar made yet, never shows up
     try { mix_(FG.R.list.filter(f => f && f !== me && f.avatar && A.of(f) && !(FG.isSample && FG.isSample(f)))).slice(0, 6).forEach(f => add(f.name, A.of(f))); } catch (e) {}
-    mix_(MADE).forEach(m => add(m[0], m[1]));
+    mix_(MADE).forEach(m => { if (!own || list.length < 6) add(m[0], m[1]); }); // fewer made-up kids once there are friends of their own
   }
   const frames = {}, frame = (c, i) => { const k = c.id + i; return frames[k] || (frames[k] = A.frame(c.a, i)); };
   const now = () => performance.now() / 1000;
@@ -1492,16 +1494,17 @@ function start(k) { if (going) return; const n = info(k); if (!n) return; going 
 // goes straight to a game, all in one step: timers started here die with this frame. The page brings the player back to this room afterwards.
 function leaveTo(k) { if (TEST) return; save(); const p = P0, fg = FG, s = doll ? '' : S, id = k.replace(/^[nm]:/, ''); fg.goHome(); if (fg.house) { fg.house.back = true; fg.house.room = s; fg.house.me = s ? me[s].slice() : null; fg.house.hush = !s; } if (k[0] === 'n' && k[1] === ':' || id === 'drive') p.document.querySelector(`[data-g=${id}]`).click(); else p.FGmini.open(id); }
 // ===== get in the car: whose house? =====
-const pals = () => TEST ? [] : FG.R.list.filter(f => f !== F() && (f.name || '').trim() && !(FG.isSample && FG.isSample(f)));
-const visits = () => !TEST && HS && FG.driveTo ? pals().length : 0;
+// the friends the players made come first (FG.friends), then everyone else on the list; a name shows once
+const pals = () => TEST ? [] : (FG.friends || []).concat(FG.R.list).filter((f, i, l) => l.findIndex(q => (q.name || '').trim().toLowerCase() === (f.name || '').trim().toLowerCase()) === i && (f.name || '').trim().toLowerCase() !== (F().name || '').trim().toLowerCase()).filter(f => f !== F() && (f.name || '').trim() && !(FG.isSample && FG.isSample(f)));
+const visits = () => !TEST && HS && FG.driveTo ? pals().length + (FG.openFriends ? 1 : 0) : 0;
 const face = f => { const a = FG.avatar.of(f), u = a ? FG.avatar.still(a) : f.pic; return u ? `<img alt="" src="${esc(u)}">` : `<span>${esc((f.likes || []).find(e => LOVE[e]) || f.name.trim()[0].toUpperCase())}</span>`; }; // no picture yet: the thing they love most, for children who don't read
 function where() {
   if (TEST) return msg('Road Trip is on the main page.'); const l = HS && FG.driveTo ? pals() : [];
-  if (!l.length) return launch('n:drive');
+  if (!l.length && !FG.openFriends) return launch('n:drive');
   say('Where do you want to go?');
-  card(`<h2>Where do you want to go?</h2><div class="dest"><button class="far" data-to=""><span>🎄</span>The Christmas party</button>${l.map((f, i) => `<button data-to="${i}">${face(f)}${esc(f.name.trim())}'s house</button>`).join('')}</div><div class="row"><button id="cno">Stay home</button></div>`);
+  card(`<h2>Where do you want to go?</h2><div class="dest"><button class="far" data-to=""><span>🎄</span>The Christmas party</button>${FG.openFriends ? '<button data-add="1"><span>➕</span>Add a friend</button>' : ''}${l.map((f, i) => `<button data-to="${i}">${face(f)}${esc(f.name.trim())}'s house</button>`).join('')}</div><div class="row"><button id="cno">Stay home</button></div>`);
   $('cno').onclick = () => { play('tap'); if (shut) shut(); };
-  $('card').querySelector('.dest').onclick = e => { const b = e.target.closest('button'); if (!b || !shut) return; play('train'); shut(); if (!b.dataset.to) return leaveTo('n:drive'); save(); FG.driveTo(l[+b.dataset.to].name.trim()); };
+  $('card').querySelector('.dest').onclick = e => { const b = e.target.closest('button'); if (!b || !shut) return; if (b.dataset.add) { shut(); FG.openFriends(goBack); return; } play('train'); shut(); if (!b.dataset.to) return leaveTo('n:drive'); save(); FG.driveTo(l[+b.dataset.to].name.trim()); };
 }
 // ===== at a friend's house =====
 // If that friend plays on this device it is their own place. If they haven't made one yet, a house is made up from the things they love, the same one every time.
@@ -1694,7 +1697,7 @@ $('open').onclick = e => {
 // everything about the player sits behind their face
 function meMenu() {
   play('mail'); say('All about me'); const has = id => { try { const b = P0.document.getElementById(id); return b && !b.hidden && b.textContent.trim(); } catch (e) { return ''; } };
-  card(`<h2>${esc(NAME || 'Me')}</h2><div class="menu">${TEST ? '' : [['bav', '🙂 My character'], ['bas'], ['bwho'], ['bpw'], ['bart']].map(([id, t]) => has(id) ? `<button data-o="${id}">${t || esc(has(id))}</button>` : '').join('')}</div><div class="row"><button id="cno">Close</button></div>`);
+  card(`<h2>${esc(NAME || 'Me')}</h2><div class="menu">${TEST ? '' : [['bav', '🙂 My character'], ['bfr'], ['bas'], ['bwho'], ['bpw'], ['bart']].map(([id, t]) => has(id) ? `<button data-o="${id}">${t || esc(has(id))}</button>` : '').join('')}</div><div class="row"><button id="cno">Close</button></div>`);
   $('cno').onclick = () => { play('tap'); if (shut) shut(); };
   $('card').querySelector('.menu').onclick = e => { const b = e.target.closest('button'); if (!b || !shut) return; shut(); if (b.dataset.o === 'bav') { FG.openAvatar(goBack); return; } const p = P0; save(); FG.goHome(); p.FG.house.back = true; p.document.getElementById(b.dataset.o).click(); };
 }

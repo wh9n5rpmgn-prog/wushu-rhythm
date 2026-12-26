@@ -143,7 +143,7 @@
   });
 })();
 </script><script>// The players' avatars as characters in the mini games. build.py puts this after kit.js in every game; crew.py says where each game uses it.
-// Who shows up: the other players on this device who made an avatar, then made-up kids. Nothing is saved or sent, and other players' saves are only read.
+// Who shows up: the friends the players made (FG.friends), the other players on this device who made an avatar, then made-up kids. Nothing is saved or sent, and other players' saves are only read.
 // Without the page around it (a game opened by itself) the cast is empty and every call draws nothing.
 (() => {
   let A = null, FG = null; try { FG = parent !== window && parent.FG || null; A = FG && FG.avatar && FG.avatar.frame ? FG.avatar : null; } catch (e) {}
@@ -168,9 +168,11 @@
       try { const c = { id: 'av_' + encodeURIComponent(k).replace(/[^\w]/g, '_'), n, a: A.clean(look), ph: list.length * 1.7 }; if (by[c.id] || !A.frame(c.a, 0)) return; seen[k] = 1; list.push(c); by[c.id] = c; } catch (e) {}
     };
     let me = null; try { me = FG.F; seen[tidy(me.name).toLowerCase()] = 1; } catch (e) {}
+    try { mix_(FG.friends || []).forEach(p => add(p.name, p.avatar)); } catch (e) {}
+    const own = list.length;
     // a friend who is only listed, with no avatar made yet, never shows up
     try { mix_(FG.R.list.filter(f => f && f !== me && f.avatar && A.of(f) && !(FG.isSample && FG.isSample(f)))).slice(0, 6).forEach(f => add(f.name, A.of(f))); } catch (e) {}
-    mix_(MADE).forEach(m => add(m[0], m[1]));
+    mix_(MADE).forEach(m => { if (!own || list.length < 6) add(m[0], m[1]); }); // fewer made-up kids once there are friends of their own
   }
   const frames = {}, frame = (c, i) => { const k = c.id + i; return frames[k] || (frames[k] = A.frame(c.a, i)); };
   const now = () => performance.now() / 1000;
@@ -515,7 +517,7 @@ button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparen
 #mc{position:fixed;left:50%;top:calc(max(8px,env(safe-area-inset-top)) + 58px);transform:translate(-50%,0);z-index:8;background:#fff;color:#232a4d;border-radius:16px;padding:8px 14px;font-size:clamp(15px,3vmin,20px);max-width:min(92vw,620px);box-shadow:0 6px 0 rgba(0,0,0,.3);display:none;align-items:center;gap:8px;pointer-events:none}
 #mc.show{display:flex;animation:pop .3s}
 </style>
-<style>@media (min-height:501px){#mute,#muteBtn,#muteBtn2,#soundBtn{display:none!important}}#mc{width:max-content;pointer-events:none;top:6px;left:calc(50% + 22px);max-width:calc(100vw - 156px);padding:6px 12px;font-size:15px;line-height:1.2}@media (max-height:480px){#mc{left:128px;transform:none;max-width:min(270px,34vw);font-size:13px}#mc span:first-child{display:none}}</style>
+<style>@media (min-height:501px){#mute,#muteBtn,#muteBtn2,#soundBtn{display:none!important}}#mc{width:max-content;pointer-events:none;top:6px;left:calc(50% + 22px);max-width:calc(100vw - 156px);padding:6px 12px;font-size:15px;line-height:1.2}@media (max-height:480px){#mc{left:128px;transform:none;max-width:min(270px,34vw);font-size:13px}#mc span:first-child{display:none}}@media (max-width:520px){#mc{top:58px;left:50%;max-width:92vw}}@media (max-height:480px){#mc{top:54px;left:50%;transform:translate(-50%,0);max-width:60vw}}</style>
 </head>
 <body>
 <div id="app">
@@ -1037,12 +1039,12 @@ function openMap(fromLaunch) {
     const q = pPos(p), r = MAPR(p), far = p.dist > s.fuel, side = p.id === 'nebula' || p.id === 'moon', neb = side, ly = p.id === 'moon' ? q.y + 1.2 : neb ? q.y + r + 5 : q.y + r + 5.2;
     g += `<g class="pl${far ? ' far' : ''}" data-p="${p.id}"><circle cx="${q.x}" cy="${q.y}" r="${Math.max(9, r + 3)}" fill="transparent"/>${planetSVG(p, r, q.x, q.y)}`
       + `<text x="${p.id === 'moon' ? q.x + 4.5 : neb ? q.x - 6 : q.x}" y="${ly}" font-size="4.5" text-anchor="${neb ? 'start' : 'middle'}" fill="#fff" font-weight="bold">${p.id === 'moon' ? 'Moon' : p.name}</text>`
-      + (p.id === 'nebula' ? `<text x="${q.x - 6}" y="${ly + 4.5}" font-size="3.4" fill="#d9c8ff">far outside our solar system</text>` : '')
+      + (p.id === 'nebula' ? `<text x="${q.x - 6}" y="${ly + 4.5}" font-size="${TALL ? 4.2 : 3.4}" fill="#d9c8ff">far outside our solar system</text>` : '')
       + `<text x="${p.id === 'moon' ? q.x + 4.5 : q.x + r + 1}" y="${p.id === 'moon' ? q.y - 3.5 : q.y - r + 2}" font-size="3.6" fill="${far ? '#ffb35c' : '#7dff9c'}" font-weight="bold">⛽${p.dist}</text>`
       + p.stickers.map((t, i) => `<circle cx="${(p.id === 'moon' ? q.x + 6 : neb ? q.x - 2 : q.x - 3.5) + i * 3.5}" cy="${ly + (p.id === 'moon' ? 3.4 : neb ? 8 : 3.2)}" r="1.2" fill="${SAVE.album[t.id] ? '#ffd23f' : '#fff3'}"/>`).join('')
       + (far ? `<text x="${q.x}" y="${q.y + 1.8}" font-size="${Math.min(5.5, r * 1.2)}" text-anchor="middle">🔒</text>` : '') + `</g>`;
   });
-  g += TALL ? `<text x="134" y="16" font-size="3.4" text-anchor="end" fill="#fff" opacity=".55"><tspan x="134">Sizes and gaps are not to scale.</tspan><tspan x="134" dy="4.4">⛽ = fuel tanks for the trip.</tspan></text>`
+  g += TALL ? `<text x="134" y="16" font-size="4.2" text-anchor="end" fill="#fff" opacity=".55"><tspan x="134">Sizes and gaps are not to scale.</tspan><tspan x="134" dy="5.2">⛽ = fuel tanks for the trip.</tspan></text>`
     : `<text x="216" y="131" font-size="3.4" text-anchor="end" fill="#fff" opacity=".55">Sizes and gaps are not to scale. ⛽ = fuel tanks for the trip.</text>`;
   map.innerHTML = g + '</svg>';
   map.querySelectorAll('.pl').forEach(el => el.onclick = () => el.dataset.c ? showCard(el.dataset.c === 'sun' ? SUN : EARTH) : tapPlanet(PL[el.dataset.p]));
