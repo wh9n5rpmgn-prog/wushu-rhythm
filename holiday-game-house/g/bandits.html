@@ -37,7 +37,7 @@
 <script>// Added to every mini game inside Friend gift games (build.py puts it first in <head>).
 // Gives each friend their own saves, the page's voice and sound switch, and keyboard play on laptops. CFG comes from build.py.
 (() => {
-  const CFG = {"esc": 1};
+  const CFG = {"esc": 1, "snd": 1};
   let P = null; try { P = parent !== window && parent.FG ? parent : null; } catch (e) {}
   const FG = P && P.FG;
   const who = (() => { try { return String(FG.nm() || '').trim(); } catch (e) { return ''; } })();
@@ -46,7 +46,10 @@
   // ---- own progress per friend: every save key becomes friendGames.p.<friend>.<key> ----
   const pre = 'friendGames.p.' + (who.toLowerCase() || 'friend') + '.';
   const SP = Storage.prototype, g0 = SP.getItem, s0 = SP.setItem, r0 = SP.removeItem;
-  SP.getItem = function (k) { return g0.call(this, pre + k); };
+  // The games' own sound buttons hide on tall screens, where the page has one. A game muted while the phone was sideways would then stay
+  // silent with no button to turn it back on, so inside the page these buttons work the page's switch and an old saved mute no longer counts.
+  const unmute = v => typeof v !== 'string' ? v : v[0] === '{' ? v.replace(/"(muted?)":(?:true|1)(?=[,}])/g, '"$1":false') : v;
+  SP.getItem = function (k) { const v = g0.call(this, pre + k); return !CFG.snd || !FG || v === null ? v : k === 'toyBoxMute' ? '0' : k === 'tankSound' ? 'on' : unmute(v); };
   SP.setItem = function (k, v) { return s0.call(this, pre + k, v); };
   SP.removeItem = function (k) { return r0.call(this, pre + k); };
   // ---- voice and sound: same voice as the page, and quiet when the page is quiet ----
@@ -96,6 +99,15 @@
 
   addEventListener('keydown', e => { if (e.key === 'Escape' && !CFG.esc && P && P.FGmini) { e.preventDefault(); P.FGmini.leave(); } }, true);
 
+  if (CFG.snd && FG) {
+    const IDS = '#mute,#muteBtn,#muteBtn2,#soundBtn';
+    const paint = () => document.querySelectorAll(IDS).forEach(b => {
+      const v = quiet() ? '🔇' : '🔊', pic = b.querySelector('svg'); if (!pic) { b.textContent = v; return; }
+      pic.style.display = 'none'; let s = b.querySelector('.fgs'); if (!s) { s = document.createElement('span'); s.className = 'fgs'; s.style.cssText = 'font-size:24px;line-height:1'; b.appendChild(s); } s.textContent = v;
+    });
+    addEventListener('click', e => { const b = e.target.closest && e.target.closest(IDS); if (!b) return; e.preventDefault(); e.stopImmediatePropagation(); try { P.document.getElementById('spk').click(); } catch (x) {} paint(); }, true);
+    addEventListener('load', paint); addEventListener('resize', paint);
+  }
   addEventListener('DOMContentLoaded', () => {
     const add = (css, html) => { const d = document.createElement('div'); d.style.cssText = css; d.innerHTML = html; document.body.appendChild(d); return d; };
     // wide games: ask a phone held upright to turn sideways

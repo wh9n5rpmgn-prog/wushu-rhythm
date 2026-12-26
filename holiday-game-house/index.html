@@ -189,8 +189,8 @@ canvas.as{width:110px;height:110px;display:block}
 .wc.new{background:rgba(255,255,255,.14);color:#fff;border:3px dashed rgba(255,255,255,.6);box-shadow:none;padding-bottom:11px}.wc.new .wn{background:rgba(255,255,255,.16);color:#fff}.wc.new small{color:#fff}.wc.new .plus{height:clamp(96px,18vmin,150px);font-size:52px}
 @media (max-width:640px){#wgrid{grid-template-columns:1fr;gap:12px}.wc{display:grid;grid-template-columns:84px 1fr;column-gap:14px;text-align:left;padding:0 12px 8px}.wc .wn{grid-column:1/-1;margin:0 -12px 6px;padding:4px 12px;text-align:left}.wc img,.wc.new .plus{width:84px;height:84px;grid-row:2/4}.wc b{align-self:end;font-size:21px}.wc small{align-self:start}}
 @media (max-height:480px) and (min-width:641px){#wgrid{gap:10px;grid-template-columns:repeat(auto-fit,minmax(180px,250px))}.wc{display:grid;grid-template-columns:64px 1fr;column-gap:10px;text-align:left}.wc .wn{grid-column:1/-1;padding:3px 10px;text-align:left}.wc img,.wc.new .plus{width:64px;height:64px;grid-row:2/4}.wc b{align-self:end}.wc small{align-self:start}}
-#wnote{margin:4px 0 0;max-width:620px;text-align:center;font-size:16px;line-height:1.4;color:#e6f2ec}#wmore{background:none;color:#ffe08a;text-decoration:underline;font-size:16px;min-height:44px;padding:4px 6px}
-.saveq{text-align:left;width:min(560px,100%);font-size:17px;line-height:1.45}.saveq h3{margin:14px 0 2px;font-size:18px}.saveq p{margin:0}
+#wnote{margin:4px 0 0;max-width:620px;text-align:center;font-size:16px;line-height:1.4;color:#e6f2ec}#wmore,#wbk{background:none;color:#ffe08a;text-decoration:underline;font-size:16px;min-height:44px;padding:4px 6px}
+.saveq{text-align:left;width:min(560px,100%);font-size:17px;line-height:1.45}.saveq h3{margin:14px 0 2px;font-size:18px}#wlast{display:block;margin-top:6px}.saveq p{margin:0}.saveq .big,.saveq .btn{margin:10px 0 4px}.bkl{list-style:none;margin:8px 0;padding:0}.bkl li{padding:10px 0;border-top:2px solid #e3ece7}.bkl b{overflow-wrap:anywhere}.bkl .chips{margin-top:6px}#bkn{font-weight:600;color:var(--pine);min-height:1.4em}#bkn.bad{color:#b3261e}
 .kh{margin:14px 0 6px;font-size:18px}.kp{margin:0 0 8px;font-size:16px}
 .pwbox{display:flex;flex-direction:column;gap:12px;align-items:center;width:min(420px,100%);text-align:center}.pwbox p{margin:0;font-size:17px}#pwnote{color:#b3261e;font-weight:600;min-height:1.3em}.pwbox .ck{align-self:flex-start}
 .lk2{justify-content:center}.lk2 .chip{border-radius:18px;padding:8px 12px;display:flex;flex-direction:column;align-items:center;min-width:92px}.lk2 .chip span{font-size:34px;line-height:1.15}.big[disabled]{opacity:.5}
@@ -349,28 +349,26 @@ input{-webkit-user-select:text;user-select:text}
 #dwheel{pointer-events:auto;touch-action:none;cursor:grab;flex:none;width:var(--wh);height:var(--wh);margin-left:12px;border-radius:50%;filter:drop-shadow(0 5px 6px rgba(0,0,0,.35))}
 #dwheel svg{display:block;width:100%;height:100%;will-change:transform;pointer-events:none}
 .peds{display:flex;gap:10px;align-items:flex-end}
-#dctl .ped{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0;width:clamp(60px,11vmin,98px);height:clamp(94px,19vmin,166px);border-radius:16px 16px 22px 22px;color:#fff;font-weight:700;font-size:clamp(20px,3.6vmin,30px);border:3px solid rgba(255,255,255,.85);box-shadow:0 8px 0 rgba(0,0,0,.35);transform-origin:50% 100%}
+#dctl .ped{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0;width:clamp(92px,17vmin,150px);height:clamp(94px,19vmin,166px);border-radius:16px 16px 22px 22px;color:#fff;font-weight:700;font-size:clamp(20px,3.6vmin,30px);border:3px solid rgba(255,255,255,.85);box-shadow:0 8px 0 rgba(0,0,0,.35);transform-origin:50% 100%}
 .ped::before,.ped::after{content:"";width:62%;height:5px;border-radius:3px;background:rgba(255,255,255,.45)}
 .ped i{display:none;font-style:normal;font-size:.8em;line-height:1}#dctl.keys .ped i{display:block}
-#dbrake{background:#c62828}#dgo{background:#1b7f3b}
+#dbrake{background:#c62828}
 #dctl .ped.on{transform:translateY(6px) scaleY(.93);box-shadow:0 2px 0 rgba(0,0,0,.35);filter:brightness(1.2)}
-#dgo.nudge{animation:nudge .7s ease-in-out infinite alternate}@keyframes nudge{to{transform:translateY(-6px) scale(1.07);box-shadow:0 0 0 6px rgba(255,214,84,.9)}}
 @media (orientation:portrait) and (max-width:900px){
 #dwrap{--wh:clamp(112px,36vw,200px);--dash:calc(var(--wh) + 24px + env(safe-area-inset-bottom));--sh:calc(var(--wh)*.53);--sw:41vw;--aw:36vw}
 #dctl.adv .rcol .tools{gap:6px}#dctl.adv .tools .dbtn{width:clamp(42px,12.5vw,78px);height:clamp(42px,12.5vw,78px)}#dctl.adv #dadv{gap:8px}#dctl .ab{height:calc(var(--wh)*.36)}
 #dctl{height:var(--dash);align-items:center;background:linear-gradient(#3a444c,#20282e);border-top:4px solid #12181c}
 #dwheel{margin-left:0}.rcol{flex-direction:row;flex:1;justify-content:space-between;margin-left:8px}.rcol .tools{margin:0 auto;gap:8px}#dctl .tools .dbtn{width:clamp(48px,14vw,78px);height:clamp(48px,14vw,78px)}
-#dctl .ped{width:clamp(56px,17.5vw,104px);height:calc(var(--wh)*.82);font-size:clamp(17px,5.2vw,30px)}}
+#dctl .ped{width:clamp(80px,26vw,150px);height:calc(var(--wh)*.82);font-size:clamp(17px,5.2vw,30px)}}
 #dsteer,#dadv{display:none;touch-action:none;pointer-events:auto;-webkit-user-select:none;user-select:none}
 #dctl.adv #dwheel,#dctl.adv .peds{display:none}
 #dctl.adv #dsteer{display:flex;position:relative;flex:none;align-items:center;justify-content:space-between;width:var(--sw);height:var(--sh);padding:0 16px;box-sizing:border-box;border-radius:999px;background:rgba(42,33,64,.66);border:4px solid rgba(255,255,255,.9);box-shadow:0 6px 0 rgba(0,0,0,.35)}
 #dsteer svg{width:clamp(22px,12%,34px);position:relative;z-index:1;pointer-events:none}
 #dsteer i{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}#dsteer i::after{content:"";position:absolute;left:50%;top:50%;width:calc(var(--sh)*.62);height:calc(var(--sh)*.62);margin:calc(var(--sh)*-.31);border-radius:50%;background:#fff;opacity:.93}
-#dctl.adv #dadv{display:grid;grid-template-columns:2fr 3fr;gap:10px;width:var(--aw);flex:none}
+#dctl.adv #dadv{display:grid;gap:10px;width:var(--aw);flex:none}
 #dctl .ab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0;min-height:0;height:calc(var(--sh)*.72);border-radius:22px;border:4px solid rgba(255,255,255,.9);box-shadow:0 6px 0 rgba(0,0,0,.35);color:#fff;font-weight:700;font-size:clamp(16px,3vmin,25px);line-height:1;pointer-events:none}
-#dctl #ddrift{grid-column:1/-1;height:var(--sh);border-radius:28px;background:#c2257f;font-size:clamp(21px,3.8vmin,32px)}#dctl #dbrake2{background:#c62828}#dctl #dgo2{background:#1b7f3b}
+#dctl #ddrift{grid-column:1/-1;height:var(--sh);border-radius:28px;background:#c2257f;font-size:clamp(21px,3.8vmin,32px)}#dctl #dbrake2{background:#c62828}
 #dctl .ab.on{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.35);filter:brightness(1.2)}#dctl .ab i{display:none;font-style:normal;font-size:.62em}#dctl.keys .ab i{display:block}
-#dgo2.nudge{animation:nudge .7s ease-in-out infinite alternate}
 #djoke{position:absolute;z-index:3;display:none;align-items:center;gap:10px;box-sizing:border-box;min-height:76px;padding:6px 16px 6px 8px;border:0;border-radius:20px;background:rgba(255,253,246,.96);color:#2b2320;box-shadow:0 3px 12px rgba(0,0,0,.28);text-align:left;font:600 18px/1.25 Fredoka,sans-serif;touch-action:manipulation}#djoke.on{display:flex}#djoke svg{flex:none;width:62px;height:62px}#djoke b{display:block;font-size:13px;color:#9a3b1f}#djoke em{display:block;font-style:normal;color:#0c6b3c}#djoke .mo{display:none}#djoke.talk .mo{display:inline;animation:djm .26s steps(1) infinite}#djoke.ha svg{animation:djh .3s ease-in-out 4}@keyframes djm{50%{opacity:0}}@keyframes djh{50%{transform:translateY(-4px) rotate(-5deg)}}@media (max-width:480px){#djoke{font-size:16px}#djoke svg{width:52px;height:52px}}@media (prefers-reduced-motion:reduce){#djoke svg,#djoke .mo{animation:none!important}}
 #dmode{position:absolute;top:8px;right:8px;z-index:2;min-height:44px;padding:6px 14px;border-radius:22px;background:rgba(255,255,255,.88);color:#33414b;font-size:15px;font-weight:700;touch-action:manipulation}#dmode.on{background:var(--gold);color:#33280a}
 .ctlq{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px}.ctlq p{grid-column:1/-1;margin:4px 0 0;font-weight:700;text-align:center;font-size:18px}.ctlq button{background:#f4f8f6;border:3px solid #cfdcd5;border-radius:18px;padding:10px 8px;color:var(--ink);font-size:18px;min-height:60px}.ctlq button small{display:block;font-size:14px}.ctlq button.on{border-color:var(--gold);background:#fff8e1}
@@ -474,7 +472,7 @@ img.av{object-fit:cover!important;object-position:0 50%;aspect-ratio:1;image-ren
     </section>
 
     <section class="screen" id="who">
-      <div class="wrap"><div id="wgift"><span aria-hidden="true">🎁</span><h2>Christmas games</h2><p>A gift from Aliya, Isaiah and Audrey</p></div><div id="wgrid"></div><div class="wrow"><button type="button" id="wfr" class="gearb" hidden>👫 My friends</button><button type="button" id="waway" class="gearb" hidden>📦 Files put away</button><button type="button" id="wswap" class="gearb" hidden>🔁 Make room</button></div><p id="wnote"><b>Grown-ups:</b> save files stay in this browser on this device. In another browser, or on another device, the game starts with its own empty files. The games work best in Safari or Google Chrome. <button type="button" id="wmore">More about save files</button></p></div>
+      <div class="wrap"><div id="wgift"><span aria-hidden="true">🎁</span><h2>Christmas games</h2><p>A gift from Aliya, Isaiah and Audrey</p></div><div id="wgrid"></div><div class="wrow"><button type="button" id="wfr" class="gearb" hidden>👫 My friends</button><button type="button" id="waway" class="gearb" hidden>📦 Files put away</button><button type="button" id="wswap" class="gearb" hidden>🔁 Make room</button></div><p id="wnote"><b>Grown-ups:</b> save files stay in this browser on this device. In another browser, or on another device, the game starts with its own empty files. The games work best in Safari or Google Chrome. <span id="wlast"></span><button type="button" id="wmore">More about save files</button> <button type="button" id="wbk">Back up or restore</button></p></div>
     </section>
 
     <section class="screen" id="lib">
@@ -592,7 +590,7 @@ img.av{object-fit:cover!important;object-position:0 50%;aspect-ratio:1;image-ren
     <section class="screen" id="drive">
       <div id="dhud"><div id="dseats"></div><div class="bar"><i id="dbar"></i></div><span id="dwx"></span><span id="dstar">⭐ 0</span></div>
       <div id="dwrap"><canvas id="dcv" aria-label="Driving game"></canvas><div id="dmap"></div><div id="dquiz"></div><button type="button" id="djoke" aria-label="Dad joke. Tap to close it."></button>
-        <div id="dctl"><div id="dsteer" role="img" aria-label="Steering pad. Slide it left or right."><svg viewBox="0 0 24 24"><path d="M16 4L7 12l9 8z" fill="#fff"/></svg><i></i><svg viewBox="0 0 24 24"><path d="M8 4l9 8-9 8z" fill="#fff"/></svg></div><div id="dwheel" role="img" aria-label="Steering wheel. Slide it left or right."><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="41" fill="rgba(255,255,255,.14)" stroke="#fff" stroke-width="16"/><g stroke="#3b2a20" stroke-width="11" stroke-linecap="round"><path d="M50 50H11M50 50H89M50 50V89"/></g><circle cx="50" cy="50" r="41" fill="none" stroke="#3b2a20" stroke-width="12"/><path d="M41.500 9.900A41 41 0 0 1 58.500 9.900" fill="none" stroke="#f2b01e" stroke-width="12"/><circle cx="50" cy="50" r="15" fill="#c62828" stroke="#fff" stroke-width="2.500"/><path d="M50 40l2.900 6.300 6.900.8-5.100 4.700 1.400 6.800-6.100-3.400-6.100 3.400 1.400-6.800-5.100-4.700 6.900-.8z" fill="#ffe08a"/></svg></div><div class="rcol"><div class="tools"><button class="dbtn auto" id="dauto" aria-label="Self-driving">🤖<small>AUTO</small></button><button class="dbtn horn" id="dhorn" aria-label="Honk the horn">📣<small>SPACE</small></button></div><div class="peds"><button class="ped" id="dbrake" aria-label="Stop pedal">Stop<i>↓</i></button><button class="ped" id="dgo" aria-label="Go pedal">Go<i>↑</i></button></div><div id="dadv" aria-label="Go, stop and drift buttons"><button class="ab" id="dbrake2" tabindex="-1">Stop<i>↓</i></button><button class="ab" id="dgo2" tabindex="-1">Go<i>↑</i></button><button class="ab" id="ddrift" tabindex="-1">DRIFT<i>X</i></button></div></div></div><button id="dmode" aria-pressed="false">🏁 Advanced</button>
+        <div id="dctl"><div id="dsteer" role="img" aria-label="Steering pad. Slide it left or right."><svg viewBox="0 0 24 24"><path d="M16 4L7 12l9 8z" fill="#fff"/></svg><i></i><svg viewBox="0 0 24 24"><path d="M8 4l9 8-9 8z" fill="#fff"/></svg></div><div id="dwheel" role="img" aria-label="Steering wheel. Slide it left or right."><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="41" fill="rgba(255,255,255,.14)" stroke="#fff" stroke-width="16"/><g stroke="#3b2a20" stroke-width="11" stroke-linecap="round"><path d="M50 50H11M50 50H89M50 50V89"/></g><circle cx="50" cy="50" r="41" fill="none" stroke="#3b2a20" stroke-width="12"/><path d="M41.500 9.900A41 41 0 0 1 58.500 9.900" fill="none" stroke="#f2b01e" stroke-width="12"/><circle cx="50" cy="50" r="15" fill="#c62828" stroke="#fff" stroke-width="2.500"/><path d="M50 40l2.900 6.300 6.900.8-5.100 4.700 1.400 6.800-6.100-3.400-6.100 3.400 1.400-6.800-5.100-4.700 6.900-.8z" fill="#ffe08a"/></svg></div><div class="rcol"><div class="tools"><button class="dbtn auto" id="dauto" aria-label="Self-driving">🤖<small>AUTO</small></button><button class="dbtn horn" id="dhorn" aria-label="Honk the horn">📣<small>SPACE</small></button></div><div class="peds"><button class="ped" id="dbrake" aria-label="Stop pedal">Stop<i>↓</i></button></div><div id="dadv" aria-label="Stop and drift buttons"><button class="ab" id="dbrake2" tabindex="-1">Stop<i>↓</i></button><button class="ab" id="ddrift" tabindex="-1">DRIFT<i>X</i></button></div></div></div><button id="dmode" aria-pressed="false">🏁 Advanced</button>
       </div>
     </section>
 
@@ -616,7 +614,7 @@ img.av{object-fit:cover!important;object-position:0 50%;aspect-ratio:1;image-ren
   </div>
 </div>
 
-<script src="gift.js?v=5b55c03073"></script>
+<script src="gift.js?v=e7d94c27a7"></script>
 <script>
 // A function, not a bare { } block: Safari 16 and older can't see a block's own const/let from its functions.
 (() => {
@@ -737,7 +735,7 @@ function load() {
 }
 const APPV = 33;
 try { const was = localStorage.getItem('friendGames.app'), raw = localStorage.getItem(RKEY); if (raw && was !== String(APPV)) localStorage.setItem('friendGames.backup', JSON.stringify({ from: was || 'before 8', at: new Date().toISOString(), roster: raw })); localStorage.setItem('friendGames.app', String(APPV)); } catch (e) {}
-function save() { try { localStorage.setItem(RKEY, JSON.stringify(Object.assign({}, R, { list: R.list.map(f => f.gid ? Object.assign({}, f, { pic: null }) : f) }))); } catch (e) {} }
+function save() { try { localStorage.setItem(RKEY, JSON.stringify(Object.assign({}, R, { list: R.list.map(f => f.gid ? Object.assign({}, f, { pic: null }) : f) }))); return true; } catch (e) { return false; } }
 // Shared library: photos of the host kids and the kids' drawn obstacles.
 const LKEY = 'friendGames.lib';
 const packed = () => JSON.parse(JSON.stringify(GIFT.lib));
@@ -3087,7 +3085,7 @@ function askTrip() {
 }
 function askLength(car) {
   openPanel('How long is your trip?'); say('A short trip, or a long trip?');
-  $('tbody').innerHTML = `<div class="tripq"><button type="button" class="tq" id="tshort"><span>🚗🎄</span><b>Short trip</b><small>About 3 roads</small></button><button type="button" class="tq" id="tlong"><span>🚗🏡🎁🎄</span><b>Long trip</b><small>More friends, houses and errands</small></button>${isTesla(car) ? fsdHtml('tfsd') : ''}<div class="ctlq"><p>How do you want to drive?</p><button type="button" data-c="">Easy<small>Steering wheel and pedals</small></button><button type="button" data-c="adv">🏁 Advanced<small>Smooth steering and drifting</small></button></div></div>`;
+  $('tbody').innerHTML = `<div class="tripq"><button type="button" class="tq" id="tshort"><span>🚗🎄</span><b>Short trip</b><small>About 3 roads</small></button><button type="button" class="tq" id="tlong"><span>🚗🏡🎁🎄</span><b>Long trip</b><small>More friends, houses and errands</small></button>${isTesla(car) ? fsdHtml('tfsd') : ''}<div class="ctlq"><p>How do you want to drive?</p><button type="button" data-c="">Easy<small>Steering wheel and Stop pedal</small></button><button type="button" data-c="adv">🏁 Advanced<small>Smooth steering and drifting</small></button></div></div>`;
   const paintC = () => $('tbody').querySelectorAll('[data-c]').forEach(b => { const on = b.dataset.c === (F.ctl || ''); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   $('tbody').querySelectorAll('[data-c]').forEach(b => { b.onclick = () => { if (b.dataset.c) F.ctl = 'adv'; else delete F.ctl; save(); beep(660); paintC(); }; }); paintC();
   if ($('tfsd')) $('tfsd').onclick = () => { if (buyFsd()) $('tfsd').outerHTML = fsdHtml('tfsd'); };
@@ -3351,7 +3349,7 @@ function runSeg(edge) {
   let W = 300, H = 300;
   let side = 0; // room the wheel and pedals take beside the road (0 when they sit on a dashboard below it)
   let adv = F.ctl === 'adv'; $('dctl').classList.toggle('adv', adv);
-  const stopSay = () => KEYS() ? 'Hold the down arrow' : adv ? 'Hold Stop' : 'Hold the Stop pedal', goSay = () => KEYS() ? 'Hold the up arrow' : adv ? 'Hold Go' : 'Hold the Go pedal';
+  const stopSay = () => KEYS() ? 'Hold the down arrow' : adv ? 'Hold Stop' : 'Hold the Stop pedal';
   function size() { const wr = cv.parentNode.getBoundingClientRect(), a = $(adv ? 'dsteer' : 'dwheel').getBoundingClientRect(), b = (adv ? $('dadv') : document.querySelector('.peds')).getBoundingClientRect();
     side = cv.clientHeight < wr.height - 20 ? 0 : Math.max(a.right - wr.left, wr.right - b.left);
     W = cv.clientWidth || 300; H = cv.clientHeight || 300; const dpr = sharp(W, H); cv.width = W * dpr; cv.height = H * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0); }
@@ -3413,7 +3411,7 @@ function runSeg(edge) {
     for (let i = decor.length; i--;) if (spots.some(p => p.side === decor[i].side && decor[i].d > p.d - 330 && decor[i].d < p.d + 110)) decor.splice(i, 1); }
   if (!T.told) T.told = {};
   const flakes = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), s: 0.5 + Math.random() }));
-  let dist = -LEAD, v = 0, cu = 0.5, tu = 0.5, vu = 0, braking = false, gas = false, steerHold = 0, steerT = 0, wheelA = 0, idleT = 0, goSaid = 0, quietT = 0, shake = 0, yaw = 0, yawV = 0, lean = 0, leanV = 0, dip = 0, dipV = 0, wheelT = 0, tail = 0.5, blinkD = 0, blinkT = 0, blinkN = 0, running = true, last = performance.now();
+  let dist = -LEAD, v = 0, cu = 0.5, tu = 0.5, vu = 0, braking = false, steerHold = 0, steerT = 0, wheelA = 0, quietT = 0, shake = 0, yaw = 0, yawV = 0, lean = 0, leanV = 0, dip = 0, dipV = 0, wheelT = 0, tail = 0.5, blinkD = 0, blinkT = 0, blinkN = 0, running = true, last = performance.now();
   let gust = 0, gustDir = 1, gustT = 0, gustMax = 1, offT = 0, msgT = 0, msg = '', cop = null, paused = false, sirenT = 0, sirenHi = false;
   const land = { d: LEN * 0.93, seen: false };
   let honkT = 0, honked = 0, fire = null;
@@ -3498,7 +3496,7 @@ function runSeg(edge) {
     const fast = MAXV * vM; if (aStop) v = Math.max(Math.min(max, fast), v - BRK * brkM * dt); else if (aGo) v = Math.min(max, v + ACC * dt);
     if (braking) v = Math.max(0, v - BRK * brkM * dt);
   }
-  $('dauto').onclick = () => { T.auto = T.auto === false; showAuto(); beep(T.auto ? 880 : 440, 0.12, 'triangle'); hint(T.auto ? '🤖 It drives itself!' : 'You are driving!'); say(T.auto ? `${ME} is driving itself.` : `You are driving now. ${goSay()} to go.`); ped('dgo', false); ped('dbrake', false); };
+  $('dauto').onclick = () => { T.auto = T.auto === false; showAuto(); beep(T.auto ? 880 : 440, 0.12, 'triangle'); hint(T.auto ? '🤖 It drives itself!' : 'You are driving!'); say(T.auto ? `${ME} is driving itself.` : `You are driving now. ${stopSay()} to stop.`); ped('dbrake', false); };
   showAuto();
   const wheel = $('dwheel'); let wId = null, wX = 0, wMoved = false, wTap = 0;
   const wEnd = () => { clearTimeout(wTap); wTap = 0; wId = null; steer(0); };
@@ -3521,24 +3519,23 @@ function runSeg(edge) {
   $('dctl').oncontextmenu = e => e.preventDefault();
   $('dctl').classList.toggle('keys', KEYS());
   hold('dbrake', () => { braking = true; }, () => { braking = false; });
-  hold('dgo', () => { gas = true; }, () => { gas = false; });
   hold('dhorn', honk, () => {});
   const kLR = e => /^(ArrowLeft|a|A)$/.test(e.key) ? -1 : /^(ArrowRight|d|D)$/.test(e.key) ? 1 : 0, kStop = e => /^(ArrowDown|s|S)$/.test(e.key), kGo = e => /^(ArrowUp|w|W)$/.test(e.key);
   const ped = (id, on) => { $(id).classList.toggle('on', on); $(id + '2').classList.toggle('on', on); };
-  // Advanced controls: a pad that steers as far as the thumb slides, and Go, Stop and Drift close together so one thumb can slide between them.
+  // Advanced controls: a pad that steers as far as the thumb slides, and Stop and Drift close together so one thumb can slide between them.
   // Holding Drift while steering swings the back of the car out. A longer slide gives a bigger boost when Drift is let go.
   const PT = new Map(), aK = { l: 0, r: 0, x: 0 }; let aIn = 0, aSt = 0, drift = false, slide = 0, slideV = 0, drT = 0, drLv = 0, drOff = 0, boostT = 0, puffs = [], skids = [];
   const readAdv = () => {
-    let st = 0, g = 0, b = 0, d = !!aK.x;
+    let st = 0, b = 0, d = !!aK.x;
     for (const p of PT.values()) {
       if (p.pad) { const q = $('dsteer').getBoundingClientRect(), n = Math.max(-1, Math.min(1, (p.x - q.left - q.width / 2) / (q.width * 0.3))); st = Math.abs(n) < 0.12 ? 0 : n; continue; }
-      for (const id of ['ddrift', 'dgo2', 'dbrake2']) { const q = $(id).getBoundingClientRect(); if (p.x > q.left - 5 && p.x < q.right + 5 && p.y > q.top - 5 && p.y < q.bottom + 30) { if (id === 'ddrift') d = true; else if (id === 'dgo2') g = 1; else b = 1; break; } }
+      for (const id of ['ddrift', 'dbrake2']) { const q = $(id).getBoundingClientRect(); if (p.x > q.left - 5 && p.x < q.right + 5 && p.y > q.top - 5 && p.y < q.bottom + 30) { if (id === 'ddrift') d = true; else b = 1; break; } }
     }
     aIn = st; drift = d; $('ddrift').classList.toggle('on', d);
-    if (g !== readAdv.g) { readAdv.g = g; gas = !!g; ped('dgo', gas); } if (b !== readAdv.b) { readAdv.b = b; braking = !!b; ped('dbrake', braking); }
+    if (b !== readAdv.b) { readAdv.b = b; braking = !!b; ped('dbrake', braking); }
     if (d && auto() && !readAdv.d) hint('Turn off AUTO to drift'); readAdv.d = d;
   };
-  readAdv.g = readAdv.b = 0;
+  readAdv.b = 0;
   const advEnd = () => { PT.clear(); aK.l = aK.r = aK.x = 0; readAdv(); aSt = 0; };
   for (const id of ['dsteer', 'dadv']) { const el = $(id);
     el.onpointerdown = e => { e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch (_) {} PT.set(e.pointerId, { pad: id === 'dsteer', x: e.clientX, y: e.clientY }); readAdv(); };
@@ -3546,7 +3543,7 @@ function runSeg(edge) {
     el.onpointerup = el.onpointercancel = el.onlostpointercapture = e => { if (PT.delete(e.pointerId)) readAdv(); };
   }
   const paintMode = () => { $('dctl').classList.toggle('adv', adv); $('dmode').classList.toggle('on', adv); $('dmode').setAttribute('aria-pressed', adv); };
-  $('dmode').onclick = () => { letGo(); adv = !adv; if (adv) F.ctl = 'adv'; else delete F.ctl; save(); paintMode(); size(); tipT = 7; beep(adv ? 880 : 440, 0.12, 'triangle'); say(adv ? 'Advanced controls! Hold drift while you steer to slide.' : 'Steering wheel and pedals.'); $('dmode').blur(); };
+  $('dmode').onclick = () => { letGo(); adv = !adv; if (adv) F.ctl = 'adv'; else delete F.ctl; save(); paintMode(); size(); tipT = 7; beep(adv ? 880 : 440, 0.12, 'triangle'); say(adv ? 'Advanced controls! Hold drift while you steer to slide.' : 'Steering wheel and Stop pedal.'); $('dmode').blur(); };
   paintMode();
   function advStep(dt) {
     const key = aK.r - aK.l, stopped = cop && cop.st !== 'leave', want = stopped ? 0 : key || aIn;
@@ -3578,11 +3575,11 @@ function runSeg(edge) {
     else if (adv && /^(x|X|Shift)$/.test(e.key)) { e.preventDefault(); aK.x = 1; readAdv(); }
     else if (lr) { e.preventDefault(); if (!e.repeat) { step(lr); steerHold = lr; steerT = 0.26; } }
     else if (kStop(e)) { e.preventDefault(); braking = true; ped('dbrake', true); }
-    else if (kGo(e)) { e.preventDefault(); gas = true; ped('dgo', true); }
+    else if (kGo(e)) { e.preventDefault(); } // the car goes by itself; Up only must not scroll the page
     else if (/^[hH ]$/.test(e.key)) { e.preventDefault(); if (!e.repeat) honk(); }
   };
   const ku = e => { const lr = kLR(e); if (lr) aK[lr < 0 ? 'l' : 'r'] = 0; else if (/^(x|X|Shift)$/.test(e.key)) { aK.x = 0; readAdv(); }
-    if (kStop(e)) { braking = false; ped('dbrake', false); } else if (kGo(e)) { gas = false; ped('dgo', false); } else if (kLR(e) === steerHold) steerHold = 0; };
+    if (kStop(e)) { braking = false; ped('dbrake', false); } else if (kLR(e) === steerHold) steerHold = 0; };
   window.addEventListener('keydown', kd); window.addEventListener('keyup', ku);
   let tipT = T.legs === 1 ? 7 : auto() ? 4 : 0;
   let bits = []; // loose bricks that fly off the brick car when it bumps
@@ -3599,14 +3596,10 @@ function runSeg(edge) {
     if (!paused) {
       const held = cop && (cop.st === 'stop' || cop.st === 'talk');
       if (held) v = Math.max(0, v - 650 * dt);
-      else if (auto()) { pilot(dt); ped('dgo', aGo); ped('dbrake', aStop && v < MAXV * 0.9 || braking); }
+      else if (auto()) { pilot(dt); ped('dbrake', aStop && v < MAXV * 0.9 || braking); }
       else if (braking) v = Math.max(0, v - BRK * brkM * dt);
-      else if (gas) v = v > MAXV * vM ? Math.max(MAXV * vM, v - 90 * dt) : Math.min(MAXV * vM, v + ACC * dt);
-      else { const roll = tier() ? 0 : MAXV * vM * 0.45; v = v > roll ? Math.max(roll, v - 75 * dt) : Math.min(roll, v + ACC * dt); } // foot off: roll to a stop (the youngest drivers keep rolling slowly)
-      // parked with a clear road: remind them about Go
-      if (v < 3 && !auto() && !gas && !braking && !cop && !evOn() && !lights.some(L => L.st === 'yellow' || L.st === 'red')) idleT += dt; else idleT = 0;
-      $('dgo').classList.toggle('nudge', idleT > 1.5); $('dgo2').classList.toggle('nudge', idleT > 1.5);
-      if (idleT > 3.5 && now - goSaid > 9000) { goSaid = now; hint(KEYS() ? '↑ Go!' : 'Press Go!'); say(goSay() + ' to drive.'); }
+      else if (v < 3 && (evOn() || lights.some(L => L.st === 'yellow' || L.st === 'red'))) v = 0; // stopped for a red light or a crossing: it waits there, even with Stop let go
+      else v = v > MAXV * vM ? Math.max(MAXV * vM, v - 90 * dt) : Math.min(MAXV * vM, v + ACC * dt); // no Go pedal: the car speeds up by itself
       dist += v * dt; honkT -= dt;
       if (EV) {
         const ahead = EV.d - dist - Lz, busy = lights.some(L => L.st === 'yellow' || L.st === 'red');
@@ -3745,7 +3738,7 @@ function runSeg(edge) {
       const want = Math.max(-0.3, Math.min(0.3, off * 0.9 + vu * 0.2)) * go * (k === 'semi' ? 0.6 : 1);
       yawV += ((want - yaw) * 130 - yawV * 17) * dt; yaw += yawV * dt;
       leanV += ((-want * 0.3 * soft - lean) * 110 - leanV * 8) * dt; lean += leanV * dt;
-      const push = (braking || (auto() && aStop)) && v > 1 ? -0.07 : gas && v < MAXV * vM * 0.9 ? 0.04 : 0;
+      const push = (braking || (auto() && aStop)) && v > 1 ? -0.07 : !auto() && !(cop && cop.st !== 'leave') && v > 1 && v < MAXV * vM * 0.9 ? 0.04 : 0;
       dipV += ((push - dip) * 90 - dipV * 9) * dt; dip += dipV * dt;
       wheelT += (Math.max(-0.38, Math.min(0.38, off * 2.4)) - wheelT) * Math.min(1, dt * 14); tail += (cu - tail) * Math.min(1, dt * 4.5);
       if (Math.abs(off) > 0.05) { const d = Math.sign(off); if (d !== blinkD || blinkT <= 0) blinkN = 0; blinkD = d; blinkT = 0.75; } blinkT -= dt; blinkN += dt;
@@ -3920,13 +3913,13 @@ function runSeg(edge) {
       const a = Math.PI + Math.min(80, mph) / 80 * Math.PI; x.strokeStyle = '#ff5a3c'; x.lineWidth = 4; x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + Math.cos(a) * R * 0.86, cy + Math.sin(a) * R * 0.86); x.stroke();
       x.fillStyle = '#fff'; x.font = `800 ${Math.round(R * 0.42)}px Fredoka, Arial, sans-serif`; x.fillText(mph, cx, cy - R * 0.32); x.font = `600 ${Math.round(R * 0.18)}px Arial, sans-serif`; x.fillText('mph', cx, cy - R * 0.08); }
     x.textBaseline = 'middle';
-    if (tipT > 0) { const tip = adv && !auto() ? (KEYS() ? '↑ go     ↓ stop     ← → steer     Hold X to drift' : 'Hold DRIFT while you steer to slide') : KEYS() ? (auto() ? '🤖 It drives itself! ← → grab bells     Space honk' : '↑ go     ↓ stop     ← → steer     Space honk') : auto() ? '🤖 It drives itself! Steer to grab bells.' : 'Hold Go. Slide the wheel to steer.', fs = Math.max(15, Math.min(24, W * 0.04)), ty = Math.max(H * 0.25, jkBot && jkBot + fs + 8, H * 0.16 + Math.max(24, laneW * 0.34) * 0.6 + fs + 6); x.globalAlpha = Math.min(1, tipT); x.font = `600 ${fs}px Fredoka, sans-serif`; const tw = x.measureText(tip).width; x.fillStyle = 'rgba(20,28,36,.72)'; rr(x, W / 2 - tw / 2 - 16, ty - fs, tw + 32, fs * 2, fs); x.fill(); x.fillStyle = '#fff'; x.fillText(tip, W / 2, ty); x.globalAlpha = 1; }
+    if (tipT > 0) { const tip = adv && !auto() ? (KEYS() ? '← → steer     ↓ stop     Hold X to drift' : 'Hold DRIFT while you steer to slide') : KEYS() ? (auto() ? '🤖 It drives itself! ← → grab bells     Space honk' : '← → steer     ↓ stop     Space honk') : auto() ? '🤖 It drives itself! Steer to grab bells.' : 'Slide the wheel. Hold Stop to brake.', fs = Math.max(15, Math.min(24, W * 0.04)), ty = Math.max(H * 0.25, jkBot && jkBot + fs + 8, H * 0.16 + Math.max(24, laneW * 0.34) * 0.6 + fs + 6); x.globalAlpha = Math.min(1, tipT); x.font = `600 ${fs}px Fredoka, sans-serif`; const tw = x.measureText(tip).width; x.fillStyle = 'rgba(20,28,36,.72)'; rr(x, W / 2 - tw / 2 - 16, ty - fs, tw + 32, fs * 2, fs); x.fill(); x.fillStyle = '#fff'; x.fillText(tip, W / 2, ty); x.globalAlpha = 1; }
     if (msgT > 0 && !(gate && gate.on && !gate.done)) { x.globalAlpha = Math.min(1, msgT); x.font = `700 ${Math.max(24, laneW * 0.34)}px Fredoka, sans-serif`; x.fillStyle = '#fff'; x.strokeStyle = 'rgba(0,0,0,.45)'; x.lineWidth = 6; const my = Math.max(H * 0.16, jkBot && jkBot + Math.max(24, laneW * 0.34) * 0.75); x.strokeText(msg, W / 2, my); x.fillText(msg, W / 2, my); x.globalAlpha = 1; }
   }
   // losing the window mid-press must not leave a button stuck down
-  const letGo = () => { braking = gas = false; wEnd(); advEnd(); ped('dbrake', false); ped('dgo', false); };
+  const letGo = () => { braking = false; wEnd(); advEnd(); ped('dbrake', false); };
   window.addEventListener('blur', letGo);
-  function cleanup() { running = false; jokeOff(); jbox.onclick = null; window.removeEventListener('blur', letGo); ro.disconnect(); window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); $('dhorn').onpointerdown = wheel.onpointerdown = null; letGo(); $('dgo').classList.remove('nudge'); $('dgo2').classList.remove('nudge'); $('dauto').onclick = $('dmode').onclick = null; for (const id of ['dsteer', 'dadv']) $(id).onpointerdown = $(id).onpointermove = $(id).onpointerup = $(id).onpointercancel = $(id).onlostpointercapture = null; save(); }
+  function cleanup() { running = false; jokeOff(); jbox.onclick = null; window.removeEventListener('blur', letGo); ro.disconnect(); window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); $('dhorn').onpointerdown = wheel.onpointerdown = null; letGo(); $('dauto').onclick = $('dmode').onclick = null; for (const id of ['dsteer', 'dadv']) $(id).onpointerdown = $(id).onpointermove = $(id).onpointerup = $(id).onpointercancel = $(id).onlostpointercapture = null; save(); }
   function arrive() {
     cleanup(); segStop = () => {};
     if (!land.seen) T.late = see();
@@ -3937,7 +3930,7 @@ function runSeg(edge) {
   segStop = cleanup;
   const wsay = tunnel ? 'Into the tunnel! We are driving under the water.' : tod === 2 && wx === 'clear' ? 'It is night time. Your headlights are on!' : wx === 'clear' && tod === 1 ? 'The sun is going down. What a pretty sky!' : WXSAY[wx];
   requestAnimationFrame(t => { last = t; frame(t); });
-  say(auto() ? `${T.legs === 1 ? `${ME} drives itself! You can honk, and steer to grab bells. ` : ''}${rider ? `${RNM(rider)} is waiting on this road! ` : ''}${wsay}` : (T.legs === 1 ? goSay() + (KEYS() ? ' to drive, and press left or right to steer. ' : ' to drive, and slide the wheel to steer. ') : '') + (rider ? `${RNM(rider)} is waiting on this road! ${wsay}` : wsay));
+  say(auto() ? `${T.legs === 1 ? `${ME} drives itself! You can honk, and steer to grab bells. ` : ''}${rider ? `${RNM(rider)} is waiting on this road! ` : ''}${wsay}` : (T.legs === 1 ? `Your car goes by itself. ${KEYS() ? 'Press left or right' : adv ? 'Slide the pad' : 'Slide the wheel'} to steer. ${stopSay()} to stop. ` : '') + (rider ? `${RNM(rider)} is waiting on this road! ${wsay}` : wsay));
 }
 function startDrive() { show('drive', 'Road Trip'); driveOn = false; $('dmap').classList.remove('on'); $('dcv').getContext('2d').clearRect(0, 0, 9999, 9999); askTrip(); }
 
@@ -4213,6 +4206,7 @@ function openWho() {
       : full ? '' : `<button type="button" class="wc new" data-new="${s}"><span class="wn">File ${s}</span><span class="plus">+</span><b>New game</b><small>Empty</small></button>`; }
   $('wgrid').innerHTML = h;
   $('wgrid').querySelectorAll('[data-i]').forEach(b => { const f = R.list[+b.dataset.i], im = b.querySelector('img'); b.querySelector('b').textContent = f.name.trim(); const h = f.hero && assetOf(f.hero); if (h) im.src = heroSrc(h); else setFace(im, f); });
+  $('wlast').textContent = lastBackup(has);
   say((window.giftSaid ? '' : 'This is a gift from ' + GIFT.from + '! ') + "Who's playing? Tap your file, or an empty one to start a new game."); window.giftSaid = 1;
 }
 $('wfr').onclick = () => { beep(600); openFriends(() => openWho()); };
@@ -4221,12 +4215,118 @@ $('wswap').onclick = () => { beep(600); swapPlayers(); };
 // for parents: where the saves live
 $('wmore').onclick = () => {
   beep(560); openPanel('About save files');
-  $('tbody').innerHTML = `<div class="saveq"><p>Save files are kept only in the browser where your child plays. Nothing is sent online, so we can't see them or get them back.</p>
-    <h3>Playing somewhere else</h3><p>Another browser or device starts with its own empty files. The files here stay as they are. To keep going, open the game in the same browser on the same device.</p>
+  $('tbody').innerHTML = `<div class="saveq"><p>Save files are kept only in the browser where your child plays. Nothing is sent online, so we can't see them or get them back for you. A backup can: it puts every save file in one file that you keep somewhere safe.</p>
+    <h3>Playing somewhere else</h3><p>Another browser or device starts with its own empty files. The files here stay as they are. To keep going, open the game in the same browser on the same device, or bring your files along with a backup.</p>
     <h3>Which browser to use</h3><p>The games work best in Safari or Google Chrome. Some other browsers may play them without sound. Pick one browser and keep using it, because each has its own files.</p>
     <h3>What erases them</h3><p>Clearing the browser's history or website data erases the files. A private window forgets them when it closes. Safari can also erase them after 7 days of browsing without opening the game.</p>
     <h3>On an iPhone or iPad</h3><p>Add the game to the Home Screen before the first play, then always open it from there. Safari's 7-day clean-up doesn't affect it there. The Home Screen game has its own files, separate from the ones in Safari.</p></div>`;
 };
+/* ---------- backups ---------- */
+// One text file with every player, their mini-game saves and the friends they made. A grown-up keeps it; nothing is sent anywhere by the game.
+// Password hashes and the grown-ups' setup stay out. The file has no key prefixes in it, so it restores in any copy of the game.
+const BKEY = 'friendGames.backupAt', BKAPP = 'christmas-games-backup', BKPRE = n => `friendGames.p.${n}.`, lowName = f => (f.name || '').trim().toLowerCase();
+const saved = f => !isSample(f) && !!lowName(f) && (f.gone || started(f));
+function lastBackup(has) {
+  let at = 0; try { at = +localStorage.getItem(BKEY) || 0; } catch (e) {}
+  return !has ? '' : !at ? 'No backup yet.' : Date.now() - at > 14 * 864e5 ? "It's been more than 2 weeks since the last backup." : `Last backup: ${new Date(at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}.`;
+}
+// a player's mini-game keys; a longer name that starts the same way ("ann" and "ann.b") keeps its own
+const progKeys = (n, names) => saveKeys().filter(k => k.startsWith(BKPRE(n)) && !names.some(o => o !== n && o.startsWith(n + '.') && k.startsWith(BKPRE(o))));
+function backupText() {
+  const list = R.list.filter(saved), names = list.map(lowName), games = {};
+  list.forEach(f => { const n = lowName(f), g = {}; progKeys(n, names).forEach(k => { g[k.slice(BKPRE(n).length)] = localStorage.getItem(k); }); games[n] = g; });
+  return JSON.stringify({ app: BKAPP, v: 1, at: Date.now(), rver: RVER, players: list.map(f => { const c = clone(f); delete c.lock; delete c.gid; return c; }), games, friends: PALS, unlocks: LIB.unlocks || {} });
+}
+// The file is somebody's file, so nothing in it is trusted: only plain data, no markup, and names cleaned like typed ones.
+const BKPIC = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/;
+function plain(v, deep) {
+  if (deep > 14) return null;
+  if (typeof v === 'string') { if (BKPIC.test(v)) return v; if (/^[\[{]/.test(v)) { try { return JSON.stringify(plain(JSON.parse(v), deep + 1)); } catch (e) {} } return v.replace(/[<>"`]/g, ''); }
+  if (Array.isArray(v)) return v.map(q => plain(q, deep + 1));
+  if (v && typeof v === 'object') { const o = {}; Object.keys(v).forEach(k => { if (!/[<>"`]/.test(k) && k.length < 200 && !['__proto__', 'constructor', 'prototype'].includes(k)) o[k] = plain(v[k], deep + 1); }); return o; }
+  return typeof v === 'number' ? (isFinite(v) ? v : 0) : typeof v === 'boolean' ? v : null;
+}
+function readBackup(text) {
+  const no = m => { throw Object.assign(new Error(m), { told: m }); }; let j;
+  try { j = JSON.parse(text); } catch (e) { no("This file isn't a backup from this game, or it's damaged. Nothing was changed."); }
+  if (!j || j.app !== BKAPP || !Array.isArray(j.players)) no("This file isn't a backup from this game. Nothing was changed.");
+  if (j.v !== 1 || !(j.rver <= RVER)) no('This backup is from a newer version of the game. Close the game, open it again, and try once more. Nothing was changed.');
+  const seen = {}, arr = ['likes', 'dislikes', 'mem', 'cards', 'recent', 'cars'];
+  let list = j.players.slice(0, 40).filter(f => f && typeof f === 'object' && !Array.isArray(f)).map(f => { const o = plain(f, 0);
+    o.name = String(o.name || '').replace(/[&\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 20); delete o.lock; delete o.gid;
+    arr.forEach(k => { if (k in o && !Array.isArray(o[k])) delete o[k]; }); if (o.cars) o.cars = o.cars.filter(c => c && typeof c === 'object').map(c => Object.assign(c, { pic: BKPIC.test(c.pic) ? c.pic : null }));
+    ['trip', 'place'].forEach(k => { if (o[k] != null && typeof o[k] !== 'object') delete o[k]; });
+    if (!BKPIC.test(o.pic)) o.pic = null; if (o.avatar) o.avatar = typeof o.avatar === 'object' ? avClean(o.avatar) : null; if (!o.avatar) delete o.avatar;
+    ['bells', 'rts'].forEach(k => { if (k in o) o[k] = Math.max(0, Math.floor(+o[k]) || 0); }); return o; })
+    .filter(f => { const n = lowName(f); if (!n || seen[n]) return false; seen[n] = 1; return true; });
+  if (!list.length) no('There are no save files in this backup. Nothing was changed.');
+  if (j.rver < RVER) { const m = migrate({ v: +j.rver || 1, list, cur: 0 }); list = m.list.filter(f => seen[lowName(f)]); }
+  list = list.map(f => { const g = {}, src = j.games && typeof j.games === 'object' && Object.prototype.hasOwnProperty.call(j.games, lowName(f)) ? j.games[lowName(f)] : null;
+    if (src && typeof src === 'object') Object.keys(src).forEach(k => { if (/^\w[\w.-]{0,60}$/.test(k) && typeof src[k] === 'string') g[k] = plain(src[k], 0); });
+    return { f: Object.assign(fix(f), { played: 1 }), games: g }; });
+  const pals = (Array.isArray(j.friends) ? j.friends : []).slice(0, MAXPALS + 10).map(p => p && p.avatar && typeof p.avatar === 'object' && palName(p.name) ? Object.assign({ name: palName(p.name), avatar: avClean(p.avatar), done: 1 }, MADE.some(m => m[0] === p.kid) ? { kid: p.kid } : {}) : null).filter(Boolean);
+  return { at: +j.at || 0, list, pals, semi: !!(j.unlocks && j.unlocks.semi === true) };
+}
+// take = the names to bring in. Every key is remembered first, so a full browser puts everything back as it was
+function restoreBackup(b, take) {
+  const oldR = JSON.stringify(R), oldPals = clone(PALS), oldLib = clone(LIB.unlocks || {}), was = new Map(), parked = [];
+  const put = (k, v) => { if (!was.has(k)) was.set(k, localStorage.getItem(k)); if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); };
+  try {
+    const names = R.list.filter(saved).map(lowName);
+    b.list.filter(q => take.includes(lowName(q.f))).forEach(({ f, games }) => {
+      const n = lowName(f), i = R.list.findIndex(q => !isSample(q) && lowName(q) === n), old = R.list[i], live = old && isPlayer(old), g = clone(f);
+      if (old && old.lock) g.lock = old.lock; if (old && old.gid) g.gid = old.gid; if (live) { g.slot = old.slot; delete g.gone; } else if (!g.gone && room() <= 0) { g.gone = 1; delete g.slot; parked.push(g.name); }
+      progKeys(n, names).forEach(k => { if (!(k.slice(BKPRE(n).length) in games)) put(k, null); }); Object.keys(games).forEach(k => put(BKPRE(n) + k, games[k]));
+      if (i < 0) R.list.push(g); else { R.list[i] = g; if (i === R.cur) F = g; }
+    });
+    b.pals.forEach(p => { const n = p.name.toLowerCase(); if (PALS.some(q => q.name.toLowerCase() === n || (p.kid && q.kid === p.kid)) || (!p.kid && PALS.filter(q => !q.kid).length >= MAXPALS)) return; PALS.push(p); });
+    if (b.semi) LIB.unlocks = Object.assign({}, LIB.unlocks, { semi: true });
+    if (!save() || !savePals() || (b.semi && !saveLib())) throw new Error('full');
+    return parked;
+  } catch (e) {
+    was.forEach((v, k) => { try { localStorage.removeItem(k); } catch (x) {} }); was.forEach((v, k) => { try { if (v != null) localStorage.setItem(k, v); } catch (x) {} });
+    const r = JSON.parse(oldR); R = r; F = R.list[R.cur]; PALS = oldPals; LIB.unlocks = oldLib; save(); savePals(); if (b.semi) saveLib(); return null;
+  }
+}
+const shares = file => { try { return matchMedia('(pointer:coarse)').matches && !!navigator.canShare && navigator.canShare({ files: [file] }); } catch (e) { return false; } };
+async function saveBackup(note) {
+  const d = new Date(), z = n => String(n).padStart(2, '0'), filename = `christmas-games-backup-${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}.txt`, data = backupText();
+  const done = m => { try { localStorage.setItem(BKEY, String(Date.now())); } catch (e) {} if ($('who').classList.contains('on')) $('wlast').textContent = lastBackup(true); beep(880); note(m); };
+  if (window.claude) {
+    try { const s = await saver(); if (!s) throw new Error(); await s.save({ filename, data }); done(`Saved as ${filename}.`); } catch (e) { note(e && e.code === 'declined' ? 'The backup was not saved. Tap the button to try again.' : "The backup could not be saved here. Open the game in a web browser and try again there.", 1); } return;
+  }
+  const file = new File([data], filename, { type: 'text/plain' });
+  if (shares(file)) { try { await navigator.share({ files: [file] }); done('Backup made. Check that the file is where you want it.'); return; } catch (e) { if (e && e.name === 'AbortError') { note('The backup was not saved. Tap the button to try again.', 1); return; } } }
+  try { const a = document.createElement('a'), url = URL.createObjectURL(file); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); done(`Look in your downloads for ${filename}.`); } catch (e) { note('The backup could not be saved in this browser.', 1); }
+}
+function openBackup() {
+  openPanel('Back up save files'); const has = R.list.some(saved);
+  $('tbody').innerHTML = `<div class="saveq"><p>A backup puts every save file in one small file, with their games, bells, stars and friends. Keep it somewhere safe. Passwords are left out.</p>
+    <button type="button" class="big" id="bks"${has ? '' : ' disabled hidden'}>💾 Save a backup</button><p>${has ? 'On an iPhone or iPad, choose Save to Files, then pick iCloud Drive or your device.' : 'There are no save files here to back up yet.'}</p><p id="bkn" role="status"></p>
+    <h3>Bring a backup back</h3><p>This works in another browser or on a new device too. You see what is in the file before anything changes.</p><button type="button" class="btn" id="bko">📂 Choose a backup file</button><input type="file" id="bkf" accept=".txt,text/plain" hidden aria-label="Backup file"></div>`;
+  const note = (m, bad) => { const n = $('bkn'); if (n) { n.textContent = m; n.classList.toggle('bad', !!bad); if (bad) beep(220); } };
+  $('bks').onclick = () => { note('Getting the file ready...'); saveBackup(note).catch(() => note('The backup could not be saved in this browser.', 1)); };
+  $('bko').onclick = () => { beep(560); $('bkf').click(); };
+  $('bkf').onchange = async () => { const f = $('bkf').files[0]; $('bkf').value = ''; if (!f) return; let b;
+    try { if (f.size > 3e7) throw Object.assign(new Error(), { told: "This file is too big to be a backup from this game. Nothing was changed." }); b = readBackup(await f.text()); } catch (e) { note(e.told || "This file could not be read. Nothing was changed.", 1); return; }
+    beep(660); lookBackup(b); };
+}
+function lookBackup(b) {
+  const here = f => R.list.find(q => saved(q) && lowName(q) === lowName(f)), pick = {}, line = f => `${f.bells | 0} bells, ${f.rts | 0} stars`;
+  openPanel('Bring this backup back?');
+  $('tbody').innerHTML = `<div class="saveq"><p>${b.at ? `This backup was made on ${new Date(b.at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}.` : ''}</p><ul class="bkl">${b.list.map(({ f }, i) => { const h = here(f); return `<li><b>${esc(f.name)}</b>${h ? ` is already here. Which one do you want?<div class="chips" data-r="${i}"><button type="button" class="chip sel" data-v="0">Keep the one here (${line(h)})</button><button type="button" class="chip" data-v="1">Use the backup (${line(f)})</button></div>` : `: ${line(f)}`}</li>`; }).join('')}</ul>${b.pals.length ? '<p>Friends in the backup who are not here yet are added too.</p>' : ''}<p id="bkn" role="status"></p><button type="button" class="big" id="bkgo">Bring it back</button> <button type="button" class="btn lt" id="bkno">Cancel</button></div>`;
+  b.list.forEach(({ f }, i) => { pick[i] = !here(f); });
+  $('tbody').querySelectorAll('[data-r]').forEach(r => { r.onclick = e => { const c = e.target.closest('[data-v]'); if (!c) return; beep(600); pick[+r.dataset.r] = c.dataset.v === '1'; r.querySelectorAll('.chip').forEach(q => q.classList.toggle('sel', q === c)); }; });
+  $('bkno').onclick = () => { beep(440); openBackup(); };
+  $('bkgo').onclick = () => {
+    const take = b.list.filter((q, i) => pick[i]).map(q => q.f), parked = restoreBackup(b, take.map(lowName));
+    if (!parked) { $('bkn').textContent = 'This browser is out of room. Nothing was changed.'; $('bkn').classList.add('bad'); beep(220); return; }
+    beep(880, 0.15, 'triangle'); openWho(); openPanel('All done');
+    $('tbody').innerHTML = `<div class="saveq"><p>${take.length ? `${esc(take.map(f => f.name).join(', '))} ${take.length > 1 ? 'are' : 'is'} back.` : 'The save files here stay as they were.'}</p>${parked.length ? `<p>The files are full, so ${esc(parked.join(', '))} ${parked.length > 1 ? 'are' : 'is'} under Files put away. To use one, tap Make room first.</p>` : ''}<button type="button" class="big" id="bkok">OK</button></div>`;
+    $('bkok').onclick = () => { beep(660); closePanel(); openWho(); };
+  };
+}
+$('wbk').onclick = () => { beep(560); openBackup(); };
 // files a grown-up put away; tapping one brings everything back
 function awayFiles() {
   openPanel('Files put away'); say('Tap your file to bring it back.');
@@ -4734,10 +4834,10 @@ const boot = d => { useR(d && d.R ? d.R : load()); openWho(); };
 if (HOT && HOT.ready) HOT.ready(boot); else boot((HOT && HOT.data) || {});
 })();
 </script>
-<script src="games.js?v=5b55c03073" defer></script>
+<script src="games.js?v=e7d94c27a7" defer></script>
 <script>
 (function () { // a newer version is out: load it, but never in the middle of a game
-  var V = '5b55c03073', busy = false;
+  var V = 'e7d94c27a7', busy = false;
   function calm() { var s = document.querySelector('.screen.on'), k = document.getElementById('task'); return (!s || s.id === 'home' || s.id === 'who') && !(k && k.classList.contains('on')); }
   function house() { var f = document.querySelector('iframe'), k = document.getElementById('task'); return !!f && !(k && k.classList.contains('on')) && /\/place(\.html)?(\?|$)/.test(f.src); } // the house saves with every tap, so coming back to it is a safe moment too
   function look(e) {

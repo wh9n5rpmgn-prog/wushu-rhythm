@@ -1039,11 +1039,12 @@ const WL = y => y * .56 + 12, WU = l => (l - 12) / .56; // the same for things o
 const LIV = [PLANS.living[0] - T + 200, PLANS.living[0] + PLANS.living[2] + T + 200], back = (s, x) => s === 'yard' && (x < LIV[0] || x > LIV[1]) ? BACK : 0;
 const ly = (it, y, s, x) => it.k === 'w' ? WL(y) - back(s, x) : YL(s, y);
 const small = () => $('stage').clientWidth < 600 || $('stage').clientHeight < 420;
+let dotK = 1; // the gold dots and play buttons keep their size on the screen when the view is far away
 function size() {
   const r = $('stage').getBoundingClientRect(); if (r.width < 20 || r.height < 20) return; const d = Math.min(2, devicePixelRatio || 1), s = d * Math.min(1, Math.sqrt(1.8e6 / (r.width * d * r.height * d))), w = Math.round(r.width * s), h = Math.round(r.height * s);
   if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
   // one drawn dot is ART steps wide and shows as n screen dots: chunky, but with room to look around
-  const fit = Math.min(r.width / 380, r.height / 262), n = mode === 'play' ? Math.max(r.height < 420 ? 2 : 2.6, Math.min(4, fit)) : Math.max(1.5, Math.min(3, fit)); K = n * s / ART; vw = w / K; vh = h / K;
+  const fit = Math.min(r.width / 380, r.height / 262), n = mode === 'play' ? Math.max(r.height < 420 ? 1.3 : 1.4, Math.min(2, r.width / 280, r.height / 370)) : Math.max(1.5, Math.min(3, fit)); K = n * s / ART; vw = w / K; vh = h / K; dotK = Math.max(1, 2.5 / n);
 }
 const PLAN = { x0: -760, y0: -900, x1: 7040, y1: 5480 };
 function look2(dt) { // the view goes where the player goes
@@ -1067,7 +1068,7 @@ function drawItem(q, t, s = S) {
 }
 const anim = new WeakMap(); let marks = [];
 // a small gold dot on everything that opens a game, and a gold play button once you are next to it
-function badge(x, y, t, on) { if (!on) return C(x, y, 11 + Math.sin(t * 3) * 1.5, '#ffcf5a', 4); const r = 31 + Math.sin(t * 5) * 2.5; C(x, y, r, '#ffcf5a', 5); P([x - 9, y - 15, x + 16, y, x - 9, y + 15], INK, 2); }
+function badge(x, y, t, on) { const k = dotK; if (!on) return C(x, y, (11 + Math.sin(t * 3) * 1.5) * k, '#ffcf5a', 4 * k); const r = (31 + Math.sin(t * 5) * 2.5) * k; C(x, y, r, '#ffcf5a', 5 * k); P([x - 9 * k, y - 15 * k, x + 16 * k, y, x - 9 * k, y + 15 * k], INK, 2 * k); }
 // ----- rooms, walls and doorways -----
 const WF = { living: ['lwall', 'lfloor'], kitchen: ['kwall', 'kfloor'], room: ['wall', 'floor'], garage: ['gwall', 'gfloor'], play: ['pwall', 'pfloor'], bath: ['bwall', 'bfloor'], studio: ['swall', 'sfloor'], cellar: ['cwall', 'cfloor'], attic: ['awall', 'afloor'], hall: ['hwall', 'hfloor'] };
 const CAP = '#4b3440', CAP2 = '#7b5a5e';
@@ -1196,7 +1197,7 @@ let RS = rideSave();
 const hit = (x, y, a, b, c, d) => x >= a && x <= c && y >= b && y <= d;
 const car = () => { play(myCar().unlock ? 'train' : 'boing'); bounce.set('car', now()); mode === 'play' ? where() : pickCat('cars'); };
 // things that are always there: [id, name, its middle (0 to 1000), left, top, right, bottom on the plan around that middle, unused, where you stand, what it does, its icon, its game]
-const FIXED = { garage: [['car', 'Road Trip', 395, -170, YL('garage', 740) - 200, 170, YL('garage', 740) + 20, 0, 760, car, '🚗'], ['bike', '', 805, -120, YL('garage', 650) - 190, 130, YL('garage', 650) + 10, 0, 660, () => { play('mail'); bounce.set('bike', now()); mode === 'play' ? launch('m:ride') : pickCat('bikes'); }, '▶', 'm:ride'], ['brick', '', 757, -150, 60, 150, 260, 0, 0, () => { play('blocks'); bounce.set('brick', now()); if (mode === 'play') return launch('m:brickracer'); pickCat('cars'); msg('Your car from Brick Racer'); }, '▶', 'm:brickracer']], yard: [['house', '', 500, -WW('yard') / 2, -BACK, WW('yard') / 2, WALLH, 0, 0, () => { play('boing'); pickCat('house'); }, '']] };
+const FIXED = { garage: [['car', 'Road Trip', 395, -170, YL('garage', 740) - 200, 170, YL('garage', 740) + 20, 0, 760, car, '🚗'], ['bike', '', 805, -120, YL('garage', 650) - 190, 130, YL('garage', 650) + 10, 0, 660, () => { play('mail'); bounce.set('bike', now()); mode === 'play' ? launch('m:ride') : pickCat('bikes'); }, '▶', 'm:ride'], ['brick', '', 757, -150, 60, 150, 260, 0, 0, () => { play('blocks'); bounce.set('brick', now()); if (mode === 'play') return launch('m:brickracer'); pickCat('cars'); msg('Your car from Isaiah\'s Brick Racer'); }, '▶', 'm:brickracer']], yard: [['house', '', 500, -WW('yard') / 2, -BACK, WW('yard') / 2, WALLH, 0, 0, () => { play('boing'); pickCat('house'); }, '']] };
 const fixedAt = (x, y) => (FIXED[S] || []).find(f => hit(x, y, X(f[2]) + f[3], f[4], X(f[2]) + f[5], f[6]));
 // ----- what you can walk up to. x and y are places in the room, r is half as wide as the thing -----
 function targets() {
@@ -1337,7 +1338,9 @@ const toRoom = (sx, sy) => { const r = cv.getBoundingClientRect(); return [(sx -
 function box(q) { const it = ITEM[q[0]], k = (q[4] || 1) * ISC(it), w = it.w * k / 2 + 8, h = it.h * k, x = X(q[1]), y = ly(it, q[2], S, x); return it.k === 'f' ? [x - w, y - h - 8, x + w, y + 14] : [x - w, y - h / 2 - 8, x + w, y + h / 2 + 8]; }
 function findAt(x, y) {
   const l = place().put[S].filter(q => ITEM[q[0]]), z = q => { const k = ITEM[q[0]].k; return k === 'f' ? 2000 + q[2] : k === 'u' ? 1000 + q[2] : q[2] / 9; }, order = l.slice().sort((a, b) => z(b) - z(a));
-  return order.find(q => hit(x, y, ...box(q)));
+  const on = order.find(q => hit(x, y, ...box(q))); if (on && (mode !== 'play' || ITEM[on[0]].game) || mode !== 'play') return on;
+  // while walking, a finger just beside a game still means that game
+  const c = 14 * vw / cv.getBoundingClientRect().width; return order.find(q => { const it = ITEM[q[0]], b = box(q); return it.game && opens(it.game) && hit(x, y, b[0] - c, b[1] - c, b[2] + c, b[3] + c); }) || on;
 }
 function keepIn(it, x, y, s = S) { const m = Math.min(it.w * .35, 90); x = Math.max(m, Math.min(W - m, x)); const f = FLOOR[s]; if (it.k === 'w') y = Math.max(it.h / 2 + 4, Math.min(s === 'yard' ? 470 : f - it.h / 2 - 22, y)); else if (it.k === 'u') y = Math.max(f + it.h / 2 + 12, Math.min(H - it.h / 2 - 4, y)); else y = Math.max(f + 14, Math.min(H - 12, y)); return [Math.round(x), Math.round(y)]; }
 let drag = null;
@@ -1440,7 +1443,7 @@ function list() {
   const Q = $('list'); purse(); if (mode === 'play') { Q.innerHTML = ''; return; }
   if (cat === 'cars') {
     const l = CARS ? CARS.list() : [myCar()], c = myCar(), cur = F().carSel | 0;
-    Q.innerHTML = (c.unlock || c.kind === 'brick' ? '' : `<h3>Paint ${esc(c.name)}</h3>${csw(FREEC.concat(PREM), c.color, 'car')}`) + `<button class="wide" data-go="drive">🚗 Go for a drive</button><h3>Pick your car</h3>` + l.map((q, i) => `<button class="it${i === cur ? ' sel' : ''}" data-car="${i}"><canvas width="150" height="125"></canvas>${esc(q.name || 'My car')}</button>`).join('') + (CARS && CARS.locked ? '<div class="it"><canvas width="150" height="125" id="kod"></canvas>🔒 Kodiak truck<small>Finish a road trip with no tickets</small></div>' : '') + '<h3>My brick car</h3><button class="wide alt" data-go="brickracer">🏎️ Build and race in Brick Racer</button>';
+    Q.innerHTML = (c.unlock || c.kind === 'brick' ? '' : `<h3>Paint ${esc(c.name)}</h3>${csw(FREEC.concat(PREM), c.color, 'car')}`) + `<button class="wide" data-go="drive">🚗 Go for a drive</button><h3>Pick your car</h3>` + l.map((q, i) => `<button class="it${i === cur ? ' sel' : ''}" data-car="${i}"><canvas width="150" height="125"></canvas>${esc(q.name || 'My car')}</button>`).join('') + (CARS && CARS.locked ? '<div class="it"><canvas width="150" height="125" id="kod"></canvas>🔒 Kodiak truck<small>Finish a road trip with no tickets</small></div>' : '') + '<h3>My brick car</h3><button class="wide alt" data-go="brickracer">🏎️ Build and race in Isaiah\'s Brick Racer</button>';
     const put = (el, q) => { const p = carPic(q, q.unlock ? 300 : 200, q.unlock ? 150 : 300), x = el.getContext('2d'), go = () => { x.clearRect(0, 0, 150, 125); q.unlock ? x.drawImage(p, 3, 26, 144, 72) : x.drawImage(p, 0, 100, 200, 200, 13, 2, 122, 122); }; go(); if (q.pic || q.kind === 'brick') setTimeout(go, 400); };
     Q.querySelectorAll('[data-car]').forEach(b => put(b.querySelector('canvas'), l[+b.dataset.car])); if ($('kod')) { put($('kod'), { unlock: 1 }); $('kod').style.opacity = .45; }
     return;
