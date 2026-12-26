@@ -4708,14 +4708,16 @@ function moveRubyPic() {
   if (!f.pic) { f.pic = src; f.style = 'pixel'; save(); }
   try { const r = JSON.parse(localStorage.getItem(RKEY)); if (r.list.some(q => q.name === f.name && q.pic)) { delete LIB.kids.ruby; saveLib(); } } catch (e) {}
 }
-const boot = d => { useR(d && d.R ? d.R : load()); moveRubyPic(); openWho(); };
+const emptyOnce = () => { try { const K = 'friendGames.emptied'; if (localStorage.getItem(K)) return;
+  R.list.forEach(f => { if (isPlayer(f)) { f.gone = 1; delete f.slot; } }); const s = JSON.stringify(R); localStorage.setItem(RKEY, s); if (localStorage.getItem(RKEY) === s) localStorage.setItem(K, '1'); } catch (e) {} };
+const boot = d => { useR(d && d.R ? d.R : load()); moveRubyPic(); emptyOnce(); openWho(); };
 if (HOT && HOT.ready) HOT.ready(boot); else boot((HOT && HOT.data) || {});
 })();
 </script>
-<script src="games.js?v=2ecd92f940" defer></script>
+<script src="games.js?v=3755dff90a" defer></script>
 <script>
 (function () { // a newer version is out: load it, but never in the middle of a game
-  var V = '2ecd92f940', busy = false;
+  var V = '3755dff90a', busy = false;
   function look() {
     var s = document.querySelector('.screen.on'); if (busy || document.hidden || (s && s.id !== 'home' && s.id !== 'who')) return; busy = true;
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
