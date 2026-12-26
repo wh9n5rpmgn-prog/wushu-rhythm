@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>(() => { const P = Storage.prototype, g = P.getItem, s = P.setItem, r = P.removeItem, x = 'holiday-game-house.'; P.getItem = function (k) { return g.call(this, x + k); }; P.setItem = function (k, v) { s.call(this, x + k, v); }; P.removeItem = function (k) { r.call(this, x + k); }; })();</script>
+
+<script>/* loud.js */
+// Lets the games be heard on an iPhone or iPad in silent mode. Goes first in <head> of the page and of every mini game (loud_put.py).
+// iOS files sound made by code (Web Audio) under "ambient", which silent mode mutes. Asking for "playback" puts it with music and video, which play anyway.
+// iOS 17 and up: navigator.audioSession. Older ones, or where the frame isn't allowed to ask: a silent looping <audio> does the same.
+// Only while our own sound switch is on and the page is showing, so 🔇 still means quiet and nothing plays on in the background.
+(() => {
+  if (!window.GestureEvent || !navigator.maxTouchPoints) return;   // only iPhones and iPads
+  const AS = navigator.audioSession;
+  let hum = null, src = '';
+  const on = () => { if (document.hidden) return false; try { const F = window.FG || parent.FG; return !F || F.sound !== false; } catch (e) { return true; } };
+  const silence = () => { // half a second of nothing, as a WAV
+    const n = 4000, b = new Uint8Array(44 + n).fill(128), v = new DataView(b.buffer), s = (o, t) => { for (let i = 0; i < t.length; i++) b[o + i] = t.charCodeAt(i); };
+    s(0, 'RIFF'); v.setUint32(4, 36 + n, true); s(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); s(36, 'data'); v.setUint32(40, n, true);
+    let t = ''; for (const x of b) t += String.fromCharCode(x); return 'data:audio/wav;base64,' + btoa(t);
+  };
+  const stop = () => { if (!hum) return; const a = hum; hum = null; try { a.pause(); a.removeAttribute('src'); a.load(); } catch (e) {} };   // fully gone, so no player shows on the lock screen
+  const start = () => {
+    if (hum) { if (hum.paused) { const p = hum.play(); if (p) p.catch(() => {}); } return; }
+    const a = hum = document.createElement('audio'); a.setAttribute('x-webkit-airplay', 'deny'); a.disableRemotePlayback = true; a.loop = true; a.preload = 'auto'; a.src = src = src || silence();
+    const p = a.play(); if (p) p.catch(() => { if (hum === a) stop(); });   // refused: the next tap tries again
+  };
+  const set = tap => {
+    const go = on(); let ok = false;
+    if (AS) try { const w = go ? 'playback' : 'auto'; if (AS.type !== w) AS.type = w; ok = AS.type === 'playback'; } catch (e) {}
+    if (!go || ok) stop(); else if (tap || hum) start();
+  };
+  for (const k of ['touchend', 'pointerup', 'click', 'keydown']) addEventListener(k, e => { if (e.isTrusted) set(true); }, true);
+  document.addEventListener('visibilitychange', () => set(false)); addEventListener('pagehide', stop);
+  addEventListener('click', () => setTimeout(() => set(false), 0));   // after the sound button itself was tapped
+  document.addEventListener('DOMContentLoaded', () => { const f = window.__fgSound; if (f) window.__fgSound = () => { f(); set(false); }; });   // the page's sound button, for a game
+})();
+/* end of loud.js */</script>
+<script>// Added to every mini game inside Friend gift games (build.py puts it first in <head>).
+// Gives each friend their own saves, the page's voice and sound switch, and keyboard play on laptops. CFG comes from build.py.
+(() => {
+  const CFG = {"hands": 1};
+  let P = null; try { P = parent !== window && parent.FG ? parent : null; } catch (e) {}
+  const FG = P && P.FG;
+  const who = (() => { try { return String(FG.nm() || '').trim(); } catch (e) { return ''; } })();
+  // Any name can be typed in, and games put it into their HTML: drop the characters that could become markup, and keep it short enough to fit.
+  window.FRIEND = who.replace(/[<>&"`]/g, '').trim().slice(0, 16);
+  // ---- own progress per friend: every save key becomes friendGames.p.<friend>.<key> ----
+  const pre = 'friendGames.p.' + (who.toLowerCase() || 'friend') + '.';
+  const SP = Storage.prototype, g0 = SP.getItem, s0 = SP.setItem, r0 = SP.removeItem;
+  SP.getItem = function (k) { return g0.call(this, pre + k); };
+  SP.setItem = function (k, v) { return s0.call(this, pre + k, v); };
+  SP.removeItem = function (k) { return r0.call(this, pre + k); };
+  // ---- voice and sound: same voice as the page, and quiet when the page is quiet ----
+  const quiet = () => { try { return !!FG && !FG.sound; } catch (e) { return false; } };
+  if (window.speechSynthesis) {
+    const S = speechSynthesis, speak = S.speak.bind(S);
+    S.speak = u => {
+      if (quiet()) { if (u.onend) setTimeout(() => u.onend({}), 400); return; }
+      try { const v = P && P.bestVoice && P.bestVoice(); if (v) { const m = S.getVoices().find(x => x.voiceURI === v.voiceURI) || v; u.voice = m; u.lang = m.lang; } } catch (e) {}
+      try { if (FG.spoken) u.text = FG.spoken(u.text); } catch (e) {}
+      u.pitch = 1 + (u.pitch - 1) * .6; speak(u);
+    };
+  }
+  if (window.AudioNode) {
+    const con = AudioNode.prototype.connect, outs = new WeakMap(), all = [];
+    AudioNode.prototype.connect = function (d, ...a) {
+      if (window.AudioDestinationNode && d instanceof AudioDestinationNode) {
+        let o = outs.get(d.context); if (!o) { o = d.context.createGain(); o.gain.value = quiet() ? 0 : 1; con.call(o, d); outs.set(d.context, o); all.push(o); }
+        con.call(this, o, ...a); return d;
+      }
+      return con.call(this, d, ...a);
+    };
+    window.__fgSound = () => all.forEach(o => { o.gain.value = quiet() ? 0 : 1; });
+  }
+  // ---- phones and iPads only let sound start when a finger lifts, not when it lands: wake any sound a game started too early ----
+  const ctxs = [];
+  for (const k of ['AudioContext', 'webkitAudioContext']) if (window[k]) {
+    window[k] = new Proxy(window[k], { construct(C, a, N) {
+      const c = Reflect.construct(C, a, N), hush = c.suspend; ctxs.push(c);
+      c.suspend = function () { c.fgOff = true; return hush.call(c); };   // a game that went quiet on purpose is left alone until it resumes by itself
+      const wake = c.resume; c.resume = function () { c.fgOff = false; return wake.call(c); };
+      return c;
+    } });
+  }
+  let spoke = !window.GestureEvent || !window.speechSynthesis;   // Safari also keeps the voice locked until speak() is called from a real tap
+  const wakeSound = e => {
+    if (!e.isTrusted || document.hidden) return;
+    for (const c of ctxs) if (c.state !== 'running' && c.state !== 'closed' && !c.fgOff) try { const p = c.resume(); if (p && p.catch) p.catch(() => {}); } catch (x) {}
+    if (!spoke && !quiet() && e.type !== 'pointerup') { spoke = true; try { if (!speechSynthesis.speaking && !speechSynthesis.pending) { const u = new SpeechSynthesisUtterance(''); u.volume = 0; SpeechSynthesis.prototype.speak.call(speechSynthesis, u); } } catch (x) {} }
+  };
+  for (const k of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(k, wakeSound, true);
+  // ---- made-up taps from the keyboard hand need these two to be forgiving ----
+  const cap = Element.prototype.setPointerCapture; Element.prototype.setPointerCapture = function (id) { try { cap.call(this, id); } catch (e) {} };
+  const rel = Element.prototype.releasePointerCapture; Element.prototype.releasePointerCapture = function (id) { try { rel.call(this, id); } catch (e) {} };
+  const gce = window.PointerEvent && PointerEvent.prototype.getCoalescedEvents;
+  if (gce) PointerEvent.prototype.getCoalescedEvents = function () { const l = gce.call(this); return l.length ? l : [this]; };
+
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !CFG.esc && P && P.FGmini) { e.preventDefault(); P.FGmini.leave(); } }, true);
+
+  addEventListener('DOMContentLoaded', () => {
+    const add = (css, html) => { const d = document.createElement('div'); d.style.cssText = css; d.innerHTML = html; document.body.appendChild(d); return d; };
+    // wide games: ask a phone held upright to turn sideways
+    if (CFG.wide) {
+      const r = add('position:fixed;inset:0;z-index:99999;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:#17503b;color:#fff;font:600 24px/1.3 Fredoka,"Trebuchet MS",system-ui,sans-serif',
+        '<style>@keyframes fgturn{0%,20%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}</style><div style="font-size:84px;line-height:1;animation:fgturn 1.8s ease-in-out infinite alternate">📱</div><div>Turn your phone sideways to play</div><button style="font:600 18px Fredoka,sans-serif;border:0;border-radius:14px;padding:12px 18px;background:rgba(255,255,255,.2);color:#fff;min-height:44px">Play this way</button>');
+      let ok = false; const chk = () => { r.style.display = !ok && innerWidth < 560 && innerHeight > innerWidth ? 'flex' : 'none'; };
+      r.querySelector('button').onclick = () => { ok = true; chk(); }; addEventListener('resize', chk); chk();
+    }
+    if (!CFG.hands) return;
+    // ---- keyboard hands: arrows (or WASD) move a hand, Space or Enter taps and holds ----
+    const two = CFG.hands === 2;
+    const SETS = two ? [{ KeyA: 'l', KeyD: 'r', KeyW: 'u', KeyS: 'd', Space: 'p', KeyF: 'p' }, { ArrowLeft: 'l', ArrowRight: 'r', ArrowUp: 'u', ArrowDown: 'd', Enter: 'p', NumpadEnter: 'p' }]
+      : [{ ArrowLeft: 'l', ArrowRight: 'r', ArrowUp: 'u', ArrowDown: 'd', KeyA: 'l', KeyD: 'r', KeyW: 'u', KeyS: 'd', Space: 'p', Enter: 'p' }];
+    const H = SETS.map((m, i) => { const el = add('position:fixed;left:0;top:0;z-index:99997;pointer-events:none;display:none;font-size:44px;line-height:1;margin:-6px 0 0 -20px;filter:drop-shadow(0 3px 2px rgba(0,0,0,.45))' + (two && !i ? ' hue-rotate(170deg) saturate(2)' : ''), '👆'); return { el, m, k: {}, v: 0, x: innerWidth * (two ? .25 + .5 * i : .5), y: innerHeight * .55, id: 901 + i, on: false, down: null }; });
+    const at = h => document.elementFromPoint(h.x, h.y) || document.body;
+    const fire = (h, t, type) => { const o = { bubbles: true, cancelable: true, composed: true, clientX: h.x, clientY: h.y, button: 0, buttons: h.down ? 1 : 0, view: window };
+      t.dispatchEvent(type === 'click' ? new MouseEvent('click', o) : new PointerEvent(type, Object.assign(o, { pointerId: h.id, pointerType: 'touch', isPrimary: true, pressure: h.down ? .5 : 0 }))); };
+    let raf = 0, last = 0;
+    const tick = now => {
+      const dt = Math.min(.05, (now - last) / 1000 || .016); last = now; let busy = false;
+      for (const h of H) {
+        const dx = (h.k.r ? 1 : 0) - (h.k.l ? 1 : 0), dy = (h.k.d ? 1 : 0) - (h.k.u ? 1 : 0);
+        if (dx || dy) {
+          busy = true; h.v = Math.min(1, h.v + dt * 1.8); const s = (170 + 780 * h.v) * dt * (dx && dy ? .72 : 1);
+          h.x = Math.max(4, Math.min(innerWidth - 4, h.x + dx * s)); h.y = Math.max(4, Math.min(innerHeight - 4, h.y + dy * s));
+          fire(h, h.down || at(h), 'pointermove');
+          if (!h.down) { const sc = at(h).closest('*'); let q = sc; const edge = h.y > innerHeight - 40 ? 1 : h.y < 40 ? -1 : 0; if (edge) while (q && q !== document.documentElement) { if (q.scrollHeight > q.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(q).overflowY)) { q.scrollTop += edge * 500 * dt; break; } q = q.parentElement; } }
+        } else h.v = 0;
+        h.el.style.display = h.on ? 'block' : 'none'; h.el.style.transform = `translate(${h.x}px,${h.y}px) scale(${h.down ? .85 : 1})`;
+      }
+      raf = busy ? requestAnimationFrame(tick) : 0;
+    };
+    const kick = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+    const typing = e => e.target.matches && e.target.matches('input:not([type=range]):not([type=checkbox]),textarea,select');
+    const lift = h => { if (!h.down) return; const t = h.down; fire(h, t, 'pointerup'); h.down = null; const u = at(h); if (t.isConnected && (u === t || t.contains(u) || u.contains(t))) fire(h, u.contains(t) ? t : u, 'click'); kick(); };
+    addEventListener('keydown', e => {
+      if (typing(e) || e.ctrlKey || e.metaKey || e.altKey) return;
+      for (const h of H) { const a = h.m[e.code]; if (!a) continue;
+        e.preventDefault(); e.stopPropagation(); if (e.repeat) return;
+        h.on = true; if (a === 'p') { if (!h.down) { const t = at(h); h.down = t; fire(h, t, 'pointerdown'); } } else h.k[a] = 1; kick(); return; }
+    }, true);
+    addEventListener('keyup', e => { for (const h of H) { const a = h.m[e.code]; if (!a) continue; e.preventDefault(); if (a === 'p') lift(h); else h.k[a] = 0; } }, true);
+    addEventListener('blur', () => H.forEach(h => { h.k = {}; lift(h); }));
+    addEventListener('pointerdown', e => { if (e.isTrusted) { H.forEach(h => { h.on = false; }); kick(); } }, true);
+  });
+})();
+</script><script>// The players' avatars as characters in the mini games. build.py puts this after kit.js in every game; crew.py says where each game uses it.
+// Who shows up: the friends the players made (FG.friends), the other players on this device who made an avatar, then made-up kids. Nothing is saved or sent, and other players' saves are only read.
+// Without the page around it (a game opened by itself) the cast is empty and every call draws nothing.
+(() => {
+  let A = null, FG = null; try { FG = parent !== window && parent.FG || null; A = FG && FG.avatar && FG.avatar.frame ? FG.avatar : null; } catch (e) {}
+  // Made-up kids come from the page (MADE in index.html); one a player changed is in FG.friends with kid = the old name.
+  let MADE = []; try { const ch = (FG.friends || []).map(p => p.kid); MADE = (FG.made || []).filter(m => !ch.includes(m[0])); } catch (e) {}
+  const tidy = s => String(s || '').replace(/[<>&"'`\\]/g, '').trim().slice(0, 14), mix_ = l => { l = l.slice(); for (let i = l.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [l[i], l[j]] = [l[j], l[i]]; } return l; };
+  const list = [], by = {};
+  if (A) {
+    const seen = {}, add = (name, look) => {
+      const n = tidy(name), k = n.toLowerCase(); if (!n || seen[k] || list.length >= 10) return;
+      try { const c = { id: 'av_' + encodeURIComponent(k).replace(/[^\w]/g, '_'), n, a: A.clean(look), ph: list.length * 1.7 }; if (by[c.id] || !A.frame(c.a, 0)) return; seen[k] = 1; list.push(c); by[c.id] = c; } catch (e) {}
+    };
+    let me = null; try { me = FG.F; seen[tidy(me.name).toLowerCase()] = 1; } catch (e) {}
+    try { mix_(FG.friends || []).forEach(p => add(p.name, p.avatar)); } catch (e) {}
+    let own = 0; try { own = FG.friends.filter(p => !p.kid).length; } catch (e) {}
+    // a friend who is only listed, with no avatar made yet, never shows up
+    try { mix_(FG.R.list.filter(f => f && f !== me && f.avatar && A.of(f) && !(FG.isSample && FG.isSample(f)))).slice(0, 6).forEach(f => add(f.name, A.of(f))); } catch (e) {}
+    mix_(MADE).forEach(m => { if (!own || list.length < 6) add(m[0], m[1]); }); // fewer made-up kids once there are friends of their own
+  }
+  const frames = {}, frame = (c, i) => { const k = c.id + i; return frames[k] || (frames[k] = A.frame(c.a, i)); };
+  const now = () => performance.now() / 1000;
+  // which of the page's eight poses: 0 still, 1 blink, 3 and 4 wave, 5 to 7 jump
+  const pose = (c, o) => { const t = now() + c.ph; if (o.up) return [5, 6, 6, 7][(t * 7 | 0) % 4]; if (o.wave || (!o.still && t % 8 < 1.3)) return Math.sin(t * 11) > 0 ? 3 : 4; return t % 3.7 < .13 ? 1 : 0; };
+  const pics = {};
+  let nth = 0, said = 0;
+  const CREW = window.CREW = {
+    list, by, me: window.FRIEND || '',
+    next() { return list[nth++ % list.length] || null; },
+    some(n, from) { return list.length ? Array.from({ length: Math.min(n, list.length) }, (_, i) => list[((from | 0) + i) % list.length]) : []; },
+    // a character for a game's own [name, picture, ...] list: mostly avatars, sometimes one of the game's own
+    mix(own, more) { const o = own[Math.random() * own.length | 0]; if (!list.length || Math.random() < .3) return o; const c = CREW.next(); return [c.n, CREW.pic(c)].concat(more ? more[Math.random() * more.length | 0] : o.slice(2)); },
+    // draws one, feet at x, y and s tall
+    draw(g, c, x, y, s, o) {
+      if (!c || !A) return; o = o || {};
+      try { const sm = g.imageSmoothingEnabled, im = frame(c, pose(c, o)); g.imageSmoothingEnabled = true; g.save(); g.translate(x, y); if (o.flip) g.scale(-1, 1); if (o.walk) { g.translate(0, -Math.abs(Math.sin((now() + c.ph) * 7)) * s * .05); g.rotate(Math.sin((now() + c.ph) * 7) * .04); } g.drawImage(im, -s / 2, -s * .985, s, s); g.restore(); g.imageSmoothingEnabled = sm; } catch (e) {}
+    },
+    // as a picture; the #av at the end tells the style below to draw it smooth, not as pixel art
+    pic(c, i) { const k = c.id + (i | 0); try { return pics[k] || (pics[k] = frame(c, i | 0).toDataURL('image/png') + '#av'); } catch (e) { return ''; } },
+    // a row of them for a page or an end card; tap one and it says something
+    row(n, o) { o = o || {}; const l = o.who || CREW.some(n, nth); if (!o.who) nth += n; return l.length ? `<div class="crewRow${o.cls ? ' ' + o.cls : ''}" style="--cw:${o.h || 64}px">${l.map((c, i) => `<button type="button" class="crewK" data-crew="${c.id}" style="--cd:${-i * .23}s"><img alt="" src="${CREW.pic(c, o.up === 0 ? 0 : 6)}"><b>${c.n}</b></button>`).join('')}</div>` : ''; },
+    // the same row, right after an element; calling it again replaces the old one
+    put(el, n, o) { if (!el) return; const old = el.nextElementSibling; if (old && old.classList.contains('crewRow')) old.remove(); el.insertAdjacentHTML('afterend', CREW.row(n, o)); },
+    hi(c, lines) { const l = lines || HI; return l[(said++) % l.length].replace('{n}', c.n).replace('{you}', CREW.me ? ', ' + CREW.me : ''); },
+    // a friend's own idea next to a question. It is a real guess, so it can be wrong.
+    guess(opts) { const c = CREW.next(); if (!c || !opts || !opts.length) return ''; const o = opts[Math.random() * opts.length | 0]; return `<span class="crewAsk"><img alt="" src="${CREW.pic(c, 3)}">${c.n} guesses: ${tidy(o.label).toLowerCase()}. What do you think?</span>`; },
+    // one friend now and then pops up at the bottom edge, says something and leaves. Taps go through everything but the friend.
+    visit(o) {
+      if (!list.length) return; const lines = mix_(o.lines);
+      let k = 0; const come = () => {
+        if (document.hidden || (o.when && !o.when())) return setTimeout(come, 4000);
+        const c = CREW.next(), d = document.createElement('div'); d.className = 'crewVisit ' + (o.side || 'left'); d.style.cssText = o.css || '';
+        d.innerHTML = `<button type="button" class="crewK" data-crew="${c.id}"><img alt="" src="${CREW.pic(c, 3)}"></button><p></p>`; d.lastChild.textContent = `${c.n}: ${lines[k++ % lines.length]}`; document.body.appendChild(d);
+        setTimeout(() => d.classList.add('on'), 60); setTimeout(() => d.classList.remove('on'), 7000); setTimeout(() => { d.remove(); setTimeout(come, (o.every || 40) * 1000); }, 7700);
+      };
+      setTimeout(come, (o.first || 6) * 1000);
+    },
+    speak(t) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.pitch = 1.2; speechSynthesis.speak(u); } catch (e) {} },
+  };
+  const HI = ["Hi{you}! I'm {n}.", 'You did great{you}!', 'This is my favorite game!', 'Can I play too?', 'High five!', "Let's do another one!"];
+  const css = document.createElement('style'); css.textContent = `img[src$="#av"]{image-rendering:auto!important;object-fit:contain}
+.crewRow{display:flex;justify-content:center;align-items:flex-end;gap:4px;margin:2px 0}
+.crewK{all:unset;box-sizing:border-box;display:inline-flex;flex-direction:column;align-items:center;cursor:pointer;min-width:44px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.crewK:focus-visible{outline:3px solid #ffb300;border-radius:12px}
+.crewRow .crewK img{width:var(--cw)!important;height:var(--cw)!important;background:none!important;border:0!important;animation:crewHop 1.1s ease-in-out infinite;animation-delay:var(--cd)}
+.crewK b{font:600 14px/1.1 Fredoka,"Baloo 2","Trebuchet MS",sans-serif;color:#2b2027;background:rgba(255,255,255,.88);border-radius:9px;padding:1px 7px;max-width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crewK.boing img{animation:crewBoing .5s 2!important}
+@keyframes crewHop{0%,55%,100%{transform:none}75%{transform:translateY(-9%)}}@keyframes crewBoing{50%{transform:translateY(-22%) rotate(4deg)}}
+.crewAsk{display:inline-flex;align-items:center;gap:6px}.crewAsk img{width:46px;height:46px;margin:-8px 0;flex:none}
+.crewVisit{position:fixed;bottom:0;z-index:4;display:flex;align-items:flex-end;pointer-events:none;transform:translateY(110%);transition:transform .6s cubic-bezier(.3,1.4,.5,1)}
+.crewVisit.left{left:max(6px,env(safe-area-inset-left))}.crewVisit.right{right:max(6px,env(safe-area-inset-right));flex-direction:row-reverse}
+.crewVisit.on{transform:none}.crewVisit .crewK{pointer-events:auto}.crewVisit img{width:clamp(84px,17vmin,130px);height:clamp(84px,17vmin,130px);margin-bottom:-8px}
+.crewVisit p{margin:0 0 44px;max-width:min(210px,44vw);background:#fff;color:#2b2027;border-radius:16px;padding:7px 12px;font:600 16px/1.2 Fredoka,"Baloo 2","Trebuchet MS",sans-serif;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+@media (max-height:430px){.crewRow{--cw:44px!important;margin:0}.crewRow .crewK b{display:none}.crewRow.tall{display:none}}
+@media (prefers-reduced-motion:reduce){.crewRow .crewK img{animation:none}}`;
+  document.head.appendChild(css);
+  addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('[data-crew]'), c = b && by[b.dataset.crew]; if (!c) return; e.stopPropagation(); e.preventDefault();
+    b.classList.remove('boing'); void b.offsetWidth; b.classList.add('boing'); CREW.speak(CREW.hi(c));
+  }, true);
+})();
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Toy Box</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#ffe9b8;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;font-family:system-ui,sans-serif}
+canvas{display:block;width:100%;height:100%}
+#menu{position:fixed;inset:0;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:clamp(12px,3vw,30px);padding:70px 16px 16px;background:radial-gradient(circle at 50% 40%,#fff6dc,#ffd98a)}
+#menu button{width:clamp(120px,26vw,200px);height:clamp(120px,26vw,200px);border-radius:50%;border:0;font-size:clamp(64px,13vw,110px);line-height:1;box-shadow:0 10px 0 rgba(0,0,0,.18);cursor:pointer;padding:0;transition:transform .1s;animation:bob 2.4s ease-in-out infinite}
+#menu button:nth-child(2){animation-delay:-.5s}#menu button:nth-child(3){animation-delay:-1s}#menu button:nth-child(4){animation-delay:-1.5s}#menu button:nth-child(5){animation-delay:-2s}
+#menu button:active{transform:translateY(6px) scale(.97);box-shadow:0 3px 0 rgba(0,0,0,.18)}
+@keyframes bob{50%{transform:translateY(-8px)}}
+#tray{position:fixed;left:0;right:0;bottom:0;display:none;justify-content:center;gap:clamp(6px,2vw,18px);padding:10px 10px max(12px,env(safe-area-inset-bottom));pointer-events:none}
+#tray button{pointer-events:auto;width:clamp(58px,13vw,96px);height:clamp(58px,13vw,96px);border-radius:28%;border:0;background:#fff8e8;font-size:clamp(30px,7vw,54px);box-shadow:0 6px 0 rgba(0,0,0,.18);cursor:pointer;padding:0;line-height:1}
+#tray button:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.corner{position:fixed;top:max(10px,env(safe-area-inset-top));width:56px;height:56px;border-radius:50%;border:0;background:rgba(255,255,255,.8);font-size:30px;padding:0;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+#back{left:10px;display:none}#mute{right:10px}
+@media (prefers-reduced-motion:reduce){#menu button{animation:none}}
+</style>
+<style>@media (min-height:501px){#mute,#muteBtn,#muteBtn2,#soundBtn{display:none!important}}@media (max-height:500px){#menu{padding:50px 10px 10px;gap:12px;flex-wrap:nowrap;align-items:center}#menu button{width:min(17vw,200px);height:min(17vw,200px);font-size:min(9vw,100px)}}</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="menu">
+  <button data-toy="peek" style="background:#7fcf6d" aria-label="Peekaboo">🙈</button>
+  <button data-toy="dress" style="background:#f59ac0" aria-label="Dress up">🎀</button>
+  <button data-toy="homes" style="background:#6fb0f2" aria-label="Puppy houses">🏠</button>
+  <button data-toy="farm" style="background:#f2c84b" aria-label="Animal sounds">🐮</button>
+  <button data-toy="bubbles" style="background:#a98be8" aria-label="Bubbles">🫧</button>
+</div>
+<div id="tray"></div>
+<button id="back" class="corner" aria-label="Toy box">🧸</button>
+<button id="mute" class="corner" aria-label="Sound">🔊</button>
+<script>
+(() => {
+const cv = document.getElementById('c'), g = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1, U = 1, GY = 0;
+function fit() { DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; g.setTransform(DPR, 0, 0, DPR, 0, 0); U = Math.min(W, H) * 0.0019 + 0.3; GY = H * 0.42; if (toy && toy.layout) toy.layout(); }
+const R = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.floor(Math.random() * a.length)];
+
+// ---------- save (tiny: only for the Playroom card) ----------
+let S = {}; try { S = JSON.parse(localStorage.getItem('toyBoxSave')) || {}; } catch (e) {}
+function save() { try { localStorage.setItem('toyBoxSave', JSON.stringify(S)); } catch (e) {} }
+function bump(k, n = 1) { S[k] = (S[k] || 0) + n; save(); }
+
+// ---------- sound + voice ----------
+let muted = false, AC = null;
+try { muted = localStorage.getItem('toyBoxMute') === '1'; } catch (e) {}
+const muteBtn = document.getElementById('mute');
+const showMute = () => { muteBtn.textContent = muted ? '🔇' : '🔊'; }; showMute();
+muteBtn.onclick = e => { e.stopPropagation(); muted = !muted; showMute(); try { localStorage.setItem('toyBoxMute', muted ? '1' : '0'); } catch (e) {} if (muted && window.speechSynthesis) speechSynthesis.cancel(); };
+function ac() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (AC && AC.state === 'suspended') AC.resume(); return AC; }
+function tone(f0, f1, dur, type = 'square', vol = .12, delay = 0, vib = 0, cut = 1800) {
+  const a = ac(); if (!a || muted) return; const t = a.currentTime + delay;
+  const o = a.createOscillator(), v = a.createGain(), lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = cut;
+  o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  if (vib) { const l = a.createOscillator(), lg = a.createGain(); l.frequency.value = vib; lg.gain.value = f0 * .06; l.connect(lg); lg.connect(o.frequency); l.start(t); l.stop(t + dur + .02); }
+  v.gain.setValueAtTime(0.0001, t); v.gain.exponentialRampToValueAtTime(vol, t + 0.02); v.gain.setValueAtTime(vol, t + dur * .6); v.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(lp); lp.connect(v); v.connect(a.destination); o.start(t); o.stop(t + dur + .02);
+}
+const SFX = {
+  bark(p = 1) { tone(520 * p, 260 * p, .13, 'sawtooth', .14); tone(560 * p, 280 * p, .13, 'sawtooth', .12, .18); },
+  pop() { tone(500, 900, .08, 'sine', .15); },
+  bigpop() { tone(900, 1600, .06, 'sine', .18); tone(300, 120, .08, 'triangle', .12); },
+  boing() { tone(220, 660, .25, 'sine', .14); },
+  ding() { tone(880, 880, .15, 'triangle', .12); tone(1320, 1320, .25, 'triangle', .1, .12); },
+  tada() { [523, 659, 784, 1047].forEach((f, i) => tone(f, f, .22, 'triangle', .12, i * .12)); },
+  bonk() { tone(260, 180, .12, 'triangle', .1); },
+  whoosh() { tone(300, 1200, .2, 'sine', .07); },
+  shutter() { tone(2000, 800, .05, 'square', .06); tone(1500, 600, .05, 'square', .06, .08); },
+  // animal noises (the voice says the word too, these are just for fun)
+  cow() { tone(150, 115, .95, 'sawtooth', .16, 0, 4, 700); },
+  pig() { tone(330, 190, .14, 'square', .1, 0, 0, 900); tone(330, 190, .14, 'square', .1, .2, 0, 900); },
+  duck() { tone(720, 520, .12, 'sawtooth', .12, 0, 0, 1400); tone(720, 520, .12, 'sawtooth', .12, .18, 0, 1400); },
+  sheep() { tone(430, 380, .75, 'sawtooth', .12, 0, 11, 1500); },
+  cat() { tone(520, 900, .25, 'triangle', .13); tone(900, 480, .4, 'triangle', .13, .25, 6); },
+  horse() { tone(1000, 500, .7, 'sawtooth', .1, 0, 16, 2200); },
+  hen() { for (let i = 0; i < 3; i++) tone(850, 1150, .08, 'square', .08, i * .12, 0, 2000); tone(1100, 700, .25, 'square', .08, .4, 0, 2000); },
+  dog() { SFX.bark(); },
+};
+function say(t) {
+  if (muted || !window.speechSynthesis) return;
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.rate = .85; u.pitch = 1.35; speechSynthesis.speak(u); } catch (e) {}
+}
+const NUM = ['zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
+
+// ---------- shared drawing ----------
+const COATS = {
+  brown: { body: '#b9773e', patch: '#f4e2c6', ear: '#7a4a22' }, yellow: { body: '#f2c84b', patch: '#fff4cf', ear: '#c99a1d' },
+  white: { body: '#f7f3ea', patch: '#d9c7a8', ear: '#a88f6a' }, black: { body: '#3b3535', patch: '#f2ece4', ear: '#1f1b1b' },
+  pink: { body: '#f59ac0', patch: '#ffe1ee', ear: '#d6639a' }, blue: { body: '#6fb0f2', patch: '#e2f1ff', ear: '#3b78c4' },
+  purple: { body: '#a98be8', patch: '#efe6ff', ear: '#7357c2' }, orange: { body: '#f2924b', patch: '#ffe9d6', ear: '#c96422' },
+  green: { body: '#7fcf6d', patch: '#e9fbe3', ear: '#4b9a3c' }, red: { body: '#e8574c', patch: '#ffe0dc', ear: '#a8322a' },
+};
+const COAT_NAMES = Object.keys(COATS);
+function ell(x, y, rx, ry, c, rot = 0) { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, Math.max(.1, rx), Math.max(.1, ry), rot, 0, Math.PI * 2); g.fill(); }
+function heartAt(x, y, s, c = '#ff5f8f') { g.fillStyle = c; g.beginPath(); g.moveTo(x, y + s); g.bezierCurveTo(x - 2 * s, y - s * .2, x - s, y - 1.6 * s, x, y - .6 * s); g.bezierCurveTo(x + s, y - 1.6 * s, x + 2 * s, y - s * .2, x, y + s); g.fill(); }
+function newPup(coat, x, y, sc = 1) { return { x, y, tx: null, ty: null, face: 1, t: Math.random() * 9, coat, walk: false, jump: 0, vj: 0, sc, wag: 0, acc: {} }; }
+function hop(p, v = 520) { if (p.jump <= 0) { p.vj = v * U * p.sc; p.jump = 0.001; } }
+function stepPup(p, dt, sp = 360) {
+  p.t += dt; p.wag = Math.max(0, p.wag - dt);
+  if (p.jump > 0) { p.jump += p.vj * dt; p.vj -= 1700 * U * p.sc * dt; if (p.jump <= 0) { p.jump = 0; p.vj = 0; } }
+  if (p.tx != null) {
+    const dx = p.tx - p.x, dy = p.ty - p.y, d = Math.hypot(dx, dy); p.walk = true;
+    if (Math.abs(dx) > 4) p.face = Math.sign(dx);
+    if (d < 6) { p.tx = null; p.walk = false; if (p.arrive) { const f = p.arrive; p.arrive = null; f(p); } }
+    else { const m = Math.min(d, sp * U * dt); p.x += dx / d * m; p.y += dy / d * m; }
+  } else p.walk = false;
+}
+const goTo = (p, x, y, then) => { p.tx = x; p.ty = y; p.arrive = then || null; };
+function pupHit(p, x, y) { const r = 70 * U * p.sc; return Math.abs(x - p.x) < r * 1.3 && y > p.y - r * 2.3 - p.jump && y < p.y + 15; }
+function drawPup(p) {
+  const s = U * p.sc, C = COATS[p.coat], x = p.x, base = p.y - p.jump, A = p.acc;
+  const step = p.walk ? Math.sin(p.t * 16) : 0, bob = p.walk ? Math.abs(Math.sin(p.t * 16)) * 4 * s : Math.sin(p.t * 3) * 1.5 * s;
+  ell(x, p.y + 4 * s, 62 * s * (1 - Math.min(.5, p.jump / 400)), 12 * s, 'rgba(0,0,0,.18)');
+  g.save(); g.translate(x, base - bob); g.scale(p.face, 1);
+  const wagA = Math.sin(p.t * (p.wag > 0 ? 26 : 8)) * .5;
+  g.save(); g.translate(-46 * s, -52 * s); g.rotate(-.9 + wagA); ell(0, -16 * s, 9 * s, 20 * s, C.body); g.restore();
+  const leg = (lx, ph, c) => { g.fillStyle = c; const off = ph * 10 * s; g.beginPath(); g.roundRect(lx + off - 9 * s, -40 * s, 18 * s, 40 * s, 8 * s); g.fill(); ell(lx + off, -2 * s, 12 * s, 7 * s, C.patch); };
+  leg(-30 * s, -step, C.ear); leg(26 * s, step, C.ear);
+  ell(0, -50 * s, 52 * s, 32 * s, C.body); ell(6 * s, -40 * s, 34 * s, 16 * s, C.patch);
+  leg(-18 * s, step, C.body); leg(36 * s, -step, C.body);
+  if (A.neck) NECK[A.neck](s);
+  g.save(); g.translate(46 * s, -92 * s); g.rotate(Math.sin(p.t * 2) * .05);
+  ell(0, 0, 38 * s, 34 * s, C.body);
+  ell(-10 * s, 4 * s, 14 * s, 26 * s, C.ear, .35);
+  ell(24 * s, 12 * s, 20 * s, 15 * s, C.patch);
+  ell(38 * s, 4 * s, 8 * s, 6 * s, '#2a1a18');
+  ell(14 * s, -6 * s, 6 * s, 7 * s, '#2a1a18'); ell(16 * s, -8 * s, 2.2 * s, 2.2 * s, '#fff');
+  if (p.wag > 0 || p.jump > 0) ell(26 * s, 24 * s, 7 * s, 9 * s, '#ff7a9a');
+  g.strokeStyle = '#2a1a18'; g.lineWidth = 2.5 * s; g.beginPath(); g.arc(28 * s, 16 * s, 7 * s, .3, Math.PI - .6); g.stroke();
+  if (A.eyes) EYES[A.eyes](s);
+  if (A.hat) HATS[A.hat](s);
+  g.restore(); g.restore();
+}
+// accessories, drawn in head space (head centre 0,0, facing right) or body space for NECK
+const HATS = {
+  party(s) { g.fillStyle = '#6fb0f2'; g.beginPath(); g.moveTo(-26 * s, -24 * s); g.lineTo(6 * s, -92 * s); g.lineTo(26 * s, -26 * s); g.fill();
+    g.strokeStyle = '#ffd84a'; g.lineWidth = 6 * s; for (const k of [.35, .65]) { g.beginPath(); g.moveTo(-26 * s + 3 * s + (6 + 23) * k * s - 3 * s, (-24 - 68 * k) * s); g.lineTo((26 - 20 * k) * s, (-26 - 66 * k) * s); g.stroke(); }
+    ell(6 * s, -94 * s, 10 * s, 10 * s, '#ff5f8f'); },
+  crown(s) { g.fillStyle = '#ffd23a'; g.beginPath(); g.moveTo(-28 * s, -26 * s); g.lineTo(-30 * s, -66 * s); g.lineTo(-14 * s, -46 * s); g.lineTo(0, -74 * s); g.lineTo(14 * s, -46 * s); g.lineTo(30 * s, -66 * s); g.lineTo(28 * s, -26 * s); g.closePath(); g.fill();
+    ell(0, -40 * s, 6 * s, 6 * s, '#e8574c'); ell(-18 * s, -36 * s, 4 * s, 4 * s, '#6fb0f2'); ell(18 * s, -36 * s, 4 * s, 4 * s, '#7fcf6d'); },
+  cap(s) { ell(0, -26 * s, 36 * s, 26 * s, '#e8574c'); g.fillStyle = '#e8574c'; g.fillRect(-36 * s, -28 * s, 72 * s, 8 * s); ell(34 * s, -22 * s, 30 * s, 8 * s, '#b83a32'); ell(0, -50 * s, 5 * s, 5 * s, '#fff'); },
+  flower(s) { for (let k = 0; k < 6; k++) ell(-6 * s + Math.cos(k * 1.047) * 13 * s, -34 * s + Math.sin(k * 1.047) * 13 * s, 10 * s, 10 * s, '#ff7aa8'); ell(-6 * s, -34 * s, 9 * s, 9 * s, '#ffd84a'); },
+  cowboy(s) { ell(0, -28 * s, 60 * s, 12 * s, '#a0622d'); g.fillStyle = '#a0622d'; g.beginPath(); g.roundRect(-28 * s, -70 * s, 56 * s, 44 * s, 14 * s); g.fill(); g.fillStyle = '#6e3f17'; g.fillRect(-28 * s, -40 * s, 56 * s, 8 * s); },
+};
+const EYES = {
+  round(s) { g.strokeStyle = '#3b3535'; g.lineWidth = 3.5 * s; g.beginPath(); g.arc(14 * s, -6 * s, 13 * s, 0, 7); g.stroke(); g.beginPath(); g.moveTo(1 * s, -8 * s); g.lineTo(-24 * s, -12 * s); g.stroke(); },
+  sun(s) { g.fillStyle = '#222'; g.beginPath(); g.roundRect(-2 * s, -18 * s, 34 * s, 22 * s, 9 * s); g.fill(); g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(4 * s, -14 * s, 8 * s, 4 * s);
+    g.strokeStyle = '#222'; g.lineWidth = 3.5 * s; g.beginPath(); g.moveTo(-2 * s, -10 * s); g.lineTo(-24 * s, -12 * s); g.stroke(); },
+  heart(s) { heartAt(15 * s, -10 * s, 11 * s, '#ff3f7f'); ell(12 * s, -10 * s, 3 * s, 2 * s, 'rgba(255,255,255,.7)'); g.strokeStyle = '#ff3f7f'; g.lineWidth = 3.5 * s; g.beginPath(); g.moveTo(-4 * s, -10 * s); g.lineTo(-24 * s, -12 * s); g.stroke(); },
+};
+const NECK = {
+  bow(s) { g.save(); g.translate(36 * s, -66 * s); g.fillStyle = '#ff3f7f'; for (const d of [-1, 1]) { g.beginPath(); g.moveTo(0, 0); g.lineTo(d * 24 * s, -14 * s); g.lineTo(d * 24 * s, 14 * s); g.fill(); } ell(0, 0, 7 * s, 7 * s, '#d42a62'); g.restore(); },
+  scarf(s) { g.save(); g.translate(34 * s, -66 * s); g.rotate(.35); g.fillStyle = '#7fcf6d'; g.beginPath(); g.roundRect(-26 * s, -10 * s, 52 * s, 20 * s, 10 * s); g.fill();
+    g.fillStyle = '#e8574c'; for (let k = -18; k < 26; k += 16) g.fillRect(k * s, -10 * s, 6 * s, 20 * s); g.fillStyle = '#7fcf6d'; g.fillRect(-20 * s, 4 * s, 14 * s, 34 * s); g.restore(); },
+  bell(s) { g.save(); g.translate(36 * s, -66 * s); g.rotate(.35); g.fillStyle = '#e8574c'; g.beginPath(); g.roundRect(-24 * s, -6 * s, 48 * s, 12 * s, 6 * s); g.fill(); g.restore(); ell(38 * s, -54 * s, 9 * s, 9 * s, '#ffd23a'); ell(38 * s, -50 * s, 3 * s, 3 * s, '#a07a10'); },
+  bandana(s) { g.save(); g.translate(34 * s, -68 * s); g.rotate(.35); g.fillStyle = '#3b78c4'; g.beginPath(); g.moveTo(-26 * s, -6 * s); g.lineTo(26 * s, -6 * s); g.lineTo(4 * s, 30 * s); g.closePath(); g.fill();
+    for (let k = 0; k < 4; k++) ell(-12 * s + k * 9 * s, 2 * s + (k % 2) * 8 * s, 2.5 * s, 2.5 * s, '#fff'); g.restore(); },
+};
+
+function yard(time, sky1 = '#7cc8ff', sky2 = '#cdeeff', grass = '#8fd16a', fence = true) {
+  const sky = g.createLinearGradient(0, 0, 0, GY); sky.addColorStop(0, sky1); sky.addColorStop(1, sky2);
+  g.fillStyle = sky; g.fillRect(0, 0, W, GY + 2);
+  ell(W * .82, H * .12, 46 * U, 46 * U, '#ffd84a');
+  for (let i = 0; i < 3; i++) { const x = ((time * 12 + i * W / 3) % (W + 300)) - 150, y = H * (.08 + i * .07); ell(x, y, 60 * U, 24 * U, '#fff'); ell(x + 40 * U, y - 10 * U, 44 * U, 26 * U, '#fff'); ell(x - 40 * U, y + 4 * U, 40 * U, 20 * U, '#fff'); }
+  ell(W * .2, GY + 10, W * .4, 80 * U, '#6cbf55'); ell(W * .8, GY + 14, W * .45, 70 * U, '#78c95e');
+  g.fillStyle = grass; g.fillRect(0, GY, W, H - GY);
+  if (fence) { g.fillStyle = '#fff4dc'; for (let x = 10; x < W; x += 34 * U) g.fillRect(x, GY - 46 * U, 16 * U, 50 * U); g.fillRect(0, GY - 36 * U, W, 8 * U); g.fillRect(0, GY - 16 * U, W, 8 * U); }
+}
+
+// ---------- particles ----------
+const fx = [];
+function hearts(x, y, n = 3) { for (let i = 0; i < n; i++) fx.push({ k: 'heart', x: x + R(-30, 30) * U, y, vy: R(-140, -80), life: 1.4 }); }
+function confetti(x, y, n = 30) { const cs = ['#ff5f8f', '#ffd84a', '#6fb0f2', '#7fcf6d', '#a98be8', '#f2924b']; for (let i = 0; i < n; i++) fx.push({ k: 'conf', x, y, vx: R(-350, 350), vy: R(-520, -200), c: pick(cs), life: R(1.2, 2) }); }
+function stars(x, y, n = 8) { for (let i = 0; i < n; i++) { const a = i / n * 6.28; fx.push({ k: 'star', x, y, vx: Math.cos(a) * 220, vy: Math.sin(a) * 220, life: .7 }); } }
+function stepFx(dt) {
+  for (const t of fx) { t.life -= dt; if (t.k === 'heart') t.y += t.vy * dt; else { t.x += t.vx * dt; t.y += t.vy * dt; if (t.k === 'conf') t.vy += 700 * dt; else { t.vx *= .92; t.vy *= .92; } } }
+  for (let i = fx.length - 1; i >= 0; i--) if (fx[i].life <= 0) fx.splice(i, 1);
+}
+function drawFx() {
+  for (const t of fx) {
+    g.globalAlpha = Math.max(0, Math.min(1, t.life));
+    if (t.k === 'heart') heartAt(t.x, t.y, 9 * U);
+    if (t.k === 'conf') { g.fillStyle = t.c; g.fillRect(t.x, t.y, 9 * U, 9 * U); }
+    if (t.k === 'star') { g.fillStyle = '#fff3a0'; const s = 7 * U; g.fillRect(t.x - s, t.y - 2, s * 2, 4); g.fillRect(t.x - 2, t.y - s, 4, s * 2); }
+  }
+  g.globalAlpha = 1;
+}
+function emoji(ch, x, y, size) { g.font = `${Math.round(size)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#000'; g.fillText(ch, x, y); }
+
+// ---------- tray ----------
+const tray = document.getElementById('tray');
+function setTray(btns) {
+  tray.innerHTML = btns.map(b => `<button data-a="${b[0]}" aria-label="${b[2]}">${b[1]}</button>`).join('');
+  tray.style.display = btns.length ? 'flex' : 'none';
+}
+let busy = 0;
+tray.addEventListener('pointerdown', e => { const b = e.target.closest('button'); if (!b || !toy || !toy.act) return; e.preventDefault(); ac(); if (busy > 0) return; busy = .25; toy.act(b.dataset.a); });
+const trayTop = () => tray.style.display === 'flex' ? H - tray.offsetHeight : H;
+
+// =====================================================================
+// 1. PEEKABOO: tap a bush or box, a puppy (or a friend) pops out
+// =====================================================================
+const FRIENDS = [['🐱', 'A kitty! Meow!', 'cat'], ['🐰', 'A bunny! Hop hop!', 'boing'], ['🐥', 'A baby chick! Peep peep!', 'hen'], ['🐸', 'A froggy! Ribbit!', 'boing'], ['🐻', 'A teddy bear!', 'ding']];
+const peek = {
+  spots: [], round: 0, resetT: 0,
+  enter() { this.round = 0; this.deal(); say('Peekaboo! Who is hiding?'); },
+  deal() {
+    const n = 4, kinds = ['bush', 'box', 'blanket', 'bush'];
+    const coats = COAT_NAMES.slice().sort(() => Math.random() - .5);
+    const friendAt = this.round % 2 || CREW.list.length ? Math.floor(Math.random() * n) : -1;   // every other round one spot hides a surprise friend
+    this.spots = [];
+    for (let i = 0; i < n; i++) this.spots.push({ i, kind: kinds[(i + this.round) % 4], open: 0, opening: false, wig: 0, hue: i,
+      who: i === friendAt ? { friend: CREW.list.length && Math.random() < .7 ? (c => ['', 'It is ' + c.n + '!', 'ding', c])(CREW.next()) : pick(FRIENDS) } : { pup: newPup(coats[i], 0, 0, .8) } });
+    this.layout(); this.resetT = 0; this.round++;
+  },
+  layout() { const n = this.spots.length, cols = W > H * 1.15 ? n : 2, rows = Math.ceil(n / cols), w = W / cols, rh = (H - GY) / rows;
+    this.spots.forEach((s, i) => { s.x = w * (i % cols + .5); s.y = GY + rh * (Math.floor(i / cols) + .5) + rh * .22; s.r = Math.min(w * .36, rh * .4, 150 * U); if (s.who.pup) { s.who.pup.x = s.x; s.who.pup.y = s.y; } }); },
+  tap(x, y) {
+    let best = null, bd = 1e9; for (const s of this.spots) { const d = Math.hypot(x - s.x, (y - (s.y - s.r * .6)) * .8); if (d < bd) { bd = d; best = s; } }
+    if (!best || bd > best.r * 1.8) { SFX.pop(); stars(x, y, 6); return; }
+    const s = best;
+    if (!s.opening) { s.opening = true; SFX.whoosh(); setTimeout(() => {
+        if (s.who.pup) { SFX.bark(); say('Peekaboo! ' + s.who.pup.coat + ' puppy!'); hop(s.who.pup); s.who.pup.wag = 2; }
+        else { SFX[s.who.friend[2]](); say('Peekaboo! ' + s.who.friend[1]); }
+        stars(s.x, s.y - s.r, 10);
+        if (this.spots.every(q => q.opening)) { this.resetT = 9; this.countT = 1.6; this.countN = 0; }   // everyone is out: ask how many, wait, then count together
+      }, 180); return; }
+    if (s.who.pup) { hop(s.who.pup); s.who.pup.wag = 1.5; SFX.bark(1.2); hearts(s.x, s.y - s.r * 1.4); }
+    else { s.wig = .6; SFX[s.who.friend[2]](); hearts(s.x, s.y - s.r * 1.4, 2); }
+  },
+  update(dt) {
+    for (const s of this.spots) { s.open += ((s.opening ? 1 : 0) - s.open) * Math.min(1, dt * 7); s.wig = Math.max(0, s.wig - dt); if (s.who.pup) stepPup(s.who.pup, dt); }
+    if (this.countT > 0 && this.resetT > 0) { this.countT -= dt; if (this.countT <= 0) {
+      if (!this.countN) { say('How many friends?'); this.countN = 1; this.countT = 2.6; }   // a quiet moment for the child to say it
+      else if (this.countN <= this.spots.length) { const s = this.spots[this.countN - 1]; say(NUM[this.countN]); if (s.who.pup) { hop(s.who.pup); s.who.pup.wag = 1; } else s.wig = .6; stars(s.x, s.y - s.r * 1.3, 6); SFX.pop(); this.countN++; this.countT = .85; }
+      else { say(NUM[this.spots.length] + ' friends!'); this.countT = 0; this.resetT = 2.2; } } }
+    if (this.resetT > 0) { this.resetT -= dt; if (this.resetT <= 0) { for (const s of this.spots) s.opening = false; say('Hide again!'); setTimeout(() => { if (toy === this) this.deal(); }, 600); } }
+  },
+  draw(time) {
+    yard(time);
+    for (const s of this.spots) {
+      const up = s.open; // the hider rises up as it opens
+      g.save(); g.beginPath(); g.rect(s.x - s.r * 2, 0, s.r * 4, s.y + 6); g.clip();
+      if (s.who.pup) { const p = s.who.pup; p.sc = s.r / (72 * U); p.y = s.y + (1 - up) * s.r * 2.2; drawPup(p); }
+      else { const w = Math.sin(s.wig * 30) * .2; g.save(); g.translate(s.x, s.y - s.r * .9 + (1 - up) * s.r * 2.2); g.rotate(w); s.who.friend[3] ? CREW.draw(g, s.who.friend[3], 0, s.r * .9, s.r * 2, { wave: up > .6 }) : emoji(s.who.friend[0], 0, 0, s.r * 1.5); g.restore(); }
+      g.restore();
+      // the cover slides down/away as it opens
+      const dy = up * s.r * .75, a = 1 - up * .15;
+      g.save(); g.globalAlpha = a; g.translate(s.x, s.y + dy);
+      if (s.kind === 'bush') { const c = ['#4fae47', '#5cbd50', '#3f9a3c']; ell(-s.r * .5, -s.r * .35, s.r * .55, s.r * .5, c[0]); ell(s.r * .5, -s.r * .35, s.r * .55, s.r * .5, c[2]); ell(0, -s.r * .6, s.r * .6, s.r * .55, c[1]); ell(0, -s.r * .2, s.r, s.r * .38, c[0]);
+        for (let k = 0; k < 5; k++) ell(-s.r * .6 + k * s.r * .3, -s.r * (.45 + (k % 2) * .25), s.r * .07, s.r * .07, ['#ff7aa8', '#ffd84a', '#fff'][k % 3]); }
+      else if (s.kind === 'box') { const col = ['#e8574c', '#6fb0f2', '#f2c84b', '#a98be8'][s.hue % 4]; g.fillStyle = col; g.beginPath(); g.roundRect(-s.r * .8, -s.r * .95, s.r * 1.6, s.r, s.r * .1); g.fill();
+        g.fillStyle = '#fff'; g.fillRect(-s.r * .1, -s.r * .95, s.r * .2, s.r); g.save(); g.translate(0, -s.r * .95 - up * s.r * .6); g.rotate(-up * .5); g.fillStyle = col; g.fillRect(-s.r * .88, -s.r * .18, s.r * 1.76, s.r * .2); g.fillStyle = '#fff'; g.fillRect(-s.r * .1, -s.r * .18, s.r * .2, s.r * .2); ell(-s.r * .16, -s.r * .3, s.r * .18, s.r * .12, '#fff', .4); ell(s.r * .16, -s.r * .3, s.r * .18, s.r * .12, '#fff', -.4); g.restore(); }
+      else { g.fillStyle = ['#ff9cc2', '#9fd0ff', '#ffe08a'][s.hue % 3]; g.beginPath(); g.moveTo(-s.r * .95, 0); g.quadraticCurveTo(-s.r * .8, -s.r * 1.3, 0, -s.r * 1.2); g.quadraticCurveTo(s.r * .8, -s.r * 1.3, s.r * .95, 0); g.closePath(); g.fill();
+        g.fillStyle = 'rgba(255,255,255,.55)'; for (let k = 0; k < 6; k++) ell(-s.r * .5 + (k % 3) * s.r * .5, -s.r * (.35 + Math.floor(k / 3) * .4), s.r * .08, s.r * .08, '#fff'); }
+      g.restore();
+    }
+  },
+};
+
+// =====================================================================
+// 2. DRESS UP: tap a button, the puppy puts it on
+// =====================================================================
+const dress = {
+  p: null, flash: 0,
+  enter() { this.p = this.p || newPup('brown', 0, 0, 2); this.layout(); setTray([['hat', '🎩', 'Hats'], ['eyes', '🕶️', 'Glasses'], ['neck', '🎀', 'Bows'], ['coat', '🎨', 'Colour'], ['photo', '📸', 'Photo'], ['bath', '🛁', 'Take it all off']]); say('Dress up the puppy!'); },
+  layout() { if (!this.p) return; const room = trayTop() - GY; this.p.sc = Math.min(W / 260, room / 190) / U * .95; this.p.x = W / 2 - 20 * U * this.p.sc; this.p.y = GY + room * .82; },
+  cyc(slot, list, names) { const A = this.p.acc, i = list.indexOf(A[slot]); A[slot] = list[(i + 1) % list.length]; hop(this.p, 300); this.p.wag = 1.2; stars(this.p.x, this.p.y - 160 * U * this.p.sc, 8); SFX.ding(); say(names[A[slot]]); },
+  act(a) {
+    const p = this.p;
+    if (a === 'hat') this.cyc('hat', Object.keys(HATS), { party: 'Party hat!', crown: 'A crown! Royal puppy!', cap: 'Baseball cap!', flower: 'A pretty flower!', cowboy: 'Yee haw! Cowboy hat!' });
+    if (a === 'eyes') this.cyc('eyes', Object.keys(EYES), { round: 'Glasses!', sun: 'Cool sunglasses!', heart: 'Heart glasses!' });
+    if (a === 'neck') this.cyc('neck', Object.keys(NECK), { bow: 'A pink bow!', scarf: 'A cozy scarf!', bell: 'Jingle bell! Ding ding!', bandana: 'A blue bandana!' });
+    if (a === 'coat') { const i = COAT_NAMES.indexOf(p.coat); p.coat = COAT_NAMES[(i + 1) % COAT_NAMES.length]; hop(p, 300); confetti(p.x, p.y - 120 * U * p.sc, 14); SFX.ding(); say(p.coat + ' puppy!'); }
+    if (a === 'photo') { this.flash = 1; SFX.shutter(); say('Say cheese! Click!'); p.wag = 2; bump('photos'); setTimeout(() => { hop(p); hearts(p.x, p.y - 200 * U * p.sc, 5); }, 400); }
+    if (a === 'bath') { p.acc = {}; SFX.whoosh(); say('All off! Silly puppy.'); for (let i = 0; i < 14; i++) fx.push({ k: 'star', x: p.x + R(-80, 80) * U * p.sc * .5, y: p.y - R(40, 160) * U * p.sc * .5, vx: R(-60, 60), vy: R(-200, -60), life: 1 }); }
+  },
+  tap(x, y) { const p = this.p; if (pupHit(p, x, y)) { hop(p); p.wag = 2; SFX.bark(); hearts(p.x + 40 * U * p.sc, p.y - 170 * U * p.sc, 3); if (Math.random() < .4) say(pick(['Woof!', 'Hee hee!', 'I love it!'])); } else { SFX.pop(); stars(x, y, 6); } },
+  update(dt) { stepPup(this.p, dt); this.flash = Math.max(0, this.flash - dt * 1.5); },
+  draw(time) {
+    // a little stage with curtains
+    g.fillStyle = '#ffe3f0'; g.fillRect(0, 0, W, H); g.fillStyle = '#f7c7dc'; for (let x = 0; x < W; x += 60 * U) g.fillRect(x, 0, 30 * U, GY);
+    g.fillStyle = '#c98b5a'; g.fillRect(0, GY, W, H - GY); g.fillStyle = '#b57a4b'; for (let y = GY + 30 * U; y < H; y += 40 * U) g.fillRect(0, y, W, 3 * U);
+    ell(W / 2, this.p.y + 6 * U, W * .36, 26 * U * Math.min(2.5, this.p.sc), '#e85f8f');
+    g.fillStyle = '#d13a6a'; for (const d of [0, 1]) { g.beginPath(); const x0 = d ? W : 0, s = d ? -1 : 1; g.moveTo(x0, 0); g.lineTo(x0 + s * W * .16, 0); g.quadraticCurveTo(x0 + s * W * .05, GY * .8, x0 + s * W * .1, H * .8); g.lineTo(x0, H * .8); g.fill(); }
+    g.fillStyle = '#b02a55'; g.fillRect(0, 0, W, 26 * U);
+    drawPup(this.p);
+    if (this.flash > 0) { g.fillStyle = `rgba(255,255,255,${this.flash})`; g.fillRect(0, 0, W, H); }
+  },
+};
+
+// =====================================================================
+// 3. PUPPY HOUSES: help each puppy find the house that matches its colour
+// =====================================================================
+const homes = {
+  houses: [], p: null, wrong: 0, hint: 0, homed: 0, party: 0, dancers: [], idle: 0,
+  enter() { this.newRound(); say('Help the puppy find its house!'); },
+  newRound() {
+    const all = ['pink', 'blue', 'yellow', 'green', 'orange', 'purple', 'red'].sort(() => Math.random() - .5), n = W > H * 1.15 ? 4 : 3;
+    this.houses = all.slice(0, n).map(c => ({ c, bounce: 0, shake: 0, inside: [] })); this.homed = 0; this.party = 0; this.dancers = []; this.layout(); setTimeout(() => this.next(), 300);
+  },
+  layout() { const n = this.houses.length, w = W / n;
+    if (W > H) this.houses.forEach((h, i) => { h.x = w * (i + .5); h.y = GY + (H - GY) * .32; h.r = Math.min(w * .4, 150 * U); });
+    else this.houses.forEach((h, i) => { h.x = W * [.26, .74, n > 3 ? .26 : .5, .74][i]; h.y = GY + (H - GY) * [.3, .3, .62, .62][i]; h.r = Math.min(W * .21, 130 * U); }); if (this.p && this.p.tx == null && !this.p.going) { this.p.x = W / 2; this.p.y = H - 40 * U; } },
+  next() {
+    if (toy !== this) return;
+    const h = pick(this.houses); this.p = newPup(h.c, -80, H - 40 * U, Math.min(1.1, W / 430)); this.p.home = h; this.wrong = 0; this.hint = 0; this.idle = 0;
+    goTo(this.p, W / 2, H - 40 * U, () => { say(h.c + ' puppy! Where is the ' + h.c + ' house?'); SFX.bark(); });
+    this.p.y = H - 40 * U;
+  },
+  send() {
+    const p = this.p; if (!p || p.going) return; const h = p.home; p.going = true; this.hint = 0;
+    goTo(p, h.x, h.y + h.r * .1, () => {
+      h.inside.push(p.coat); h.bounce = 1; this.p = null; this.homed++; bump('homed'); SFX.ding(); hearts(h.x, h.y - h.r, 4); stars(h.x, h.y - h.r * .5, 10);
+      const total = this.houses.reduce((a, q) => a + q.inside.length, 0);
+      if (this.homed >= 6) { this.party = 5; SFX.tada(); confetti(W / 2, H * .3, 60); say('Six puppies home! Hooray! Puppy party!');
+        this.dancers = this.houses.flatMap(q => q.inside.map((c, i) => { const d = newPup(c, q.x, q.y + q.r * .1, .7); goTo(d, R(80, W - 80), R(GY + 120 * U, H - 40 * U)); return d; }));
+        this.houses.forEach(q => q.inside = []); setTimeout(() => { if (toy === this) this.newRound(); }, 5200); }
+      else { say(pick(['Home! Good job!', 'Yay! In the ' + h.c + ' house!', 'You did it!'])); setTimeout(() => this.next(), 1400); }
+    });
+  },
+  tap(x, y) {
+    if (this.party > 0) { for (const d of this.dancers) if (pupHit(d, x, y)) { hop(d); SFX.bark(1.2); } return; }
+    const p = this.p; if (!p || p.going) { SFX.pop(); stars(x, y, 5); return; }
+    let h = null; for (const q of this.houses) if (Math.abs(x - q.x) < q.r * 1.2 && y > q.y - q.r * 1.7 && y < q.y + q.r * .5) h = q;
+    if (!h && pupHit(p, x, y)) { hop(p); p.wag = 1.5; SFX.bark(); this.hint = 2.5; say(p.coat + ' puppy! Find the ' + p.coat + ' house.'); if (++this.wrong >= 3) this.send(); return; }
+    if (!h) { SFX.pop(); stars(x, y, 5); return; }
+    if (h === p.home) { this.send(); return; }
+    h.shake = .5; SFX.bonk(); this.hint = 2.5; this.wrong++;
+    if (this.wrong >= 2) { say('That is ' + h.c + '. Here is ' + p.home.c + '!'); setTimeout(() => this.send(), 900); }
+    else say('That is the ' + h.c + ' house. Where is ' + p.home.c + '?');
+  },
+  update(dt) {
+    if (this.p) stepPup(this.p, dt);
+    if (this.p) { if (!this.p.going && this.p.tx == null) { this.idle += dt; if (this.idle > 7) { this.idle = 0; this.hint = 2.5; say('Where is the ' + this.p.coat + ' house?'); } } }
+    for (const d of this.dancers) { stepPup(d, dt); if (d.tx == null && Math.random() < dt * 1.5) hop(d); }
+    for (const h of this.houses) { h.bounce = Math.max(0, h.bounce - dt * 2); h.shake = Math.max(0, h.shake - dt); }
+    this.hint = Math.max(0, this.hint - dt); this.party = Math.max(0, this.party - dt);
+  },
+  draw(time) {
+    yard(time);
+    for (const h of this.houses) {
+      const C = COATS[h.c], hint = this.p && !this.p.going && this.hint > 0 && this.p.home === h;
+      g.save(); g.translate(h.x + Math.sin(h.shake * 40) * 8 * U, h.y); const b = 1 + Math.sin(h.bounce * Math.PI) * .15 + (hint ? Math.sin(time * 12) * .06 : 0); g.scale(b, b);
+      if (hint) { g.globalAlpha = .5; ell(0, -h.r * .5, h.r * 1.4, h.r * 1.3, '#fff6a0'); g.globalAlpha = 1; }
+      g.fillStyle = C.body; g.beginPath(); g.roundRect(-h.r * .8, -h.r * .9, h.r * 1.6, h.r, h.r * .08); g.fill();
+      g.fillStyle = C.ear; g.beginPath(); g.moveTo(-h.r, -h.r * .82); g.lineTo(0, -h.r * 1.55); g.lineTo(h.r, -h.r * .82); g.closePath(); g.fill();
+      ell(0, -h.r * .42, h.r * .34, h.r * .38, '#2a1a18'); g.fillStyle = '#2a1a18'; g.fillRect(-h.r * .34, -h.r * .42, h.r * .68, h.r * .52);
+      // a puppy face peeks out of the door once someone lives there
+      if (h.inside.length) { const c = COATS[h.inside[h.inside.length - 1]]; ell(0, -h.r * .18, h.r * .26, h.r * .22, c.body); ell(-h.r * .2, -h.r * .14, h.r * .08, h.r * .16, c.ear); ell(h.r * .2, -h.r * .14, h.r * .08, h.r * .16, c.ear);
+        ell(-h.r * .09, -h.r * .22, h.r * .04, h.r * .05, '#2a1a18'); ell(h.r * .09, -h.r * .22, h.r * .04, h.r * .05, '#2a1a18'); ell(0, -h.r * .1, h.r * .06, h.r * .045, '#2a1a18'); }
+      // little paw dots = how many live here
+      for (let k = 0; k < h.inside.length; k++) ell(-h.r * .6 + k * h.r * .3, -h.r * 1.05 + h.r * .02, h.r * .09, h.r * .09, '#fff');
+      g.restore();
+    }
+    for (const d of this.dancers) drawPup(d);
+    if (this.p) drawPup(this.p);
+  },
+};
+
+// =====================================================================
+// 4. FARM: tap an animal to hear it; now and then "Where's the pig?"
+// =====================================================================
+const ANIMALS = [['🐶', 'Puppy', 'Woof woof!', 'dog'], ['🐮', 'Cow', 'Moo!', 'cow'], ['🐷', 'Pig', 'Oink oink!', 'pig'], ['🦆', 'Duck', 'Quack quack!', 'duck'],
+  ['🐑', 'Sheep', 'Baa baa!', 'sheep'], ['🐱', 'Kitty', 'Meow!', 'cat'], ['🐴', 'Horse', 'Neigh!', 'horse'], ['🐔', 'Chicken', 'Cluck cluck!', 'hen']];
+const farm = {
+  tiles: [], taps: 0, want: null, wantT: 0,
+  enter() { this.tiles = ANIMALS.slice(0, W > H ? 8 : 6).map(a => ({ a, b: 0, wig: 0 })); this.taps = 0; this.want = null; this.layout(); say('Animal sounds! Tap an animal.'); },
+  layout() {
+    const n = this.tiles.length, cols = W > H ? 4 : 2, rows = Math.ceil(n / cols), top = 80, cw = W / cols, ch = (H - top - 20) / rows;
+    this.tiles.forEach((t, i) => { t.x = cw * (i % cols + .5); t.y = top + ch * (Math.floor(i / cols) + .5); t.r = Math.min(cw, ch) * .42; });
+  },
+  tap(x, y) {
+    let hit = null; for (const t of this.tiles) if (Math.hypot(x - t.x, y - t.y) < t.r * 1.1) hit = t;
+    if (!hit) { SFX.pop(); stars(x, y, 5); return; }
+    hit.b = 1; SFX[hit.a[3]](); stars(hit.x, hit.y - hit.r * .6, 8);
+    if (this.want === hit) { this.want = null; SFX.tada(); confetti(hit.x, hit.y, 40); say('You found the ' + hit.a[1] + '! ' + hit.a[2]); bump('found'); return; }
+    say(hit.a[1] + '! ' + hit.a[2]);
+    if (!this.want && ++this.taps % 4 === 0) setTimeout(() => { if (toy !== this) return; this.want = pick(this.tiles.filter(t => t !== hit)); this.wantT = 0; say('Where is the ' + this.want.a[1] + '?'); }, 1600);
+  },
+  update(dt) {
+    for (const t of this.tiles) { t.b = Math.max(0, t.b - dt * 2.2); }
+    if (this.want) { this.wantT += dt; if (this.wantT > 9) { this.wantT = 4; say('Where is the ' + this.want.a[1] + '? Here it is!'); } }
+  },
+  draw(time) {
+    g.fillStyle = '#9fdcff'; g.fillRect(0, 0, W, H); g.fillStyle = '#8fd16a'; g.fillRect(0, H * .25, W, H);
+    // red barn behind
+    const bx = W * .5, by = H * .25; g.fillStyle = '#c8452f'; g.fillRect(bx - 90 * U, by - 70 * U, 180 * U, 70 * U); g.fillStyle = '#9e3322'; g.beginPath(); g.moveTo(bx - 110 * U, by - 66 * U); g.lineTo(bx, by - 130 * U); g.lineTo(bx + 110 * U, by - 66 * U); g.fill();
+    g.fillStyle = '#fff'; g.fillRect(bx - 30 * U, by - 50 * U, 60 * U, 50 * U); g.fillStyle = '#c8452f'; g.fillRect(bx - 24 * U, by - 44 * U, 48 * U, 44 * U);
+    for (const t of this.tiles) {
+      const b = Math.sin(t.b * Math.PI), wig = t === this.want && this.wantT > 4 ? Math.sin(time * 14) * .15 : 0;
+      ell(t.x, t.y + t.r * .55, t.r * .7, t.r * .14, 'rgba(0,0,0,.15)');
+      ell(t.x, t.y, t.r, t.r, 'rgba(255,255,255,.35)');
+      g.save(); g.translate(t.x, t.y - b * t.r * .35); g.rotate(wig); g.scale(1 + b * .15, 1 + b * .15); emoji(t.a[0], 0, 0, t.r * 1.3); g.restore();
+    }
+  },
+};
+
+// =====================================================================
+// 5. BUBBLES: puppy blows bubbles, pop them, the voice counts to ten
+// =====================================================================
+// the colors a bubble can have, each one easy to tell from the others and easy to say
+const BUBS = [['red', 2], ['yellow', 52], ['green', 125], ['blue', 212], ['purple', 278]];
+const bubbles = {
+  p: null, list: [], count: 0, blowT: 0, want: null, wantT: 0, sayT: 0, rounds: 0,
+  enter() { this.p = newPup('white', 0, 0, 1); this.list = []; this.count = 0; this.want = null; this.sayT = 0; this.rounds = 0; this.layout(); say('Pop the bubbles!'); },
+  layout() { if (this.p) { this.p.sc = Math.min(1.4, W / 380); this.p.x = W * .3; this.p.y = H - 30 * U; } },
+  tap(x, y) {
+    let hit = null; for (const b of this.list) if (!b.popped && Math.hypot(x - b.x, y - b.y) < b.r + 28) { if (!hit || b.r > hit.r) hit = b; }
+    if (!hit) { if (pupHit(this.p, x, y)) { hop(this.p); SFX.bark(); this.blowT = 0; } else { SFX.pop(); stars(x, y, 4); } return; }
+    if (this.want && hit.col !== this.want && this.wantT < 9) {   // popping another color is fine too: the voice says its name and asks again
+      hit.popped = true; SFX.bigpop(); stars(hit.x, hit.y, 6); say('That one is ' + hit.col[0] + '. Where is ' + this.want[0] + '?'); return; }
+    const found = this.want && hit.col === this.want; if (found) { this.want = null; confetti(hit.x, hit.y, 24); SFX.ding(); hop(this.p); bump('colors'); }
+    hit.popped = true; SFX.bigpop(); stars(hit.x, hit.y, 10); this.count++; bump('popped');
+    if (this.count >= 10) { this.count = 0; this.rounds++; this.sayT = 0; SFX.tada(); confetti(hit.x, hit.y, 50); say('Ten! Hooray!'); hop(this.p); this.p.wag = 2.5; }
+    else if (found) say('Yes! ' + hit.col[0] + '! That makes ' + NUM[this.count].toLowerCase() + '!');
+    else if (this.count === 3 || this.count === 7) { say(NUM[this.count] + '!'); this.askT = 1.1; }   // now and then: find a color
+    else if (this.rounds % 2) this.sayT = 1;   // every other round the voice waits a moment, so the child can say the number first
+    else say(NUM[this.count] + '!');
+    if (this.count === 0 && this.rounds % 2) setTimeout(() => { if (toy === this && this.count === 0) say('Now you count! I will help.'); }, 2600);
+  },
+  update(dt) {
+    const p = this.p; stepPup(p, dt);
+    if (this.sayT > 0) { this.sayT -= dt; if (this.sayT <= 0) say(NUM[this.count] + '!'); }
+    if (this.askT > 0) { this.askT -= dt; if (this.askT <= 0 && !this.want) { const near = this.list.filter(b => b.life > 3); this.want = near.length ? pick(near).col : pick(BUBS); this.wantT = 0; say('Can you pop a ' + this.want[0] + ' one?'); } }
+    if (this.want) { const w = this.wantT; this.wantT += dt; if (w < 7 && this.wantT >= 7) say(this.want[0] + '. Look, this one is ' + this.want[0] + '!'); if (this.wantT > 20) this.want = null; }
+    this.blowT -= dt;
+    if (this.blowT <= 0 && this.list.length < 9) { this.blowT = R(.6, 1.1); const hx = p.x + 46 * U * p.sc + 40 * U * p.sc, hy = p.y - p.jump - 100 * U * p.sc;
+      this.list.push({ x: hx, y: hy, r: R(34, 56) * U, vx: R(40, 120) * U, vy: R(-70, -30) * U, t: R(0, 6), col: this.want && !this.list.some(b => b.col === this.want && b.life > 2) ? this.want : pick(BUBS), life: R(7, 10), popped: false }); }
+    for (const b of this.list) { b.t += dt; b.life -= dt; b.x += (b.vx + Math.sin(b.t * 1.7) * 30 * U) * dt; b.y += (b.vy + Math.cos(b.t * 1.3) * 12 * U) * dt; b.vx *= .995;
+      if (b.y < b.r + 70) b.vy = Math.abs(b.vy) * .5; if (b.x > W - b.r) b.vx = -Math.abs(b.vx); if (b.x < b.r) b.vx = Math.abs(b.vx); }
+    this.list = this.list.filter(b => !b.popped && b.life > 0);
+  },
+  draw(time) {
+    yard(time, '#a9dcff', '#e6f6ff', '#9bd87a');
+    drawPup(this.p);
+    // bubble wand in the puppy's mouth
+    const p = this.p, s = U * p.sc; g.strokeStyle = '#a98be8'; g.lineWidth = 5 * s; g.beginPath(); g.moveTo(p.x + 70 * s, p.y - p.jump - 82 * s); g.lineTo(p.x + 84 * s, p.y - p.jump - 96 * s); g.stroke();
+    g.beginPath(); g.arc(p.x + 90 * s, p.y - p.jump - 102 * s, 10 * s, 0, 7); g.stroke();
+    for (const b of this.list) {
+      const a = Math.min(1, b.life);
+      g.globalAlpha = a; const wig = b.col === this.want && this.wantT > 7 ? 1 + Math.sin(time * 9) * .12 : 1; g.fillStyle = `hsla(${b.col[1]},92%,60%,.55)`; g.beginPath(); g.arc(b.x, b.y, b.r * wig, 0, 7); g.fill();
+      g.strokeStyle = `hsla(${b.col[1]},85%,42%,.95)`; g.lineWidth = 3; g.stroke();
+      ell(b.x - b.r * .35, b.y - b.r * .38, b.r * .22, b.r * .14, 'rgba(255,255,255,.9)', -.6);
+      g.globalAlpha = 1;
+    }
+    // count dots: ten little circles that fill up
+    const d = Math.min(34 * U, (W - 40) / 10), x0 = W / 2 - d * 4.5, y0 = W < 600 ? 92 : 38;
+    for (let i = 0; i < 10; i++) { ell(x0 + i * d, y0, d * .38, d * .38, i < this.count ? '#ffd84a' : 'rgba(255,255,255,.6)'); }
+  },
+};
+
+// ---------- menu + loop ----------
+const TOYS = { peek, dress, homes, farm, bubbles };
+const NAMES = { peek: 'Peekaboo!', dress: 'Dress up!', homes: 'Puppy houses!', farm: 'Animal sounds!', bubbles: 'Bubbles!' };
+let toy = null;
+const menu = document.getElementById('menu'), back = document.getElementById('back');
+menu.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; ac(); start(b.dataset.toy); });
+function start(id) { toy = TOYS[id]; fx.length = 0; setTray([]); menu.style.display = 'none'; back.style.display = 'block'; bump('plays'); fit(); toy.enter(); if (!toy.act) setTray([]); }
+function toMenu() { toy = null; fx.length = 0; setTray([]); menu.style.display = 'flex'; back.style.display = 'none'; try { speechSynthesis.cancel(); } catch (e) {} SFX.boing(); }
+back.onclick = e => { e.stopPropagation(); toMenu(); };
+cv.addEventListener('pointerdown', e => { if (!toy) return; ac(); toy.tap(e.clientX, e.clientY); });
+addEventListener('resize', fit); fit();
+let last = performance.now();
+function loop(now) { const dt = Math.min(.05, (now - last) / 1000); last = now; busy -= dt; requestAnimationFrame(loop); if (toy) { toy.update(dt); stepFx(dt); toy.draw(now / 1000); drawFx(); } }
+requestAnimationFrame(loop);
+window.__toy = { start, toMenu, TOYS };   // for testing
+})();
+</script>
+</body>
+</html>
