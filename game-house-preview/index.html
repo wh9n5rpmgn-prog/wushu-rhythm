@@ -823,7 +823,7 @@ const BGM = (() => {
   const level = v => { if (!out || v === vol) return; vol = v; const t = AC.currentTime; out.gain.cancelScheduledValues(t); out.gain.setTargetAtTime(v, t, v ? 0.12 : 0.06); };
   const wake = () => { if (AC && AC.state !== 'running' && AC.state !== 'closed') { const p = AC.resume(); if (p && p.catch) p.catch(() => {}); } };
   function look() {
-    const h = here(), b = $('bgm'); if (b.hidden === h) b.hidden = !h;
+    const h = here(), b = $('bgm'); const m = h || !!(window.GMUS && GMUS.can); if (b.hidden === m) b.hidden = !m;
     // taps inside the house have to wake the sound too, for example after the iPad was asleep
     const f = house(); if (f && f !== heard) try { if (f.contentDocument.readyState === 'complete') { for (const k of ['touchend', 'pointerup', 'click', 'keydown']) f.contentWindow.addEventListener(k, () => { if (on) wake(); }, true); heard = f; } } catch (e) { heard = f; }
     const go = h && want && sound && !document.hidden && !!AC;
@@ -847,8 +847,46 @@ const BGM = (() => {
   for (const k of ['touchend', 'pointerup', 'click', 'keydown']) window.addEventListener(k, () => { if (!document.hidden) wake(); }, true); // iPads count a touch only when the finger lifts
   document.addEventListener('visibilitychange', look);
   face(); setInterval(look, 150);
-  return { get on() { return on; }, get vol() { return vol; }, get song() { return song && song.n || null; } };
+  return { get on() { return on; }, get want() { return want; }, get vol() { return vol; }, get song() { return song && song.n || null; } };
 })();
+/* music.js */
+// The music of the games: one track for each part (games/music/, recorded as g/music/<id>.mp3). Put into index.html by more/music_put.py, so edit it here.
+// It stops when the house or the list is on, follows the page's sound button and the music button (same choice as the house music), and steps back while a voice talks.
+// A game can change it with fgMusic(0 to 1), from more/kit.js: 0 = silent while the game plays its own tune. Donut Drift and Melody's Band have no track here.
+const GMUS = window.GMUS = (() => {
+  const TRACKS = {"cookies":[43.52,0.8,"1a439165"],"bakery":[46.4,0.75,"86369f3c"],"ginger":[47.36,0.8,"06792983"],"tree":[51.2,0.85,"cfbfacad"],"ornaments":[43.52,0.8,"a638ca8f"],"art":[48.64,0.75,"df99f76f"],"monsters":[52.8,0.85,"86d87810"],"town":[51.84,0.75,"cc49a929"],"toybox":[48.64,0.65,"5fbfcf44"],"seek":[42.24,0.8,"89f57a25"],"story":[56.32,0.5,"0097acf3"],"rescue":[44.8,0.75,"5b681c5f"],"adventure":[53.76,0.75,"b5c1d16b"],"ocean":[48.64,0.85,"90228391"],"aquarium":[47.36,0.75,"07d53ce5"],"space":[53.76,0.75,"4d0163c6"],"farm":[51.84,0.7,"c3cfedca"],"dino":[51.2,0.85,"1f26bc07"],"cards":[52.8,0.7,"72402c3f"],"chess":[49.92,0.6,"06eac008"],"potty":[46.4,0.7,"65e06025"],"bandits":[51.84,0.65,"efdc37e8"],"robot":[49.6,0.65,"b3741173"],"detective":[51.2,0.7,"21b1d0b1"],"science":[46.4,0.7,"b0ffbe6a"],"drive":[48.0,0.7,"96b94b24"],"brickracer":[49.28,1,"9c1f8a59"],"drawtrack":[41.47197,0.85,"4b6c2c03"],"ride":[49.6,0.75,"c2f661b8"],"tank":[49.92,0.85,"eb74ba35"],"bossrush":[44.8,1,"9f6a4ec9"],"tactics":[42.24,0.7,"f04e1616"],"catch":[45.31197,0.75,"34646044"],"party":[47.61605,0.75,"1d2404dc"],"fort":[51.84,0.7,"5b830e88"]};   // id: [seconds, loudness, file version]
+  const OWN = { story: 'rescue' }, BASE = 0.3, TALK = 0.2, PAD = 0.25;   // Animal Rescue is "story" on this page, which is also the Storybook's id
+  let key = null, id = null, level = 1, out = null, src = null, vol = -1, loading = null, heard = null, buf = null, bufId = null;
+  const now = () => { const h = window.FGmini && FGmini.here; if (!h) return null; const n = h.slice(2), t = h[0] === 'n' && OWN[n] || n; return TRACKS[t] ? t : null; };
+  const frame = () => document.querySelector('#mini.on iframe');
+  const talking = () => { try { if (speechSynthesis.speaking) return true; const f = frame(); return !!(f && f.contentWindow.speechSynthesis.speaking); } catch (e) { return false; } };
+  const wake = () => { if (id && AC && AC.state !== 'running' && AC.state !== 'closed' && !document.hidden) try { const p = AC.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) {} };
+  const fade = (g, v, s) => { const t = AC.currentTime; g.cancelScheduledValues(t); g.setTargetAtTime(v, t, s); };
+  function stop() { if (!src) return; const s = src, o = out; src = out = null; vol = -1; try { fade(o.gain, 0, 0.1); s.stop(AC.currentTime + 0.6); } catch (e) {} }
+  // the older Safari only knows decodeAudioData with functions, not as a promise
+  const load = n => { loading = n; fetch('g/music/' + n + '.mp3?m=' + TRACKS[n][2]).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((y, x) => AC.decodeAudioData(b, y, x)))
+    .then(b => { if (loading === n) loading = null; if (id === n) { buf = b; bufId = n; } }, () => { setTimeout(() => { if (loading === n) loading = null; }, 8000); }); };   // no network: the game goes on without music, and this asks again a little later
+  function start() {
+    out = AC.createGain(); out.gain.value = 0; out.connect(AC.destination); src = AC.createBufferSource(); src.buffer = buf; src.loop = true;
+    src.loopStart = 0.12; src.loopEnd = 0.12 + TRACKS[id][0]; src.connect(out); src.start(0, PAD); vol = 0;
+  }
+  function look() {
+    const h = window.FGmini && FGmini.here || null; if (h !== key) { key = h; level = 1; }
+    const n = now(); if (n !== id) { stop(); id = n; if (bufId !== n) buf = bufId = null; }
+    if (!id) return;
+    const f = frame(); if (f && f !== heard) try { if (f.contentDocument.readyState === 'complete') { for (const k of ['touchend', 'pointerup', 'click', 'keydown']) f.contentWindow.addEventListener(k, wake, true); heard = f; } } catch (e) {}   // a tap inside the game has to wake the sound too
+    if (!AC || !BGM.want || !sound) { stop(); return; }
+    if (!buf) { if (loading !== id) load(id); return; }
+    if (!src) { if (AC.state !== 'running' || document.hidden) return; start(); }
+    const v = document.hidden ? 0 : BASE * TRACKS[id][1] * level * (talking() ? TALK : 1);
+    if (v !== vol) { fade(out.gain, v, v < vol ? 0.09 : 0.45); vol = v; }
+  }
+  document.addEventListener('visibilitychange', look); $('spk').addEventListener('click', () => setTimeout(look, 0)); $('bgm').addEventListener('click', look);
+  for (const k of ['touchend', 'pointerup', 'click', 'keydown']) window.addEventListener(k, wake, true);
+  setInterval(look, 150);
+  return { get can() { return !!now(); }, set level(v) { key = window.FGmini && FGmini.here || null; level = Math.max(0, Math.min(1, +v || 0)); }, get state() { return { id, vol, level, home: BGM.on, playing: !!src, loaded: bufId, ac: AC && AC.state }; } };
+})();
+/* end of music.js */
 function tune(notes) { notes.forEach((f, i) => setTimeout(() => beep(f, 0.18, 'triangle'), i * 140)); }
 
 /* ---------- snow ---------- */
@@ -4836,10 +4874,10 @@ const boot = d => { useR(d && d.R ? d.R : load()); moveRubyPic(); emptyOnce(); o
 if (HOT && HOT.ready) HOT.ready(boot); else boot((HOT && HOT.data) || {});
 })();
 </script>
-<script src="games.js?v=83a0d90e99" defer></script>
+<script src="games.js?v=4920917539" defer></script>
 <script>
 (function () { // a newer version is out: load it, but never in the middle of a game
-  var V = '83a0d90e99', busy = false;
+  var V = '4920917539', busy = false;
   function look() {
     var s = document.querySelector('.screen.on'); if (busy || document.hidden || (s && s.id !== 'home' && s.id !== 'who')) return; busy = true;
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {

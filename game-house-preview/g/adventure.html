@@ -53,6 +53,8 @@
   SP.getItem = function (k) { const v = g0.call(this, pre + k); return !CFG.snd || !FG || v === null ? v : k === 'toyBoxMute' ? '0' : k === 'tankSound' ? 'on' : unmute(v).replace(/"snd":0(?=[,}])/, '"snd":1'); };
   SP.setItem = function (k, v) { return s0.call(this, pre + k, v); };
   SP.removeItem = function (k) { return r0.call(this, pre + k); };
+  // the page plays each game's music (more/music.js); a game can turn it down, or off while it plays a tune of its own: fgMusic(0 to 1)
+  window.fgMusic = v => { try { P.GMUS.level = v; } catch (e) {} };
   // ---- voice and sound: same voice as the page, and quiet when the page is quiet ----
   const quiet = () => { if (document.hidden) return true; try { return !!FG && !FG.sound; } catch (e) { return false; } };   // also while the tab is in the background, or its music would play on
   if (window.speechSynthesis) {
@@ -779,8 +781,9 @@ const sfx = {
   zap(){ for (let i = 0; i < 6; i++) tone(800 + Math.random() * 900, .05, 'square', .04, i * .04); },
   pop(){ tone(880, .06, 'sine', .07); },
 };
-let musicT = 0;
+let musicT = 0, partyWas = false;
 function partyBeat(dt){
+  if (partyMusic !== partyWas) { partyWas = partyMusic; window.fgMusic && fgMusic(partyMusic ? 0 : 1); }   // the rainbow party has its own tune
   if (!partyMusic || !AC) return; musicT -= dt;
   if (musicT <= 0){ musicT = .25; const n = Math.floor(time * 4) % 16; const mel = [523,659,784,659, 587,698,880,698, 523,659,784,1047, 784,659,587,523];
     tone(mel[n], .18, 'triangle', .04); if (n % 2 === 0) tone(131 * (n % 8 < 4 ? 1 : 1.5), .15, 'square', .025); }

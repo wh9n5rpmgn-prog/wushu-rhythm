@@ -53,6 +53,8 @@
   SP.getItem = function (k) { const v = g0.call(this, pre + k); return !CFG.snd || !FG || v === null ? v : k === 'toyBoxMute' ? '0' : k === 'tankSound' ? 'on' : unmute(v).replace(/"snd":0(?=[,}])/, '"snd":1'); };
   SP.setItem = function (k, v) { return s0.call(this, pre + k, v); };
   SP.removeItem = function (k) { return r0.call(this, pre + k); };
+  // the page plays each game's music (more/music.js); a game can turn it down, or off while it plays a tune of its own: fgMusic(0 to 1)
+  window.fgMusic = v => { try { P.GMUS.level = v; } catch (e) {} };
   // ---- voice and sound: same voice as the page, and quiet when the page is quiet ----
   const quiet = () => { if (document.hidden) return true; try { return !!FG && !FG.sound; } catch (e) { return false; } };   // also while the tab is in the background, or its music would play on
   if (window.speechSynthesis) {

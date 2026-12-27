@@ -53,6 +53,8 @@
   SP.getItem = function (k) { const v = g0.call(this, pre + k); return !CFG.snd || !FG || v === null ? v : k === 'toyBoxMute' ? '0' : k === 'tankSound' ? 'on' : unmute(v).replace(/"snd":0(?=[,}])/, '"snd":1'); };
   SP.setItem = function (k, v) { return s0.call(this, pre + k, v); };
   SP.removeItem = function (k) { return r0.call(this, pre + k); };
+  // the page plays each game's music (more/music.js); a game can turn it down, or off while it plays a tune of its own: fgMusic(0 to 1)
+  window.fgMusic = v => { try { P.GMUS.level = v; } catch (e) {} };
   // ---- voice and sound: same voice as the page, and quiet when the page is quiet ----
   const quiet = () => { if (document.hidden) return true; try { return !!FG && !FG.sound; } catch (e) { return false; } };   // also while the tab is in the background, or its music would play on
   if (window.speechSynthesis) {
@@ -1061,13 +1063,14 @@ function startParty() {
   startGame(list[0]);
 }
 function startGame(id) {
-  game = G[id]; scene = 'intro'; CONF = []; ready = [false, false]; cd = 0; FX = [[], []];
+  window.fgMusic && fgMusic(1); game = G[id]; scene = 'intro'; CONF = []; ready = [false, false]; cd = 0; FX = [[], []];
   show(null); say(game.say);
 }
-function begin() { scene = 'play'; gtime = 0; post = 0; game.start(); SFX.go(); }
+function begin() { scene = 'play'; window.fgMusic && fgMusic(game === G.freeze || game === G.copy ? 0 : 1);   // these two have music of their own
+  gtime = 0; post = 0; game.start(); SFX.go(); }
 
 function finish() {
-  scene = 'result'; const r = game.result(); SAVE.played++; save();
+  window.fgMusic && fgMusic(1); scene = 'result'; const r = game.result(); SAVE.played++; save();
   prStars(r.coop ? (r.ok ? 2 : 1) : 1);
   let crown = [false, false], title, sub = '';
   if (r.coop) {

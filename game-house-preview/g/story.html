@@ -53,6 +53,8 @@
   SP.getItem = function (k) { const v = g0.call(this, pre + k); return !CFG.snd || !FG || v === null ? v : k === 'toyBoxMute' ? '0' : k === 'tankSound' ? 'on' : unmute(v).replace(/"snd":0(?=[,}])/, '"snd":1'); };
   SP.setItem = function (k, v) { return s0.call(this, pre + k, v); };
   SP.removeItem = function (k) { return r0.call(this, pre + k); };
+  // the page plays each game's music (more/music.js); a game can turn it down, or off while it plays a tune of its own: fgMusic(0 to 1)
+  window.fgMusic = v => { try { P.GMUS.level = v; } catch (e) {} };
   // ---- voice and sound: same voice as the page, and quiet when the page is quiet ----
   const quiet = () => { if (document.hidden) return true; try { return !!FG && !FG.sound; } catch (e) { return false; } };   // also while the tab is in the background, or its music would play on
   if (window.speechSynthesis) {
@@ -958,6 +960,7 @@ function show() {
   $('pageNo').textContent = `${story.title} · ${idx + 1} of ${story.pages.length}`;
   $('prev').disabled = !sub && idx === 0;
   actDone = true; $('next').classList.remove('glow'); $('next').disabled = false;
+  window.fgMusic && fgMusic(pg.act && (pg.act.type === 'echo' || pg.act.type === 'march') ? 0 : 1);   // no background music while the child plays the bells or the drum
   if (pg.choice) return showChoice(pg.choice);
   if (pg.act) { actDone = false; $('next').disabled = true; return ACTS[pg.act.type](pg.act); }
   setText(pg.text, pg.who);
@@ -1091,7 +1094,7 @@ function showEnd(qr) {
   $('next').disabled = true;
 }
 function toShelf() { hush(); $('reader').style.display = 'none'; $('shelf').style.display = 'block'; renderShelf(); try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
-$('menuBtn').onclick = toShelf;
+$('menuBtn').onclick = () => { window.fgMusic && fgMusic(1); toShelf(); };
 $('muteBtn').onclick = () => { muted = !muted; $('muteBtn').textContent = muted ? '🔈' : '🔊'; if (muted) hush(); };
 
 // ---------- activities ----------
