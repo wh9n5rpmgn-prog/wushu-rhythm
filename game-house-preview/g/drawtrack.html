@@ -53,7 +53,7 @@
   SP.setItem = function (k, v) { return s0.call(this, pre + k, v); };
   SP.removeItem = function (k) { return r0.call(this, pre + k); };
   // ---- voice and sound: same voice as the page, and quiet when the page is quiet ----
-  const quiet = () => { try { return !!FG && !FG.sound; } catch (e) { return false; } };
+  const quiet = () => { if (document.hidden) return true; try { return !!FG && !FG.sound; } catch (e) { return false; } };   // also while the tab is in the background, or its music would play on
   if (window.speechSynthesis) {
     const S = speechSynthesis, speak = S.speak.bind(S);
     S.speak = u => {
@@ -73,6 +73,7 @@
       return con.call(this, d, ...a);
     };
     window.__fgSound = () => all.forEach(o => { o.gain.value = quiet() ? 0 : 1; });
+    document.addEventListener('visibilitychange', () => { all.forEach(o => { o.gain.value = quiet() ? 0 : 1; }); if (document.hidden && window.speechSynthesis) speechSynthesis.cancel(); });
   }
   // ---- phones and iPads only let sound start when a finger lifts, not when it lands: wake any sound a game started too early ----
   const ctxs = [];
@@ -386,7 +387,7 @@ window.makeCheer = function (o) {
 :root{color-scheme:light;--ink:#2b2d42;--sun:#ffd84d;--red:#ef476f;--blue:#118ab2}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--sun);font-family:'Baloo 2',system-ui,sans-serif;color:var(--ink);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;overscroll-behavior:none}
-canvas#cv{position:fixed;inset:0;display:block}
+canvas#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
 button{font:inherit;color:inherit;border:3px solid var(--ink);background:#fff;border-radius:16px;min-height:44px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button:active{transform:scale(.95)}
 button:focus-visible{outline:4px solid var(--blue)}
@@ -406,11 +407,12 @@ p{margin:4px 0 10px;font-size:17px}
 .tk small{display:block;font-size:13px;min-height:18px}
 .tk .ed,.tk .del{position:absolute;top:0;min-height:40px;width:44px;padding:0;font-size:20px;border-radius:12px}
 .tk .ed{left:0}.tk .del{right:0}.tk .del.sure{background:var(--red);color:#fff;width:64px;font-size:15px;font-weight:800}
-#bar{position:fixed;top:0;left:0;right:0;display:flex;gap:6px;padding:6px;overflow-x:auto;background:#fff;border-bottom:3px solid var(--ink);touch-action:pan-x}
+#bar{position:fixed;top:0;left:0;right:100px;box-shadow:100px -3px 0 #fff,100px 0 0 var(--ink);display:flex;gap:6px;padding:6px;overflow-x:auto;background:#fff;border-bottom:3px solid var(--ink);touch-action:pan-x}
 .tb{flex:none;width:62px;height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:25px;line-height:1;padding:0;border-radius:14px}
 .tb small{font-size:12px;font-weight:800;margin-top:3px}
 .tb.on{background:var(--sun);box-shadow:inset 0 -4px 0 var(--ink)}
-.tb.go{background:var(--red);color:#fff;width:88px;margin-left:auto;position:sticky;right:0;box-shadow:-8px 0 0 #fff}
+.tb.go{background:var(--red);color:#fff;width:88px;position:fixed;top:6px;right:6px}
+@media (max-width:950px){#bar{right:118px;box-shadow:118px -3px 0 #fff,118px 0 0 var(--ink)}.tb.go::before{content:'›';position:absolute;left:-20px;top:12px;font-size:30px;font-weight:800;color:var(--ink)}}
 #sub{position:fixed;left:0;right:0;display:flex;gap:6px;padding:5px 8px;overflow-x:auto;align-items:center;background:rgba(255,255,255,.92);border-bottom:3px solid var(--ink);min-height:60px;touch-action:pan-x}
 #sub .hint{font-size:18px;font-weight:700;padding:0 6px;white-space:nowrap}
 .sw{flex:none;width:48px;height:48px;border-radius:50%;font-size:26px;padding:0;line-height:1}

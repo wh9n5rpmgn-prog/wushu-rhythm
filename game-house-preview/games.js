@@ -40,7 +40,7 @@
 @media (max-height:500px){
 #app.playing{flex-direction:row}#app.playing #top{flex-direction:column;width:calc(60px + env(safe-area-inset-left));flex:none;justify-content:flex-start;gap:6px;padding:max(8px,env(safe-area-inset-top)) 6px 8px max(6px,env(safe-area-inset-left));background:var(--deep)}
 #app.playing #main{min-width:0}#app.playing #title{display:none}#app.playing #back{width:48px;height:48px;flex:none;font-size:0;padding:0}#app.playing #back::before{content:'🏠';font-size:22px}#app.playing #back.sure{font-size:12px;white-space:normal;line-height:1.05}#app.playing #back.sure::before{content:none}
-#app.playing #spk{margin-top:auto;flex:none}#app.playing.many #modes{flex:none;width:52px;flex-direction:column;padding:2px;margin:0;gap:3px}#app.playing #modes button{flex:none;flex-direction:column;gap:1px;min-height:52px;padding:2px 0;font-size:10px;letter-spacing:-.2px}#app.playing #modes i{font-size:22px}
+#app.playing #spk{margin-top:auto;flex:none}#app.playing.many #modes{flex:none;width:52px;flex-direction:column;padding:2px;margin:0;gap:3px}#app.playing #modes button{flex:none;flex-direction:column;gap:1px;min-height:52px;padding:2px 0;font-size:9.5px;letter-spacing:-.4px}#app.playing #modes i{font-size:22px}
 #app.mini.myhouse #top{position:absolute;top:0;left:50%;transform:translateX(-50%);padding:max(4px,env(safe-area-inset-top)) 0 0;z-index:3}
 #app.mini.myhouse #top #title,#app.mini.myhouse #top #spk{display:none}
 #app.mini.myhouse #top #back{height:44px;min-width:44px;padding:0 10px;font-size:0;opacity:.7}#app.mini.myhouse #top #back::before{content:'🏠';font-size:20px}#app.mini.myhouse #top #back.sure{opacity:1;font-size:15px}#app.mini.myhouse #top #back.sure::before{content:none}
@@ -122,7 +122,7 @@
     const home = document.getElementById('home'); scroll = home.scrollTop;
     FG.stopAll(); cur = g; const told = id === 'place' && toast.style.display === 'block'; if (!told) toast.style.display = 'none'; toast.style.top = told ? '130px' : ''; toast.style.pointerEvents = 'none'; // back in the house: keep saying what was earned
     const s = stars(); s.jar = s.jar || {}; s.now = ['me']; stars0 = s.jar.me || 0; bells0 = FG.bells | 0; opened = Date.now(); try { localStorage.setItem(starKey(), JSON.stringify(s)); } catch (e) {}
-    app.classList.remove('dollhouse', 'visiting', 'cardup'); frame = document.createElement('iframe'); frame.title = g.t; frame.allow = 'autoplay; fullscreen'; frame.src = 'g/' + id + '.html?v=7d2da3bef9';
+    app.classList.remove('dollhouse', 'visiting', 'cardup'); frame = document.createElement('iframe'); frame.title = g.t; frame.allow = 'autoplay; fullscreen'; frame.src = 'g/' + id + '.html?v=83a0d90e99';
     frame.onload = () => { try { const w = frame.contentWindow; w.focus(); ['pointerdown', 'keydown'].forEach(n => w.addEventListener(n, () => { touched = true; }, true)); } catch (e) {} };
     scr.replaceChildren(frame); app.classList.add('mini'); app.classList.toggle('myhouse', id === 'place'); app.classList.toggle('side', !!g.side); FG.show('mini', g.t); label = back.textContent; playing(id === 'place' ? null : 'm:' + id); if (id !== 'place') { const d = destOf('m:' + id); FG.say(d && d.parts.length > 1 ? d.parts.find(p => p.k === 'm:' + id).t : g.t); }
     if (matchMedia('(hover:hover) and (pointer:fine)').matches) { const k = document.createElement('span'); k.className = 'mgKeys'; k.textContent = '⌨️ ' + g.keys; document.getElementById('title').append(k); }

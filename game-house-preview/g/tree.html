@@ -53,7 +53,7 @@
   SP.setItem = function (k, v) { return s0.call(this, pre + k, v); };
   SP.removeItem = function (k) { return r0.call(this, pre + k); };
   // ---- voice and sound: same voice as the page, and quiet when the page is quiet ----
-  const quiet = () => { try { return !!FG && !FG.sound; } catch (e) { return false; } };
+  const quiet = () => { if (document.hidden) return true; try { return !!FG && !FG.sound; } catch (e) { return false; } };   // also while the tab is in the background, or its music would play on
   if (window.speechSynthesis) {
     const S = speechSynthesis, speak = S.speak.bind(S);
     S.speak = u => {
@@ -73,6 +73,7 @@
       return con.call(this, d, ...a);
     };
     window.__fgSound = () => all.forEach(o => { o.gain.value = quiet() ? 0 : 1; });
+    document.addEventListener('visibilitychange', () => { all.forEach(o => { o.gain.value = quiet() ? 0 : 1; }); if (document.hidden && window.speechSynthesis) speechSynthesis.cancel(); });
   }
   // ---- phones and iPads only let sound start when a finger lifts, not when it lands: wake any sound a game started too early ----
   const ctxs = [];

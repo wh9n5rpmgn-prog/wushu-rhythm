@@ -53,7 +53,7 @@
   SP.setItem = function (k, v) { return s0.call(this, pre + k, v); };
   SP.removeItem = function (k) { return r0.call(this, pre + k); };
   // ---- voice and sound: same voice as the page, and quiet when the page is quiet ----
-  const quiet = () => { try { return !!FG && !FG.sound; } catch (e) { return false; } };
+  const quiet = () => { if (document.hidden) return true; try { return !!FG && !FG.sound; } catch (e) { return false; } };   // also while the tab is in the background, or its music would play on
   if (window.speechSynthesis) {
     const S = speechSynthesis, speak = S.speak.bind(S);
     S.speak = u => {
@@ -73,6 +73,7 @@
       return con.call(this, d, ...a);
     };
     window.__fgSound = () => all.forEach(o => { o.gain.value = quiet() ? 0 : 1; });
+    document.addEventListener('visibilitychange', () => { all.forEach(o => { o.gain.value = quiet() ? 0 : 1; }); if (document.hidden && window.speechSynthesis) speechSynthesis.cancel(); });
   }
   // ---- phones and iPads only let sound start when a finger lifts, not when it lands: wake any sound a game started too early ----
   const ctxs = [];
@@ -1912,7 +1913,7 @@ LEVELS.splice(2, 0, gridLevel({ name: 'Cliff Climb', theme: 'sunset', toeSpeed: 
 const slug = n => n.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 LEVELS.forEach(L => L.id = slug(L.name));
 const WORLDS = [   // the world map, in play order. Worlds with no levels yet say "coming soon"
-  { name: 'Sunny Meadows', c: ['#7bd257', '#3a9a3f'], lv: ['Sunny Meadow'] },
+  { name: 'Sunny Meadow', c: ['#7bd257', '#3a9a3f'], lv: ['Sunny Meadow'] },
   { name: 'Canyon Cliffs', c: ['#f2a15a', '#b8553a'], lv: ['Sunset Canyon', 'Cliff Climb', 'Stormy Night'] },
   { name: 'Dino Jungle', c: ['#3fb87a', '#1e6b4a'], lv: ['Dino Jungle'] },
   { name: 'Snowy Mountains', c: ['#b4d6f2', '#6a94c0'], lv: [] },
