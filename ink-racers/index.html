@@ -2585,7 +2585,7 @@ function raceControls(o) {
   return { IN, KEYS, el, clear, nextView, hint, on: k => !!(IN[k] || KEYS[k]), steer: () => clamp(IN.st + (IN.r || KEYS.r ? 1 : 0) - (IN.l || KEYS.l ? 1 : 0), -1, 1) };
 }
 
-// ===== music of the three racing games: "Midnight Donuts", one tune, played a little differently by each game (TWISTS) and livelier while a run goes well (heat) =====
+// ===== music of the three racing games: "Midnight Donuts", one tune, played a little differently by each game (TWISTS) and fuller while a run goes well (heat) =====
 // Each game's sound.js says which twist it plays and has music(on); its main.js tells heat() in every picture how hot the run is. This file only uses AC, outNode, noiseBuf and nb from sound.js.
 // One step = a sixteenth note. 32 bars, then round again. Notes count up a Japanese five-note scale (on D: D E F A B-flat).
 const HIRA = [0, 2, 3, 7, 8], PLK = [ // two-bar phrases: [step, note]
@@ -2598,39 +2598,54 @@ const SLIDE = [[[0, 5, 1], [6, 6, 1], [14, 2, 1.5]], [[0, 3, 1], [3, 6, 1], [10,
   ink: { bpm: 158, up: 2, late: 0, kick: [[0, 3, 10], [0, 6, 10, 13]], back: [8], bass: SLIDE, twang: 1, scratch: 1 },                                 // faster and higher, a biting guitar, record scratches
   road: { bpm: 124, up: -2, late: 0, kick: [[0, 8], [0, 8, 14]], back: [4, 12], bass: [0, 1].map(() => [0, 2, 4, 6, 8, 10, 12, 14].map(s => [s, 1.7, 1])), pad: 1 } // an evening cruise: steady bass, wide chords
 };
-// ----- how hot the run is: 0 = calm, 1 = as good as it gets. It rises in about a second and cools down over about six, and the tune only changes at the start of a bar -----
-let HEAT = 0, hotT = 0, tier = 0; // tier: 0 the tune, 1 full-speed drums and running bass, 2 also the tune an octave higher, fast notes, stabs and a quicker beat
+// ----- how hot the run is: 0 = calm, 1 = as good as it gets -----
+// The tempo, the drums and the bass never change, so the pace stays the same. A good run fades two layers in on top, and out again: A = quicker hi-hats and a bouncing bass, B = the tune an octave higher, fast notes and chords.
+// Their volume glides from the start of one bar to the start of the next (mE = where it is): about three bars up, about seven down.
+let HEAT = 0, hotT = 0, mE = 0, mLay = [0, 0], tier = 0; // tier: 0 calm, 1 layer A is in, 2 both are; only the tests read it
 function heat(x) { const now = performance.now(), dt = Math.min(.25, (now - hotT) / 1000); hotT = now; HEAT += clamp(x - HEAT, -dt * .17, dt * .9); }
-const tierNow = () => HEAT > .75 ? 2 : HEAT > .35 ? Math.max(1, tier === 2 && HEAT > .55 ? 2 : 1) : tier && HEAT > .18 ? 1 : 0;
-const stepLen = () => 15 / TW.bpm / (tier === 2 ? 1.06 : 1), note = n => 146.83 * Math.pow(2, (TW.up + HIRA[((n % 5) + 5) % 5] + 12 * Math.floor(n / 5)) / 12);
-let mT = 0, mI = 64, MUS = null; // starts at bar 5, where the drums come in
-function mus() { // everything in the tune goes through one volume knob, so it can step back when the game talks
-  if (MUS) return MUS; MUS = AC.createGain(); MUS.gain.value = .85; const c = AC.createDynamicsCompressor(); c.threshold.value = -16; c.ratio.value = 5; const l = AC.createGain(); l.gain.value = .86; MUS.connect(c); c.connect(l); l.connect(outNode()); return MUS;
+const stepLen = () => 15 / TW.bpm, mEase = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }, note = n => 146.83 * Math.pow(2, (TW.up + HIRA[((n % 5) + 5) % 5] + 12 * Math.floor(n / 5)) / 12);
+function mGlide(t) { // at the start of a bar: where should the layers be when it ends?
+  const m = mus(), was = mLay; if (Math.abs(HEAT - mE) > .06 || HEAT < .02) mE += clamp(HEAT - mE, -.15, .34); tier = mE > .7 ? 2 : mE > .25 ? 1 : 0; mLay = [mEase(mE / .55), mEase((mE - .4) / .5)];
+  [m.a, m.b].forEach((n, i) => { n.gain.setValueAtTime(was[i], t); n.gain.linearRampToValueAtTime(mLay[i], t + 16 * stepLen()); }); m.on = mLay.map((v, i) => Math.max(v, was[i]) > .01);
 }
-function mTone(f, t, d, type, v, o = {}) { const a = AC.createOscillator(), g = AC.createGain(); a.type = type; a.frequency.setValueAtTime(o.from || f, t); if (o.from) a.frequency.exponentialRampToValueAtTime(f, t + (o.slide || .06)); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + (o.in || .004)); if (o.hold) g.gain.setValueAtTime(v, t + d * o.hold); g.gain.exponentialRampToValueAtTime(.0008, t + d); let e = g; if (o.cut) { const q = AC.createBiquadFilter(); q.type = 'lowpass'; q.Q.value = o.q || 1; q.frequency.setValueAtTime(o.cut, t); q.frequency.exponentialRampToValueAtTime(Math.max(200, o.cut * .25), t + d); g.connect(q); e = q; } if (o.vib) { const w = AC.createOscillator(), k = AC.createGain(); w.frequency.value = 5.5; k.gain.setValueAtTime(0, t); k.gain.linearRampToValueAtTime(f * .009, t + d * .6); w.connect(k); k.connect(a.frequency); w.start(t); w.stop(t + d + .03); } a.connect(g); e.connect(mus()); a.start(t); a.stop(t + d + .03); }
-function mHit(t, d, f, type, v, q = .8, to) { nb = nb || noiseBuf(.5); const s = AC.createBufferSource(), b = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = nb; s.loop = d > .28; b.type = type; b.frequency.setValueAtTime(f, t); if (to) b.frequency.exponentialRampToValueAtTime(to, t + d); b.Q.value = q; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0008, t + d); s.connect(b); b.connect(g); g.connect(mus()); s.start(t, Math.random() * .2); s.stop(t + d + .02); }
+let mT = 0, mI = 64, mEnd = 0, MUS = null, mBus = null; // mT = when the next step plays, mBus = what the notes go into: the tune itself or a layer
+function mus() { // everything in the tune goes through one volume knob, so it can step back when the game talks
+  if (MUS) return MUS; MUS = AC.createGain(); MUS.gain.value = .85; const c = AC.createDynamicsCompressor(); c.threshold.value = -16; c.ratio.value = 5; const l = AC.createGain(); l.gain.value = .86; MUS.connect(c); c.connect(l); l.connect(outNode()); for (const k of ['a', 'b']) { MUS[k] = AC.createGain(); MUS[k].gain.value = mLay[k === 'a' ? 0 : 1]; MUS[k].connect(MUS); } MUS.on = mLay.map(v => v > .01); return MUS;
+}
+function mTone(f, t, d, type, v, o = {}) { const a = AC.createOscillator(), g = AC.createGain(); a.type = type; a.frequency.setValueAtTime(o.from || f, t); if (o.from) a.frequency.exponentialRampToValueAtTime(f, t + (o.slide || .06)); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + (o.in || .004)); if (o.hold) g.gain.setValueAtTime(v, t + d * o.hold); g.gain.exponentialRampToValueAtTime(.0008, t + d); let e = g; if (o.cut) { const q = AC.createBiquadFilter(); q.type = 'lowpass'; q.Q.value = o.q || 1; q.frequency.setValueAtTime(o.cut, t); q.frequency.exponentialRampToValueAtTime(Math.max(200, o.cut * .25), t + d); g.connect(q); e = q; } if (o.vib) { const w = AC.createOscillator(), k = AC.createGain(); w.frequency.value = 5.5; k.gain.setValueAtTime(0, t); k.gain.linearRampToValueAtTime(f * .009, t + d * .6); w.connect(k); k.connect(a.frequency); w.start(t); w.stop(t + d + .03); } a.connect(g); e.connect(mBus || mus()); a.start(t); a.stop(t + d + .03); }
+function mHit(t, d, f, type, v, q = .8, to) { nb = nb || noiseBuf(.5); const s = AC.createBufferSource(), b = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = nb; s.loop = d > .28; b.type = type; b.frequency.setValueAtTime(f, t); if (to) b.frequency.exponentialRampToValueAtTime(to, t + d); b.Q.value = q; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0008, t + d); s.connect(b); b.connect(g); g.connect(mBus || mus()); s.start(t, Math.random() * .2); s.stop(t + d + .02); }
 function pluck(n, t, v) {
   const f = note(n) * 2; mTone(f, t, .42, 'triangle', v); if (TW.twang) mTone(f, t, .2, 'square', v * .3, { cut: 4200, q: 7 }); else mTone(f * 1.004, t, .26, 'sawtooth', v * .34, { cut: 5200, q: 2 }); mHit(t, .025, f * 2.5, 'bandpass', v * .8, 3);
   if (TW.bell && v > .2) mTone(f * 4, t, .5, 'sine', v * .16);
 }
 function beat(i, t0) {
-  const s = i % 16, bar = (i >> 4) % 32, two = i % 32, len = stepLen(), t = t0 + (s % 2 ? TW.late * len : 0);
-  if (s === 0) { const was = tier; tier = tierNow(); if (tier > was) mHit(t, 1.1, 5200, 'highpass', .3); } // a cymbal marks the change
-  const hot = tier > 0, top = tier > 1, plan = bar < 4 ? 0 : bar < 12 ? 1 : bar < 20 ? 2 : bar < 28 ? 3 : 4, part = hot && !plan ? 1 : hot && plan === 4 ? 3 : plan; // 0 opening, 1 tune, 2 lead, 3 tune again, 4 drums only (the last two never come in a hot run)
-  const full = part > 0 && part < 4, fill = bar % 8 === 3 && s >= 10 || bar === 31 && s >= 6, root = 36.71 * Math.pow(2, (TW.up + ROOT[bar % 4]) / 12);
-  if (part && (TW.kick[bar % 2].includes(s) || hot && s % 4 === 0)) { mTone(44, t, .3, 'sine', .42, { from: 190, slide: .09 }); mHit(t, .02, 2600, 'bandpass', .3); }
-  if (part && (hot ? s === 4 || s === 12 : TW.back.includes(s))) { mHit(t, .19, 1900, 'bandpass', TW.back.length > 1 || hot ? .7 : .85, .7); mTone(180, t, .11, 'triangle', .26, { from: 260 }); }
-  if (part && s % 2 === 0) mHit(t, s % 8 === 4 || hot && s % 4 === 2 ? .1 : .035, 8500, 'highpass', s % 4 ? hot ? .22 : .16 : .24); else if (part && hot) mHit(t, .025, 9000, 'highpass', .1);
-  if (full && bar % 4 === 1 && s >= 12) for (const q of [0, 1, 2]) mHit(t + q * len / 3, .025, 9000, 'highpass', .13);
-  if (fill || part === 4 && [0, 3, 6, 8, 11, 14].includes(s)) mTone(s % 4 === 2 ? 98 : 78, t, .34, 'sine', .42, { from: 190, slide: .05 }); // big drums
-  if (full && hot) { if (s % 2 === 0) { const f = root * (s % 4 ? 4 : 2); mTone(f, t, 1.8 * len, 'sawtooth', .18, { hold: .5, cut: 1300, q: 3 }); if (s % 4 === 0) mTone(root * 2, t, 3 * len, 'sine', .14, { hold: .5 }); } } // running bass, jumping an octave
-  else if (full) for (const [at, n, oct] of TW.bass[bar % 2]) if (s === at) { mTone(root * 2 * oct, t, n * len, 'sawtooth', TW.pad ? .17 : .22, { from: oct > 1 ? root * 2 : 0, hold: .6, cut: 900, q: 3 }); mTone(root * oct, t, n * len, 'sine', .17, { hold: .6 }); }
-  if (part < 4 && part !== 2) for (const [at, n] of PLK[part === 3 ? [2, 1, 2, 3][(bar >> 1) % 4] : (bar >> 1) % 2]) if (at === two) { pluck(n, t, .3); if (part) pluck(n, t + len * 3, .08); if (top) mTone(note(n + 5) * 2, t, .3, 'square', .055, { cut: 6000, hold: .4 }); }
-  if (part === 2) { for (const [at, n, l] of LEAD[(bar >> 1) % 2]) if (at === two) { mTone(note(n) * 2, t, l * len, 'sine', .2, { in: .05, hold: .7, vib: 1 }); mTone(note(n) * 4, t, l * len * .8, 'triangle', .06, { in: .04 }); if (top) mTone(note(n) * 2, t, l * len, 'sawtooth', .07, { in: .03, hold: .7, cut: 5000 }); } if (s % 4 === 2) pluck([0, 3, 5, 3][s >> 2], t, .12); }
-  if (top && s % 2) mTone(note([5, 8, 10, 13, 10, 8, 7, 8][s >> 1]) * 2, t, .1, 'triangle', .07); // fast notes in between
-  if (full && (part === 3 && bar % 2 === 0 && (s === 0 || s === 3) || top && (s === 6 || s === 14))) for (const n of [0, 3, 5]) mTone(note(n), t, .16, 'sawtooth', .13, { cut: 3000 }); // short brassy stabs
-  if (TW.pad && part < 4 && s === 0) for (const n of [5, 8, 10]) mTone(note(n), t, 15.5 * len, 'sawtooth', .035, { in: .25, hold: .75, cut: 1500 });
-  if (TW.scratch && full && bar % 4 === 3 && [8, 10, 11, 13].includes(s)) mHit(t, len * 1.1, s % 2 ? 2600 : 700, 'bandpass', .5, 4, s % 2 ? 600 : 2800);
+  const s = i % 16, bar = (i >> 4) % 32, two = i % 32, len = stepLen(), t = t0 + (s % 2 ? TW.late * len : 0); if (s === 0) mGlide(t0);
+  const part = bar < 4 ? 0 : bar < 12 ? 1 : bar < 20 ? 2 : 3, fill = bar % 8 === 3 && s >= 10 || bar === 31 && s >= 6, root = 36.71 * Math.pow(2, (TW.up + ROOT[bar % 4]) / 12), [A, B] = mus().on; // 0 the tune with a lighter beat, 1 the tune, 2 the long notes, 3 the tune's other half
+  // the tune itself, the same whatever happens in the run
+  if (TW.kick[bar % 2].includes(s)) { mTone(44, t, .3, 'sine', .42, { from: 190, slide: .09 }); mHit(t, .02, 2600, 'bandpass', .3); }
+  if (TW.back.includes(s)) { const v = part ? 1 : .5; mHit(t, .19, 1900, 'bandpass', (TW.back.length > 1 ? .7 : .85) * v, .7); mTone(180, t, .11, 'triangle', .26 * v, { from: 260 }); }
+  if (s % 2 === 0) mHit(t, s % 8 === 4 ? .1 : .035, 8500, 'highpass', s % 4 ? .16 : .24);
+  if (fill) mTone(s % 4 === 2 ? 98 : 78, t, .34, 'sine', .36, { from: 190, slide: .05 }); // big drums
+  for (const [at, n, oct] of TW.bass[bar % 2]) if (s === at) { mTone(root * 2 * oct, t, n * len, 'sawtooth', TW.pad ? .17 : .22, { from: oct > 1 ? root * 2 : 0, hold: .6, cut: 900, q: 3 }); mTone(root * oct, t, n * len, 'sine', .17, { hold: .6 }); }
+  const tune = part === 2 ? [] : PLK[part === 3 ? [2, 1, 2, 3][(bar >> 1) % 4] : (bar >> 1) % 2].filter(q => q[0] === two), lead = part === 2 ? LEAD[(bar >> 1) % 2].filter(q => q[0] === two) : [];
+  for (const [, n] of tune) { pluck(n, t, .3); pluck(n, t + len * 3, .08); }
+  for (const [, n, l] of lead) { mTone(note(n) * 2, t, l * len, 'sine', .2, { in: .05, hold: .7, vib: 1 }); mTone(note(n) * 4, t, l * len * .8, 'triangle', .06, { in: .04 }); }
+  if (part === 2 && s % 4 === 2) pluck([0, 3, 5, 3][s >> 2], t, .12);
+  if (TW.pad && s === 0) for (const n of [5, 8, 10]) mTone(note(n), t, 15.5 * len, 'sawtooth', .035, { in: .25, hold: .75, cut: 1500 });
+  if (TW.scratch && part && bar % 4 === 3 && [8, 10, 11, 13].includes(s)) mHit(t, len * 1.1, s % 2 ? 2600 : 700, 'bandpass', .4, 4, s % 2 ? 600 : 2800);
+  if (A) { // layer A fills the gaps of the same beat
+    mBus = mus().a; if (s % 2) mHit(t, .03, 9000, 'highpass', .16); else if (s % 4 === 2) { mHit(t, .1, 8000, 'highpass', .17); mTone(root * 4, t, 1.6 * len, 'sawtooth', .13, { hold: .5, cut: 1300, q: 2 }); } else if (!TW.kick[bar % 2].includes(s)) mTone(46, t, .2, 'sine', .22, { from: 120, slide: .05 });
+  }
+  if (B) { // layer B plays along with the tune
+    mBus = mus().b; for (const [, n] of tune) mTone(note(n + 5) * 2, t, .3, 'square', .075, { cut: 6000, hold: .4 }); for (const [, n, l] of lead) mTone(note(n) * 2, t, l * len, 'sawtooth', .07, { in: .03, hold: .7, cut: 5000 });
+    if (s % 2) mTone(note([5, 8, 10, 13, 10, 8, 7, 8][s >> 1]) * 2, t, .1, 'triangle', .06); if (s === 0 || s === 8) for (const n of [0, 3, 5]) mTone(note(n), t, 7.5 * len, 'sawtooth', .07, { in: .05, hold: .6, cut: 2600 });
+  }
+  mBus = null;
+}
+// Called in every picture while the music is on. Notes are planned half a second ahead, and after a slow moment the missed ones are left out, so the beat never drags or starts over.
+function keepTime(now) {
+  if (!mT || now - mT > 1) mT = mEnd > now && mEnd < now + 1 ? mEnd : now + .06; while (mT < now + .02) { mT += stepLen(); mI = (mI + 1) % BEATS; }
+  while (mT < now + .5) { beat(mI, mT); mT += stepLen(); mI = (mI + 1) % BEATS; } mEnd = mT;
 }
 
 // ===== the track: control points [x, z, height] become a smooth closed loop with one sample about every 2 m =====
@@ -3142,7 +3157,7 @@ function music(on) {
   if (!AC || muted() || !on) { if (MUS && mT) MUS.gain.setTargetAtTime(0, AC.currentTime, .05); mT = 0; if (hum && muted()) loudOn(); return; }
   const now = AC.currentTime; let talk = false; try { talk = performance.now() < talkTo && speechSynthesis.speaking; } catch (e) {} const loud = LS ? .4 : mode === 'home' ? .6 : .85;
   mus().gain.setTargetAtTime(talk ? (IOS ? loud * .6 : .16) : loud, now, talk ? .06 : .4); // iPhones already turn everything else down while they talk
-  if (mT < now) mT = now + .05; while (mT < now + .25) { beat(mI, mT); mT += stepLen(); mI = (mI + 1) % BEATS; }
+  keepTime(now);
 }
 let voice = null; const pickVoice = () => { try { const l = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)); voice = l.find(v => /premium|enhanced|natural/i.test(v.name)) || l.find(v => /samantha|google us|aria|jenny/i.test(v.name)) || l.find(v => /US/.test(v.lang)) || l[0] || null; } catch (e) {} };
 if (window.speechSynthesis) { pickVoice(); try { speechSynthesis.addEventListener('voiceschanged', pickVoice); } catch (e) {} }
