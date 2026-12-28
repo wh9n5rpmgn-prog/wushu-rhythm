@@ -113,7 +113,7 @@ h2{margin:0;font-family:Bangers,Impact,sans-serif;font-weight:400;letter-spacing
 #qk{position:fixed;left:var(--l);top:calc(var(--t) + var(--sc) * 1.55 + 14px);display:flex;flex-direction:column;gap:6px;pointer-events:none;color:#fff;font-size:15px;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap}#qk>div{display:flex;align-items:center;gap:6px}#qk>div>div{background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:10px;padding:5px 9px;font-weight:600}
 #qk button{pointer-events:auto;width:58px;height:46px;min-height:46px;padding:0;font-size:13px;line-height:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-width:3px}#qk button b{font-size:16px}#qk [aria-pressed=true]{background:var(--sun)}#dg{display:inline-block;min-width:2em}#cal span{color:#5d546f}
 #pM{width:100%;font-size:16px;line-height:1.3;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px 14px;font-variant-numeric:tabular-nums}#pM h3,#pM p{grid-column:1/-1;margin:0}#pM h3{font-size:18px}#pM span{color:#6a6180;font-size:15px}
-#noS{position:fixed;right:var(--r);top:calc(var(--t) + 58px);min-height:44px;padding:0 12px;font-size:15px;border-radius:14px}#sound{background:rgba(27,22,38,.72)}#sound p{margin:0;text-align:center;font-size:17px;line-height:1.3}#soR{font-size:14px!important;color:#6a6180}
+#noS{position:fixed;right:var(--r);top:calc(var(--t) + 58px);min-height:44px;padding:0 12px;font-size:15px;border-radius:14px}#noS.off{background:#ffc928;color:#1b1626}#sound{background:rgba(27,22,38,.72)}#sound p{margin:0;text-align:center;font-size:17px;line-height:1.3}#soR{font-size:14px!important;color:#6a6180}
 /* setup and switches */
 #setup{background:rgba(27,22,38,.72)}#setup .card{gap:10px}#setup p{margin:0;font-size:16px;line-height:1.3;text-align:center}#setup h3{margin:0;font-size:17px}#suL{width:100%;display:grid;gap:5px}#suL h3{margin-top:5px}#suL p{text-align:left;min-height:42px}#suL .seg button{font-size:17px}
 #suB{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;width:100%;align-items:center;font-size:16px}#suB div{height:14px;border-radius:7px;background:#f0edf6;overflow:hidden}#suB i{display:block;height:100%;border-radius:7px;background:var(--red)}#suR,#setup .sel{background:#fff}#setup .seg .sel,#setB.sel{background:var(--sun)}
@@ -3758,7 +3758,7 @@ const AGE = (() => { try { return +(PG.F && PG.F.age) || 7; } catch (e) { return
 GARAGE.join('drift'); // cars, stars and paint are in the shared garage (../garage/garage.js)
 const KEY = 'donutDriftJolt', OLDKEY = 'donutDrift', PAINTS = SHADES.ink;
 const SMOKES = [{ c: ['#ffffff'], need: 0 }, { c: ['#ff9ccb'], need: 0 }, { c: ['#8fdcff'], need: 0 }, { c: ['#ffd24a'], need: 3 }, { c: ['#ff7b7b', '#ffc44d', '#fff07a', '#8be87f', '#7ccbff', '#c79bff'], need: 7 }];
-const SAVE = { car: '', smoke: 0, mode: AGE <= 5 ? 0 : AGE <= 8 ? 1 : 2, track: 0, phys: 0, calc: 0, clear: 0, out: 0, setup: Object.assign({}, STOCK), lab: { on: 0, surf: 'pave', wx: 'dry', F: 75 }, best: {}, st: {}, med: {}, cups: {}, seen: {}, mute: 0 };
+const SAVE = { car: '', smoke: 0, mode: AGE <= 5 ? 0 : AGE <= 8 ? 1 : 2, track: 0, phys: 0, calc: 0, clear: 0, heard: 0, out: 0, setup: Object.assign({}, STOCK), lab: { on: 0, surf: 'pave', wx: 'dry', F: 75 }, best: {}, st: {}, med: {}, cups: {}, seen: {}, mute: 0 };
 // the first time, this copy starts from the save of the first Donut Drift if the page can see it, and never writes to that one
 let HAD = false; try { const o = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem(OLDKEY)); if (o && typeof o === 'object') HAD = true; if (HAD) for (const k in SAVE) if (o[k] != null && typeof o[k] === typeof SAVE[k]) SAVE[k] = typeof SAVE[k] === 'object' ? Object.assign(SAVE[k], o[k]) : o[k]; } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(SAVE)); } catch (e) {} };
@@ -3766,6 +3766,7 @@ SAVE.car = GARAGE.start(SAVE.car); /* the car from the garage, one choice for al
 if (!WX.includes(SAVE.lab.wx)) SAVE.lab.wx = 'dry'; if (SAVE.lab.surf !== 'gravel') SAVE.lab.surf = 'pave'; SAVE.lab.F = clamp(+SAVE.lab.F || 0, 0, 110);
 const total = () => GARAGE.stars; // one pot of stars for all three racing games. SAVE.st still holds the best stars of each track
 if (!SAVE.clear) { SAVE.clear = 1; SAVE.phys = SAVE.calc = 0; if (HAD) save(); } // Version 11: every race starts with a clear road, until a player turns Physics or Math on
+if (!SAVE.heard) { SAVE.heard = 1; SAVE.mute = SAVE.out = 0; if (HAD) save(); } // the save of the first Donut Drift could bring along a sound switch that was turned off long ago, and then this game stayed silent for good. So the sound starts on, once
 const isOpen = GARAGE.isOpen, paintOf = id => { const q = GARAGE.colorOf(CARS.find(c => c.id === id)), i = COLORS.indexOf(q); return i < 0 ? q : PAINTS[i]; };
 let cup = null; // the class of the cup being driven, null = free driving
 const goals = () => cup != null ? cupGoals(cup, T.D, S.C, S.mode) : goalsOn(T.D, S.C, S.mode);
@@ -3788,7 +3789,7 @@ const smokeC = () => { const s = SMOKES[SAVE.smoke].c; return hex(s[(smokeI++ >>
 const LVC = ['#ffffff', '#57c8ff', '#ff9a2e', '#ff5fd0'];
 const calm = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
 
-function show(id) { paintMute(); $('noS').classList.toggle('hide', id !== 'home' || !IOS); for (const s of ['home', 'sound', 'cars', 'trk', 'lab', 'setup', 'les', 'race', 'pause', 'end']) $(s).classList.toggle('hide', s !== id && !(s === 'race' && (id === 'pause'))); $('mute').classList.toggle('hide', id === 'pause' || id === 'end' || id === 'les' || id === 'setup' || id === 'cars' || id === 'lab'); if (id !== 'les') { LS = null; $('pop').style.left = $('pop').style.top = ''; } }
+function show(id) { page = id; paintMute(); for (const s of ['home', 'sound', 'cars', 'trk', 'lab', 'setup', 'les', 'race', 'pause', 'end']) $(s).classList.toggle('hide', s !== id && !(s === 'race' && (id === 'pause'))); $('mute').classList.toggle('hide', id === 'pause' || id === 'end' || id === 'les' || id === 'setup' || id === 'cars' || id === 'lab'); if (id !== 'les') { LS = null; $('pop').style.left = $('pop').style.top = ''; } }
 function focusOn(id) { const e = $(id); if (e && document.body.classList.contains('kb')) try { e.focus({ preventScroll: true }); } catch (_) {} else if (document.activeElement) document.activeElement.blur(); }
 
 GARAGE.changed = () => { if (!$('home').classList.contains('hide')) { if (SAVE.car !== GARAGE.car) { SAVE.car = GARAGE.car; view = null; } paintHome(); } };
@@ -3911,7 +3912,8 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { const k = KM[e.code]; if (k === 'p' && LS && $('leH')) { e.preventDefault(); lesHold(false); } });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (mode === 'race' && !paused && !S.over) pause(true); if (LS) lesHold(false); engineSet(false); if (AC && AC.suspend) AC.suspend().catch(() => {}); if (IOS) old = true; loudOn(); } else if (AC) ac(); });
-const paintMute = () => { $('mute').innerHTML = RCICON.sound(!muted()); $('mute').setAttribute('aria-label', muted() ? 'Turn sound on' : 'Turn sound off'); };
+let page = 'home';
+const paintMute = () => { const off = muted(), n = $('noS'); n.classList.toggle('hide', !(page === 'home' && (IOS || off))); n.classList.toggle('off', off); n.textContent = off ? 'Sound is off. Turn it on' : 'No sound?'; $('mute').innerHTML = RCICON.sound(!muted()); $('mute').setAttribute('aria-label', muted() ? 'Turn sound on' : 'Turn sound off'); };
 $('mute').onclick = () => { if (pageSound() !== null) { try { parent.document.getElementById('spk').click(); } catch (e) {} } else { SAVE.mute = SAVE.mute ? 0 : 1; save(); } paintMute(); loudOn(); if (muted()) { engineSet(false); try { speechSynthesis.cancel(); } catch (e) {} } else SFX.click(); };
 // ----- the sound helper, for a phone that stays silent -----
 let helpN = 0;
