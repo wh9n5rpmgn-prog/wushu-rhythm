@@ -2442,7 +2442,7 @@ const GARAGE = (() => {
   };
   const known = id => CARLIST.some(c => c.id === id);
   // a color that a player picked in the game that is open now wins over one from another game
-  function join(g) { game = g; load(); for (const k of [g, ...Object.keys(OLD).filter(q => q !== g)]) { if (S.from[k]) continue; const o = OLD[k].map(read).find(Boolean); if (o) { const q = IN[k](o); S.stars += Math.max(0, Math.floor(q.stars)); for (const id of q.own) if (known(id)) S.own[id] = 1; for (const [id, c] of q.paint) if (known(id) && !S.paint[id] && (COLORS.includes(c) || /^#[0-9a-f]{6}$/i.test(c))) S.paint[id] = c; } if (o || k === g) S.from[k] = 1; } save(); }
+  function join(g) { game = g; load(); { const o = read(KEY); if (o && !('car' in o) && Object.keys(obj(o.from)).length) S.own.ae86 = 1; } /* whoever played while the AE86 was free keeps it */ for (const k of [g, ...Object.keys(OLD).filter(q => q !== g)]) { if (S.from[k]) continue; const o = OLD[k].map(read).find(Boolean); if (o) { const q = IN[k](o); S.stars += Math.max(0, Math.floor(q.stars)); for (const id of q.own) if (known(id)) S.own[id] = 1; for (const [id, c] of q.paint) if (known(id) && !S.paint[id] && (COLORS.includes(c) || /^#[0-9a-f]{6}$/i.test(c))) S.paint[id] = c; } if (o || k === g) S.from[k] = 1; } save(); }
   const clampView = v => [0, 1, 2, 3].includes(v) ? v : 0, isOpen = c => S.stars >= c.need || !!S.own[c.id] || S.house.split('|')[0] === c.id;
   // ----- the car a racer starts in: one choice for all three games -----
   // Inside the Game House the car parked in the player's garage there comes first, in its own color, and is open while it stands there. house = 'id|color' of the last one seen.
