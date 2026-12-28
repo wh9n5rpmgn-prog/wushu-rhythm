@@ -34,7 +34,7 @@
   document.addEventListener('DOMContentLoaded', () => { const f = window.__fgSound; if (f) window.__fgSound = () => { f(); set(false); }; });   // the page's sound button, for a game
 })();
 /* end of loud.js */</script>
-<script>// The same pause in every action game, and buttons that work while another finger is still down. build.py puts it before kit.js in every mini game.
+<meta name="color-scheme" content="light only"><meta name="darkreader-lock"><style>:root{color-scheme:light only}</style><script>// The same pause in every action game, and buttons that work while another finger is still down. build.py puts it before kit.js in every mini game.
 // A game takes part by setting window.FGP = { can, again, leave, leaveText }: can() says that play is going on, again() starts over, leave() goes back
 // to the game's own menu. P, Esc and the game's ❚❚ button (window.fgPause) open the window; P, Esc and Keep playing close it. Games with a pause of their
 // own don't set FGP. While paused the game's clock stands still: no frames, no timers, and performance.now() doesn't move.
