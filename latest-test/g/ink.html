@@ -2499,7 +2499,7 @@ function RealCar(paint, o) {
   const arch = z => { let y = 0; for (const w of [o.zf, o.zr]) { const d = Math.abs(z - w); if (d < AR) y = Math.max(y, o.R + Math.sqrt(AR * AR - d * d)); } return y; };
   const flare = z => { let f = 0; for (const [w, k] of [[o.zf, (o.flF ?? o.fl) || 0], [o.zr, (o.flR ?? o.fl) || 0]]) f = Math.max(f, k * clamp(1.75 - Math.abs(z - w) / AR, 0, 1) ** (o.box ? .35 : 1)); return f; };
   // half of a slice, from the middle of the top (0) down to the sill (5)
-  const half = (z, a = arch(z)) => { let [ws, wm, wt, ys, ym, yt, yc] = [1, 2, 3, 4, 5, 6, 7].map(k => curve(S, z, k)); { let k = 0; for (const w of [o.zf, o.zr]) { const t = clamp((2 - Math.abs(z - w) / AR) / 1.1, 0, 1); k = Math.max(k, t * t * (3 - 2 * t) * (o.rise ?? 1)); } const up = o.R + AR + .035; if (up > ym) ym = lerp(ym, up, k); const y2 = Math.max(yt, ym + .035); yc += y2 - yt; yt = y2; } const f = flare(z), P = [[0, yc], [wt * .62, lerp(yt, yc, o.crown ?? .72)], [wt, yt], [wm + f, ym], [lerp(ws, wm, .8) + f, lerp(ys, ym, .42)], [ws + f * .8, ys]]; if (a) for (let i = 3; i < 6; i++) if (P[i][1] < a) { P[i][1] = a - (5 - i) * -.004; } return P; };
+  const half = (z, a = arch(z)) => { let [ws, wm, wt, ys, ym, yt, yc] = [1, 2, 3, 4, 5, 6, 7].map(k => curve(S, z, k)); { let k = 0; for (const w of [o.zf, o.zr]) { const t = clamp((2 - Math.abs(z - w) / AR) / 1.1, 0, 1); k = Math.max(k, t * t * (3 - 2 * t) * (o.rise ?? 1)); } const up = o.R + AR + .035; if (up > ym) ym = lerp(ym, up, k); const y2 = Math.max(yt, ym + .035); yc += y2 - yt; yt = y2; } const f = flare(z), P = [[0, yc], [wt * .62, lerp(yt, yc, o.crown ?? .72)], [wt, yt], [wm + f, ym], [lerp(ws, wm, .8) + f, lerp(ys, ym, .42)], [ws + f * .8, ys]]; if (a) { const Q = P.map(p => p.slice()); for (let i = 3; i < 6; i++) if (Q[i][1] < a) { const y = a + (5 - i) * .0004; let x = Q[i][0]; for (let j = 2; j < 5; j++) if (y <= Q[j][1] && y >= Q[j + 1][1]) x = lerp(Q[j][0], Q[j + 1][0], (Q[j][1] - y) / Math.max(1e-6, Q[j][1] - Q[j + 1][1])); P[i] = [x, y]; } } return P; }; // the rim of a wheel arch lies on the car's side, or it stands off and looks torn
   const at = (z, q, up = 0) => { const P = half(z, 0), i = Math.min(4, Math.floor(q)), t = q - i, x = lerp(P[i][0], P[i + 1][0], t), y = lerp(P[i][1], P[i + 1][1], t), dx = P[i + 1][0] - P[i][0], dy = P[i + 1][1] - P[i][1], l = Math.hypot(dx, dy) || 1; const X = x - dy / l * up, Y = y + dx / l * up; return [X, Y, bend(x, y, z)]; };
   // --- body skin ---
   const zs = new Set(); for (let i = 0; i <= 44; i++) zs.add(+lerp(Z0, Z1, i / 44).toFixed(4)); for (const s of S) zs.add(s[0]); for (const w of [o.zf, o.zr]) { for (let i = 0; i <= 12; i++) zs.add(+(w - Math.cos(i / 12 * Math.PI) * AR * .9995).toFixed(4)); zs.add(+(w - AR - .001).toFixed(4)); zs.add(+(w + AR + .001).toFixed(4)); }
@@ -2540,7 +2540,7 @@ function RealCar(paint, o) {
           const zz0 = lerp(a[0], b[0], u), zz1 = lerp(a[1], b[1], u); let t1 = 1; const b0 = y0(zz0); for (let k = 0; k <= 24; k++) { const t = k / 24, z = lerp(zz0, zz1, t), y = lerp(b0, o.H, t); if (y > edge(z) - r) { t1 = Math.max(0, (k - 1) / 24); const z2 = lerp(zz0, zz1, t1); const e0 = edge(z2) - r - lerp(b0, o.H, t1), e1 = lerp(b0, o.H, t) - (edge(z) - r); t1 = clamp(t1 + clamp(e0 / Math.max(1e-6, e0 + e1), 0, 1) / 24, 0, 1); break; } } const t = t1 * v, z = lerp(zz0, zz1, t), y = lerp(b0, o.H, t); return [(sideX(z, y) + up) * s, y, z]; }; for (let j = 0; j < 3; j++) flip(s, P(i / n, j / 3), P(i / n, (j + 1) / 3), P((i + 1) / n, (j + 1) / 3), P((i + 1) / n, j / 3), col); } return T; },
     glass(a, b, k = {}) { const f = .022; T.win([a[0] - f, a[1] - f], [b[0] + f, b[1] + f], { r: (k.r || .05) - f, lo: .012, col: '#15151a', up: .006 }); return T.win(a, b, k); },
     // line round the wheel hole
-    lips(col = SOFT ? dk : INK, w = SOFT ? .03 : .035) { for (const s of [1, -1]) for (const zw of [o.zf, o.zr]) for (let i = 0; i < 14; i++) { const P = (k, r) => { const a = lerp(-.05, Math.PI + .05, k / 14), z = zw - Math.cos(a) * r, y = o.R + Math.sin(a) * r, f = half(z, 0), yy = clamp(y, f[5][1], f[2][1]); let x = f[3][0]; for (let i = 2; i < 5; i++) if (yy <= f[i][1] && yy >= f[i + 1][1]) x = lerp(f[i][0], f[i + 1][0], (f[i][1] - yy) / Math.max(1e-6, f[i][1] - f[i + 1][1])); return [(x + (w > .08 ? .026 : .012)) * s, Math.min(y, f[2][1] - .004), z]; }; flip(s, P(i, AR), P(i, AR + w), P(i + 1, AR + w), P(i + 1, AR), col); } return T; },
+    lips(col = SOFT ? dk : INK, w = SOFT ? .03 : .026) { for (const s of [1, -1]) for (const zw of [o.zf, o.zr]) for (let i = 0; i < 14; i++) { const P = (k, r) => { const a = lerp(-.05, Math.PI + .05, k / 14), z = zw - Math.cos(a) * r, y = o.R + Math.sin(a) * r, f = half(z, 0), yy = clamp(y, f[5][1], f[2][1]); let x = f[3][0]; for (let i = 2; i < 5; i++) if (yy <= f[i][1] && yy >= f[i + 1][1]) x = lerp(f[i][0], f[i + 1][0], (f[i][1] - yy) / Math.max(1e-6, f[i][1] - f[i + 1][1])); return [(x + (w > .08 ? .026 : .03)) * s, Math.min(y, f[2][1] + .004), z]; }; flip(s, P(i, AR), P(i, AR + w), P(i + 1, AR + w), P(i + 1, AR), col); } return T; },
     line(z, q0, q1, col = SOFT ? dk : INK, w = .012) { return T.skin([[z - w, q0], [z + w, q0], [z + w, q1], [z - w, q1]], col, { n: 1, m: 6 }); },
     // wing: posts and a blade. posts at x, blade y, half width, chord
     wing({ z, y, w, c = .3, post = .5, base, ends = 0, col = paint, pcol = INK, t = .05, pw = .05, lean = 0 }) { for (const s of [-1, 1]) { g.box(s * post, base, z, pw, y - base, c * .5, pcol, { sz: lean }); if (ends) g.box(s * w, y - ends * .55, z + lean, .03, ends, c * 1.15, dk); } g.box(0, y, z + lean, w * 2, t, c, col, { top: lt }); return T; },
@@ -2982,6 +2982,100 @@ function keepTime(now) {
   while (mT < now + .5) { beat(mI, mT); mT += stepLen(); mI = (mI + 1) % BEATS; } mEnd = mT;
 }
 
+// ===== the inked, glossy look of the three racing games: every setting in one place, the car's clean lines, its light glints, and the picture for the world =====
+// Each game's gfx.js puts LKG (shader text) in its shaders and turns lookLines() into a mesh. To change the look, change LK and build all three games
+const LK = {
+  ink: [.055, .04, .055],
+  line: .014, fine: .007,     // half the width of a car's long and short lines, in metres
+  short: .3, least: .1,       // edges shorter than `short` get the fine line, shorter than `least` none
+  outline: 1.9, land: 1.4,    // how much thicker the outline is than the plain cartoon one: cars, and all the rest
+  lamp: .27,                   // lamps, grilles and other trim only get lines from this length on, or they turn into scribbles
+  apart: .045,                // a line this close to a longer one is left out, so no double lines
+  soft: .87, long: .8,         // gentle folds in the body get a line too (soft: up to which angle, 1 = flat), if they run on for `long` metres
+  gap: 2.3, slide: .04,        // light streaks: metres from one to the next, and how far they move for each metre driven
+  streak: .66, star: .26,      // how strong a streak is, and how big a sparkle gets, in metres
+  sheen: .5,                   // how strong the bright band is that lies along the sides like a mirrored horizon
+  hatch: .5, pen: .5, blotch: .16, // the world: strength of the shade lines, of the pen strokes, and of the uneven paint
+  near: 26                     // lines and sparkles are drawn up to here, in metres
+};
+const LKF = n => n.toFixed(4);
+// lkq: where on the streak pattern a spot of the car is: it slides when the camera or the car turns and when the car drives. lks: the streaks there. lkb: how big a sparkle is there
+const LKG = {
+  both: `float lkq(vec3 p,vec3 o,float go){vec3 e=normalize(o);return (p.z*.5+p.y*.8+p.x*.75+e.z*1.5+e.x*1.1+go)/${LKF(LK.gap)};}
+float lkb(float q){float a=max(0.,1.-abs(fract(q)-.4)*9.);return a*a*(3.-2.*a);}
+vec3 lkr(mat4 V,vec2 o){return normalize(vec3(V[0][0],V[1][0],V[2][0]))*o.x+normalize(vec3(V[0][1],V[1][1],V[2][1]))*o.y;}`,
+  // needs edge(a, v) and derivatives
+  frag: `float lkw(float a,float b,float x,float f){return smoothstep(a-f,a+f,x)*(1.-smoothstep(b-f,b+f,x));}
+float lks(float q){float f=min(.2,fwidth(q)*.8+1e-4),x=fract(q);return max(lkw(.33,.45,x,f),lkw(.485,.505,x,f));}
+vec3 lkPaint(vec3 c,vec3 n,vec3 v,vec3 p,float lit,vec3 am,vec3 la,vec3 lb,vec3 sun,float q){float l=dot(c,vec3(.3,.59,.11));c=max(vec3(0.),mix(vec3(l),c,1.16))*(1.-.09*smoothstep(.7,.95,l));vec3 r=reflect(-v,n);
+vec3 g=c*mix(am*(.92+.16*n.y),mix(la*.95,lb*1.03,edge(.45,dot(n,sun))),lit);g*=mix(.7,1.,edge(-.3,n.y));g=mix(g,min(vec3(1.),g*1.1+.07*lb),edge(.22,r.y)*(1.-edge(.5,r.y))*.7);
+float w=q*6.2832,t=p.y+.035*sin(w+p.z*1.3+p.x*2.)+.02*sin(w*2.+p.z*3.1),side=(1.-edge(.62,abs(n.y)))*(.35+.65*lit);g=mix(g,min(vec3(1.),g*1.16+.13*lb),edge(.6,t)*(1.-edge(.84,t))*side*${LKF(LK.sheen)});g=mix(g,min(vec3(1.),g*.5+lb*.55),edge(.565,t)*(1.-edge(.583,t))*side*.75);
+return mix(g,min(vec3(1.),g*.3+lb*.74),lks(q)*smoothstep(.36,.5,p.y)*(.4+.6*lit)*${LKF(LK.streak)});}
+vec3 lkGlass(vec3 n,vec3 v,float lit,vec3 lb,float q){vec3 r=reflect(-v,n),g=mix(vec3(.07,.09,.14),vec3(.17,.3,.42),edge(.12,r.y));return mix(g,vec3(.66,.86,.95)*lb,lks(q)*.72)*mix(.75,1.,lit);}`
+};
+// round panels: corners that meet nearly flat share one facing, so shade and shine end in clean curves and not in steps. O: L numbers a corner, place first, then facing
+function lookSmooth(O, L) {
+  const M = new Map(), key = i => Math.round(O[i] * 250) + ',' + Math.round(O[i + 1] * 250) + ',' + Math.round(O[i + 2] * 250), A = [], N = [];
+  for (let t = 0; t < O.length; t += L * 3) { const p = [0, 1, 2].map(k => [O[t + k * L], O[t + k * L + 1], O[t + k * L + 2]]), a = Math.sqrt(Math.hypot(...crs([p[1][0] - p[0][0], p[1][1] - p[0][1], p[1][2] - p[0][2]], [p[2][0] - p[0][0], p[2][1] - p[0][1], p[2][2] - p[0][2]]))); for (let k = 0; k < 3; k++) { const i = t + k * L, q = key(i), l = M.get(q); A.push(a); N.push([O[i + 3], O[i + 4], O[i + 5]]); l ? l.push(A.length - 1) : M.set(q, [A.length - 1]); } }
+  for (let v = 0; v < A.length; v++) { const n = N[v], s = [0, 0, 0]; for (const q of M.get(key(v * L))) if (dt3(n, N[q]) > .72) for (let k = 0; k < 3; k++) s[k] += N[q][k] * A[q]; const l = Math.hypot(...s); if (l > 1e-6) for (let k = 0; k < 3; k++) O[v * L + 3 + k] = s[k] / l; }
+  return O;
+}
+// T = the car's triangles: {p: [a, b, c], c: colour, k: 1 paint, 2 glass, 3 trim}. put(place, facing, colour, kind, spread) gets three corners a triangle.
+// kind 0 = an ink line, 1 = a light line that only shows where a streak passes, 2 = a sparkle, whose corners all lie on one spot and spread out by `spread` when a streak passes
+function lookLines(T, put) {
+  const ids = new Map(), pos = [], E = new Map(), F = [];
+  const vid = p => { const k = Math.round(p[0] * 250) + ',' + Math.round(p[1] * 250) + ',' + Math.round(p[2] * 250); let v = ids.get(k); if (v === undefined) { ids.set(k, v = pos.length); pos.push(p); } return v; };
+  for (const q of T) {
+    const v = q.p.map(vid), [a, b, c] = v.map(i => pos[i]), n = crs([b[0] - a[0], b[1] - a[1], b[2] - a[2]], [c[0] - a[0], c[1] - a[1], c[2] - a[2]]), l = Math.hypot(...n); if (l < 1e-9) continue;
+    const f = { n: n.map(x => x / l), c: q.c, k: q.k, dark: q.c[0] + q.c[1] + q.c[2] < .55 && q.k !== 2 }; F.push(f);
+    for (let k = 0; k < 3; k++) { const i = v[k], j = v[(k + 1) % 3]; if (i === j) continue; const key = i < j ? i * 1e6 + j : j * 1e6 + i, e = E.get(key); if (e) e.f.push(f); else E.set(key, { i, j, f: [f] }); }
+  }
+  // edges worth a line: a crease, a change of colour, or the end of a panel
+  const near = new Map(), join = (i, e) => { const l = near.get(i); l ? l.push(e) : near.set(i, [e]); }, hot = [];
+  for (const e of E.values()) {
+    const f = e.f; if (f.every(q => q.dark)) continue; e.trim = !f.some(q => q.k < 3); let on = f.length === 1, soft = false;
+    for (let i = 1; i < f.length; i++) { const col = f[0].k !== f[i].k || Math.abs(f[0].c[0] - f[i].c[0]) + Math.abs(f[0].c[1] - f[i].c[1]) + Math.abs(f[0].c[2] - f[i].c[2]) > .3; const d = dt3(f[0].n, f[i].n); if (col || d < .74) on = true; else if (d < LK.soft && f[0].k === 1) soft = true; }
+    if (!on && !soft) continue; e.soft = !on; e.n = nrm([0, 1, 2].map(k => f.reduce((s, q) => s + q.n[k], 0))); e.up = f.reduce((s, q) => q.k < 3 && q.n[1] > s.n[1] ? q : s, f[0]); hot.push(e); join(e.i, e); join(e.j, e);
+  }
+  // follow them into long runs
+  const step = (e, at) => at === e.i ? e.j : e.i, dir = (a, b) => nrm([pos[b][0] - pos[a][0], pos[b][1] - pos[a][1], pos[b][2] - pos[a][2]]), tri = (n, c, k, ...P) => { for (let i = 0; i < P.length; i += 3) { let [a, b, d] = P.slice(i, i + 3); if (dt3(crs([b[0] - a[0], b[1] - a[1], b[2] - a[2]], [d[0] - a[0], d[1] - a[1], d[2] - a[2]]), n) < 0) [b, d] = [d, b]; /* always seen from outside */ for (const p of [a, b, d]) put(p, n, c, k, [0, 0, 0]); } };
+  // a line of one even width, pointed only at its two ends
+  const ribbon = (pts, half, col, kind, lift, side = 0) => {
+    const A = []; for (let i = 0; i < pts.length; i++) { const a = pts[Math.max(0, i - 1)].p, b = pts[Math.min(pts.length - 1, i + 1)].p, N = pts[i].n, t = nrm([b[0] - a[0], b[1] - a[1], b[2] - a[2]]), s = nrm(crs(t, N)), h = i && i < pts.length - 1 ? half : half * .15; A.push([1, -1].map(q => [0, 1, 2].map(k => pts[i].p[k] + N[k] * lift + s[k] * (side + h * q)))); }
+    for (let i = 0; i + 1 < A.length; i++) tri(pts[i].n, col, kind, A[i][0], A[i][1], A[i + 1][1], A[i][0], A[i + 1][1], A[i + 1][0]);
+  };
+  const runs = []; for (const e0 of hot) {
+    if (e0.used) continue; e0.used = 1; const run = [[e0.i, e0], [e0.j, e0]];
+    for (const end of [1, 0]) for (let g = 0; g < 400; g++) { const at = end ? run[run.length - 1][0] : run[0][0], pr = end ? run[run.length - 2][0] : run[1][0], d = dir(pr, at); let b = null, bd = .8; for (const q of near.get(at)) if (!q.used) { const c = dt3(d, dir(at, step(q, at))); if (c > bd) { bd = c; b = q; } } if (!b) break; b.used = 1; end ? run.push([step(b, at), b]) : run.unshift([step(b, at), b]); }
+    let len = 0; for (let i = 1; i < run.length; i++) len += Math.hypot(...[0, 1, 2].map(k => pos[run[i][0]][k] - pos[run[i - 1][0]][k])); if (len < LK.least || len < LK.lamp && run.some(r => r[1].trim) || run.filter(r => r[1].soft).length > run.length * .4 && len < LK.long) continue; runs.push({ run, len });
+  }
+  const cell = new Map(), at = p => p.map(v => Math.round(v / LK.apart)), taken = (p, id) => { const c = at(p); for (let x = -1; x < 2; x++) for (let y = -1; y < 2; y++) for (let z = -1; z < 2; z++) for (const q of cell.get((c[0] + x) * 1e6 + (c[1] + y) * 1e3 + c[2] + z) || []) if (q[3] !== id && Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]) < LK.apart) return true; return false; };
+  for (const { run, len } of runs.sort((a, b) => b.len - a.len)) {
+    const S = []; for (let i = 1; i < run.length; i++) { const a = pos[run[i - 1][0]], b = pos[run[i][0]], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) / LK.apart); for (let k = 0; k < n; k++) S.push([0, 1, 2].map(q => a[q] + (b[q] - a[q]) * (k + .5) / n)); }
+    if (S.filter(p => taken(p, run)).length > S.length * .55) continue; for (const p of S) { const c = at(p), k = c[0] * 1e6 + c[1] * 1e3 + c[2], l = cell.get(k); p.push(run); l ? l.push(p) : cell.set(k, [p]); }
+    const pts = run.map(([i, e]) => ({ p: pos[i], n: e.n, e })), tip = (a, b) => { const l = Math.hypot(...[0, 1, 2].map(k => b.p[k] - a.p[k])), f = Math.min(.45, .07 / l); return { p: [0, 1, 2].map(k => a.p[k] + (b.p[k] - a.p[k]) * f), n: a.n, e: a.e }; }, m = pts.length; pts.splice(m - 1, 0, tip(pts[m - 1], pts[m - 2])); pts.splice(1, 0, tip(pts[0], pts[1]));
+    ribbon(pts, len < LK.short ? LK.fine : LK.line, LK.ink, 0, .006);
+    // light catches the long upper edges of the paint: a thin light line lies just above the ink
+    if (len > .7 && pts.filter(q => q.e.up.k === 1 && q.e.up.n[1] > .25).length > pts.length * .6) { const q = pts.map(o => ({ p: o.p, n: o.e.up.n })), a = q[0].p, b = q[q.length - 1].p, N = q[1].n, s = crs(nrm([b[0] - a[0], b[1] - a[1], b[2] - a[2]]), N), out = pts[1].n, sg = dt3(s, [out[0] - N[0], out[1] - N[1], out[2] - N[2]]) > 0 ? -1 : 1; ribbon(q, LK.line * .8, [1, 1, 1], 1, .008, sg * LK.line * 2.6); }
+  }
+  // sparkles: a few corners where the light is caught first
+  const P = []; for (const q of T) if (q.k === 1) P.push(...q.p); if (!P.length) return; const lo = [9, 9, 9], hi = [-9, -9, -9]; for (const p of P) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], p[k]); hi[k] = Math.max(hi[k], p[k]); }
+  for (const [x, y, z] of [[1, 1.1, 1], [-1, 1.1, 1], [1, 1.1, -1], [-1, 1.1, -1], [.7, 3, .1], [-.7, 3, -.1]]) {
+    let best = null, bs = -1e9; for (const p of P) { const s = [x, y, z].reduce((a, w, k) => a + w * ((p[k] - lo[k]) / (hi[k] - lo[k] || 1) * 2 - 1), 0); if (s > bs) { bs = s; best = p; } }
+    const n = nrm([x, y, z]), at = best.map((v, k) => v + n[k] * .02), O = []; for (let i = 0; i < 8; i++) { const r = i % 2 ? .13 : i % 4 ? .62 : 1, a = i * Math.PI / 4 + Math.PI / 2; O.push([Math.cos(a) * r, Math.sin(a) * r, 0]); }
+    for (let i = 0; i < 8; i++) for (const o of [[0, 0, 0], O[i], O[(i + 1) % 8]]) put(at, n, [1, 1, 1], 2, o);
+  }
+}
+// one picture for the whole world: red = pen strokes, blue = uneven paint. It repeats without a seam
+function lookPicture(S = 512) {
+  const R = rng(99), cvs = () => { const c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d', { willReadFrequently: true }); g.scale(S / 512, S / 512); g.fillStyle = '#000'; g.fillRect(0, 0, 512, 512); return [c, g]; }, all = (g, f) => { for (const x of [-512, 0, 512]) for (const y of [-512, 0, 512]) { g.save(); g.translate(x, y); f(g); g.restore(); } };
+  const [out, a] = cvs(), [, b] = cvs(); a.fillStyle = '#fff';
+  const pen = (x, y, t, len, w) => { const c = Math.cos(t), s = Math.sin(t); all(a, g => { g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + c * len * .4 - s * w, y + s * len * .4 + c * w, x + c * len, y + s * len); g.quadraticCurveTo(x + c * len * .4 + s * w, y + s * len * .4 - c * w, x, y); g.fill(); }); };
+  for (let i = 0; i < 13; i++) { const x = R() * 512, y = R() * 512, t = (R() < .5 ? 0 : Math.PI / 2) + (R() - .5) * .2, n = 1 + (R() * 3 | 0), len = 50 + R() * 120; for (let k = 0; k < n; k++) pen(x - Math.sin(t) * 11 * k + Math.cos(t) * k * 14, y + Math.cos(t) * 11 * k + Math.sin(t) * k * 14, t, len * (1 - k * .24), 2.6 - k * .4); }
+  b.fillStyle = '#808080'; b.fillRect(0, 0, 512, 512); for (let i = 0; i < 420; i++) { const x = R() * 512, y = R() * 512, r = 8 + R() * R() * 90, v = R() < .5 ? 0 : 255, al = .1 + R() * .16; all(b, g => { const q = g.createRadialGradient(x, y, r * .55, x, y, r); q.addColorStop(0, `rgba(${v},${v},${v},${al})`); q.addColorStop(1, `rgba(${v},${v},${v},0)`); g.fillStyle = q; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }); }
+  const A = a.getImageData(0, 0, S, S), B = b.getImageData(0, 0, S, S).data; for (let i = 0; i < A.data.length; i += 4) { A.data[i + 1] = 0; A.data[i + 2] = B[i]; } a.putImageData(A, 0, 0); return out;
+}
+
 // ===== the track: control points [x, z, height] become a smooth closed loop with one sample about every 2 m =====
 // Forward is (sin h, cos h). The right-hand side of the road is (-cos h, sin h). s = metres from the start line.
 const ROAD = 7, WALK = 3.2, WALL = ROAD + WALK; // half the road, the paving beside it, where the barrier stands
@@ -3140,7 +3234,7 @@ function bot(c, o) { // o: lane (metres right of the middle), skill, mood seed
 function locate(c) { c.i = T.near(c.p[0], c.p[1] - c.lift, c.p[2], c.i); const dx = c.p[0] - T.x[c.i], dz = c.p[2] - T.z[c.i]; c.lane = dx * T.rx(c.i) + dz * T.rz(c.i); }
 
 // ===== pictures drawn with ink lines: house fronts, shops, road, signs. Each is one layer, 512 dots square =====
-const INKC = '#1b1626', LAYERS = ['white', 'flats', 'office', 'brick', 'shopA', 'shopB', 'road', 'pave', 'tall', 'wide', 'box', 'guard', 'arrow', 'cloud', 'words', 'check', 'nightA', 'nightB', 'can', 'water', 'grass'], LY = {}; LAYERS.forEach((k, i) => LY[k] = i);
+const INKC = '#1b1626', LAYERS = ['white', 'flats', 'office', 'brick', 'shopA', 'shopB', 'road', 'pave', 'tall', 'wide', 'box', 'guard', 'arrow', 'cloud', 'words', 'check', 'nightA', 'nightB', 'can', 'water', 'grass', 'sketch'], LY = {}; LAYERS.forEach((k, i) => LY[k] = i);
 const TALL = [['NOODLES', '#e8302e', '#fff'], ['ARCADE', '#7a45d6', '#ffe14a'], ['TIRES', '#ffcf1f', INKC], ['DONUTS', '#ff5fa2', '#fff'], ['BOOKS', '#1fb573', '#fff'], ['PIZZA', '#ff7a1a', '#fff'], ['HOTEL', '#2f8fff', '#fff'], ['TOYS', '#17c3c9', INKC]];
 const WIDE = [['INK RACERS', '#ffcf1f', INKC], ['PUPPY CAFE', '#ff5fa2', '#fff'], ['TURBO COLA', '#e8302e', '#fff'], ['MOON MILK', '#2f8fff', '#fff'], ['BIG BRUSH PAINT', '#1fb573', '#fff'], ['GO GO GUM', '#7a45d6', '#ffe14a'], ['HOT BUNS', '#ff7a1a', '#fff'], ['KEEP DRIFTING', INKC, '#ffe14a']];
 const WORDS = ['BAM!', 'CRASH!', 'POW!', 'BONK!', 'SCREECH!', 'WHOOSH!', 'BIG AIR!', 'SMASH!'];
@@ -3172,13 +3266,13 @@ function drawLayers() {
   P('can', g => { box(g, 0, 0, 512, 512, '#fff', 0); for (let x = 16; x < 512; x += 32) { g.fillStyle = '#cfc6da'; g.fillRect(x, 30, 12, 452); } box(g, 0, 0, 512, 512, 0, 20); box(g, 150, 170, 212, 120, '#fff', 0); text(g, 'INK LINE', 256, 236, 84, INKC, 196); });
   P('water', g => { box(g, 0, 0, 512, 512, '#fff', 0); for (let i = 0; i < 26; i++) { const x = R() * 512, y = R() * 512, w = 30 + R() * 70; for (const dx of [-512, 0, 512]) { g.beginPath(); g.moveTo(x + dx, y); g.quadraticCurveTo(x + dx + w / 2, y - 14, x + dx + w, y); g.lineWidth = 7; g.strokeStyle = i % 3 ? '#cfe6f2' : '#a9cfe6'; g.stroke(); } } });
   P('grass', g => { box(g, 0, 0, 512, 512, '#fff', 0); for (let i = 0; i < 60; i++) { const x = R() * 500, y = 20 + R() * 480; line(g, [x, y, x + 5, y - 16, x + 10, y, x + 16, y - 12, x + 20, y], 4, '#d3c3b4'); } });
-  return out;
+  out[LY.sketch] = lookPicture(); return out;
 }
 
 // ===== the cartoon drawing: WebGL 2. Flat bands of light, hard shadows, ink outlines drawn as a slightly bigger dark copy behind each shape =====
 const cv = $('cv'), gl = cv.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' });
 const FL = 15, SUN = (v => { const l = Math.hypot(...v); return v.map(q => q / l); })([-.52, .74, -.42]); // floats per corner: place 3, facing 3, colour 3, outline direction 3, picture 2, kind+layer 1
-const KIND = { plain: 0, glow: 32, paint: 64, glass: 96 };
+const KIND = { plain: 0, glow: 32, paint: 64, glass: 96, stroke: 128, shine: 160, star: 192 };
 const I4 = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 const mul = (a, b) => { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3]; return o; };
 const persp = (f, a, n, z) => { const t = 1 / Math.tan(f / 2), o = new Float32Array(16); o[0] = t / a; o[5] = t; o[10] = (z + n) / (n - z); o[11] = -1; o[14] = 2 * z * n / (n - z); return o; };
@@ -3208,32 +3302,43 @@ function Cel() {
 }
 // the car drawings come in the older format (9 numbers a corner, nose towards -z). Turn them round, sort glass from paint, add outlines
 const GLASSC = hex('#2a3b52'), nearC = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) < .02;
-function fromGeo(V, kind = KIND.paint, turn = -1) { const G = Cel(), O = G.V; for (let i = 0; i < V.length; i += 9) { const n = [V[i + 3], V[i + 4], V[i + 5]], c = [V[i + 6], V[i + 7], V[i + 8]], glow = dt3(n, n) < .1, dark = c[0] + c[1] + c[2] < .6; O.push(V[i] * turn, V[i + 1], V[i + 2] * turn, n[0] * turn, n[1], n[2] * turn, c[0], c[1], c[2], 0, 0, 0, 0, 0, glow ? KIND.glow : nearC(c, GLASSC) ? KIND.glass : dark ? 0 : kind); } return G.end(1).V; }
+function fromGeo(V, kind = KIND.paint, turn = -1, paint) { const own = paint && hex(paint); const G = Cel(), O = G.V; for (let i = 0; i < V.length; i += 9) { const n = [V[i + 3], V[i + 4], V[i + 5]], c = [V[i + 6], V[i + 7], V[i + 8]], glow = dt3(n, n) < .1, dark = c[0] + c[1] + c[2] < .6 && !(own && nearC(c, own)); O.push(V[i] * turn, V[i + 1], V[i + 2] * turn, n[0] * turn, n[1], n[2] * turn, c[0], c[1], c[2], 0, 0, 0, 0, 0, glow ? KIND.glow : nearC(c, GLASSC) ? KIND.glass : dark ? 0 : kind); } return G.end(1).V; }
+
+// the car's lines, light lines and sparkles (../garage/look.js) as one mesh. O = the finished car mesh
+function sketchCar(O, paint) {
+  const V = [], P = hex(paint), T = [], K = [KIND.stroke, KIND.shine, KIND.star]; for (let i = 0; i < O.length; i += FL * 3) { const c = [O[i + 6], O[i + 7], O[i + 8]]; T.push({ p: [0, 1, 2].map(k => [O[i + k * FL], O[i + k * FL + 1], O[i + k * FL + 2]]), c, k: O[i + 14] === KIND.glass ? 2 : Math.abs(c[0] - P[0]) + Math.abs(c[1] - P[1]) + Math.abs(c[2] - P[2]) < .34 ? 1 : 3 }); }
+  lookLines(T, (p, n, c, k, o) => V.push(...p, ...n, ...c, ...o, 0, 0, K[k])); return V;
+}
 
 // ----- programs -----
 const VS = `#version 300 es
 layout(location=0) in vec3 p;layout(location=1) in vec3 n;layout(location=2) in vec3 c;layout(location=3) in vec3 o;layout(location=4) in vec2 t;layout(location=5) in float m;
-uniform mat4 V,M,S;uniform vec3 E;uniform vec4 L;uniform vec3 SUN;out vec3 w,N,C,P,SH;out vec2 U;flat out float K;out float D;
-void main(){vec4 q=M*vec4(p,1.);w=q.xyz;N=mat3(M)*n;C=c;U=t;K=m;P=p;D=distance(w,E);gl_Position=V*q;
-if(L.x>0.){vec3 d=mat3(M)*o;vec4 e=V*vec4(q.xyz+d*.05,1.);vec2 k=(e.xy/e.w-gl_Position.xy/gl_Position.w)*L.yz;float l=length(k);float a=length(o);a*=1.+.42*sin(p.x*3.1+p.y*4.3+p.z*2.7)*sin(p.y*2.3-p.x*1.7+1.);if(l>1e-6&&gl_Position.w>.1)gl_Position.xy+=k/l*a*L.x*clamp(13./D,.34,1.)/L.yz*2.*gl_Position.w;gl_Position.z+=.0006*gl_Position.w*a;}
+uniform mat4 V,M,S;uniform vec3 E;uniform vec4 L;uniform vec3 SUN;uniform float GO;out vec3 w,N,C,P,SH,OV;out vec2 U;flat out float K;out float D;
+${LKG.both}
+void main(){vec4 q=M*vec4(p,1.);w=q.xyz;OV=(E-w)*mat3(M);N=mat3(M)*n;C=c;U=t;K=m;P=p;D=distance(w,E);if(m>191.)q.xyz+=lkr(V,o.xy)*lkb(lkq(p,OV,GO))*step(.0,dot(n,OV))*(.6+.05*min(D,20.))*${LKF(LK.star)};gl_Position=V*q;
+if(m>127.){vec4 e=V*vec4(q.xyz+normalize(E-q.xyz)*.02,1.);gl_Position.z=e.z/e.w*gl_Position.w;}
+if(L.x>0.){vec3 d=mat3(M)*o;vec4 e=V*vec4(q.xyz+d*.05,1.);vec2 k=(e.xy/e.w-gl_Position.xy/gl_Position.w)*L.yz;float l=length(k);float a=length(o);a*=L.w;if(l>1e-6&&gl_Position.w>.1)gl_Position.xy+=k/l*a*L.x*clamp(13./D,.34,1.)/L.yz*2.*gl_Position.w;gl_Position.z+=.0006*gl_Position.w*a;}
 SH=(S*vec4(w+N*.09,1.)).xyz*.5+.5;}`;
 const FS = `#version 300 es
-precision highp float;precision highp sampler2DArray;precision highp sampler2DShadow;in vec3 w,N,C,P,SH;in vec2 U;flat in float K;in float D;out vec4 O;
-uniform sampler2DArray X;uniform sampler2DShadow Z;uniform vec3 E,SUN,FOG;uniform vec4 L;uniform vec3 TINT;uniform float B;uniform vec3 AMB,LA,LB,HP,HD;uniform float NI;
+precision highp float;precision highp sampler2DArray;precision highp sampler2DShadow;in vec3 w,N,C,P,SH,OV;in vec2 U;flat in float K;in float D;out vec4 O;
+uniform sampler2DArray X;uniform sampler2DShadow Z;uniform vec3 E,SUN,FOG;uniform vec4 L;uniform vec3 TINT;uniform float B;uniform vec3 AMB,LA,LB,HP,HD;uniform float NI,GO;
 float edge(float a,float v){float f=fwidth(v)*.8+1e-4;return smoothstep(a-f,a+f,v);}
+${LKG.both}${LKG.frag}
+// the inked look: uneven paint, a few pen strokes and clean shade lines on the world; cars get clean, glossy paint (../garage/look.js)
+vec3 sketch(vec3 c,float kd,float ly,vec3 tx){const vec3 IK=vec3(.055,.04,.055);vec3 v=normalize(E-w),n=normalize(N);if(dot(n,v)<0.)n=-n;float d=dot(n,SUN),up=step(.6,n.y);
+float s=1.;if(all(greaterThan(SH,vec3(0.)))&&all(lessThan(SH,vec3(1.)))){vec2 e=vec2(.8/2048.,.35/2048.);s=smoothstep(.32,.68,.25*(texture(Z,SH+vec3(e,0.))+texture(Z,SH-vec3(e,0.))+texture(Z,SH+vec3(-e.y,e.x,0.))+texture(Z,SH+vec3(e.y,-e.x,0.))));}
+float lit=edge(.03,d)*s;if(kd>1.5){float q=lkq(P,OV,GO);return kd<2.5?lkPaint(c,n,v,P,lit,mix(AMB,vec3(.68,.62,.7),.85),mix(LA,vec3(1.),.7),mix(LB,vec3(1.08),.7),SUN,q):lkGlass(n,v,lit,LB,q);}
+vec3 an=abs(N);vec2 p=an.y>.6?w.xz:an.x>an.z?w.zy:w.xy;vec3 sk=texture(X,vec3(p*(up>.5||ly>.5?.045:.09),21.)).rgb;float gr=clamp((sk.b-.5)*(up>.5?1.3:.45)+.5,0.,1.); // one look at the picture for each dot: this is the costly part on an old iPad
+c=max(vec3(0.),mix(vec3(dot(c,vec3(.3,.59,.11))),c,1.16))*mix(1.-${LKF(LK.blotch)},1.+${LKF(LK.blotch*.75)},smoothstep(.2,.8,gr));
+vec3 g=c*mix(AMB*(.92+.2*n.y),mix(LA*.94,LB*1.03,smoothstep(.05,.8,d)),lit);g=mix(g,IK,smoothstep(.3,.7,sk.r)*(1.-up)*(1.-step(.5,ly))*(1.-smoothstep(30.,80.,D))*${LKF(LK.pen)});
+if(lit<.99){float q=up>.5?(w.x*.92+w.z*.4)*2.6:(w.y*.9+(w.x-w.z)*.75)*2.4,f=fwidth(q),h=abs(fract(q)-.5)*2.;g=mix(g,IK,(1.-lit)*(1.-smoothstep(.2-f*1.6,.2+f*1.6,h))*(1.-smoothstep(.15,.4,f))*(1.-smoothstep(38.,80.,D))*${LKF(LK.hatch)});}
+if(NI>.5){vec3 q=w-HP;float al=dot(q,HD),si=length(q-HD*al);g=mix(g,c*vec3(1.,.95,.8),(edge(-.9-al*.2,-si)*step(1.,al)*(1.-smoothstep(27.,27.6,al)))*(al<15.?.85:.45));if(ly>.5&&abs(ly-10.)>.5)g=mix(g,tx*vec3(1.05,1.,.92),step(.13,tx.r-tx.b)*step(.68,tx.r));} // at night the headlights light the road and warm windows and warning signs shine
+return g;}
 void main(){float f=clamp((D-70.)/420.,0.,1.);f=f*(2.-f)*.86;
 if(L.x>0.){O=vec4(mix(vec3(.106,.086,.15),FOG,f*.9),1.);return;}
+if(K>127.){if(K<191.&&K>159.&&lks(lkq(P,OV,GO))<.5)discard;O=vec4(mix(K>159.?min(vec3(1.),LB):C,FOG,f),1.);return;}
 float kd=floor(K/32.),ly=K-kd*32.;vec3 c=C*TINT,tx=vec3(0.);if(ly>.5){tx=texture(X,vec3(U,ly)).rgb;c*=tx;}
-if(kd<.5||kd>1.5){vec3 v=normalize(E-w),n=normalize(N);if(dot(n,v)<0.)n=-n;float d=dot(n,SUN);
-float s=1.;if(all(greaterThan(SH,vec3(0.)))&&all(lessThan(SH,vec3(1.)))){vec2 e=vec2(.8/2048.,.35/2048.);s=smoothstep(.32,.68,.25*(texture(Z,SH+vec3(e,0.))+texture(Z,SH-vec3(e,0.))+texture(Z,SH+vec3(-e.y,e.x,0.))+texture(Z,SH+vec3(e.y,-e.x,0.))));}
-float lit=edge(.03,d)*s;vec3 a=AMB*(.9+.14*n.y);vec3 b=mix(LA,LB,edge(.42,d));vec3 g=c*mix(a,b,lit);
-if(NI>.5){vec3 q=w-HP;float al=dot(q,HD),si=length(q-HD*al);g=mix(g,c*vec3(1.,.95,.8),(edge(-.9-al*.2,-si)*step(1.,al)*(1.-smoothstep(27.,27.6,al)))*(al<15.?.85:.45));if(ly>.5&&abs(ly-10.)>.5)g=mix(g,tx*vec3(1.05,1.,.92),step(.13,tx.r-tx.b)*step(.68,tx.r));} // at night the headlights light the road and warm windows and warning signs shine
-
-if(kd>1.5){vec3 r=reflect(-v,n);float sky=edge(.2,r.y)*(1.-edge(.47,r.y));
-if(kd<2.5){g=mix(g,g*.74+vec3(.0,.0,.04),1.-edge(-.12,r.y));g=mix(g,min(vec3(1.),g*1.12+vec3(.13,.15,.2)),sky*.8);g=mix(g,vec3(1.,.99,.94),edge(.955,dot(r,SUN))*s);}
-else{float q=fract((P.x*.55+P.y*1.5+P.z*.42)*.95);vec3 h=mix(vec3(.13,.17,.3),vec3(.24,.4,.62),edge(.1,r.y));h=mix(h,vec3(.72,.9,1.),step(.62,q)*step(q,.8)*edge(.0,r.y));g=h*mix(.72,1.,lit);}}
-float dk=1.-lit;if(dk>.5&&D<75.){float up=step(.6,abs(n.y)),q=up>.5?(w.x+w.z*.55)*2.1:(w.y*1.25+(w.x+w.z)*.8)*1.9;if(kd>1.5)q=(P.y*1.3+P.z*.7)*7.;float f=fwidth(q),h=abs(fract(q)-.5)*2.;h=1.-smoothstep(.2-f*1.6,.2+f*1.6,h);g=mix(g,g*(NI>.5?.7:.6)+vec3(0.,0.,.02),h*(1.-smoothstep(.12,.34,f))*(1.-smoothstep(45.,75.,D)));}
-c=g;}
+if(kd<.5||kd>1.5)c=sketch(c,kd,ly,tx);
 c+=B;O=vec4(mix(c,FOG,f),1.);}`;
 const VD = `#version 300 es
 layout(location=0) in vec3 p;uniform mat4 S,M;void main(){gl_Position=S*M*vec4(p,1.);}`, FD = `#version 300 es
@@ -3281,8 +3386,8 @@ function render(chunks, things, at) {
     for (const k of chunks) if (k.cast && Math.hypot(k.x - c[0], k.z - c[2]) < R * 1.45 + k.r) { gl.bindVertexArray(k.m.v); gl.drawArrays(gl.TRIANGLES, 0, k.m.n); } for (const t of things) if (!t[5] && Math.hypot(t[1][12] - c[0], t[1][14] - c[2]) < R + 4) { gl.uniformMatrix4fv(u.M, false, t[1]); gl.bindVertexArray(t[0].v); gl.drawArrays(gl.TRIANGLES, 0, t[0].n); } gl.disable(gl.POLYGON_OFFSET_FILL); gl.bindFramebuffer(gl.FRAMEBUFFER, null); }
   gl.viewport(0, 0, W, H); gl.clearColor(...FOG, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   // 2. shapes in flat bands of light, 3. the same shapes again, bigger and inside out, as ink
-  const P = PR.cel, u = P.u, vis = chunks.filter(k => inView(k.x, k.y, k.z, k.r)), th = things.filter(t => !t[6] && inView(t[1][12], t[1][13], t[1][14], 3)); gl.useProgram(P.p); gl.uniform1i(u.X, 0); gl.uniform1i(u.Z, 1); gl.uniformMatrix4fv(u.V, false, CAM.V); gl.uniformMatrix4fv(u.S, false, S); gl.uniform3fv(u.E, CAM.e); gl.uniform3fv(u.SUN, SUN); gl.uniform3fv(u.FOG, FOG); gl.uniform3f(u.TINT, 1, 1, 1); gl.uniform1f(u.B, 0); gl.uniform3fv(u.AMB, LOOK.amb); gl.uniform3fv(u.LA, LOOK.la); gl.uniform3fv(u.LB, LOOK.lb); gl.uniform1f(u.NI, LOOK.night); if (LOOK.night) { const m = fromQ(me.dp, 0, -.1, me.back - .4); gl.uniform3f(u.HP, m[12], m[13], m[14]); gl.uniform3f(u.HD, m[8], m[9], m[10]); }
-  const pass = ink => { gl.uniform4f(u.L, ink, W, H, 0); gl.uniformMatrix4fv(u.M, false, I4); for (const k of vis) if (!ink || k.ink) { gl.bindVertexArray(k.m.v); gl.drawArrays(gl.TRIANGLES, 0, k.m.n); } for (const t of th) if (!ink || t[2]) { gl.uniformMatrix4fv(u.M, false, t[1]); if (!ink) { if (t[3]) gl.uniform3fv(u.TINT, t[3]); if (t[4]) gl.uniform1f(u.B, t[4]); } gl.bindVertexArray(t[0].v); gl.drawArrays(gl.TRIANGLES, 0, t[0].n); if (!ink) { if (t[3]) gl.uniform3f(u.TINT, 1, 1, 1); if (t[4]) gl.uniform1f(u.B, 0); } } };
+  const P = PR.cel, u = P.u, vis = chunks.filter(k => inView(k.x, k.y, k.z, k.r)), th = things.filter(t => !t[6] && inView(t[1][12], t[1][13], t[1][14], 3)); gl.useProgram(P.p); gl.uniform1i(u.X, 0); gl.uniform1i(u.Z, 1); gl.uniformMatrix4fv(u.V, false, CAM.V); gl.uniformMatrix4fv(u.S, false, S); gl.uniform3fv(u.E, CAM.e); gl.uniform3fv(u.SUN, SUN); gl.uniform3fv(u.FOG, FOG); gl.uniform3f(u.TINT, 1, 1, 1); gl.uniform1f(u.B, 0); gl.uniform3fv(u.AMB, LOOK.amb); gl.uniform3fv(u.LA, LOOK.la); gl.uniform3fv(u.LB, LOOK.lb); gl.uniform1f(u.NI, LOOK.night); gl.uniform1f(u.GO, 0); if (LOOK.night) { const m = fromQ(me.dp, 0, -.1, me.back - .4); gl.uniform3f(u.HP, m[12], m[13], m[14]); gl.uniform3f(u.HD, m[8], m[9], m[10]); }
+  const pass = ink => { gl.uniform4f(u.L, ink, W, H, LK.land); gl.uniformMatrix4fv(u.M, false, I4); for (const k of vis) if (!ink || k.ink) { gl.bindVertexArray(k.m.v); gl.drawArrays(gl.TRIANGLES, 0, k.m.n); } gl.uniform4f(u.L, ink, W, H, LK.outline); for (const t of th) if (!ink || t[2]) { gl.uniformMatrix4fv(u.M, false, t[1]); if (!ink) { if (t[3]) gl.uniform3fv(u.TINT, t[3]); if (t[4]) gl.uniform1f(u.B, t[4]); if (t[7] != null) gl.uniform1f(u.GO, t[7]); } gl.bindVertexArray(t[0].v); gl.drawArrays(gl.TRIANGLES, 0, t[0].n); if (!ink) { if (t[3]) gl.uniform3f(u.TINT, 1, 1, 1); if (t[4]) gl.uniform1f(u.B, 0); } } };
   gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); pass(0); gl.cullFace(gl.FRONT); pass(Math.max(1.3, H / 330)); gl.disable(gl.CULL_FACE);
   // 4. sky behind everything, 5. smoke and speed marks
   gl.useProgram(PR.sky.p); const k = PR.sky.u; gl.uniform1i(k.X, 0); gl.uniform3fv(k.R, CAM.r); gl.uniform3fv(k.U, CAM.u); gl.uniform3fv(k.F, sk); gl.uniform3fv(k.FOG, FOG); gl.uniform3fv(k.SUN, SUN); gl.uniform3fv(k['Q[0]'], LOOK.sky.flat()); gl.uniform3fv(k.DC, LOOK.disc); gl.uniform3fv(k.CT, LOOK.cloud); gl.uniform2f(k.T, CAM.tx, CAM.ty); gl.depthFunc(gl.LEQUAL); gl.depthMask(false); gl.bindVertexArray(skyB); gl.drawArrays(gl.TRIANGLES, 0, 3); fxDraw(); gl.depthMask(true); gl.bindVertexArray(null);
@@ -3489,7 +3594,7 @@ const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(SAVE)); } ca
 let mode = 'load', paused = false, CITY = [], PM = {}, cars = [], me = null, racing = [], count = 0, clock = 0, tRace = 0, boost = .4, shake = 0, wordT = 0, airT = 0, stuck = 0, fpsNow = 60, slideT = 0, orbit = 0, endT = 0, smashed = 0, idle = 0, filling = '';
 let cup = null, RC = null; // cup = the class whose cup is being raced, or null for one quick race
  const show = (id, on) => $(id).classList.toggle('hide', !on), paintOf = GARAGE.paintOf;
-const bodyMesh = c => { const p = paintOf(c.d); if (c.pc !== p) { if (c.mesh) gl.deleteBuffer(c.mesh.b); c.pc = p; c.mesh = mesh(fromGeo(drawCar(c.d.id, p).V)); } return c.mesh; };
+const bodyMesh = c => { const p = paintOf(c.d); if (c.pc !== p) { if (c.mesh) { gl.deleteBuffer(c.mesh.b); gl.deleteBuffer(c.ms.b); } c.pc = p; const V = fromGeo(drawCar(c.d.id, p).V, KIND.paint, -1, p); c.ms = mesh(sketchCar(V, p)); c.mesh = mesh(lookSmooth(V, FL)); } return c.mesh; };
 function carOn(c, on) { if (c.live === on) return; c.live = on; c.off = !on; if (on) { PH.bi.AddBody(c.id, J.EActivation_Activate); PH.sys.AddConstraint(c.con); PH.sys.AddStepListener(c.lis); } else { PH.sys.RemoveStepListener(c.lis); PH.sys.RemoveConstraint(c.con); PH.bi.RemoveBody(c.id); } }
 async function boot() {
   try { if (!gl) throw Error('gl'); await Promise.all([document.fonts.load('40px Bangers'), document.fonts.load('600 18px Fredoka')]).catch(() => {}); await physInit(); setupGL(); }
@@ -3614,7 +3719,7 @@ function homeCam(cp) {
 function frame(a, dt) {
   const view = mode === 'race' ? GARAGE.view % 3 : 0; // 0 behind, 1 high above, 2 on the hood
   const L = []; TRAILS = [];
-  for (const c of racing) { const p = mixQ(c.o, c.p, a), M = fromQ(p); c.dp = p; const B = M.slice(); const D = fromQ(p, 0, -c.lift, 0); const ex = CAM.e[0] - p[0], ez = CAM.e[2] - p[2], own = c === me ? view === 2 : mode === 'race' && view === 0 && Math.abs(ex * M[8] + ez * M[10]) < c.back + 1.2 && Math.abs(ex * M[0] + ez * M[2]) < 1.7; /* a rival the camera is inside of isn't drawn, or it would cover the road */ L.push([bodyMesh(c), D, 1, 0, 0, 0, own]); if (c.wm) for (let i = 0; i < 4; i++) L.push([c.wm, wheelM(B, c, i, a), 1, 0, 0, 0, own]); if (c.tr && c.tr[0].length > 2) for (const l of c.tr) TRAILS.push({ p: l, w: .075, c: c.IN.brake ? [1, .25, .2] : [1, .32, .22] }); }
+  for (const c of racing) { const p = mixQ(c.o, c.p, a), M = fromQ(p); c.dp = p; const B = M.slice(); const D = fromQ(p, 0, -c.lift, 0); const ex = CAM.e[0] - p[0], ez = CAM.e[2] - p[2], own = c === me ? view === 2 : mode === 'race' && view === 0 && Math.abs(ex * M[8] + ez * M[10]) < c.back + 1.2 && Math.abs(ex * M[0] + ez * M[2]) < 1.7; /* a rival the camera is inside of isn't drawn, or it would cover the road */ const go = c.go = ((c.go || 0) + (c.gp ? Math.min(3, Math.hypot(p[0] - c.gp[0], p[2] - c.gp[1])) : 0) * LK.slide) % LK.gap; c.gp = [p[0], p[2]]; /* light streaks slide along the car as it drives */ L.push([bodyMesh(c), D, 1, 0, 0, 0, own, go]); if (Math.hypot(ex, ez) < LK.near) L.push([c.ms, D, 0, 0, 0, 1, own, go]); if (c.wm) for (let i = 0; i < 4; i++) L.push([c.wm, wheelM(B, c, i, a), 1, 0, 0, 0, own]); if (c.tr && c.tr[0].length > 2) for (const l of c.tr) TRAILS.push({ p: l, w: .075, c: c.IN.brake ? [1, .25, .2] : [1, .32, .22] }); }
   const cp = me.dp; for (const o of PH.props) { if (Math.hypot(o.p[0] - cp[0], o.p[2] - cp[2]) > 170 || o.p[1] < -5 || mode === 'race' && Math.hypot(o.p[0] - CAM.e[0], o.p[1] - CAM.e[1], o.p[2] - CAM.e[2]) < 1.5) continue; L.push([PM[o.kind], fromQ(o.old && o.b.IsActive() ? mixQ(o.old, o.p, a) : o.p), 1]); }
   if (mode === 'home') { orbit += dt * .22; homeCam(cp); CAM.up = null; LINES = 0; }
   else { CAM.off = null; const vh = me.fast > 5 && me.spd > 0 ? Math.atan2(me.v[0], me.v[2]) : me.h, aim = me.h + angd(vh, me.h) * .55, k = 1 - Math.exp(-dt * 7); CAM.h = (CAM.h == null ? aim : CAM.h) + angd(aim, CAM.h == null ? aim : CAM.h) * k; const z = clamp(me.fast / 42, 0, 1.2), pt = cv.height > cv.width ? 1.25 : 1, d = (5.6 + z * 1.1 + (me.IN.boost ? .7 : 0) + me.big[0] * 1.2 + me.big[1] * 1.1) * pt, sh = shake * .14, s = Math.sin(CAM.h), c = Math.cos(CAM.h); const want = d; CAM.d = CAM.d ? CAM.d + (want - CAM.d) * k * .6 : want; const spin = mode === 'end' ? (endT += dt) * .5 : 0, s2 = Math.sin(CAM.h + spin), c2 = Math.cos(CAM.h + spin);
