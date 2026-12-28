@@ -655,7 +655,7 @@ img.av{object-fit:cover!important;object-position:0 50%;aspect-ratio:1;image-ren
   </div>
 </div>
 
-<script src="gift.js?v=dc7ae6eccd"></script>
+<script src="gift.js?v=073a4c123c"></script>
 <script>
 // A function, not a bare { } block: Safari 16 and older can't see a block's own const/let from its functions.
 (() => {
@@ -914,10 +914,10 @@ const BGM = (() => {
 // The lively version: g/music/<id>.hot.mp3 holds what is added for combos and high scores, and plays on top in step with the tune. Games ask for it with fgMood (kit.js); cheer.js does it for every combo.
 // mood = 0 calm to 1 as good as it gets. up(w) adds to it, least(v) lifts it to v, both keep it for a few seconds; then it cools down by itself. oops() is for a mistake.
 const GMUS = window.GMUS = (() => {
-  const TRACKS = {"cookies":[43.52,0.8,"bed49ef1",0.68,"711fb9d5"],"bakery":[46.4,0.75,"6a25bedc",0.58,"510b13c0"],"ginger":[47.36,0.8,"fbb53eda",0.74,"72583ffc"],"tree":[51.2,0.85,"15ae5d02",0.64,"5df069eb"],"ornaments":[43.52,0.8,"7452032b",0.68,"74c058de"],"art":[48.64,0.75,"86fbf446",0.76,"18809891"],"monsters":[52.8,0.85,"6dbd3f40",0.66,"ed9a326f"],"town":[51.84,0.75,"cc8202c1",0.54,"cf2cba26"],"toybox":[48.64,0.65,"82a2cfc7",0.76,"c976c75b"],"seek":[42.24,0.8,"3010e499",0.66,"1ae6e12c"],"story":[56.32,0.5,"52ac6941",0.88,"d64b6553"],"rescue":[44.8,0.75,"f1e79ef2",0.7,"b5d039c6"],"adventure":[53.76,0.75,"42d69381",0.56,"7146fa18"],"ocean":[48.64,0.85,"a84b7d61",0.76,"d5c1605e"],"aquarium":[47.36,0.75,"3b013649",0.74,"b787d4e5"],"space":[53.76,0.75,"c854c4ad",0.56,"cff2fbc0"],"farm":[51.84,0.7,"55fe13c0",0.54,"93ec4dd4"],"dino":[51.2,0.85,"e5d7f223",0.64,"410f4b59"],"cards":[52.8,0.7,"a4ee8244",0.66,"8f80b4b8"],"chess":[49.92,0.6,"09607546",0.78,"63aafabe"],"potty":[46.4,0.7,"b0344ffb",0.58,"4e089a6a"],"bandits":[51.84,0.65,"3f971f71",0.54,"b8ad4a92"],"robot":[49.6,0.65,"c864fda0",0.62,"8d8d6fee"],"detective":[51.2,0.7,"a4c39ecb",0.8,"5c678995"],"science":[46.4,0.7,"235b607f",0.58,"6b0f692e"],"drive":[48.0,0.7,"983280a6",0.5,"8817d58f"],"brickracer":[49.28,1,"452dd174",0.44,"7f59f0fa"],"drawtrack":[41.47197,0.85,"00a4beec",0.432,"94bb18dd"],"pickle":[40.95998,0.75,"7fa5dc20",0.512,"896358bb"],"ride":[49.6,0.75,"0bb0ed2e",0.62,"0d229d48"],"tank":[49.92,0.85,"f3e55f5a",0.52,"b1c66983"],"bossrush":[44.8,1,"6990ad95",0.4,"0b713f21"],"tactics":[42.24,0.7,"e4ac9a69",0.66,"cf2b0feb"],"catch":[45.31197,0.75,"f47000f0",0.472,"d4d3aa38"],"party":[47.61605,0.75,"a9e88452",0.496,"559a1463"],"fort":[51.84,0.7,"2729fd3f",0.54,"d72eddb9"]};   // id: [seconds, loudness, file version, seconds a beat, version of the lively file]
+  const TRACKS = {"cookies":[43.52,0.8,"4327fd6f",0.68,"f848e822"],"bakery":[46.4,0.75,"063fd283",0.58,"78b53beb"],"ginger":[47.36,0.8,"9b6ef487",0.74,"a3d2bcac"],"tree":[51.2,0.85,"30a1d15e",0.64,"d1b487b7"],"ornaments":[43.52,0.8,"02e99091",0.68,"0958824c"],"art":[48.64,0.75,"708b674a",0.76,"727d5361"],"monsters":[52.8,0.85,"33cfea51",0.66,"9c80f452"],"town":[51.84,0.75,"15547b23",0.54,"f6dbf68e"],"toybox":[48.64,0.65,"b06be087",0.76,"f405c5c8"],"seek":[42.24,0.8,"3f758346",0.66,"e44ad6cc"],"story":[56.32,0.5,"43d75ebd",0.88,"bf27858d"],"rescue":[44.8,0.75,"7c3fd37a",0.7,"83ec542c"],"adventure":[53.76,0.75,"544cb06f",0.56,"0aad3dfa"],"ocean":[48.64,0.85,"f59e0505",0.76,"f4d4184f"],"aquarium":[47.36,0.75,"6d3bb372",0.74,"73d8aae9"],"space":[53.76,0.75,"aabd4e96",0.56,"01c008c1"],"farm":[51.84,0.7,"8c39d4c4",0.54,"a39c7551"],"dino":[51.2,0.85,"6b4a41b7",0.64,"b415799a"],"cards":[52.8,0.7,"cb110f17",0.66,"32d3c7c9"],"chess":[49.92,0.6,"2b6dfaf9",0.78,"397d7f5b"],"potty":[46.4,0.7,"e8601f85",0.58,"f65763be"],"bandits":[51.84,0.65,"81830ff2",0.54,"5a03d05d"],"robot":[49.6,0.65,"11c64da0",0.62,"d8c3a100"],"detective":[51.2,0.7,"14776587",0.8,"5f91d345"],"science":[46.4,0.7,"710f8ab2",0.58,"660b9d94"],"drive":[48.0,0.7,"d04db819",0.5,"e03f9b1c"],"brickracer":[49.28,1,"2f7a1bc1",0.44,"fe357302"],"drawtrack":[41.47197,0.85,"6337ed25",0.432,"338209eb"],"pickle":[40.95998,0.75,"42eda151",0.512,"b9512acd"],"ride":[49.6,0.75,"b30a8beb",0.62,"010d4239"],"tank":[49.92,0.85,"e7432cc3",0.52,"364d9dc2"],"bossrush":[44.8,1,"051167c0",0.4,"55441325"],"tactics":[42.24,0.7,"90eeb1e3",0.66,"4afc5cba"],"catch":[45.31197,0.75,"bafa73e4",0.472,"7a0ac671"],"party":[47.61605,0.75,"70a3d032",0.496,"43204bb7"],"fort":[51.84,0.7,"460f320f",0.54,"736172a2"]};   // id: [seconds, loudness, file version, seconds a beat, version of the lively file]
   const OWN = { story: 'rescue' }, BASE = 0.3, TALK = 0.2, PAD = 0.25;   // Animal Rescue is "story" on this page, which is also the Storybook's id
   let key = null, id = null, level = 1, out = null, src = null, vol = -1, loading = null, heard = null, buf = null, bufId = null;
-  let mood = 0, moodTo = 0, hBuf = null, hId = null, hSrc = null, hOut = null, hVol = -1, hLoad = null, t0 = 0;
+  let mood = 0, moodTo = 0, hBuf = null, hId = null, hSrc = null, hOut = null, hVol = -1, hLoad = null, t0 = 0, hUp = 0, hGo = 0;
   // Browsers keep sound off until the first tap or key. Without this only a button that beeps made the sound engine, so the music waited for one; now any touch will do, and where a browser allows it the music starts by itself.
   // iPhones and iPads get theirs inside the first tap, which is the moment they trust.
   const IOS = !!window.GestureEvent && navigator.maxTouchPoints > 0, make = () => { if (!AC) try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} };
@@ -926,20 +926,22 @@ const GMUS = window.GMUS = (() => {
   const talking = () => { try { if (speechSynthesis.speaking) return true; const f = frame(); return !!(f && f.contentWindow.speechSynthesis.speaking); } catch (e) { return false; } };
   const wake = () => { make(); if ( AC && AC.state !== 'running' && AC.state !== 'closed' && !document.hidden) try { const p = AC.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) {} };
   const fade = (g, v, s) => { const t = AC.currentTime; g.cancelScheduledValues(t); g.setTargetAtTime(v, t, s); };
-  function hStop() { if (!hSrc) return; const s = hSrc, o = hOut; hSrc = hOut = null; hVol = -1; try { fade(o.gain, 0, 0.1); s.stop(AC.currentTime + 0.6); } catch (e) {} }
+  function hStop() { if (!hSrc) return; const s = hSrc, o = hOut; hSrc = hOut = null; hVol = -1; hUp = hGo = 0; try { fade(o.gain, 0, 0.1); s.stop(AC.currentTime + 0.6); } catch (e) {} }
   function stop() { hStop(); if (!src) return; const s = src, o = out; src = out = null; vol = -1; try { fade(o.gain, 0, 0.1); s.stop(AC.currentTime + 0.6); } catch (e) {} }
   // the older Safari only knows decodeAudioData with functions, not as a promise
   const load = n => { loading = n; fetch('g/music/' + n + '.mp3?m=' + TRACKS[n][2]).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((y, x) => AC.decodeAudioData(b, y, x)))
     .then(b => { if (loading === n) loading = null; if (id === n) { buf = b; bufId = n; } }, () => { setTimeout(() => { if (loading === n) loading = null; }, 8000); }); };   // no network: the game goes on without music, and this asks again a little later
   const loadHot = n => { hLoad = n; const done = () => { if (hLoad === n) hLoad = null; }; fetch('g/music/' + n + '.hot.mp3?m=' + TRACKS[n][4]).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((y, x) => AC.decodeAudioData(b, y, x)))
     .then(b => { done(); if (id === n) { hBuf = b; hId = n; } }, () => setTimeout(done, 8000)); };
-  function hot(base) {   // the lively layer: fetched the first time a game asks for it, comes in on a beat, leaves slowly
+  function hot(base) {   // the lively layer: fetched the first time a game asks for it, comes in at the start of a bar and swells over about two seconds, leaves over about four. The tune under it never changes, so the pace stays the same
     if (performance.now() > moodTo && mood) mood = Math.max(0, mood - 0.035);
     const want = Math.max(0, Math.min(1, (mood - 0.25) / 0.5)); if (mood > 0.12 && hId !== id && hLoad !== id) loadHot(id); if (hId !== id || !src) return;
     const T = TRACKS[id], now = AC.currentTime;
     if (!hSrc) { if (!want) return; hOut = AC.createGain(); hOut.gain.value = 0; hOut.connect(AC.destination); hSrc = AC.createBufferSource(); hSrc.buffer = hBuf; hSrc.loop = true; hSrc.loopStart = 0.12; hSrc.loopEnd = 0.12 + T[0]; hSrc.connect(hOut);
       const at = now + 0.06; hSrc.start(at, 0.12 + (at - t0 + PAD - 0.12) % T[0]); hVol = 0; }
-    const v = base * want; if (Math.abs(v - hVol) < 0.004 && (v || !hVol)) return; const g = hOut.gain, on = v > hVol, at = on && hVol < 0.01 ? t0 + Math.ceil((now + 0.05 - t0) / T[3]) * T[3] : now; g.cancelScheduledValues(now); g.setTargetAtTime(v, at, on ? 0.12 : 0.5); hVol = v;
+    if (!hUp) { if (!want) { hGo = 0; } else if (!hGo) hGo = t0 + Math.ceil((now + 0.05 - t0) / (T[3] * 4)) * T[3] * 4; if (!want || now < hGo - 0.1) { if (!hVol) return; } }
+    if (hUp || want && now >= hGo - 0.1) hUp = Math.max(0, Math.min(1, hUp + Math.max(-0.04, Math.min(0.08, want - hUp)))); if (!hUp) hGo = 0;   // one look is 0.15 seconds
+    const v = base * hUp; if (Math.abs(v - hVol) < 0.003 && (v || !hVol)) return; const g = hOut.gain; g.cancelScheduledValues(now); g.setTargetAtTime(v, now, 0.2); hVol = v;
   }
   function start() {
     out = AC.createGain(); out.gain.value = 0; out.connect(AC.destination); src = AC.createBufferSource(); src.buffer = buf; src.loop = true;
@@ -5053,10 +5055,10 @@ const boot = d => { useR(d && d.R ? d.R : load()); openWho(); };
 if (HOT && HOT.ready) HOT.ready(boot); else boot((HOT && HOT.data) || {});
 })();
 </script>
-<script src="games.js?v=dc7ae6eccd" defer></script>
+<script src="games.js?v=073a4c123c" defer></script>
 <script>
 (function () { // a newer version is out: load it, but never in the middle of a game
-  var V = 'dc7ae6eccd', busy = false;
+  var V = '073a4c123c', busy = false;
   function calm() { var s = document.querySelector('.screen.on'), k = document.getElementById('task'); return (!s || s.id === 'home' || s.id === 'who') && !(k && k.classList.contains('on')); }
   function house() { var f = document.querySelector('iframe'), k = document.getElementById('task'); return !!f && !(k && k.classList.contains('on')) && /\/place(\.html)?(\?|$)/.test(f.src); } // the house saves with every tap, so coming back to it is a safe moment too
   function look(e) {
