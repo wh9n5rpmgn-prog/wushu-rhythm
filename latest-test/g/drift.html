@@ -2632,8 +2632,8 @@ const CARLIST = [
     drift: { sp: .93, sl: 1.28, type: 'Small hatchback', eng: '1.6 L, 4 cylinders', on: 'Dry road', b: { lbs: 2326, F: .62, drv: 'fwd', wb: 101.3, hp: 125, tq: 106 }, f: { lo: 1, hi: .95, gr: 1.02, q: .85, lean: 1.1 }, say: 'Small, light and quick to turn. Its front wheels pull, so the tail only swings out a little.' } },
   { id: 'boulder', cls: 1, t: 0, need: 0, name: 'Toyota Tacoma', say: 'Big tires, slow to stop', col: 'Green', trip: { m: 2300, torque: 640, top: 46, grip: .92 }, ink: { grip: .99, turn: 1.4, tail: .7 },
     drift: { sp: .96, sl: 1.12, type: 'Pickup truck', eng: '3.5 L V6', on: 'Gravel, snow', b: { lbs: 4445, F: .57, drv: 'awd', wb: 127.4, hp: 278, tq: 265 }, f: { lo: 1.3, hi: .85, gr: .92, q: 1.25, lean: 1.7, loose: 1.18 }, say: 'A truck on big tires that pushes with all four wheels. Slow to swing, and happy on gravel and snow.' } },
-  { id: 'ae86', cls: 1, t: 0, need: 0, name: 'Toyota AE86', say: 'Light, with pop-up lights', col: 'White', trip: { m: 950, torque: 290, top: 50, grip: 1.08 }, ink: { grip: 1, turn: 1.75, tail: .5, say: 'Light and easy to turn' },
-    drift: { sp: .95, sl: 1.02, type: 'Light coupe', eng: '1.6 L, 4 cylinders', on: 'Dry road', b: { lbs: 2072, F: .53, drv: 'rwd', wb: 94.5, hp: 118, tq: 105 }, f: { lo: .75, hi: 1.25, gr: .96, q: 1.05, lean: 1.2 }, say: 'Light, with a small engine. Keep your speed up, because it takes a while to get it back.' } },
+  { id: 'gt86', cls: 1, t: 0, need: 0, name: 'Toyota 86', say: 'Light, low and easy to slide', col: 'Red', trip: { m: 1260, torque: 400, top: 56, grip: 1.08 }, ink: { grip: 1.02, turn: 1.68, tail: .6 },
+    drift: { sp: .99, sl: 1.08, type: 'Light coupe', eng: '2.0 L flat four', on: 'Dry road', b: { lbs: 2774, F: .53, drv: 'rwd', wb: 101.2, hp: 205, tq: 156 }, f: { lo: .9, hi: 1.1, gr: 1, q: 1.05 }, say: 'Its engine sits low, so it barely leans. The back wheels push, and slides are easy to start and hold.' } },
   { id: 'bug', cls: 0, t: 1, need: 4, name: 'Volkswagen Beetle', say: 'Round, slow and friendly', col: '#7fb7d6', trip: { m: 850, torque: 190, top: 40, grip: .98 }, ink: { grip: 1.03, turn: 1.65, tail: .5 },
     drift: { sp: .92, sl: 1.05, type: 'Classic car', eng: '1.6 L flat four, in the back', on: 'Gravel', b: { lbs: 1850, F: .42, drv: 'rwd', wb: 94.5, hp: 60, tq: 82 }, f: { gr: .98, q: .95, lean: 1.4, loose: 1.08 }, say: 'Its little engine sits in the back, so the tail swings round like a pendulum.' } },
   { id: 'jeep', cls: 1, t: 1, need: 8, name: 'Jeep Wrangler', say: 'Sits up high', col: 'Orange', trip: { m: 1900, torque: 500, top: 46, grip: .92 }, ink: { grip: 1, turn: 1.5, tail: .6 },
@@ -2644,6 +2644,8 @@ const CARLIST = [
     drift: { sp: .98, sl: 1.1, type: 'Big SUV', eng: '6.2 L V8', on: 'Dry road', b: { lbs: 5800, F: .52, drv: 'awd', wb: 116, hp: 420, tq: 460 }, f: { lo: 1.25, hi: .9, gr: .98, q: 1.4, lean: 1.7 }, say: 'Lots of power and lots of weight. Slow down long before the bend.' } },
   { id: 'stang', cls: 2, t: 1, need: 20, name: 'Ford Mustang GT', say: 'Lots of power, long nose', col: 'Red', trip: { m: 1680, torque: 660, top: 60, grip: 1.04 }, ink: { grip: .97, turn: 1.4, tail: .8, say: 'Heavy, with a big punch' },
     drift: { sp: 1.06, sl: 1.06, type: 'Muscle car', eng: '5.0 L V8', on: 'Dry road', b: { lbs: 3705, F: .54, drv: 'rwd', wb: 107.1, hp: 435, tq: 400 }, f: { lo: 1.25, hi: .95, q: .95, lean: 1.15 }, say: 'Its big V8 pushes hard right away. It is heavy, so slow down early.' } },
+  { id: 'ae86', cls: 1, t: 1, need: 24, name: 'Toyota AE86', say: 'Light, with pop-up lights', col: 'White', trip: { m: 950, torque: 290, top: 50, grip: 1.08 }, ink: { grip: 1, turn: 1.75, tail: .5, say: 'Light and easy to turn' },
+    drift: { sp: .95, sl: 1.02, type: 'Light coupe', eng: '1.6 L, 4 cylinders', on: 'Dry road', b: { lbs: 2072, F: .53, drv: 'rwd', wb: 94.5, hp: 118, tq: 105 }, f: { lo: .75, hi: 1.25, gr: .96, q: 1.05, lean: 1.2 }, say: 'Light, with a small engine. Keep your speed up, because it takes a while to get it back.' } },
   { id: 'sprinkle', cls: 2, t: 1, need: 28, name: 'Toyota GR Corolla', say: 'It has a donut on the roof', col: 'Pink', trip: { m: 1250, torque: 390, top: 50, grip: 1.06 }, ink: { grip: 1.05, turn: 1.6, tail: .7 },
     drift: { sp: 1.01, sl: 1.1, type: 'Rally car', eng: '1.6 L, 3 cylinders, turbo', on: 'Gravel, snow', b: { lbs: 3252, F: .59, drv: 'awd', wb: 103.9, hp: 300, tq: 273 }, f: { lo: 1.1, hi: 1.05, lag: .3, gr: 1.02, q: 1.05, lean: 1.5, loose: 1.1 }, say: 'A little rally car. All four wheels push it out of a bend, but the donut on top makes it lean.' } },
   { id: 'rx7', cls: 2, t: 2, need: 34, name: 'Mazda RX-7', say: 'Its little engine spins very fast', col: 'Red', trip: { m: 1280, torque: 460, top: 62, grip: 1.14 }, ink: { grip: 1.04, turn: 1.6, tail: .6, say: 'Flicks from side to side' },
@@ -2678,7 +2680,7 @@ const CARLIST = [
     drift: { sp: 1.13, sl: .98, type: 'Supercar', eng: '2.9 L V8, 2 turbos', on: 'Dry road', b: { lbs: 3000, F: .41, drv: 'rwd', wb: 96.5, hp: 478, tq: 424 }, f: { lo: .8, hi: 1.25, lag: .8, gr: 1.12, q: 1.1, lean: .5 }, say: 'Very light and very fast. Wait for the turbos, then hold on.' } }
 ];
 // engine voices for each game's sound.js. p = pitch, a and b = kinds of wave, c = brightness, v = loudness, rum = rumble, tur = turbo whistle
-const VOX = { optima: { p: 1, c: 1 }, suv: { p: .8, c: .85 }, odyssey: { p: 1.12, c: .9, v: .95 }, truck: { p: .6, c: .8, v: 1.2, rum: .35 }, ev9: { p: 2.1, a: 'sine', b: 'sine', c: 1.2, v: .4 }, cx50: { p: 1.05, c: .95, tur: .012 }, transit: { p: .7, a: 'square', c: .75 }, dmc: { p: 1.05, c: 1.1 }, ae86: { p: 1.3, c: 1.25 }, s15: { p: 1.1, tur: .012 }, rx7: { p: 1.55, a: 'square', b: 'sawtooth', c: 1.5, v: .8, tur: .01 }, m3: { p: 1.25, c: 1.1, b: 'triangle' }, supra: { p: .95, c: 1.1, tur: .022 }, stang: { p: .62, c: .8, v: 1.35, rum: .5 }, zip: { p: 1.7, a: 'triangle', c: 1, v: 1.1 }, comet: { p: 1.8, c: 1.7, v: .8 }, boulder: { p: .52, a: 'square', c: .7, v: 1.2, rum: .3 }, jingle: { v: 0, bells: 1 }, sprinkle: { p: 1.2, a: 'square', c: 1, tur: .014, rum: .2 }, rod: { p: .58, c: 1.05, v: 1.5, rum: .75 }, coop: { p: 1.45, a: 'triangle', c: 1.1 }, bug: { p: .9, a: 'square', c: .8, v: .8, rum: .3 }, camper: { p: .8, a: 'square', c: .7, v: .8, rum: .3 }, tesla: { p: 2.4, a: 'sine', b: 'sine', c: 1.4, v: .35 }, f40: { p: 1.6, c: 1.6, tur: .02 }, rig: { p: .4, a: 'square', c: .55, v: 1.3, rum: .7 }, sbus: { p: .5, a: 'square', c: .6, v: 1.2, rum: .5 }, jeep: { p: .8, c: .8, rum: .25 }, esc: { p: .65, c: .8, v: 1.1, rum: .3 }, puppy: { p: 1.6, a: 'triangle', c: 1.1 }, brick: { p: 1.35, c: 1.2 }, sundae: { p: .5, a: 'triangle', c: .7, v: 1.5, rum: .35 } };
+const VOX = { optima: { p: 1, c: 1 }, suv: { p: .8, c: .85 }, odyssey: { p: 1.12, c: .9, v: .95 }, truck: { p: .6, c: .8, v: 1.2, rum: .35 }, ev9: { p: 2.1, a: 'sine', b: 'sine', c: 1.2, v: .4 }, cx50: { p: 1.05, c: .95, tur: .012 }, transit: { p: .7, a: 'square', c: .75 }, dmc: { p: 1.05, c: 1.1 }, ae86: { p: 1.3, c: 1.25 }, gt86: { p: 1.18, a: 'square', c: 1.15 }, s15: { p: 1.1, tur: .012 }, rx7: { p: 1.55, a: 'square', b: 'sawtooth', c: 1.5, v: .8, tur: .01 }, m3: { p: 1.25, c: 1.1, b: 'triangle' }, supra: { p: .95, c: 1.1, tur: .022 }, stang: { p: .62, c: .8, v: 1.35, rum: .5 }, zip: { p: 1.7, a: 'triangle', c: 1, v: 1.1 }, comet: { p: 1.8, c: 1.7, v: .8 }, boulder: { p: .52, a: 'square', c: .7, v: 1.2, rum: .3 }, jingle: { v: 0, bells: 1 }, sprinkle: { p: 1.2, a: 'square', c: 1, tur: .014, rum: .2 }, rod: { p: .58, c: 1.05, v: 1.5, rum: .75 }, coop: { p: 1.45, a: 'triangle', c: 1.1 }, bug: { p: .9, a: 'square', c: .8, v: .8, rum: .3 }, camper: { p: .8, a: 'square', c: .7, v: .8, rum: .3 }, tesla: { p: 2.4, a: 'sine', b: 'sine', c: 1.4, v: .35 }, f40: { p: 1.6, c: 1.6, tur: .02 }, rig: { p: .4, a: 'square', c: .55, v: 1.3, rum: .7 }, sbus: { p: .5, a: 'square', c: .6, v: 1.2, rum: .5 }, jeep: { p: .8, c: .8, rum: .25 }, esc: { p: .65, c: .8, v: 1.1, rum: .3 }, puppy: { p: 1.6, a: 'triangle', c: 1.1 }, brick: { p: 1.35, c: 1.2 }, sundae: { p: .5, a: 'triangle', c: .7, v: 1.5, rum: .35 } };
 // the cars as one game sees them: the shared part plus that game's own numbers
 const garageCars = game => CARLIST.map(c => ({ id: c.id, cls: c.cls, t: c.t, need: c.need, name: c.name, col: c.col, say: c.say, real: c.drift.b, ...c[game] })); // real = the real car's numbers, for every game
 
@@ -2690,7 +2692,7 @@ const GARAGE = (() => {
   const read = k => { try { const o = JSON.parse(localStorage.getItem(k)); return o && typeof o === 'object' && !Array.isArray(o) ? o : null; } catch (e) { return null; } };
   let S = {}, game = 'trip';
   // always read again before a change: another game may be open in another tab
-  const load = () => { const o = read(KEY) || S; S = { ...o, v: 1, stars: Math.max(0, Math.floor(+o.stars) || 0), own: obj(o.own), paint: obj(o.paint), up: obj(o.up), from: obj(o.from) }; return S; };
+  const load = () => { const o = read(KEY) || S; S = { ...o, v: 1, stars: Math.max(0, Math.floor(+o.stars) || 0), own: obj(o.own), paint: obj(o.paint), up: obj(o.up), from: obj(o.from), car: typeof o.car === 'string' ? o.car : '', house: typeof o.house === 'string' ? o.house : '' }; return S; };
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
   const nameOf = (g, hex) => { const i = SHADES[g].indexOf(hex); return i < 0 ? hex : COLORS[i]; };
   // ----- moving an old save in, once for each game. The old save itself stays as it was -----
@@ -2704,9 +2706,17 @@ const GARAGE = (() => {
   const known = id => CARLIST.some(c => c.id === id);
   // a color that a player picked in the game that is open now wins over one from another game
   function join(g) { game = g; load(); for (const k of [g, ...Object.keys(OLD).filter(q => q !== g)]) { if (S.from[k]) continue; const o = OLD[k].map(read).find(Boolean); if (o) { const q = IN[k](o); S.stars += Math.max(0, Math.floor(q.stars)); for (const id of q.own) if (known(id)) S.own[id] = 1; for (const [id, c] of q.paint) if (known(id) && !S.paint[id] && (COLORS.includes(c) || /^#[0-9a-f]{6}$/i.test(c))) S.paint[id] = c; } if (o || k === g) S.from[k] = 1; } save(); }
-  const clampView = v => [0, 1, 2, 3].includes(v) ? v : 0, isOpen = c => S.stars >= c.need || !!S.own[c.id];
+  const clampView = v => [0, 1, 2, 3].includes(v) ? v : 0, isOpen = c => S.stars >= c.need || !!S.own[c.id] || S.house.split('|')[0] === c.id;
+  // ----- the car a racer starts in: one choice for all three games -----
+  // Inside the Game House the car parked in the player's garage there comes first, in its own color, and is open while it stands there. house = 'id|color' of the last one seen.
+  const FIRST = 'gt86', WON = { pup: 'puppy', bus: 'camper', stang: 'stang' }, REARS = { coop: 'coop', esc: 'esc', transit: 'transit', f150: 'truck', m3: 'tesla' }, KIND = { racer: FIRST, mini: 'coop', suv: 'suv', van: 'transit', truck: 'truck', sedan: 'optima', semi: 'rig', brick: 'brick' };
+  const parked = () => { try { const P = parent !== window && parent.FG, l = P && P.cars && P.cars.list(), c = l && (l[P.F.carSel | 0] || l[0]); if (!c) return ''; const id = c.won ? WON[c.won] || c.won : REARS[c.rear] || KIND[c.kind] || FIRST; return (known(id) ? id : FIRST) + '|' + (/^#[0-9a-f]{6}$/i.test(c.color) ? c.color : ''); } catch (e) { return ''; } };
   const G = {
-    join, load, isOpen, changed: null, get stars() { return S.stars; },
+    join, load, isOpen, changed: null,
+    // was = the car in this game's own older save, or nothing for a new player. Returns the id to start in
+    start(was) { load(); const h = parked(); if (h && h !== S.house) { const [id, col] = h.split('|'); S.house = h; S.car = id; if (col && !S.paint[id]) S.paint[id] = col; }
+      const ok = id => CARLIST.some(c => c.id === id && isOpen(c)); if (!ok(S.car)) S.car = was !== 'ae86' && ok(was) ? was : FIRST; save(); return S.car; }, // the AE86 was every new player's car once, so an old save with it says nothing
+    get car() { return S.car || FIRST; }, set car(id) { load(); if (CARLIST.some(c => c.id === id && isOpen(c))) S.car = id; save(); }, get stars() { return S.stars; },
     // the camera view, one choice for all three games: 0 behind the car, 1 high above, 2 on the hood, 3 driver's seat (only Road Trip Sim has it; the others show 0)
     get view() { return clampView(S.view); }, set view(v) { load(); S.view = clampView(v); save(); },
     // stars won: returns the cars that they opened
@@ -2898,6 +2908,21 @@ const REAL = {
     { const g = c.g, n = 12, P = (i, dz, dy) => { const t = i / n * 2 - 1, a = Math.abs(t), x = Math.sign(t) * (a > .82 ? .8 : .8 * a / .82), y = a > .82 ? lerp(1.36, .9, (a - .82) / .18) : 1.42 - .06 * (a / .82) ** 4; return [x, y + dy, 1.86 + dz + (a > .82 ? -(a - .82) / .18 * .1 : 0)]; }; for (let i = 0; i < n; i++) { const A = P(i, -.14, 0), B2 = P(i + 1, -.14, 0), C2 = P(i + 1, .16, .02), D = P(i, .16, .02), dn = q => [q[0] * .94, q[1] - .05, q[2]]; g.quad(D, C2, B2, A, p).quad(dn(A), dn(B2), dn(C2), dn(D), c.dk).quad(A, B2, dn(B2), dn(A), p).quad(dn(D), dn(C2), C2, D, p); } }
     c.mirrors(-.38, .9).line(-.38, 2.1, 4.7).line(.6, 2.1, 4.7).pipe(.5, .25, 2.18, .09); c.lamp = [.46, .69, 2.24]; return c;
   },
+  // Toyota 86 (2017): low and round over the wheels, a wide smiling mouth, long eyes that sweep back, short boot
+  gt86(p) {
+    const c = RealCar(p, { zf: -1.32, zr: 1.25, R: .32, w: .22, H: 1.29, rise: .75, bowF: .42, bowR: .24, rakeF: .04, rakeR: -.02, tb: .42, tb2: .14, fl: .04, flR: .065, in: .06, cap: .05, crown: .72,
+      S: [[-2.17, .66, .75, .62, .16, .42, .58, .6], [-1.98, .81, .86, .7, .13, .46, .66, .68], [-1.35, .83, .88, .74, .14, .53, .8, .8], [-.72, .82, .865, .77, .15, .55, .85, .89], [.35, .82, .865, .77, .15, .58, .88, .91], [1.2, .845, .89, .75, .16, .64, .93, .95], [1.75, .82, .875, .7, .2, .66, .94, .97], [2.07, .74, .81, .66, .32, .62, .9, .94]],
+      C: [[-.78, .88, 'W'], [-.04, 1.215, 'R'], [.25, 1.245, 'R'], [.6, 1.215, 'R'], [.78, 1.17, 'G'], [1.5, .965, 'P'], [1.6, .95, 'P']] });
+    c.glass([-.5, .06], [.44, .42]).glass([.51, .49], [1.18, .72], { r: .07 }).lips();
+    // the mouth: widest at the bottom, with a dark corner for the fog light on each side
+    c.face(0, [[0, .17], [.5, .17], [.56, .24], [.44, .4], [0, .4]], '#101014').rect(0, 0, .235, .92, .014, '#3a3d47', { mir: 0, up: .02 }).rect(0, 0, .305, .84, .014, '#3a3d47', { mir: 0, up: .02 }).face(0, [[.6, .2], [.74, .23], [.72, .38], [.64, .36]], '#101014').disk(0, .67, .3, .034, '#fff6cf', { up: .024, glow: 1 });
+    c.wrap(0, .42, .47, .585, .46, '#1b1e26', { yi0: .495, yi1: .53, tip: .3, up: .01 }).wrap(0, .52, .495, .57, .2, '#fff6cf', { yi0: .505, yi1: .54, tip: .2, glow: 1 }).face(0, [[.46, .462], [.64, .444], [.64, .474], [.48, .49]], '#ff9d2b', { up: .026 });
+    c.skin([[-1.92, .55], [-.95, .8], [-.95, .86], [-1.92, .62]], c.dk, { up: .004, m: 1 }).skin([[-.98, 2.35], [-.8, 2.35], [-.76, 2.62], [-.94, 2.62]], '#17171c').skin([[-.7, 3.3], [.8, 3.0], [.8, 3.1], [-.7, 3.42]], c.dk, { up: .006, m: 1 });
+    // back: wide lights that come to a point near the plate, black below with a pipe on each side
+    c.wrap(1, .36, .665, .862, .36, '#17171c', { yi0: .74, yi1: .835, tip: .34, up: .01 }).wrap(1, .42, .69, .84, .29, '#c81f2c', { yi0: .755, yi1: .815, tip: .3 }).face(1, [[.5, .765], [.66, .755], [.66, .795], [.52, .795]], '#ff7a6a', { up: .024 }).face(1, [[.46, .728], [.64, .705], [.64, .735], [.48, .752]], '#ff9d2b', { up: .024 });
+    c.face(1, [[0, .5], [.26, .5], [.3, .66], [0, .66]], '#17171c').rect(1, 0, .52, .36, .12, '#eceff4', { mir: 0, up: .022 }).face(1, [[0, .2], [.68, .22], [.6, .38], [0, .38]], '#15151a').rect(1, 0, .22, .09, .07, '#e0262f', { mir: 0, up: .022 });
+    c.g.box(0, .955, 1.93, 1.2, .035, .14, c.dk, { tz: .7 }); c.mirrors(-.46, .92).line(-.48, 2.1, 4.7).line(.52, 2.1, 4.7).pipe(.47, .24, 2.02, .07).pipe(-.47, .24, 2.02, .07); c.lamp = [.57, .765, 2.05]; return c;
+  },
   // Ford Mustang GT (2015): big, long bonnet, shark nose, wide haunches, twin stripes, three-bar tail lights
   stang(p) {
     const st = mix(p, '#ffffff', 0).reduce((a, b) => a + b) > 2.2 ? '#23232b' : '#ffffff', c = RealCar(p, { zf: -1.5, zr: 1.22, R: .355, w: .27, H: 1.37, rise: .5, bowF: .4, bowR: .14, rakeF: -.16, rakeR: .1, tb: .4, tb2: .1, fl: .04, flR: .09, in: .06, cap: .045, crown: .8,
@@ -2914,7 +2939,7 @@ const REAL = {
   }
 };
 // each car has its own wheels: [spokes, spoke width, spoke colour, lip colour, how much of the wheel is rim]
-const RIMS = { ae86: [8, .15, '#2b2b32', '#d5dbe4', .74], s15: [6, .17, '#e9edf3', '#c4ccd8', .78], rx7: [5, .22, '#d9dfe8', '#b9c2ce', .78], m3: [16, .055, '#dfe4ec', '#f2f4f8', .76], supra: [5, .27, '#eef1f6', '#dfe4ec', .8], stang: [10, .1, '#c3c9d4', '#e4e8ef', .8] };
+const RIMS = { gt86: [10, .1, '#33363d', '#d5dbe4', .8], ae86: [8, .15, '#2b2b32', '#d5dbe4', .74], s15: [6, .17, '#e9edf3', '#c4ccd8', .78], rx7: [5, .22, '#d9dfe8', '#b9c2ce', .78], m3: [16, .055, '#dfe4ec', '#f2f4f8', .76], supra: [5, .27, '#eef1f6', '#dfe4ec', .8], stang: [10, .1, '#c3c9d4', '#e4e8ef', .8] };
 function rimGeo([n, w, col, lip, R]) { const g = Geo(); g.disc(0, 0, 0, 1, 1, '#26262c', 20, '#1b1b20'); for (const s of [-1, 1]) { g.disc(s * .46, 0, 0, R, .12, lip, 20, lip); g.disc(s * .47, 0, 0, R * .9, .12, '#17171c', 20, '#17171c'); const x = s * .56, P = (r, a, o) => [x, Math.sin(a) * r + Math.cos(a) * o, Math.cos(a) * r - Math.sin(a) * o]; for (let i = 0; i < n; i++) for (const d of n > 12 ? [.16, -.16] : [0]) { const a = i / n * TAU, q = [P(.1, a, -w * .8), P(.1, a, w * .8), P(R * .93, a + d, w * .6), P(R * .93, a + d, -w * .6)]; s > 0 ? g.quad(q[0], q[1], q[2], q[3], col) : g.quad(q[3], q[2], q[1], q[0], col); } g.disc(s * .5, 0, 0, .16, .15, col, 10, lip); } return g.V; }
 const RIM = {}; function rimOf(id) { return RIMS[id] ? RIM[id] || (RIM[id] = mesh(rimGeo(RIMS[id]))) : WHEEL; }
 function realGeo(id, paint) { const c = (CARS3[id] || REAL[id])(paint); return { V: c.V, W: c.W, tail: c.lamp[2], tw: c.lamp[0], ty: c.lamp[1] }; }
@@ -3909,15 +3934,15 @@ const AGE = (() => { try { return +(PG.F && PG.F.age) || 7; } catch (e) { return
 GARAGE.join('drift'); // cars, stars and paint are in the shared garage (../garage/garage.js)
 const KEY = 'donutDriftJolt', OLDKEY = 'donutDrift', PAINTS = SHADES.ink;
 const SMOKES = [{ c: ['#ffffff'], need: 0 }, { c: ['#ff9ccb'], need: 0 }, { c: ['#8fdcff'], need: 0 }, { c: ['#ffd24a'], need: 3 }, { c: ['#ff7b7b', '#ffc44d', '#fff07a', '#8be87f', '#7ccbff', '#c79bff'], need: 7 }];
-const SAVE = { car: 'ae86', smoke: 0, mode: AGE <= 5 ? 0 : AGE <= 8 ? 1 : 2, track: 0, phys: 0, calc: 0, clear: 0, out: 0, setup: Object.assign({}, STOCK), lab: { on: 0, surf: 'pave', wx: 'dry', F: 75 }, best: {}, st: {}, med: {}, cups: {}, seen: {}, mute: 0 };
+const SAVE = { car: '', smoke: 0, mode: AGE <= 5 ? 0 : AGE <= 8 ? 1 : 2, track: 0, phys: 0, calc: 0, clear: 0, out: 0, setup: Object.assign({}, STOCK), lab: { on: 0, surf: 'pave', wx: 'dry', F: 75 }, best: {}, st: {}, med: {}, cups: {}, seen: {}, mute: 0 };
 // the first time, this copy starts from the save of the first Donut Drift if the page can see it, and never writes to that one
 let HAD = false; try { const o = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem(OLDKEY)); if (o && typeof o === 'object') HAD = true; if (HAD) for (const k in SAVE) if (o[k] != null && typeof o[k] === typeof SAVE[k]) SAVE[k] = typeof SAVE[k] === 'object' ? Object.assign(SAVE[k], o[k]) : o[k]; } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(SAVE)); } catch (e) {} };
-if (!CARS.some(c => c.id === SAVE.car)) SAVE.car = 'ae86'; SAVE.mode = clamp(SAVE.mode | 0, 0, 2); SAVE.smoke = clamp(SAVE.smoke | 0, 0, SMOKES.length - 1); SAVE.track = clamp(SAVE.track | 0, 0, TRACKS.length - 1);
+SAVE.car = GARAGE.start(SAVE.car); /* the car from the garage, one choice for all three games */ SAVE.mode = clamp(SAVE.mode | 0, 0, 2); SAVE.smoke = clamp(SAVE.smoke | 0, 0, SMOKES.length - 1); SAVE.track = clamp(SAVE.track | 0, 0, TRACKS.length - 1);
 if (!WX.includes(SAVE.lab.wx)) SAVE.lab.wx = 'dry'; if (SAVE.lab.surf !== 'gravel') SAVE.lab.surf = 'pave'; SAVE.lab.F = clamp(+SAVE.lab.F || 0, 0, 110);
 const total = () => GARAGE.stars; // one pot of stars for all three racing games. SAVE.st still holds the best stars of each track
 if (!SAVE.clear) { SAVE.clear = 1; SAVE.phys = SAVE.calc = 0; if (HAD) save(); } // Version 11: every race starts with a clear road, until a player turns Physics or Math on
-const isOpen = GARAGE.isOpen, paintOf = id => { const q = GARAGE.colorOf(CARS.find(c => c.id === id)), i = COLORS.indexOf(q); return i < 0 ? q : PAINTS[i]; }; if (!isOpen(CARS.find(c => c.id === SAVE.car))) SAVE.car = 'ae86';
+const isOpen = GARAGE.isOpen, paintOf = id => { const q = GARAGE.colorOf(CARS.find(c => c.id === id)), i = COLORS.indexOf(q); return i < 0 ? q : PAINTS[i]; };
 let cup = null; // the class of the cup being driven, null = free driving
 const goals = () => cup != null ? cupGoals(cup, T.D, S.C, S.mode) : goalsOn(T.D, S.C, S.mode);
 const bestKey = () => T.D.id + S.mode + (cup != null || SAVE.lab.on || !['park', 'lot'].includes(T.D.id) ? '~' + S.C.wx + (S.C.surf === 'gravel' ? 'g' : '') : ''); // best scores are kept apart for each kind of road
@@ -3942,7 +3967,7 @@ const calm = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)'
 function show(id) { paintMute(); $('noS').classList.toggle('hide', id !== 'home' || !IOS); for (const s of ['home', 'sound', 'cars', 'trk', 'lab', 'setup', 'les', 'race', 'pause', 'end']) $(s).classList.toggle('hide', s !== id && !(s === 'race' && (id === 'pause'))); $('mute').classList.toggle('hide', id === 'pause' || id === 'end' || id === 'les' || id === 'setup' || id === 'cars'); if (id !== 'les') { LS = null; $('pop').style.left = $('pop').style.top = ''; } }
 function focusOn(id) { const e = $(id); if (e && document.body.classList.contains('kb')) try { e.focus({ preventScroll: true }); } catch (_) {} else if (document.activeElement) document.activeElement.blur(); }
 
-GARAGE.changed = () => { if (!$('home').classList.contains('hide')) paintHome(); };
+GARAGE.changed = () => { if (!$('home').classList.contains('hide')) { if (SAVE.car !== GARAGE.car) { SAVE.car = GARAGE.car; view = null; } paintHome(); } };
 function home() { GARAGE.load(); mode = 'home'; cup = null; paused = false; tkI = 1; T = trackOf(1); W = worldOf(1); S = null; FX.length = 0; clearSkids(); show('home'); paintHome(); focusOn('drive'); }
 function paintHome() {
   const c = CARS.find(q => q.id === SAVE.car), n = total(), q = view || c, lock = !isOpen(q); $('carN').innerHTML = `${q.name}<small>${badge(q)} ${q.type}</small>`; CUPS.classes($('tiers'), SAVE, q.cls); CUPS.button($('cup'), SAVE, q.cls, !lock); $('carS').innerHTML = specs(q) + (lock ? `<p><b>Get ${q.need} stars to drive it. You have ${n}.</b></p>` : `<p>${q.say}</p>`);
@@ -3974,7 +3999,7 @@ function thumb() {
 }
 let view = null; // the car being looked at when it is still locked
 function turnCar(d) { const cur = CARS.indexOf(view || CARS.find(c => c.id === SAVE.car)), c = CARS[(cur + d + CARS.length) % CARS.length]; setCar(c); }
-function setCar(c) { if (isOpen(c)) { SAVE.car = c.id; view = null; save(); } else view = c; SFX.click(); clearSkids(); FX.length = 0; for (let i = 0; i < 14; i++) puff({ x: Math.sin(i) * 1.6, y: .4, z: Math.cos(i) * 1.6, vx: Math.sin(i) * 3, vz: Math.cos(i) * 3, vy: 1, r: .5, gr: 1.6, life: .7, c: smokeC(), a: .8 }); paintHome(); }
+function setCar(c) { if (isOpen(c)) { SAVE.car = GARAGE.car = c.id; view = null; save(); } else view = c; SFX.click(); clearSkids(); FX.length = 0; for (let i = 0; i < 14; i++) puff({ x: Math.sin(i) * 1.6, y: .4, z: Math.cos(i) * 1.6, vx: Math.sin(i) * 3, vz: Math.cos(i) * 3, vy: 1, r: .5, gr: 1.6, life: .7, c: smokeC(), a: .8 }); paintHome(); }
 $('cPrev').onclick = () => turnCar(-1); $('cNext').onclick = () => turnCar(1);
 $('paints').onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; GARAGE.setPaint(view || { id: SAVE.car }, COLORS[+b.dataset.p]); SFX.click(); paintHome(); };
 $('smokes').onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; const s = SMOKES[+b.dataset.s]; if (total() < s.need) { say(`Get ${s.need} stars for this smoke.`); return; } SAVE.smoke = +b.dataset.s; save(); SFX.click(); paintHome(); };
