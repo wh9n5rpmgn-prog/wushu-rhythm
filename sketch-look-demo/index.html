@@ -2920,18 +2920,18 @@ precision highp float;precision highp sampler2DArray;precision highp sampler2DSh
 uniform sampler2DArray X;uniform sampler2DShadow Z;uniform vec3 E,SUN,FOG;uniform vec4 L;uniform vec3 TINT;uniform float B;uniform vec3 AMB,LA,LB,HP,HD;uniform float NI,ST;
 float edge(float a,float v){float f=fwidth(v)*.8+1e-4;return smoothstep(a-f,a+f,v);}
 float hat(float q,float t){float f=fwidth(q),h=1.-abs(fract(q)-.5)*2.;return smoothstep(t-f*1.8,t+f*1.8,h)*(1.-smoothstep(.3,.7,f))*(1.-smoothstep(.9,1.,t));}
-// the sketched look: blotchy paint, pen strokes on everything, hatching that thins out into the light, grime along a car's panel edges
+// the sketched look: blotchy paint, pen strokes on everything, hatching that thins out into the light; a car's paint stays clean
 vec3 sketch(vec3 c,float kd,vec3 sk,vec2 p,float gr){const vec3 IK=vec3(.055,.04,.055);vec3 v=normalize(E-w),n=normalize(N);if(dot(n,v)<0.)n=-n;float d=dot(n,SUN),up=step(.6,n.y);
 float s=1.;if(all(greaterThan(SH,vec3(0.)))&&all(lessThan(SH,vec3(1.)))){vec2 e=vec2(.8/2048.,.35/2048.);s=smoothstep(.32,.68,.25*(texture(Z,SH+vec3(e,0.))+texture(Z,SH-vec3(e,0.))+texture(Z,SH+vec3(-e.y,e.x,0.))+texture(Z,SH+vec3(e.y,-e.x,0.))));}
-float lit=edge(.03,d)*s,car=step(1.5,kd),glass=step(2.5,kd);
+float lit=edge(.03,d)*s,car=step(1.5,kd),glass=step(2.5,kd);if(car>.5)gr=.5; // a car's paint is clean: the blotches are for the world only
 c=max(vec3(0.),mix(vec3(dot(c,vec3(.3,.59,.11))),c,1.16));c*=mix(car>.5?.9:.83,car>.5?1.08:1.13,smoothstep(.2,.8,gr));
-vec3 g=c*mix(AMB*(.92+.2*n.y),mix(mix(LA,vec3(1.),car*.7)*.94,mix(LB,vec3(1.08),car*.7)*1.03,smoothstep(.05,.8,d)),lit);
+vec3 g=c*mix(mix(AMB,vec3(.68,.62,.7),car*.85)*(.92+.2*n.y),mix(mix(LA,vec3(1.),car*.7)*.94,mix(LB,vec3(1.08),car*.7)*1.03,smoothstep(.05,.8,d)),lit);
 if(car>.5){vec3 r=reflect(-v,n);
-if(glass<.5){float rust=smoothstep(.42,.95,U.x*.8+(gr-.5)*.9);g=mix(g,g*vec3(.62,.36,.2)+vec3(.05,.015,0.),rust*.72);float hi=edge(.2+gr*.12,r.y)*(1.-edge(.5+gr*.1,r.y));g=mix(g,min(vec3(1.),g*1.14+.07),hi*.8);g=mix(g,vec3(1.,.98,.92),edge(.93+gr*.05,dot(r,SUN))*s*.9);g*=mix(.62,1.,smoothstep(-.5,.1,n.y+gr*.2));}
+if(glass<.5){float hi=edge(.2+gr*.12,r.y)*(1.-edge(.5+gr*.1,r.y));g=mix(g,min(vec3(1.),g*1.14+.07),hi*.8);g=mix(g,vec3(1.,.98,.92),edge(.93+gr*.05,dot(r,SUN))*s*.9);g*=mix(.62,1.,smoothstep(-.5,.1,n.y+gr*.2));}
 else{g=mix(vec3(.07,.09,.13),vec3(.2,.34,.44),edge(.08+gr*.2,r.y));g=mix(g,vec3(.6,.8,.86),edge(.62,fract((P.x*.55+P.y*1.5+P.z*.42)*.95+gr*.12))*edge(.1,r.y)*.55);g*=mix(.75,1.,lit);}}
 else g=mix(g,IK,smoothstep(.3,.7,sk.r)*(1.-smoothstep(40.,110.,D))*.88);
 if(glass<.5){float dd=max(0.,d)*s,j=(gr-.5)*.9,q=car>.5?(P.y*1.2+P.z*.75+P.x*.3)*13.+j:up>.5?(w.x*.92+w.z*.4)*3.4+j:(w.y*.9+(w.x-w.z)*.75)*3.+j,t=mix(car>.5?.66:.5,1.12,smoothstep(0.,car>.5?.3:.42,dd));
-if(car>.5&&lit<.5)t=.72;float h=hat(q,t)*(1.-smoothstep(38.,80.,D));g=mix(g,IK,h*(car>.5?.7:.82));}
+if(car>.5&&lit<.5)t=.72;float h=hat(q,t)*(1.-smoothstep(38.,80.,D));g=mix(g,IK,h*(car>.5?.6*(1.-smoothstep(.38,.62,P.y)):.82));}
 return g;}
 void main(){float f=clamp((D-70.)/420.,0.,1.);f=f*(2.-f)*.86;
 if(L.x>0.){O=vec4(mix(vec3(.106,.086,.15),FOG,f*.9),1.);return;}
@@ -3001,7 +3001,7 @@ function render(chunks, things, at) {
   gl.useProgram(PR.sky.p); const k = PR.sky.u; gl.uniform1i(k.X, 0); gl.uniform1f(k.ST, SKETCH ? 1 : 0); gl.uniform3fv(k.R, CAM.r); gl.uniform3fv(k.U, CAM.u); gl.uniform3fv(k.F, sk); gl.uniform3fv(k.FOG, FOG); gl.uniform3fv(k.SUN, SUN); gl.uniform3fv(k['Q[0]'], LOOK.sky.flat()); gl.uniform3fv(k.DC, LOOK.disc); gl.uniform3fv(k.CT, LOOK.cloud); gl.uniform2f(k.T, CAM.tx, CAM.ty); gl.depthFunc(gl.LEQUAL); gl.depthMask(false); gl.bindVertexArray(skyB); gl.drawArrays(gl.TRIANGLES, 0, 3); fxDraw(); gl.depthMask(true); gl.bindVertexArray(null);
 }
 
-// ===== the sketched look: inked panel lines, brush scratches and grime, worked out from any car drawing =====
+// ===== the sketched look: clean paint with inked panel lines and a few neat pen accents, worked out from any car drawing =====
 let SKETCH = true; // false = the look Ink Racers has today, for comparing
 const SK_INK = [.055, .04, .055];
 // a tapering brush stroke along points [x, y, z, nx, ny, nz], laid flat on the surface
@@ -3015,7 +3015,7 @@ function strokeOn(V, pts, w, col, lift = .008) {
   const put = (p, m) => V.push(p[0], p[1], p[2], m[3], m[4], m[5], col[0], col[1], col[2], 0, 0, 0, 0, 0, KIND.stroke);
   for (let i = 0; i + 1 < n; i++) { const m = pts[i]; for (const p of [L[i], R[i], R[i + 1], L[i], R[i + 1], L[i + 1]]) put(p, m); }
 }
-// O = a finished car mesh (FL numbers a corner). Marks how close each corner is to a panel edge (for the grime) and returns the strokes
+// O = a finished car mesh (FL numbers a corner). Returns the strokes
 function sketchCar(O, paint, seed) {
   const V = [], R = rng(seed), P = hex(paint), light = mix(paint, '#ffffff', .62), nT = O.length / FL / 3, ids = new Map(), pos = [], F = [], E = new Map();
   const vid = i => { const k = Math.round(O[i] * 250) + ',' + Math.round(O[i + 1] * 250) + ',' + Math.round(O[i + 2] * 250); let v = ids.get(k); if (v === undefined) { ids.set(k, v = pos.length); pos.push([O[i], O[i + 1], O[i + 2]]); } return v; };
@@ -3044,18 +3044,15 @@ function sketchCar(O, paint, seed) {
     if (big && R() < .34) { const o = (R() < .5 ? -1 : 1) * (.022 + R() * .02), c = pts.slice(1 + R() * n * .3 | 0, Math.max(3, n * (.6 + R() * .4) | 0)).map((p, i, A) => { const e = A[Math.min(A.length - 1, i + 1)], d = A[Math.max(0, i - 1)], t = dir2(d, e), k = nrm(crs(t, [p[3], p[4], p[5]])); return [p[0] + k[0] * o, p[1] + k[1] * o, p[2] + k[2] * o, p[3], p[4], p[5]]; }); strokeOn(V, c, .008 + R() * .006, SK_INK, .012); }
     s += q - (R() < .3 ? -.03 : .04);
   }
-  // grime sits near the lines
-  { const C = .09, G = new Map(), k3 = (x, y, z) => x + ',' + y + ',' + z; for (const l of lines) if (l.len > .3) for (let s = 0; s <= l.len; s += .05) { const p = along(l, s), k = k3(...[0, 1, 2].map(i => Math.floor(p[i] / C))); let g = G.get(k); if (!g) G.set(k, g = []); g.push(p); }
-    const seen = new Map(); for (let i = 0; i < O.length; i += FL) { const k = k3(Math.round(O[i] * 100), Math.round(O[i + 1] * 100), Math.round(O[i + 2] * 100)); let v = seen.get(k); if (v === undefined) { let d = C; const c = [0, 1, 2].map(j => Math.floor(O[i + j] / C)); for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (let e = -1; e < 2; e++) for (const p of G.get(k3(c[0] + a, c[1] + b, c[2] + e)) || []) d = Math.min(d, Math.hypot(p[0] - O[i], p[1] - O[i + 1], p[2] - O[i + 2])); seen.set(k, v = 1 - d / C); } O[i + 12] = v; } }
-  // the car seen flat from above, from each side and from both ends: scratches follow that surface
+  // the car seen flat from above, from each side and from both ends: the pen accents follow that surface. Few on purpose: Harold found the first version, with many scratches and rust, dirty (Dec 28 2026)
   const Q = .02, field = (U, W, D, sg) => { const lo = [1e9, 1e9], hi = [-1e9, -1e9]; for (const p of pos) { lo[0] = Math.min(lo[0], p[U]); hi[0] = Math.max(hi[0], p[U]); lo[1] = Math.min(lo[1], p[W]); hi[1] = Math.max(hi[1], p[W]); } const nu = Math.ceil((hi[0] - lo[0]) / Q) + 1, nw = Math.ceil((hi[1] - lo[1]) / Q) + 1, H = new Float32Array(nu * nw).fill(-1e9), T = new Int32Array(nu * nw).fill(-1);
     F.forEach((f, t) => { if (!f.n || f.n[D] * sg < .05) return; const [a, b, c] = f.v.map(i => pos[i]), u = [a, b, c].map(p => (p[U] - lo[0]) / Q), w = [a, b, c].map(p => (p[W] - lo[1]) / Q), ar = (u[1] - u[0]) * (w[2] - w[0]) - (u[2] - u[0]) * (w[1] - w[0]); if (Math.abs(ar) < 1e-6) return; for (let i = Math.ceil(Math.min(...u)); i <= Math.max(...u); i++) for (let j = Math.ceil(Math.min(...w)); j <= Math.max(...w); j++) { const k1 = ((i - u[0]) * (w[2] - w[0]) - (u[2] - u[0]) * (j - w[0])) / ar, k2 = ((u[1] - u[0]) * (j - w[0]) - (i - u[0]) * (w[1] - w[0])) / ar; if (k1 < -.01 || k2 < -.01 || k1 + k2 > 1.01) continue; const h = (a[D] + (b[D] - a[D]) * k1 + (c[D] - a[D]) * k2) * sg, q = i * nw + j; if (h > H[q]) { H[q] = h; T[q] = t; } } });
     return { U, W, D, sg, lo, nu, nw, H, T, at(x, y) { const i = Math.round((x - lo[0]) / Q), j = Math.round((y - lo[1]) / Q); return i < 0 || j < 0 || i >= nu || j >= nw || T[i * nw + j] < 0 ? null : { h: H[i * nw + j], f: F[T[i * nw + j]] }; }, any(kind) { for (let g = 0; g < 60; g++) { const i = R() * nu | 0, j = R() * nw | 0, t = T[i * nw + j]; if (t >= 0 && F[t].kind === kind) return [lo[0] + i * Q, lo[1] + j * Q]; } return null; } }; };
   const scratch = (g, x, y, a, len, w, col, kind) => { const pts = [], n = Math.ceil(len / .03), bow = (R() - .5) * .12; let last = null; for (let i = 0; i <= n; i++) { const b = a + bow * (i / n - .5), s = i * len / n, q = g.at(x + Math.cos(b) * s, y + Math.sin(b) * s); if (!q || q.f.kind !== kind || last !== null && Math.abs(q.h - last) > .05) break; last = q.h; const p = [0, 0, 0]; p[g.U] = x + Math.cos(b) * s; p[g.W] = y + Math.sin(b) * s; p[g.D] = q.h * g.sg; pts.push([...p, ...q.f.n]); } if (pts.length > 2) strokeOn(V, pts, w, col, .013); };
-  const cluster = (g, a0, kind, lens, cols) => { const o = g.any(kind); if (!o) return; const n = 1 + (R() * R() * 5 | 0), a = a0 + (R() - .5) * .22, len = lerp(lens[0], lens[1], R() * R()), gap = .024 + R() * .03, col = cols[R() * cols.length | 0]; for (let i = 0; i < n; i++) { const s = (R() - .5) * len * .5; scratch(g, o[0] - Math.sin(a) * gap * i + Math.cos(a) * s, o[1] + Math.cos(a) * gap * i + Math.sin(a) * s, a, len * (.55 + R() * .6), .008 + R() * .016, col, kind); } if (R() < .3) scratch(g, o[0] + Math.cos(a) * len * .4 + Math.sin(a) * .08, o[1] + Math.sin(a) * len * .4 - Math.cos(a) * .08, a + Math.PI / 2, .1 + R() * .14, .007 + R() * .008, col, kind); };
+  const cluster = (g, a0, kind, lens, cols) => { const o = g.any(kind); if (!o) return; const n = 2 + (R() * 2 | 0), a = a0 + (R() - .5) * .08, len = lerp(lens[0], lens[1], R() * R()), gap = .024 + R() * .03, col = cols[R() * cols.length | 0]; for (let i = 0; i < n; i++) { const s = (R() - .5) * len * .5; scratch(g, o[0] - Math.sin(a) * gap * i + Math.cos(a) * s, o[1] + Math.cos(a) * gap * i + Math.sin(a) * s, a, len * (.55 + R() * .6), .008 + R() * .016, col, kind); } };
   const H = Math.PI / 2, IN = [SK_INK, SK_INK, SK_INK, light], GL = [[.8, .93, 1], [.62, .8, .92]];
-  const top = field(0, 2, 1, 1); for (let i = 0; i < 64; i++) cluster(top, R() < .76 ? H : 0, 1, [.12, .75], IN); for (let i = 0; i < 9; i++) cluster(top, H + .5, 2, [.15, .5], GL);
-  for (const s of [1, -1]) { const g = field(2, 1, 0, s); for (let i = 0; i < 44; i++) R() < .62 ? cluster(g, H, 1, [.07, .32], IN) : cluster(g, 0, 1, [.14, .8], IN); for (let i = 0; i < 7; i++) cluster(g, .9, 2, [.12, .35], GL); const e = field(0, 1, 2, s); for (let i = 0; i < 16; i++) cluster(e, R() < .55 ? H : 0, 1, [.06, .4], IN); for (let i = 0; i < 4; i++) cluster(e, 1, 2, [.12, .4], GL); }
+  const top = field(0, 2, 1, 1); for (let i = 0; i < 9; i++) cluster(top, H, 1, [.25, .8], i % 3 ? [light] : IN); for (let i = 0; i < 4; i++) cluster(top, H + .5, 2, [.25, .6], GL);
+  for (const s of [1, -1]) { const g = field(2, 1, 0, s); for (let i = 0; i < 6; i++) cluster(g, i % 2 ? 0 : H, 1, i % 2 ? [.3, .8] : [.1, .25], i % 3 ? [light] : [SK_INK]); for (let i = 0; i < 3; i++) cluster(g, .9, 2, [.2, .4], GL); const e = field(0, 1, 2, s); for (let i = 0; i < 2; i++) cluster(e, 0, 1, [.15, .4], [light]); for (let i = 0; i < 2; i++) cluster(e, 1, 2, [.2, .45], GL); }
   return V;
 }
 // one picture for the whole world: red = scattered pen strokes, blue = blotches of paint. It repeats without a seam
