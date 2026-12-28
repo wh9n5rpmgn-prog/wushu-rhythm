@@ -110,7 +110,7 @@ h2{margin:0;font-weight:700;font-size:clamp(24px,4.6vmin,38px);line-height:1.1;t
 #hud{position:fixed;left:var(--l);right:var(--r);top:var(--t);display:flex;align-items:flex-start;gap:8px;pointer-events:none}
 #hud>div{background:var(--ink);color:#fff;border-radius:16px;padding:4px 14px;font-weight:600;font-size:18px;line-height:1.2;min-height:48px;display:flex;align-items:center;gap:8px;white-space:nowrap}
 #score{font-weight:700;font-size:26px!important;font-variant-numeric:tabular-nums}
-#hud button{pointer-events:auto;width:48px;padding:0}#pz{margin-left:auto}
+#hud button{pointer-events:auto;width:48px;padding:0}#vw{margin-left:auto}#vw[aria-pressed=true]{background:var(--sun)}
 #meter{position:fixed;left:50%;top:calc(var(--t) + 92px);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none;opacity:0;transition:opacity .2s}
 #meter.on{opacity:1}
 #mP{font-weight:700;font-size:clamp(34px,7vmin,58px);line-height:1;color:#fff;-webkit-text-stroke:8px var(--ink);paint-order:stroke fill;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -160,7 +160,7 @@ body.keys #ctl.m1,body.keys #ctl.m2{display:none}body:not(.keys) #keysH{display:
 <div id="home" class="scr"><h1>Donut Drift</h1><div class="grow"></div>
   <div id="pick"><div class="top"><button class="arr" id="cPrev" aria-label="Car before">◀</button><div><div id="carN"></div></div><button class="arr" id="cNext" aria-label="Next car">▶</button></div><div id="carS"></div>
     <div class="sw" id="paints"></div><div class="sw" id="smokes"></div></div>
-  <div id="go"><button id="allC">All cars</button><button class="big" id="drive">Drive!</button></div><div id="ver">Jolt trial 1</div></div>
+  <div id="go"><button id="allC">All cars</button><button class="big" id="drive">Drive!</button></div><div id="ver">Jolt trial 2</div></div>
 <div id="cars" class="scr hide"><div class="ch"><button id="caB">Back</button><div><h2>All cars</h2><div id="caN"></div></div></div><div id="caL"></div></div>
 <button id="noS" class="hide">No sound?</button><div id="sound" class="scr hide"><div class="card"><h2 id="soT"></h2><p id="soX"></p><div class="row"><button class="big" id="soY">Yes</button><button id="soN">No</button></div><p id="soR"></p></div></div>
 <button id="mute" aria-label="Sound on or off"></button>
@@ -173,7 +173,7 @@ body.keys #ctl.m1,body.keys #ctl.m2{display:none}body:not(.keys) #keysH{display:
     <div id="leM"><div class="lb"><span id="le1"></span><span id="le2"></span></div><div class="tr"><i id="leB"></i><u id="leK"></u></div><p id="le3"></p></div><div id="leA"></div>
     <div class="nv"><button id="leP">Back</button><button id="leN">Next</button></div></div></div>
 <div id="race" class="hide">
-  <div id="hud"><div id="score">0</div><div id="lap"></div><button id="pz" aria-label="Pause"><svg viewBox="0 0 24 24" width="26" height="26" style="display:block;margin:auto"><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="#2a2140"/></svg></button></div>
+  <div id="hud"><div id="score">0</div><div id="lap"></div><button id="vw" aria-label="Camera"><svg viewBox="0 0 24 24" width="28" height="28" style="display:block;margin:auto"><path d="M3 7h12a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zM18 11l4-3v8l-4-3z" fill="#2a2140"/></svg></button><button id="pz" aria-label="Pause"><svg viewBox="0 0 24 24" width="26" height="26" style="display:block;margin:auto"><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="#2a2140"/></svg></button></div>
   <div id="qk"><div><button id="phy" aria-pressed="false"><svg viewBox="0 0 24 24" width="24" height="20"><path d="M3 20h18L17 4z" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linejoin="round"/></svg>Physics</button><div id="sci" class="hide">Drift <b id="dg">0°</b></div></div><div><button id="clc" aria-pressed="false"><b>1+2</b>Math</button><div id="cal" class="hide"></div></div></div>
   <div id="meter"><div id="mP"></div><div id="mB"><i></i></div></div><div id="tip" class="hide" role="status"></div><div id="keysH"></div>
   <div id="ctl"><div id="cS"><svg viewBox="0 0 24 24"><path d="M17 3v18L4 12z" fill="#fff"/></svg><svg viewBox="0 0 24 24"><path d="M7 3v18l13-9z" fill="#fff"/></svg><i></i></div><div id="cB">Brake</div><div id="cD">DRIFT</div></div>
@@ -2813,7 +2813,7 @@ function buildWorld(T, cond) {
       beside(9, 3.4, 3.6, 7, (x, z, yaw) => { const c = pick(['#ff4fa0', '#2fd6e8', '#ffb52e', '#8dff7a']); P.at(x, 0, z, yaw); P.box(-2.4, 0, 0, .3, 5, .3, '#3b3f68').box(2.4, 0, 0, .3, 5, .3, '#3b3f68').box(0, 4.4, 0, 6.6, 3.4, .5, '#1c2048'); P.box(0, 4.6, .3, 6.2, .24, .1, c, { glow: 1 }).box(0, 7.36, .3, 6.2, .24, .1, c, { glow: 1 }); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; P.box(Math.cos(a) * .95, 5.9 + Math.sin(a) * .95, .32, .46, .46, .1, c, { glow: 1 }); } P.at(); light(x, z, 9, c); });
     }
   }
-  return { H, theme: D.theme, fans, ground: new Float32Array(g.V), props: new Float32Array(P.V), lights: L };
+  return { H, id: D.id, theme: D.theme, fans, ground: new Float32Array(g.V), props: new Float32Array(P.V), lights: L };
 }
 
 // ===== drawing with plain WebGL: ground, skid marks, shadows, things, smoke =====
@@ -2831,7 +2831,7 @@ const FSX = `precision mediump float;varying vec2 U;varying vec4 C;uniform float
 else if(K>.5){if(r>1.)discard;float a=smoothstep(1.,.55,r);float l=.86+.14*smoothstep(-.7,.7,U.y);gl_FragColor=vec4(C.rgb*l,C.a*a);}else gl_FragColor=C;}`;
 let PM, PX;
 function prog(v, f, at) { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS) && !gl.isContextLost()) throw Error(gl.getShaderInfoLog(o)); gl.attachShader(p, o); } at.forEach((a, i) => gl.bindAttribLocation(p, i, a)); gl.linkProgram(p); const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) || 0; for (let i = 0; i < n; i++) { const k = gl.getActiveUniform(p, i).name; u[k] = gl.getUniformLocation(p, k); } return { p, u }; }
-const mesh = a => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); a = a instanceof Float32Array ? a : new Float32Array(a); gl.bufferData(gl.ARRAY_BUFFER, a, gl.STATIC_DRAW); return { b, n: a.length / 9 }; };
+const mesh = a => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); a = a instanceof Float32Array ? a : new Float32Array(a); gl.bufferData(gl.ARRAY_BUFFER, a, gl.STATIC_DRAW); let hi = 0, back = 0; for (let i = 0; i + 2 < a.length; i += 9) { if (a[i + 1] > hi) hi = a[i + 1]; if (a[i + 2] > back) back = a[i + 2]; } return { b, n: a.length / 9, hi, back }; }; // hi, back: how tall it is and how far it reaches behind its middle, for the low camera
 const I4 = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 const mul = (a, b) => { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3]; return o; };
 const persp = (f, a, n, z) => { const t = 1 / Math.tan(f / 2), o = new Float32Array(16); o[0] = t / a; o[5] = t; o[10] = (z + n) / (n - z); o[11] = -1; o[14] = 2 * z * n / (n - z); return o; };
@@ -2854,11 +2854,25 @@ function stepFX(h) { for (let i = FX.length - 1; i >= 0; i--) { const q = FX[i];
 function bindM(m) { gl.bindBuffer(gl.ARRAY_BUFFER, m.b); for (let i = 0; i < 3; i++) gl.vertexAttribPointer(i, 3, gl.FLOAT, false, 36, i * 12); }
 function bindX(b) { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 36, 0); gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 36, 12); gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 36, 20); }
 // W: world with meshes. things: [mesh, matrix, shine, castsShadow]
+// the far view for the low camera: a sky that brightens toward the horizon and hills in the colours of the place. It moves with the camera, so it never gets closer
+const FAR = { park: ['#4fae5e', '#83c98a', 1], lot: ['#e9a2b4', '#f3bcc0', .7], snow: ['#aebfe6', '#8fa4d6', 1.7], canyon: ['#c0603a', '#dd8a58', 1.4], pass: ['#3a3563', '#48406f', 1.9], beach: ['#e58f86', '#f2a596', .6], candy: ['#ff9ccb', '#c6a4f0', 1], harbor: ['#7fa9bf', '#9fc4d4', .6], city: ['#2a2f63', '#232858', 1.2] };
+function farMesh(W) {
+  const id = W.id, H = W.H, F = FAR[id] || FAR.park, A = [], sky = hex(H.sky), up = hex(H.night ? '#0d0f2c' : mix(H.sky, H.rain ? '#5d6c80' : '#3f8fe0', .55)), v = (a, r, y, c) => A.push(Math.sin(a) * r, y, -Math.cos(a) * r, 0, 0, c[0], c[1], c[2], 1), n = 120;
+  const quad = (a, b, r, y0, y1, y2, c0, c1) => { v(a, r, y0, c0); v(b, r, y0, c0); v(b, r, y2, c1); v(a, r, y0, c0); v(b, r, y2, c1); v(a, r, y1, c1); };
+  for (let i = 0; i < 24; i++) { const a = i / 24 * TAU, b = (i + 1) / 24 * TAU; quad(a, b, 600, -40, 25, 25, sky, sky); quad(a, b, 600, 25, 330, 330, sky, up); v(a, 600, 330, up); v(b, 600, 330, up); v(0, 0, 420, up); }
+  const R = rng(id.length * 77 + id.charCodeAt(0)), ph = [R() * 6, R() * 6, R() * 6];
+  for (const [l, r, h] of [[1, 590, 46], [0, 560, 30]]) { const c = hex(mix(F[l], H.sky, l ? .55 : .3)), base = hex(mix(F[l], H.sky, .8)); let blk = 0, hh = 0;
+    const top = i => { if (id === 'city') { if (i !== blk || !hh) { blk = i; hh = 14 + rng(i * 31 + l * 7 + 5)() * 46; } return hh; } const a = i / n * TAU; let y = .55 + .3 * Math.sin(a * 5 + ph[0] + l * 2) + .22 * Math.sin(a * 11 + ph[1] + l) ; if (id === 'canyon') y = Math.round(y * 3) / 3 + .1; else if (id === 'pass' || id === 'snow') y += .28 * Math.abs((i + l * 3) % 8 / 4 - 1); return Math.max(.12, y) * h * F[2]; };
+    for (let i = 0; i < n; i++) { const y1 = top(i % n), y2 = id === 'city' ? y1 : top((i + 1) % n); quad(i / n * TAU, (i + 1) / n * TAU, r, -40, y1, y2, base, c); } }
+  return mesh(new Float32Array(A));
+}
+let low = false; // is the camera down behind the car
 let crowdAt = null; // [car x, car z, is it sliding], or nobody to draw
 function render(W, things, lamps, flatN) {
   const H = W.H, u = PM.u, sky = hex(H.sky), sun = W.sunN; gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(sky[0], sky[1], sky[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
   for (let i = 0; i < 3; i++) gl.enableVertexAttribArray(i); gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); gl.frontFace(gl.CCW);
   gl.useProgram(PM.p); gl.uniformMatrix4fv(u.V, false, CAM.V); gl.uniform3fv(u.S, sun); gl.uniform3fv(u.E, CAM.e); gl.uniform3fv(u.K, sky); gl.uniform3fv(u.T, CAM.t); gl.uniform2f(u.R, H.fog[0], H.fog[1]); gl.uniform2f(u.A, H.amb, H.lit); gl.uniform1f(u.B, 0);
+  if (low) { if (!W.fM) W.fM = farMesh(W); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND); gl.useProgram(PX.p); gl.uniformMatrix4fv(PX.u.V, false, mul(CAM.V, place(CAM.e[0], 0, CAM.e[2], 0))); gl.uniform1f(PX.u.K, 0); bindX(W.fM.b); gl.drawArrays(gl.TRIANGLES, 0, W.fM.n); gl.useProgram(PM.p); }
   const draw = (m, M) => { bindM(m); gl.uniformMatrix4fv(u.M, false, M); gl.drawArrays(gl.TRIANGLES, 0, m.n); };
   gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND); gl.uniform1f(u.F, 0); gl.uniform1f(u.G, 1); gl.uniform1f(u.P, 0); draw(W.gM, I4);
   gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
@@ -2868,15 +2882,15 @@ function render(W, things, lamps, flatN) {
   if (lamps && lamps.length || W.lM) { gl.useProgram(PX.p); gl.uniformMatrix4fv(PX.u.V, false, CAM.V); gl.uniform1f(PX.u.K, 2); gl.blendFunc(gl.ONE, gl.ONE); if (W.lM) { bindX(W.lM.b); gl.drawArrays(gl.TRIANGLES, 0, W.lM.n); } if (lamps && lamps.length) { const A = fxA; lamps.forEach((l, i) => quadFlat(A, i * 54, l)); bindX(fxB); gl.bufferData(gl.ARRAY_BUFFER, A.subarray(0, lamps.length * 54), gl.DYNAMIC_DRAW); gl.drawArrays(gl.TRIANGLES, 0, lamps.length * 6); } gl.useProgram(PM.p); }
   gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); draw(W.pM, I4); gl.disable(gl.CULL_FACE); for (const t of things) { gl.uniform1f(u.P, t[2] || 0); gl.uniform1f(u.B, t[4] || 0); draw(t[0], t[1]); }
   if (crowdAt) crowdDraw(W, crowdAt[0], crowdAt[1], crowdAt[2]);
-  if (flatN) { gl.useProgram(PX.p); gl.uniformMatrix4fv(PX.u.V, false, CAM.V); gl.uniform1f(PX.u.K, 0); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.DEPTH_TEST); bindX(fxB); gl.bufferData(gl.ARRAY_BUFFER, flatA.subarray(0, flatN * 9), gl.DYNAMIC_DRAW); gl.drawArrays(gl.TRIANGLES, 0, flatN); gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND); }
-  if (FX.length) { gl.useProgram(PX.p); gl.uniformMatrix4fv(PX.u.V, false, CAM.V); gl.enable(gl.BLEND); gl.depthMask(false); const R = CAM.r, U = CAM.u; for (const k of [1, 0]) { let n = 0; for (const q of FX) { if ((q.k === 1) !== (k === 1)) continue; const f = q.t / q.life, a = q.a * (k ? Math.min(1, f * 12) * (1 - f) : 1 - f * f * f), o = n++ * 54, r = q.r; if (q.k === 3) { const l = Math.hypot(q.vx, q.vy, q.vz) || 1, d = [q.vx / l, q.vy / l, q.vz / l], e = r * 5; const C = [[-1, 0], [1, 0], [1, 1], [-1, 1]].map(([s, t]) => [q.x + R[0] * s * r - d[0] * t * e, q.y + R[1] * s * r - d[1] * t * e, q.z + R[2] * s * r - d[2] * t * e]); [0, 1, 2, 0, 2, 3].forEach((i, j) => put(fxA, o + j * 9, C[i][0], C[i][1], C[i][2], 0, 0, q.c, a)); } else { const co = q.w ? Math.cos(q.t * q.w) : 1; [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]].forEach(([s, t], j) => put(fxA, o + j * 9, q.x + (R[0] * s * co + U[0] * t) * r, q.y + (R[1] * s * co + U[1] * t) * r, q.z + (R[2] * s * co + U[2] * t) * r, s, t, q.c, a)); } }
+  if (flatN) { gl.useProgram(PX.p); gl.uniformMatrix4fv(PX.u.V, false, CAM.V); gl.uniform1f(PX.u.K, 0); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); if (!low) gl.disable(gl.DEPTH_TEST); bindX(fxB); gl.bufferData(gl.ARRAY_BUFFER, flatA.subarray(0, flatN * 9), gl.DYNAMIC_DRAW); gl.drawArrays(gl.TRIANGLES, 0, flatN); gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND); }
+  if (FX.length) { gl.useProgram(PX.p); gl.uniformMatrix4fv(PX.u.V, false, CAM.V); gl.enable(gl.BLEND); gl.depthMask(false); const R = CAM.r, U = CAM.u; for (const k of [1, 0]) { let n = 0; for (const q of FX) { if ((q.k === 1) !== (k === 1)) continue; const f = q.t / q.life, near = low ? clamp((Math.hypot(q.x - CAM.e[0], q.y - CAM.e[1], q.z - CAM.e[2]) - 2.5) / (q.k === 1 ? 9 : 5), 0, q.k === 1 ? .7 : 1) : 1, a = near * q.a * (k ? Math.min(1, f * 12) * (1 - f) : 1 - f * f * f), o = n++ * 54, r = q.r; if (q.k === 3) { const l = Math.hypot(q.vx, q.vy, q.vz) || 1, d = [q.vx / l, q.vy / l, q.vz / l], e = r * 5; const C = [[-1, 0], [1, 0], [1, 1], [-1, 1]].map(([s, t]) => [q.x + R[0] * s * r - d[0] * t * e, q.y + R[1] * s * r - d[1] * t * e, q.z + R[2] * s * r - d[2] * t * e]); [0, 1, 2, 0, 2, 3].forEach((i, j) => put(fxA, o + j * 9, C[i][0], C[i][1], C[i][2], 0, 0, q.c, a)); } else { const co = q.w ? Math.cos(q.t * q.w) : 1; [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]].forEach(([s, t], j) => put(fxA, o + j * 9, q.x + (R[0] * s * co + U[0] * t) * r, q.y + (R[1] * s * co + U[1] * t) * r, q.z + (R[2] * s * co + U[2] * t) * r, s, t, q.c, a)); } }
       if (!n) continue; gl.uniform1f(PX.u.K, k ? 1 : 0); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); bindX(fxB); gl.bufferData(gl.ARRAY_BUFFER, fxA.subarray(0, n * 54), gl.DYNAMIC_DRAW); gl.drawArrays(gl.TRIANGLES, 0, n * 6); }
     gl.depthMask(true); gl.disable(gl.BLEND); }
 }
 // a soft pool of light on the ground: [x, z, r, colour, strength, r2, heading]
 function quadFlat(A, o, l) { const [x, z, r, c, a = .5, r2 = r, h = 0] = l, k = Math.cos(h), n = Math.sin(h); [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]].forEach(([s, t], j) => put(A, o + j * 9, x + k * s * r - n * t * r2, 0, z + n * s * r + k * t * r2, s, t, c, a)); }
 function loadWorld(W) { W.gM = mesh(W.ground); W.pM = mesh(W.props); W.sunN = nrm(W.H.sun); if (W.lights.length) { const A = new Float32Array(W.lights.length * 54); W.lights.forEach((l, i) => quadFlat(A, i * 54, l)); W.lM = mesh(A); W.lM.n = W.lights.length * 6; } return W; }
-function dropWorld(W) { for (const m of [W.gM, W.pM, W.lM]) if (m) gl.deleteBuffer(m.b); }
+function dropWorld(W) { for (const m of [W.gM, W.pM, W.lM, W.fM]) if (m) gl.deleteBuffer(m.b); }
 
 // ===== sound: engine hum, tire squeal and wind that follow the car, small effects, a light tune =====
 let AC = null, EN = null;
@@ -2971,7 +2985,7 @@ const AGE = (() => { try { return +(PG.F && PG.F.age) || 7; } catch (e) { return
 function prStars(n) { return; /* a trial copy pays no stars into the shared jar */ try { const k = 'playroomStars', s = JSON.parse(localStorage.getItem(k) || '{}'); if (!(n > 0) || !s.now || !s.now.length) return; s.jar = s.jar || {}; s.now.forEach(w => { s.jar[w] = (s.jar[w] || 0) + n; }); localStorage.setItem(k, JSON.stringify(s)); } catch (e) {} }
 const KEY = 'donutDriftJolt', OLDKEY = 'donutDrift', PAINTS = ['#e5383b', '#ff8a1f', '#ffd02e', '#35b257', '#2f86eb', '#7d4fe0', '#ff5f9e', '#353a4a', '#f3f4f7'];
 const SMOKES = [{ c: ['#ffffff'], need: 0 }, { c: ['#ff9ccb'], need: 0 }, { c: ['#8fdcff'], need: 0 }, { c: ['#ffd24a'], need: 3 }, { c: ['#ff7b7b', '#ffc44d', '#fff07a', '#8be87f', '#7ccbff', '#c79bff'], need: 7 }];
-const SAVE = { car: 'ae86', own: {}, paint: { zip: 0, comet: 4, boulder: 1, jingle: 0, sprinkle: 5, rod: 7, sundae: 4, ae86: 8, s15: 4, rx7: 2, m3: 0, supra: 1, stang: 7 }, smoke: 0, mode: AGE <= 5 ? 0 : AGE <= 8 ? 1 : 2, track: 0, phys: 0, calc: 0, clear: 0, out: 0, setup: Object.assign({}, STOCK), lab: { on: 0, surf: 'pave', wx: 'dry', F: 75 }, best: {}, st: {}, seen: {}, mute: 0, rar: 0 };
+const SAVE = { car: 'ae86', own: {}, paint: { zip: 0, comet: 4, boulder: 1, jingle: 0, sprinkle: 5, rod: 7, sundae: 4, ae86: 8, s15: 4, rx7: 2, m3: 0, supra: 1, stang: 7 }, smoke: 0, mode: AGE <= 5 ? 0 : AGE <= 8 ? 1 : 2, track: 0, phys: 0, calc: 0, clear: 0, out: 0, setup: Object.assign({}, STOCK), view: 0, lab: { on: 0, surf: 'pave', wx: 'dry', F: 75 }, best: {}, st: {}, seen: {}, mute: 0, rar: 0 };
 // the first time, this copy starts from the save of the first Donut Drift if the page can see it, and never writes to that one
 let HAD = false; try { const o = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem(OLDKEY)); if (o && typeof o === 'object') HAD = true; if (HAD) for (const k in SAVE) if (o[k] != null && typeof o[k] === typeof SAVE[k]) SAVE[k] = typeof SAVE[k] === 'object' ? Object.assign(SAVE[k], o[k]) : o[k]; } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(SAVE)); } catch (e) {} };
@@ -3069,16 +3083,20 @@ $('tBack').onclick = () => { SFX.click(); home(); };
 
 // Jolt takes a moment to unpack. Whatever the player picked starts by itself as soon as it is ready
 let waiting = null; function waitFor(f) { waiting = f; $('tLoad').classList.remove('hide'); $('tLoad').textContent = PH.bad ? 'This game needs a newer browser. The first Donut Drift still works here.' : 'Warming up the engine...'; }
-const TIPS = ['Hold DRIFT when the road bends', 'Hold DRIFT in the bends. Start the next slide soon to grow your chain', 'Chain your slides. Swing side to side and brush the donut posts'], KEYS = ['Hold Space to drift', '◀ ▶ steer, hold Space to drift, ▼ brakes', '◀ ▶ steer, hold Space to drift, ▼ brakes'];
+const TIPS = ['Hold DRIFT when the road bends', 'Hold DRIFT in the bends. Start the next slide soon to grow your chain', 'Chain your slides. Swing side to side and brush the donut posts'], KEYS = ['Hold Space to drift, C camera', '◀ ▶ steer, hold Space to drift, ▼ brakes, C camera', '◀ ▶ steer, hold Space to drift, ▼ brakes, C camera'];
 function start(i) {
   if (!PH.ready) { waitFor(() => start(i)); return; }
-  SAVE.track = i; save(); tkI = i; T = trackOf(i); const cond = condOf(T.D); W = worldOf(i, cond); clearSkids(); FX.length = 0; S = makeSim(T, SAVE.mode, CARS.find(c => c.id === SAVE.car), cond, SAVE.setup, carMesh().W); mode = 'race'; paused = false; count = 3.4; endT = 0; shake = 0; seenDrift = 0; shown = 0; hs = 1; for (const k in K) K[k] = 0; PT.clear(); readIn(); cyaw = S.ph; cd = 0; flash = 0;
+  SAVE.track = i; save(); tkI = i; T = trackOf(i); const cond = condOf(T.D); W = worldOf(i, cond); clearSkids(); FX.length = 0; S = makeSim(T, SAVE.mode, CARS.find(c => c.id === SAVE.car), cond, SAVE.setup, carMesh().W); mode = 'race'; paused = false; count = 3.4; endT = 0; shake = 0; seenDrift = 0; shown = 0; hs = 1; for (const k in K) K[k] = 0; PT.clear(); readIn(); cyaw = S.ph; CAM.lh = CAM.ld = null; cd = 0; flash = 0;
   show('race'); if (document.activeElement) document.activeElement.blur(); $('ctl').className = 'm' + SAVE.mode; $('meter').className = ''; $('cD').classList.remove('pulse'); $('pop').classList.remove('go'); const slick = S.C.wx === 'ice' ? 'Ice! Slow down early' : S.C.wx === 'snow' ? 'Snow is slippery. Slow down before bends' : ''; $('tip').textContent = SAVE.mode === 2 && slick ? slick : T.open && SAVE.mode ? T.D.id === 'lot' ? 'Hold DRIFT and steer to spin donuts' : 'Slide around the containers, left and right' : TIPS[SAVE.mode]; $('tip').classList.remove('hide'); $('keysH').textContent = KEYS[SAVE.mode]; $('keysH').classList.remove('hide'); hud(true); $('sci').className = SAVE.mode ? '' : 'ez'; sciDraw(true); calDraw(true); say($('tip').textContent.replace('DRIFT', 'drift'));
 }
 function hud(all) { const v = Math.round(S.score / 10) * 10; if (all || v !== shown) { shown = v; $('score').textContent = v.toLocaleString('en-US'); } const l = T.open ? Math.max(0, Math.ceil(T.D.secs - S.t)) + ' s' : S.laps > 1 ? `Lap ${Math.min(S.lap + 1, S.laps)} of ${S.laps}` : `${Math.min(100, Math.floor(S.prog / T.len * 100))}%`; if (l !== hud.l || all) { hud.l = l; $('lap').textContent = l; } }
 function pop(t, c = '#fff', sm) { const p = $('pop'); p.classList.toggle('sm', !!sm); p.textContent = t; p.style.color = c; p.classList.remove('go'); void p.offsetWidth; p.classList.add('go'); }
 function pause(on) { if (mode !== 'race' || S.over) return; paused = on; show(on ? 'pause' : 'race'); if (on) { engineSet(false); paintSw(); pauseMath(); focusOn('pGo'); } else { last = 0; if (document.activeElement) document.activeElement.blur(); } for (const k in K) K[k] = 0; PT.clear(); readIn(); }
-$('pz').onclick = () => pause(true); $('pGo').onclick = () => { SFX.click(); pause(false); }; $('pRe').onclick = () => start(tkI); $('pOut').onclick = $('eTrk').onclick = () => { SFX.click(); tracks(); }; $('again').onclick = () => start(tkI); $('eCar').onclick = () => { SFX.click(); home(); };
+$('pz').onclick = () => pause(true);
+// the camera button: from above, or low behind the car. Works on a lifted finger too (touchend below)
+function paintView() { const b = $('vw'); b.setAttribute('aria-pressed', !!SAVE.view); b.setAttribute('aria-label', SAVE.view ? 'Camera: behind the car' : 'Camera: from above'); }
+function swapView() { SAVE.view = SAVE.view ? 0 : 1; save(); SFX.click(); paintView(); CAM.lh = CAM.ld = null; pop(SAVE.view ? 'Behind the car' : 'From above', '#fff', 1); }
+$('vw').onclick = swapView; paintView(); $('pGo').onclick = () => { SFX.click(); pause(false); }; $('pRe').onclick = () => start(tkI); $('pOut').onclick = $('eTrk').onclick = () => { SFX.click(); tracks(); }; $('again').onclick = () => start(tkI); $('eCar').onclick = () => { SFX.click(); home(); };
 const newCars = (was, now) => CARS.filter(c => c.need > was && c.need <= now && !SAVE.own[c.id]).map(c => 'New car: ' + c.name + '!');
 const nextCar = n => { const c = CARS.filter(q => !isOpen(q)).sort((a, b) => a.need - b.need)[0]; return c ? `${c.need - n} more ${c.need - n === 1 ? 'star' : 'stars'} for the ${c.name}.` : ''; };
 function finish() {
@@ -3107,13 +3125,14 @@ addEventListener('pointermove', e => { const p = PT.get(e.pointerId); if (!p) re
 for (const k of ['pointerup', 'pointercancel']) addEventListener(k, e => { if (PT.delete(e.pointerId)) readIn(); });
 for (const k of ['touchstart', 'touchmove']) $('race').addEventListener(k, e => { if (!e.target.closest('button')) e.preventDefault(); }, { passive: false });
 // browsers make no click while another finger still rests on the screen, as at the end of a race, so then a lifted finger presses the button itself
-document.addEventListener('touchend', e => { if (!e.touches.length || !e.cancelable) return; const b = e.target.closest && e.target.closest('.scr button, #les button:not(#leH), #pz'); if (!b || b.disabled) return; const t = e.changedTouches[0], r = b.getBoundingClientRect(); e.preventDefault(); if (t.clientX > r.left - 12 && t.clientX < r.right + 12 && t.clientY > r.top - 12 && t.clientY < r.bottom + 12) b.click(); }, { passive: false });
+document.addEventListener('touchend', e => { if (!e.touches.length || !e.cancelable) return; const b = e.target.closest && e.target.closest('.scr button, #les button:not(#leH), #pz, #vw'); if (!b || b.disabled) return; const t = e.changedTouches[0], r = b.getBoundingClientRect(); e.preventDefault(); if (t.clientX > r.left - 12 && t.clientX < r.right + 12 && t.clientY > r.top - 12 && t.clientY < r.bottom + 12) b.click(); }, { passive: false });
 addEventListener('contextmenu', e => e.preventDefault());
 const KM = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', Space: 'p', ShiftLeft: 'p', ShiftRight: 'p' };
 addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return; ac(true); document.body.classList.add('keys');
   if (e.key === 'Escape') { e.preventDefault(); if (mode === 'race') pause(!paused); else if (mode === 'end') tracks(); else if (!$('lab').classList.contains('hide') || !$('setup').classList.contains('hide') || mode === 'les') tracks(); else if (!$('trk').classList.contains('hide') || !$('cars').classList.contains('hide') || !$('sound').classList.contains('hide')) home(); else try { parent.FGmini && parent.FGmini.leave(); } catch (_) {} return; }
   if (e.target.type === 'range' && /Left|Right/.test(e.code)) return;
+  if (e.code === 'KeyC' && mode === 'race' && !paused) { if (!e.repeat) swapView(); return; }
   const k = KM[e.code]; if (!k) return;
   if (mode === 'les' && k === 'p' && $('leH')) { e.preventDefault(); lesHold(true); return; }
   if (mode === 'race' && !paused) { e.preventDefault(); if (!e.repeat) { K[k] = 1; readIn(); } return; }
@@ -3181,25 +3200,33 @@ function tick(h) {
   if (W.H.snow && Math.random() < h * 40) puff({ x: CAM.t[0] + Math.random() * 60 - 30, y: 14, z: CAM.t[2] + Math.random() * 60 - 30, vx: 1.5, vy: -4.5, r: .11, gr: 0, life: 3.2, c: [1, 1, 1], a: .9, k: 1 });
   stepFX(h);
 }
+// low behind the car. It looks mostly where the car is going and a little where its nose points, so a slide shows the side of the car
+function lowCam(asp, tall) {
+  const dt = clamp(clock - (CAM.lc || 0), 0, .1), aim = S.ph + clamp(S.be, -1.1, 1.1) * .3; CAM.lc = clock; CAM.lh = CAM.lh == null ? S.ph : CAM.lh + clamp(angd(aim, CAM.lh) * (1 - Math.exp(-dt * (calm ? 2.6 : T.open ? 3.4 : 5))), -dt * 3.6, dt * 3.6);
+  const z = clamp(cd / 30, 0, 1.2), g = carMesh().m, big = Math.max(0, g.hi * 1.15 - 1.7), D = (tall ? 10.4 : 8.2) + z * 1.3 + Math.max(0, g.back * 1.15 - 2.6) * 1.2 + big * 1.2, y = (tall ? 4.4 : 3.3) + z * .3 + big * .9, sh = shake * .3, sn = Math.sin(CAM.lh), cs = Math.cos(CAM.lh); let ex, ez;
+  let free = D; if (T.open) { const h = T.D.half - .8, bx = -sn, bz = cs; for (const [o, d] of [[S.x, bx], [S.z, bz]]) if (Math.abs(d) > .01) free = Math.min(free, Math.max(0, ((d > 0 ? h : -h) - o) / d)); for (const p of T.posts) { const px = p.x - S.x, pz = p.z - S.z, k = px * bx + pz * bz, q = px * px + pz * pz - k * k, r = p.r + .8; if (k > 0 && q < r * r) free = Math.min(free, Math.max(0, k - Math.sqrt(r * r - q))); } } // a wall or a container behind the car: come closer and look down from higher up
+  CAM.ld = CAM.ld == null || free >= D && CAM.ld > D ? free : CAM.ld + (free - CAM.ld) * (1 - Math.exp(-dt * (free < CAM.ld ? 14 : 2.5))); ex = S.x - sn * CAM.ld; ez = S.z + cs * CAM.ld; const y2 = y + (D - CAM.ld) * .95;
+  CAM.e = [ex + sh * Math.sin(clock * 61), y2 + sh * Math.sin(clock * 47), ez]; const ah = 7 * clamp((CAM.ld / D - .35) / .65, 0, 1); CAM.t = [S.x + sn * ah, 1.1 + big * .5, S.z - cs * ah]; CAM.V = mul(persp((tall ? 1.16 : .98) + z * .08 + (S.boost > 0 ? .07 : 0), asp, .4, 900), lookAt(CAM.e, CAM.t));
+}
 const HR = 1.05; function trailHome(h, a) { trail(h, Math.cos(a) * HR, Math.sin(a) * HR, a + .75, 5.2, .3, 0, 0, a + 2.4); }
 
 function frame() {
   if (!$('cars').classList.contains('hide')) { thumb(); return; }
-  const w = cv.clientWidth, H = cv.clientHeight, asp = w / H, tall = asp < .85; let things = [], lamps = null; const c = carMesh2(); let x, z, hd, steer = 0, spin = 0, roll = 0, pitch = 0, lift = 0, brake = false;
+  low = !!SAVE.view && mode !== 'home' && !LS; const w = cv.clientWidth, H = cv.clientHeight, asp = w / H, tall = asp < .85; let things = [], lamps = null; const c = carMesh2(); let x, z, hd, steer = 0, spin = 0, roll = 0, pitch = 0, lift = 0, brake = false;
   if (mode === 'home') {
     const a = -hs * 1.5; x = Math.cos(a) * HR; z = Math.sin(a) * HR; hd = a + .75; steer = .5; spin = hs * 9; roll = .05; const wide = asp > 1.2 && H < 540, D = tall ? Math.max(asp > .6 ? 13.8 : 12, 8.9 / asp) : wide ? 11.8 : 13, f = .62; CAM.t = [wide ? 4 : 0, tall ? (asp > .6 ? -.7 : -1.9) : wide ? 0 : -1.25, 0]; CAM.e = [CAM.t[0], CAM.t[1] + Math.sin(f) * D, Math.cos(f) * D]; CAM.V = mul(persp(.66 * (tall ? 1.15 : 1), asp, .5, 700), lookAt(CAM.e, CAM.t));
   } else {
     x = S.x; z = S.z; hd = S.ph + S.be; steer = clamp(S.steer, -.75, .75); spin = wheelA; roll = S.roll; pitch = S.pitch - S.pit0; lift = clamp(S.lift, -.2, .5); brake = S.brakeOn;
-    if (LS) lesCam(w, H, asp); else {
+    if (LS) lesCam(w, H, asp); else if (low) lowCam(asp, tall); else {
     const pt = tall ? .84 : .7, D = (tall ? 34 : 25.5) + cd * .22 + (T.open ? 4 : 0), ah = (tall ? 6.5 : 3.5) + cd * .1, jx = shake * Math.sin(clock * 61) * .8, jy = shake * Math.sin(clock * 47) * .6; CAM.t = [x + Math.sin(cyaw) * ah + jx, jy, z - Math.cos(cyaw) * ah]; CAM.e = [CAM.t[0] - Math.sin(cyaw) * Math.cos(pt) * D, Math.sin(pt) * D + jy, CAM.t[2] + Math.cos(cyaw) * Math.cos(pt) * D]; CAM.V = mul(persp((tall ? .92 : .82) + (S.boost > 0 ? .05 : 0), asp, 1, 700), lookAt(CAM.e, CAM.t));
     }
-    if (!LS) for (let i = 0; i < T.donuts.length; i++) if (!S.taken[i]) { const d = T.donuts[i]; if (Math.abs(d.x - x) + Math.abs(d.z - z) < 110) things.push([DON, place(d.x, 1.15 + Math.sin(clock * 3 + i) * .15, d.z, clock * 2.2 + i, 1.1, 0, 1.15), .3, 1]); }
+    if (!LS) for (let i = 0; i < T.donuts.length; i++) if (!S.taken[i]) { const d = T.donuts[i]; if (Math.abs(d.x - x) + Math.abs(d.z - z) < (low ? 210 : 110) && !(low && Math.hypot(d.x - CAM.e[0], d.z - CAM.e[2]) < 4.5)) things.push([DON, place(d.x, 1.15 + Math.sin(clock * 3 + i) * .15, d.z, clock * 2.2 + i, 1.1, 0, 1.15), .3, 1]); }
     if (W.H.glow) { lamps = [[x + Math.sin(hd) * 10, z - Math.cos(hd) * 10, 3.6, [1, .93, .7], W.H.night ? .5 : .25, 8, hd]]; if (S.boost > 0 || brake) lamps.push([x - Math.sin(hd) * 3, z + Math.cos(hd) * 3, 3.4, brake ? [1, .15, .1] : hex(LVC[flash]), .5]); }
   }
   const s = LS ? LSC : 1.15, M = place(x, lift, z, hd, pitch, roll, s); things.push([c.m, M, 1, 1]);
   for (const q of c.W) { const L = place(q[0], q[1], q[2], q[4] ? steer : 0, 0, 0, 1), R = place(0, 0, 0, 0, spin, 0, [q[3], q[1], q[1]]); things.push([rimOf(view && mode === 'home' ? view.id : SAVE.car), mul(place(x, 0, z, hd, 0, 0, s), mul(L, R)), .2, 1]); }
   if (mode !== 'home') for (const q of [-1, 1]) things.push([lampM, mul(M, place(q * c.tw, c.ty, c.tail + .02, 0, 0, 0, [.3, .13, .1])), 0, 0, brake ? .5 : -.35]);
-  if (mode !== 'home' && !LS) for (const o of PH.props) { const p = o.p; if (Math.abs(p[0] - x) + Math.abs(p[2] - z) < 110) things.push(o.kind === 'post' ? [CLP, o.hit ? lie(p, -o.hy, 1.25) : place(p[0], 0, p[2], clock, 0, 0, 1.25), .2, 1] : [BOX, lie(p, 0, 1), .15, 1]); }
+  if (mode !== 'home' && !LS) for (const o of PH.props) { const p = o.p; if (Math.abs(p[0] - x) + Math.abs(p[2] - z) < (low ? 210 : 110)) things.push(o.kind === 'post' ? [CLP, o.hit ? lie(p, -o.hy, 1.25) : place(p[0], 0, p[2], clock, 0, 0, 1.25), .2, 1] : [BOX, lie(p, 0, 1), .15, 1]); }
   crowdAt = mode === 'home' || LS ? null : [x, z, S.dr && Math.abs(S.be) > .3 || S.boost > 0 || mode === 'end' || S.over];
   const sc = LS ? LS.n < LS.all.length : mode === 'race' && !!SAVE.phys && !S.over && count <= .4; tags(sc && (S.mode > 0 || !!LS)); render(W, things, lamps, sc ? forceArrows(S.mode > 0 || !!LS) : 0);
 }
@@ -3292,7 +3319,7 @@ function dial(c, ang, zone) {
 }
 // small name tags that ride on the arrow tips
 function tags(show) {
-  const V = CAM.V, w = cv.clientWidth, h = cv.clientHeight, f = Math.min(Math.hypot(S ? S.fLat : 0, S ? S.fLong : 0), S ? S.mu : 0), put2 = (id, on, hd, r) => { const e = $(id); if (!on) { e.style.opacity = 0; return; } const x = S.x + Math.sin(hd) * r, z = S.z - Math.cos(hd) * r, q = V[3] * x + V[11] * z + V[15]; e.style.opacity = 1; e.style.transform = `translate(${((V[0] * x + V[8] * z + V[12]) / q * .5 + .5) * w}px,${(.5 - (V[1] * x + V[9] * z + V[13]) / q * .5) * h}px) translate(-50%,-50%)`; };
+  const V = CAM.V, w = cv.clientWidth, h = cv.clientHeight, f = Math.min(Math.hypot(S ? S.fLat : 0, S ? S.fLong : 0), S ? S.mu : 0), put2 = (id, on, hd, r) => { const e = $(id); if (!on) { e.style.opacity = 0; return; } const x = S.x + Math.sin(hd) * r, z = S.z - Math.cos(hd) * r, q = V[3] * x + V[11] * z + V[15]; e.style.opacity = q > 1 ? 1 : 0; e.style.transform = `translate(${((V[0] * x + V[8] * z + V[12]) / q * .5 + .5) * w}px,${(.5 - (V[1] * x + V[9] * z + V[13]) / q * .5) * h}px) translate(-50%,-50%)`; };
   put2('tgS', show && S.v > 5, S ? S.ph : 0, S ? (5 + S.v * .3) * (LS ? 1.55 : 1) : 0); put2('tgG', show && f > .12, S ? S.ph + Math.atan2(S.fLat, S.fLong) : 0, LS ? f * 12.4 + 2.5 : f * 11 + 1.6);
 }
 let sciT = 0;
