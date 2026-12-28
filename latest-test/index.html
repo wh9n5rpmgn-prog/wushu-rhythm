@@ -656,7 +656,7 @@ img.av{object-fit:cover!important;object-position:0 50%;aspect-ratio:1;image-ren
   </div>
 </div>
 
-<script src="gift.js?v=96857fd432"></script>
+<script src="gift.js?v=634ef58222"></script>
 <script>
 // A function, not a bare { } block: Safari 16 and older can't see a block's own const/let from its functions.
 (() => {
@@ -911,27 +911,45 @@ const BGM = (() => {
 /* music.js */
 // The music of the games: one track for each part (games/music/, recorded as g/music/<id>.mp3). Put into index.html by more/music_put.py, so edit it here.
 // It stops when the house or the list is on, follows the page's sound button and the music button (same choice as the house music), and steps back while a voice talks.
-// A game can change it with fgMusic(0 to 1), from more/kit.js: 0 = silent while the game plays its own tune. Donut Drift and Melody's Band have no track here.
+// A game can change it with fgMusic(0 to 1), from more/kit.js: 0 = silent while the game plays its own tune. The racers and Melody's Band have no track here.
+// The lively version: g/music/<id>.hot.mp3 holds what is added for combos and high scores, and plays on top in step with the tune. Games ask for it with fgMood (kit.js); cheer.js does it for every combo.
+// mood = 0 calm to 1 as good as it gets. up(w) adds to it, least(v) lifts it to v, both keep it for a few seconds; then it cools down by itself. oops() is for a mistake.
 const GMUS = window.GMUS = (() => {
-  const TRACKS = {"cookies":[43.52,0.8,"2be368c5"],"bakery":[46.4,0.75,"27f04e02"],"ginger":[47.36,0.8,"1aa70db6"],"tree":[51.2,0.85,"6286e4ae"],"ornaments":[43.52,0.8,"668a70cd"],"art":[48.64,0.75,"906c66ba"],"monsters":[52.8,0.85,"97755394"],"town":[51.84,0.75,"957baad8"],"toybox":[48.64,0.65,"b76079fd"],"seek":[42.24,0.8,"a7377f33"],"story":[56.32,0.5,"41c01bc7"],"rescue":[44.8,0.75,"7146ac68"],"adventure":[53.76,0.75,"8519f8af"],"ocean":[48.64,0.85,"60e34ce4"],"aquarium":[47.36,0.75,"3fdf2a1c"],"space":[53.76,0.75,"314084a6"],"farm":[51.84,0.7,"efb91ddf"],"dino":[51.2,0.85,"0a28e1c1"],"cards":[52.8,0.7,"49519d19"],"chess":[49.92,0.6,"762ea23b"],"potty":[46.4,0.7,"5a92fe5f"],"bandits":[51.84,0.65,"4693536b"],"robot":[49.6,0.65,"4bae521d"],"detective":[51.2,0.7,"a093b005"],"science":[46.4,0.7,"a906c277"],"drive":[48.0,0.7,"df77380d"],"brickracer":[49.28,1,"5e98064f"],"drawtrack":[41.47197,0.85,"00968807"],"pickle":[40.95998,0.75,"a611cd03"],"ride":[49.6,0.75,"1ba22d32"],"tank":[49.92,0.85,"f758889b"],"bossrush":[44.8,1,"36def78d"],"tactics":[42.24,0.7,"b3aa7386"],"catch":[45.31197,0.75,"228f659a"],"party":[47.61605,0.75,"794de3b4"],"fort":[51.84,0.7,"517946a4"]};   // id: [seconds, loudness, file version]
+  const TRACKS = {"cookies":[43.52,0.8,"bed49ef1",0.68,"711fb9d5"],"bakery":[46.4,0.75,"6a25bedc",0.58,"510b13c0"],"ginger":[47.36,0.8,"fbb53eda",0.74,"72583ffc"],"tree":[51.2,0.85,"15ae5d02",0.64,"5df069eb"],"ornaments":[43.52,0.8,"7452032b",0.68,"74c058de"],"art":[48.64,0.75,"86fbf446",0.76,"18809891"],"monsters":[52.8,0.85,"6dbd3f40",0.66,"ed9a326f"],"town":[51.84,0.75,"cc8202c1",0.54,"cf2cba26"],"toybox":[48.64,0.65,"82a2cfc7",0.76,"c976c75b"],"seek":[42.24,0.8,"3010e499",0.66,"1ae6e12c"],"story":[56.32,0.5,"52ac6941",0.88,"d64b6553"],"rescue":[44.8,0.75,"f1e79ef2",0.7,"b5d039c6"],"adventure":[53.76,0.75,"42d69381",0.56,"7146fa18"],"ocean":[48.64,0.85,"a84b7d61",0.76,"d5c1605e"],"aquarium":[47.36,0.75,"3b013649",0.74,"b787d4e5"],"space":[53.76,0.75,"c854c4ad",0.56,"cff2fbc0"],"farm":[51.84,0.7,"55fe13c0",0.54,"93ec4dd4"],"dino":[51.2,0.85,"e5d7f223",0.64,"410f4b59"],"cards":[52.8,0.7,"a4ee8244",0.66,"8f80b4b8"],"chess":[49.92,0.6,"09607546",0.78,"63aafabe"],"potty":[46.4,0.7,"b0344ffb",0.58,"4e089a6a"],"bandits":[51.84,0.65,"3f971f71",0.54,"b8ad4a92"],"robot":[49.6,0.65,"c864fda0",0.62,"8d8d6fee"],"detective":[51.2,0.7,"a4c39ecb",0.8,"5c678995"],"science":[46.4,0.7,"235b607f",0.58,"6b0f692e"],"drive":[48.0,0.7,"983280a6",0.5,"8817d58f"],"brickracer":[49.28,1,"452dd174",0.44,"7f59f0fa"],"drawtrack":[41.47197,0.85,"00a4beec",0.432,"94bb18dd"],"pickle":[40.95998,0.75,"7fa5dc20",0.512,"896358bb"],"ride":[49.6,0.75,"0bb0ed2e",0.62,"0d229d48"],"tank":[49.92,0.85,"f3e55f5a",0.52,"b1c66983"],"bossrush":[44.8,1,"6990ad95",0.4,"0b713f21"],"tactics":[42.24,0.7,"e4ac9a69",0.66,"cf2b0feb"],"catch":[45.31197,0.75,"f47000f0",0.472,"d4d3aa38"],"party":[47.61605,0.75,"a9e88452",0.496,"559a1463"],"fort":[51.84,0.7,"2729fd3f",0.54,"d72eddb9"]};   // id: [seconds, loudness, file version, seconds a beat, version of the lively file]
   const OWN = { story: 'rescue' }, BASE = 0.3, TALK = 0.2, PAD = 0.25;   // Animal Rescue is "story" on this page, which is also the Storybook's id
   let key = null, id = null, level = 1, out = null, src = null, vol = -1, loading = null, heard = null, buf = null, bufId = null;
+  let mood = 0, moodTo = 0, hBuf = null, hId = null, hSrc = null, hOut = null, hVol = -1, hLoad = null, t0 = 0;
+  // Browsers keep sound off until the first tap or key. Without this only a button that beeps made the sound engine, so the music waited for one; now any touch will do, and where a browser allows it the music starts by itself.
+  // iPhones and iPads get theirs inside the first tap, which is the moment they trust.
+  const IOS = !!window.GestureEvent && navigator.maxTouchPoints > 0, make = () => { if (!AC) try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} };
   const now = () => { const h = window.FGmini && FGmini.here; if (!h) return null; const n = h.slice(2), t = h[0] === 'n' && OWN[n] || n; return TRACKS[t] ? t : null; };
   const frame = () => document.querySelector('#mini.on iframe');
   const talking = () => { try { if (speechSynthesis.speaking) return true; const f = frame(); return !!(f && f.contentWindow.speechSynthesis.speaking); } catch (e) { return false; } };
-  const wake = () => { if (id && AC && AC.state !== 'running' && AC.state !== 'closed' && !document.hidden) try { const p = AC.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) {} };
+  const wake = () => { make(); if ( AC && AC.state !== 'running' && AC.state !== 'closed' && !document.hidden) try { const p = AC.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) {} };
   const fade = (g, v, s) => { const t = AC.currentTime; g.cancelScheduledValues(t); g.setTargetAtTime(v, t, s); };
-  function stop() { if (!src) return; const s = src, o = out; src = out = null; vol = -1; try { fade(o.gain, 0, 0.1); s.stop(AC.currentTime + 0.6); } catch (e) {} }
+  function hStop() { if (!hSrc) return; const s = hSrc, o = hOut; hSrc = hOut = null; hVol = -1; try { fade(o.gain, 0, 0.1); s.stop(AC.currentTime + 0.6); } catch (e) {} }
+  function stop() { hStop(); if (!src) return; const s = src, o = out; src = out = null; vol = -1; try { fade(o.gain, 0, 0.1); s.stop(AC.currentTime + 0.6); } catch (e) {} }
   // the older Safari only knows decodeAudioData with functions, not as a promise
   const load = n => { loading = n; fetch('g/music/' + n + '.mp3?m=' + TRACKS[n][2]).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((y, x) => AC.decodeAudioData(b, y, x)))
     .then(b => { if (loading === n) loading = null; if (id === n) { buf = b; bufId = n; } }, () => { setTimeout(() => { if (loading === n) loading = null; }, 8000); }); };   // no network: the game goes on without music, and this asks again a little later
+  const loadHot = n => { hLoad = n; const done = () => { if (hLoad === n) hLoad = null; }; fetch('g/music/' + n + '.hot.mp3?m=' + TRACKS[n][4]).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((y, x) => AC.decodeAudioData(b, y, x)))
+    .then(b => { done(); if (id === n) { hBuf = b; hId = n; } }, () => setTimeout(done, 8000)); };
+  function hot(base) {   // the lively layer: fetched the first time a game asks for it, comes in on a beat, leaves slowly
+    if (performance.now() > moodTo && mood) mood = Math.max(0, mood - 0.035);
+    const want = Math.max(0, Math.min(1, (mood - 0.25) / 0.5)); if (mood > 0.12 && hId !== id && hLoad !== id) loadHot(id); if (hId !== id || !src) return;
+    const T = TRACKS[id], now = AC.currentTime;
+    if (!hSrc) { if (!want) return; hOut = AC.createGain(); hOut.gain.value = 0; hOut.connect(AC.destination); hSrc = AC.createBufferSource(); hSrc.buffer = hBuf; hSrc.loop = true; hSrc.loopStart = 0.12; hSrc.loopEnd = 0.12 + T[0]; hSrc.connect(hOut);
+      const at = now + 0.06; hSrc.start(at, 0.12 + (at - t0 + PAD - 0.12) % T[0]); hVol = 0; }
+    const v = base * want; if (Math.abs(v - hVol) < 0.004 && (v || !hVol)) return; const g = hOut.gain, on = v > hVol, at = on && hVol < 0.01 ? t0 + Math.ceil((now + 0.05 - t0) / T[3]) * T[3] : now; g.cancelScheduledValues(now); g.setTargetAtTime(v, at, on ? 0.12 : 0.5); hVol = v;
+  }
   function start() {
     out = AC.createGain(); out.gain.value = 0; out.connect(AC.destination); src = AC.createBufferSource(); src.buffer = buf; src.loop = true;
-    src.loopStart = 0.12; src.loopEnd = 0.12 + TRACKS[id][0]; src.connect(out); src.start(0, PAD); vol = 0;
+    src.loopStart = 0.12; src.loopEnd = 0.12 + TRACKS[id][0]; src.connect(out); t0 = AC.currentTime + 0.05; src.start(t0, PAD); vol = 0;
   }
+  const sync = () => { const h = window.FGmini && FGmini.here || null; if (h !== key) { key = h; level = 1; mood = moodTo = 0; } };   // another game: start calm. A game can speak up before look() has noticed it, so its calls come through here too
   function look() {
-    const h = window.FGmini && FGmini.here || null; if (h !== key) { key = h; level = 1; }
-    const n = now(); if (n !== id) { stop(); id = n; if (bufId !== n) buf = bufId = null; }
+    sync();
+    const n = now(); if (n !== id) { stop(); id = n; if (bufId !== n) buf = bufId = null; if (hId !== n) hBuf = hId = null; }
     if (!id) return;
     const f = frame(); if (f && f !== heard) try { if (f.contentDocument.readyState === 'complete') { for (const k of ['touchend', 'pointerup', 'click', 'keydown']) f.contentWindow.addEventListener(k, wake, true); heard = f; } } catch (e) {}   // a tap inside the game has to wake the sound too
     if (!AC || !BGM.want || !sound) { stop(); return; }
@@ -939,11 +957,14 @@ const GMUS = window.GMUS = (() => {
     if (!src) { if (AC.state !== 'running' || document.hidden) return; start(); }
     const v = document.hidden ? 0 : BASE * TRACKS[id][1] * level * (talking() ? TALK : 1);
     if (v !== vol) { fade(out.gain, v, v < vol ? 0.09 : 0.45); vol = v; }
+    hot(v);
   }
   document.addEventListener('visibilitychange', look); $('spk').addEventListener('click', () => setTimeout(look, 0)); $('bgm').addEventListener('click', look);
   for (const k of ['touchend', 'pointerup', 'click', 'keydown']) window.addEventListener(k, wake, true);
+  window.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') wake(); }, true); if (!IOS) make();
   setInterval(look, 150);
-  return { get can() { return !!now(); }, set level(v) { key = window.FGmini && FGmini.here || null; level = Math.max(0, Math.min(1, +v || 0)); }, get state() { return { id, vol, level, home: BGM.on, playing: !!src, loaded: bufId, ac: AC && AC.state }; } };
+  return { get can() { return !!now(); }, set level(v) { sync(); level = Math.max(0, Math.min(1, +v || 0)); },
+    up(w, secs) { sync(); mood = Math.min(1, (performance.now() > moodTo + 6000 ? 0 : mood) + w); moodTo = Math.max(moodTo, performance.now() + (secs || 6) * 1000); }, least(v, secs) { sync(); if (v < mood && performance.now() < moodTo) return; mood = Math.max(mood, v); moodTo = performance.now() + (secs || 3) * 1000; }, oops() { sync(); mood *= 0.25; moodTo = 0; }, get state() { return { id, mood: +mood.toFixed(2), hot: Math.max(0, hVol), hotLoaded: hId, vol, level, home: BGM.on, playing: !!src, loaded: bufId, ac: AC && AC.state }; } };
 })();
 /* end of music.js */
 function tune(notes) { notes.forEach((f, i) => setTimeout(() => beep(f, 0.18, 'triangle'), i * 140)); }
@@ -4986,21 +5007,23 @@ window.makeCheer = function (o) {
     clearTimeout(mini.t); mini.t = setTimeout(() => { mini.el.style.opacity = 0; }, ms || stay || 2000);
   }
 
+  const M = () => window.fgMood || window.GMUS, lively = (n, secs) => { const m = M(); if (m && m.least && n > 1) m.least([0, 0, .4, .6, .75][n] || 1, secs); }, dull = () => { const m = M(); if (m && m.oops) m.oops(); };   // the music follows the combo (more/music.js)
+
   return {
     state: of,
     quick(at, a) {
       a = a || {}; const s = of(0), lv = o.level(), now = performance.now(), ms = a.ms === undefined ? [5000, 3500, 2500][lv] : a.ms; if (s.till && now > s.till) s.combo = 0;
-      s.till = ms ? now + ms : 0; s.combo++; s.best = Math.max(s.best, s.combo); const step = STEPS[s.combo], big = step || (s.combo > 10 && s.combo % 5 === 0);
+      s.till = ms ? now + ms : 0; s.combo++; lively(s.combo, 6); s.best = Math.max(s.best, s.combo); const step = STEPS[s.combo], big = step || (s.combo > 10 && s.combo % 5 === 0);
       const bells = a.id || step ? note(g => (a.id ? pay(g, a.id, 1) : 0) + (step ? pay(g, '#' + s.combo, step) : 0)) : 0; if (bells) o.earn(bells);
       ring(s.combo); sparks(at, big ? 34 : 8); if (big) { fanfare(s.combo); if (a.rain !== false && s.combo >= 5) drop(12, 0, 1); }
       strip(s.combo, step ? LINES[s.combo] + (bells ? '  +' + bells + ' 🔔' : '') : big ? s.combo + ' in a row!' : '', ms); return { bells: bells, combo: s.combo };
     },
-    slip() { lose(of(0), o.level()); if (mini) mini.el.style.opacity = 0; },
+    slip() { lose(of(0), o.level()); dull(); if (mini) mini.el.style.opacity = 0; },
     ask(id, a) { const s = of(a && a.p || 0); s.q = { id: String(id), wrong: 0, t: performance.now(), back: note(g => !!g.miss[id]) }; s.rest = 0; },
     right(at, a) {
       a = a || {}; const p = a.p || 0, n = a.of || 1, s = of(p), q = s.q || { id: 'x', wrong: 0 }, lv = o.level(), first = !q.wrong; let bells = 0, words; s.q = null; s.rest = 0;
       if (!first) { tone(659, 0.05, 0.3, 0.09); sparks(at, 6); if (n > 1) show(p, n, s.combo, pick(LINES.later), 0, 1200); else strip(s.combo, pick(LINES.later), 0, 1200); return { first: false, bells: 0, combo: s.combo }; }
-      s.combo++; s.best = Math.max(s.best, s.combo); const step = STEPS[s.combo], big = step || (s.combo > 10 && s.combo % 5 === 0);
+      s.combo++; lively(s.combo, 12); s.best = Math.max(s.best, s.combo); const step = STEPS[s.combo], big = step || (s.combo > 10 && s.combo % 5 === 0);
       bells = note(g => pay(g, q.id, q.back ? 1 : 2) + (step ? pay(g, '#' + s.combo, step) : 0)); if (bells) o.earn(bells);
       words = step ? LINES[s.combo] : q.back ? LINES.back[0] : pick(LINES.first);
       ring(s.combo); sparks(at, big ? 24 : 10); if (big) fanfare(s.combo);
@@ -5011,7 +5034,7 @@ window.makeCheer = function (o) {
     },
     wrong(at, a) {
       a = a || {}; const p = a.p || 0, s = of(p), q = s.q || (s.q = { id: 'x', wrong: 0, t: 0 }), lv = o.level(), now = performance.now(), rest = now - q.t < 1000 ? 2600 : 1300;
-      if (!q.wrong++) { lose(s, lv); note(g => { g.miss[q.id] = 1; }); }
+      if (!q.wrong++) { lose(s, lv); dull(); note(g => { g.miss[q.id] = 1; }); }
       q.t = now + rest; s.rest = now + rest; const b = a.box; if (b) { b.style.pointerEvents = 'none'; b.style.opacity = 0.55; clearTimeout(b.ftT); b.ftT = setTimeout(() => { b.style.pointerEvents = ''; b.style.opacity = ''; }, rest); }
       return rest;
     },
@@ -5030,10 +5053,10 @@ const boot = d => { useR(d && d.R ? d.R : load()); openWho(); };
 if (HOT && HOT.ready) HOT.ready(boot); else boot((HOT && HOT.data) || {});
 })();
 </script>
-<script src="games.js?v=96857fd432" defer></script>
+<script src="games.js?v=634ef58222" defer></script>
 <script>
 (function () { // a newer version is out: load it, but never in the middle of a game
-  var V = '96857fd432', busy = false;
+  var V = '634ef58222', busy = false;
   function calm() { var s = document.querySelector('.screen.on'), k = document.getElementById('task'); return (!s || s.id === 'home' || s.id === 'who') && !(k && k.classList.contains('on')); }
   function house() { var f = document.querySelector('iframe'), k = document.getElementById('task'); return !!f && !(k && k.classList.contains('on')) && /\/place(\.html)?(\?|$)/.test(f.src); } // the house saves with every tap, so coming back to it is a safe moment too
   function look(e) {

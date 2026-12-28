@@ -107,6 +107,8 @@
   SP.removeItem = function (k) { return r0.call(this, pre + k); };
   // the page plays each game's music (more/music.js); a game can turn it down, or off while it plays a tune of its own: fgMusic(0 to 1)
   window.fgMusic = v => { try { P.GMUS.level = v; } catch (e) {} };
+  // a livelier version of the same tune while things go well: fgMood.up(0.2) for each good thing, fgMood.least(0.8) for a last lap or a boost, fgMood.oops() for a mistake
+  window.fgMood = { up: (w, s) => { try { P.GMUS.up(w, s); } catch (e) {} }, least: (v, s) => { try { P.GMUS.least(v, s); } catch (e) {} }, oops: () => { try { P.GMUS.oops(); } catch (e) {} } };
   // ---- voice and sound: same voice as the page, and quiet when the page is quiet ----
   const quiet = () => { if (document.hidden || window.fgPaused) return true; try { return !!FG && !FG.sound; } catch (e) { return false; } };   // also while the tab is in the background, or its music would play on
   if (window.speechSynthesis) {
