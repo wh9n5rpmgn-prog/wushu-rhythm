@@ -1,6 +1,37 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<script>/* nozoom.js */
+// Keeps Safari from zooming a game, and gets a page that is already zoomed back to normal. Goes into <head> of the page and of every mini game (nozoom_put.py).
+// Safari ignores "user-scalable=no" in the viewport tag, so the page has to block the pinch itself. Why and tests: games/tools/safari-zoom/README.md
+(() => {
+  const css = document.createElement('style');
+  // scrolling still works everywhere; pinching and double-tap zoom do not. :where() lets a game's own touch-action win.
+  css.textContent = ':where(*){touch-action:pan-x pan-y}html{touch-action:pan-x pan-y}' +
+    '#nzFix{position:absolute;z-index:2147483647;font:600 18px/1.2 system-ui,sans-serif;padding:14px 18px;border:3px solid #1b1626;border-radius:14px;background:#fff;color:#1b1626;transform-origin:0 0;touch-action:none}';
+  document.head.prepend(css);
+  const stop = e => { if (e.cancelable) e.preventDefault(); };
+  for (const k of ['gesturestart', 'gesturechange']) addEventListener(k, stop, { passive: false }); // iPhone, iPad and a Mac trackpad
+  addEventListener('touchmove', e => { if (e.touches.length > 1 && e.scale !== undefined && e.scale !== 1) stop(e); }, { passive: false });
+
+  const v = window.visualViewport; if (!v || window.top !== window) return; // inside a frame only the outer page has the zoom
+  const zoomed = () => v.scale > 1.02, KEY = 'nzTried';
+  // Safari puts the old zoom back on a reload but not on a new visit, so open the page as a new visit
+  const fresh = () => { const u = new URL(location.href); u.searchParams.set('fit', Date.now().toString(36)); location.replace(u); };
+  let played = false, b = null, loaded = Date.now();
+  for (const k of ['touchstart', 'mousedown', 'keydown']) addEventListener(k, () => { played = true; }, { capture: true, passive: true });
+  const tried = () => { try { return Date.now() - (+sessionStorage.getItem(KEY) || 0) < 15000; } catch (x) { return true; } };
+  function look() {
+    if (!zoomed()) { if (b) { b.remove(); b = null; } return; }
+    // zoomed before anyone touched it: Safari brought it back with the reload, and nothing can be lost
+    if (!played && Date.now() - loaded < 8000 && !tried()) { try { sessionStorage.setItem(KEY, Date.now()); } catch (x) { return; } fresh(); return; }
+    if (!b) { b = document.createElement('button'); b.id = 'nzFix'; b.textContent = 'Zoomed in? Tap to fix'; b.onclick = fresh; b.addEventListener('touchend', e => { e.preventDefault(); e.stopPropagation(); fresh(); }); document.body.append(b); }
+    b.style.left = v.pageLeft + 12 / v.scale + 'px'; b.style.top = v.pageTop + 12 / v.scale + 'px'; b.style.transform = 'scale(' + 1 / v.scale + ')';
+  }
+  for (const k of ['resize', 'scroll']) v.addEventListener(k, look); addEventListener('load', () => { loaded = Date.now(); look(); }); addEventListener('pageshow', look);
+  if (/[?&]fit=/.test(location.search)) { const u = new URL(location.href); u.searchParams.delete('fit'); history.replaceState(history.state, '', u); }
+})();
+/* end of nozoom.js */</script>
 <title>Donut Drift on Jolt</title>
 <meta name="robots" content="noindex,nofollow">
 
