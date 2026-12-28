@@ -106,6 +106,8 @@
   SP.removeItem = function (k) { return r0.call(this, pre + k); };
   // the page plays each game's music (more/music.js); a game can turn it down, or off while it plays a tune of its own: fgMusic(0 to 1)
   window.fgMusic = v => { try { P.GMUS.level = v; } catch (e) {} };
+  // a livelier version of the same tune while things go well: fgMood.up(0.2) for each good thing, fgMood.least(0.8) for a last lap or a boost, fgMood.oops() for a mistake
+  window.fgMood = { up: (w, s) => { try { P.GMUS.up(w, s); } catch (e) {} }, least: (v, s) => { try { P.GMUS.least(v, s); } catch (e) {} }, oops: () => { try { P.GMUS.oops(); } catch (e) {} } };
   // ---- voice and sound: same voice as the page, and quiet when the page is quiet ----
   const quiet = () => { if (document.hidden || window.fgPaused) return true; try { return !!FG && !FG.sound; } catch (e) { return false; } };   // also while the tab is in the background, or its music would play on
   if (window.speechSynthesis) {
@@ -390,21 +392,23 @@ window.makeCheer = function (o) {
     clearTimeout(mini.t); mini.t = setTimeout(() => { mini.el.style.opacity = 0; }, ms || stay || 2000);
   }
 
+  const M = () => window.fgMood || window.GMUS, lively = (n, secs) => { const m = M(); if (m && m.least && n > 1) m.least([0, 0, .4, .6, .75][n] || 1, secs); }, dull = () => { const m = M(); if (m && m.oops) m.oops(); };   // the music follows the combo (more/music.js)
+
   return {
     state: of,
     quick(at, a) {
       a = a || {}; const s = of(0), lv = o.level(), now = performance.now(), ms = a.ms === undefined ? [5000, 3500, 2500][lv] : a.ms; if (s.till && now > s.till) s.combo = 0;
-      s.till = ms ? now + ms : 0; s.combo++; s.best = Math.max(s.best, s.combo); const step = STEPS[s.combo], big = step || (s.combo > 10 && s.combo % 5 === 0);
+      s.till = ms ? now + ms : 0; s.combo++; lively(s.combo, 6); s.best = Math.max(s.best, s.combo); const step = STEPS[s.combo], big = step || (s.combo > 10 && s.combo % 5 === 0);
       const bells = a.id || step ? note(g => (a.id ? pay(g, a.id, 1) : 0) + (step ? pay(g, '#' + s.combo, step) : 0)) : 0; if (bells) o.earn(bells);
       ring(s.combo); sparks(at, big ? 34 : 8); if (big) { fanfare(s.combo); if (a.rain !== false && s.combo >= 5) drop(12, 0, 1); }
       strip(s.combo, step ? LINES[s.combo] + (bells ? '  +' + bells + ' 🔔' : '') : big ? s.combo + ' in a row!' : '', ms); return { bells: bells, combo: s.combo };
     },
-    slip() { lose(of(0), o.level()); if (mini) mini.el.style.opacity = 0; },
+    slip() { lose(of(0), o.level()); dull(); if (mini) mini.el.style.opacity = 0; },
     ask(id, a) { const s = of(a && a.p || 0); s.q = { id: String(id), wrong: 0, t: performance.now(), back: note(g => !!g.miss[id]) }; s.rest = 0; },
     right(at, a) {
       a = a || {}; const p = a.p || 0, n = a.of || 1, s = of(p), q = s.q || { id: 'x', wrong: 0 }, lv = o.level(), first = !q.wrong; let bells = 0, words; s.q = null; s.rest = 0;
       if (!first) { tone(659, 0.05, 0.3, 0.09); sparks(at, 6); if (n > 1) show(p, n, s.combo, pick(LINES.later), 0, 1200); else strip(s.combo, pick(LINES.later), 0, 1200); return { first: false, bells: 0, combo: s.combo }; }
-      s.combo++; s.best = Math.max(s.best, s.combo); const step = STEPS[s.combo], big = step || (s.combo > 10 && s.combo % 5 === 0);
+      s.combo++; lively(s.combo, 12); s.best = Math.max(s.best, s.combo); const step = STEPS[s.combo], big = step || (s.combo > 10 && s.combo % 5 === 0);
       bells = note(g => pay(g, q.id, q.back ? 1 : 2) + (step ? pay(g, '#' + s.combo, step) : 0)); if (bells) o.earn(bells);
       words = step ? LINES[s.combo] : q.back ? LINES.back[0] : pick(LINES.first);
       ring(s.combo); sparks(at, big ? 24 : 10); if (big) fanfare(s.combo);
@@ -415,7 +419,7 @@ window.makeCheer = function (o) {
     },
     wrong(at, a) {
       a = a || {}; const p = a.p || 0, s = of(p), q = s.q || (s.q = { id: 'x', wrong: 0, t: 0 }), lv = o.level(), now = performance.now(), rest = now - q.t < 1000 ? 2600 : 1300;
-      if (!q.wrong++) { lose(s, lv); note(g => { g.miss[q.id] = 1; }); }
+      if (!q.wrong++) { lose(s, lv); dull(); note(g => { g.miss[q.id] = 1; }); }
       q.t = now + rest; s.rest = now + rest; const b = a.box; if (b) { b.style.pointerEvents = 'none'; b.style.opacity = 0.55; clearTimeout(b.ftT); b.ftT = setTimeout(() => { b.style.pointerEvents = ''; b.style.opacity = ''; }, rest); }
       return rest;
     },
@@ -2636,14 +2640,14 @@ function hurt(fromX) {
   if (P.inv > 0 || state !== 'play') return;
   if (P.shield) { P.shield = 0; P.inv = 1.2; SFX.hit(); burst(P.x + 32, P.y + 36, '#7fc8ff', 16); floatText(P.x + 32, P.y, 'Shield saved you!', '#7fc8ff');
     P.vx = (P.x + 32 < fromX ? -1 : 1) * 200; P.vy = -250; P.ground = false; return; }
-  P.hearts--; if (DEMO && P.hearts < 1) P.hearts = 1; P.inv = 1.8; SFX.hurt();
+  P.hearts--; window.fgMood && fgMood.oops(); if (DEMO && P.hearts < 1) P.hearts = 1; P.inv = 1.8; SFX.hurt();
   P.vx = (P.x + 32 < fromX ? -1 : 1) * 260; P.vy = -330; P.ground = false;
   burst(P.x + 32, P.y + 36, '#ffd54a', 10); hud();
   if (P.hearts <= 0 && LEVEL.endless) { endRun(); return; }
   if (P.hearts <= 0) { state = 'oops'; oopsT = 1.4; tipHTML('Oops! Let’s try again from the checkpoint!'); }
 }
 function fellInPit() {
-  P.hearts--; if (DEMO && P.hearts < 1) P.hearts = 1; SFX.hurt(); hud();
+  P.hearts--; window.fgMood && fgMood.oops(); if (DEMO && P.hearts < 1) P.hearts = 1; SFX.hurt(); hud();
   if (P.hearts <= 0 && LEVEL.endless) { endRun(); return; }
   if (P.hearts <= 0) { state = 'oops'; oopsT = 1.4; tipHTML('Oops! Let\u2019s try again from the checkpoint!'); return; }
   P.x = P.safeX; P.y = G - 58 - 40; P.vx = 0; P.vy = 0; P.inv = 1.8;
@@ -2748,7 +2752,7 @@ function updatePlayer(dt) {
   for (const p of pickups) {
     if (p.got || !hit(pb, { x: p.x - 12, y: p.y - 12, w: 24, h: 24 })) continue;
     p.got = true;
-    if (p.k === 'star') { starCount++; SFX.star(); burst(p.x, p.y, '#ffd54a', 8, 90); }
+    if (p.k === 'star') { starCount++; window.fgMood && fgMood.up(.1, 4); SFX.star(); burst(p.x, p.y, '#ffd54a', 8, 90); }
     if (p.k === 'heart') { P.hearts = Math.min(5, P.hearts + 2); SFX.power(); floatText(p.x, p.y - 10, '+2 hearts', '#e8484f'); }
     if (p.k === 'axo') { p.got = false; continue; }
     if (p.k === 'key') { P.keys = (P.keys || 0) + 1; SFX.power(); floatText(p.x, p.y - 10, 'You got a key!', '#ffd54a'); burst(p.x, p.y, '#ffd54a', 14); }
@@ -2777,7 +2781,7 @@ function damage(e, n = 1, stomp = false) {
   e.hp -= n; e.flash = 0.15; SFX.hit();
   if (isBoss(e)) { bossBar(e);
     const robot = e.type === 'robot', c = bossC(e), nm = BOSS_NAMES[e.type];
-    if (e.type !== 'boss' && !e.angry && e.hp <= e.max / 2 && e.hp > 0) { e.angry = true; floatText(e.x + c, e.y + 20, nm + ' is ANGRY!', '#ff6b5a'); shakeT = 0.5; }
+    if (e.type !== 'boss' && !e.angry && e.hp <= e.max / 2 && e.hp > 0) { e.angry = true; floatText(e.x + c, e.y + 20, nm + ' is ANGRY!', '#ff6b5a'); window.fgMood && fgMood.least(1, 10); shakeT = 0.5; }
     if (e.hp > 0) return;
     e.dead = true; SFX.win(); bossBar(null); e.waves = []; e.whoosh = []; e.feathers = []; shakeT = 0.6; beatType(e);
     if (LEVEL.endless) { LEVEL.goal = 1e12; gears += 10; $('gearN').textContent = gears; banner('Boss beaten! +10 gears. Keep going!', 3); }
@@ -2789,7 +2793,7 @@ function damage(e, n = 1, stomp = false) {
     return;
   }
   if (e.hp <= 0) {
-    e.dead = true; SFX.pop(); beatType(e);
+    e.dead = true; window.fgMood && fgMood.up(.3, 6); SFX.pop(); beatType(e);
     burst(e.x + 32, e.y + 30, e.type === 'toe' ? '#d8343d' : e.type === 'dash' ? '#3cc45a' : '#9a4fd6', 18); burst(e.x + 32, e.y + 30, '#ffd54a', 8);
     pickups.push({ k: 'star', x: e.x + 32, y: e.type === 'toe' ? G - 30 : G - 30, bonus: true }); starTotal++;
     floatText(e.x + 32, e.y, 'Pow!', '#fff');
@@ -3413,6 +3417,7 @@ function openMap() {   // the world map: 8 worlds, a dot for each level. Beat a 
 }
 function bossBar(e) {
   const el = $('boss'); el.hidden = !e; tipEl.classList.toggle('low', !!e);
+  if (e && window.fgMood) fgMood.least(.6, 6);
   if (e) { $('bossName').textContent = BOSS_NAMES[e.type] + (e.angry ? ' (ANGRY!)' : '');
     $('bossFill').style.width = Math.max(0, e.hp / e.max * 100) + '%'; }
 }

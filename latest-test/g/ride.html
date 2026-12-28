@@ -106,6 +106,8 @@
   SP.removeItem = function (k) { return r0.call(this, pre + k); };
   // the page plays each game's music (more/music.js); a game can turn it down, or off while it plays a tune of its own: fgMusic(0 to 1)
   window.fgMusic = v => { try { P.GMUS.level = v; } catch (e) {} };
+  // a livelier version of the same tune while things go well: fgMood.up(0.2) for each good thing, fgMood.least(0.8) for a last lap or a boost, fgMood.oops() for a mistake
+  window.fgMood = { up: (w, s) => { try { P.GMUS.up(w, s); } catch (e) {} }, least: (v, s) => { try { P.GMUS.least(v, s); } catch (e) {} }, oops: () => { try { P.GMUS.oops(); } catch (e) {} } };
   // ---- voice and sound: same voice as the page, and quiet when the page is quiet ----
   const quiet = () => { if (document.hidden || window.fgPaused) return true; try { return !!FG && !FG.sound; } catch (e) { return false; } };   // also while the tab is in the background, or its music would play on
   if (window.speechSynthesis) {
@@ -453,7 +455,7 @@ const BELLS = {
   horn: () => { tone(330, 0, .16, 'square', .09); tone(262, .17, .24, 'square', .09); },
   duck: () => [0, .17].forEach(t => tone(520, t, .13, 'sawtooth', .1, 300)),
   tune: () => [1047, 1319, 1568, 2093].forEach((f, i) => tone(f, i * .09, .35, 'sine', .13)) };
-const SFX = { star: () => { tone(1250, 0, .1, 'triangle', .12); tone(1870, .06, .16, 'triangle', .1); }, hop: () => tone(300, 0, .22, 'sine', .15, 680), bump: () => { tone(130, 0, .16, 'triangle', .25, 70); }, boing: () => tone(180, 0, .4, 'sine', .22, 520), splash: () => noise(.4, 1500, .25), skid: () => noise(.35, 2600, .16), beep: () => { tone(980, 0, .16, 'square', .035); tone(980, .32, .16, 'square', .035); }, click: () => { tone(1600, 0, .04, 'square', .1); tone(900, .06, .05, 'square', .1); }, good: () => [784, 988, 1175].forEach((f, i) => tone(f, i * .08, .22, 'triangle', .13)), win: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, i * .13, .32, 'triangle', .15)) };
+const SFX = { star: () => { window.fgMood && fgMood.up(.18, 5); tone(1250, 0, .1, 'triangle', .12); tone(1870, .06, .16, 'triangle', .1); }, hop: () => tone(300, 0, .22, 'sine', .15, 680), bump: () => { window.fgMood && fgMood.oops(); tone(130, 0, .16, 'triangle', .25, 70); }, boing: () => tone(180, 0, .4, 'sine', .22, 520), splash: () => noise(.4, 1500, .25), skid: () => noise(.35, 2600, .16), beep: () => { tone(980, 0, .16, 'square', .035); tone(980, .32, .16, 'square', .035); }, click: () => { tone(1600, 0, .04, 'square', .1); tone(900, .06, .05, 'square', .1); }, good: () => { window.fgMood && fgMood.up(.25, 6); [784, 988, 1175].forEach((f, i) => tone(f, i * .08, .22, 'triangle', .13)); }, win: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, i * .13, .32, 'triangle', .15)) };
 let voice = null; const pickVoice = () => { try { const l = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)); voice = l.find(v => /premium|enhanced|natural/i.test(v.name)) || l.find(v => /samantha|google us|aria|jenny/i.test(v.name)) || l.find(v => /US/.test(v.lang)) || l[0] || null; } catch (e) {} };
 if (window.speechSynthesis) { pickVoice(); try { speechSynthesis.addEventListener('voiceschanged', pickVoice); } catch (e) {} }
 function say(t) { if (SAVE.mute || !window.speechSynthesis) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/[^\w\s.,!?'-]/g, '')); if (voice) { u.voice = voice; u.lang = voice.lang; } u.rate = .95; speechSynthesis.speak(u); } catch (e) {} }

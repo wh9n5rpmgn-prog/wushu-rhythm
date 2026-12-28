@@ -106,6 +106,8 @@
   SP.removeItem = function (k) { return r0.call(this, pre + k); };
   // the page plays each game's music (more/music.js); a game can turn it down, or off while it plays a tune of its own: fgMusic(0 to 1)
   window.fgMusic = v => { try { P.GMUS.level = v; } catch (e) {} };
+  // a livelier version of the same tune while things go well: fgMood.up(0.2) for each good thing, fgMood.least(0.8) for a last lap or a boost, fgMood.oops() for a mistake
+  window.fgMood = { up: (w, s) => { try { P.GMUS.up(w, s); } catch (e) {} }, least: (v, s) => { try { P.GMUS.least(v, s); } catch (e) {} }, oops: () => { try { P.GMUS.oops(); } catch (e) {} } };
   // ---- voice and sound: same voice as the page, and quiet when the page is quiet ----
   const quiet = () => { if (document.hidden || window.fgPaused) return true; try { return !!FG && !FG.sound; } catch (e) { return false; } };   // also while the tab is in the background, or its music would play on
   if (window.speechSynthesis) {
@@ -390,21 +392,23 @@ window.makeCheer = function (o) {
     clearTimeout(mini.t); mini.t = setTimeout(() => { mini.el.style.opacity = 0; }, ms || stay || 2000);
   }
 
+  const M = () => window.fgMood || window.GMUS, lively = (n, secs) => { const m = M(); if (m && m.least && n > 1) m.least([0, 0, .4, .6, .75][n] || 1, secs); }, dull = () => { const m = M(); if (m && m.oops) m.oops(); };   // the music follows the combo (more/music.js)
+
   return {
     state: of,
     quick(at, a) {
       a = a || {}; const s = of(0), lv = o.level(), now = performance.now(), ms = a.ms === undefined ? [5000, 3500, 2500][lv] : a.ms; if (s.till && now > s.till) s.combo = 0;
-      s.till = ms ? now + ms : 0; s.combo++; s.best = Math.max(s.best, s.combo); const step = STEPS[s.combo], big = step || (s.combo > 10 && s.combo % 5 === 0);
+      s.till = ms ? now + ms : 0; s.combo++; lively(s.combo, 6); s.best = Math.max(s.best, s.combo); const step = STEPS[s.combo], big = step || (s.combo > 10 && s.combo % 5 === 0);
       const bells = a.id || step ? note(g => (a.id ? pay(g, a.id, 1) : 0) + (step ? pay(g, '#' + s.combo, step) : 0)) : 0; if (bells) o.earn(bells);
       ring(s.combo); sparks(at, big ? 34 : 8); if (big) { fanfare(s.combo); if (a.rain !== false && s.combo >= 5) drop(12, 0, 1); }
       strip(s.combo, step ? LINES[s.combo] + (bells ? '  +' + bells + ' 🔔' : '') : big ? s.combo + ' in a row!' : '', ms); return { bells: bells, combo: s.combo };
     },
-    slip() { lose(of(0), o.level()); if (mini) mini.el.style.opacity = 0; },
+    slip() { lose(of(0), o.level()); dull(); if (mini) mini.el.style.opacity = 0; },
     ask(id, a) { const s = of(a && a.p || 0); s.q = { id: String(id), wrong: 0, t: performance.now(), back: note(g => !!g.miss[id]) }; s.rest = 0; },
     right(at, a) {
       a = a || {}; const p = a.p || 0, n = a.of || 1, s = of(p), q = s.q || { id: 'x', wrong: 0 }, lv = o.level(), first = !q.wrong; let bells = 0, words; s.q = null; s.rest = 0;
       if (!first) { tone(659, 0.05, 0.3, 0.09); sparks(at, 6); if (n > 1) show(p, n, s.combo, pick(LINES.later), 0, 1200); else strip(s.combo, pick(LINES.later), 0, 1200); return { first: false, bells: 0, combo: s.combo }; }
-      s.combo++; s.best = Math.max(s.best, s.combo); const step = STEPS[s.combo], big = step || (s.combo > 10 && s.combo % 5 === 0);
+      s.combo++; lively(s.combo, 12); s.best = Math.max(s.best, s.combo); const step = STEPS[s.combo], big = step || (s.combo > 10 && s.combo % 5 === 0);
       bells = note(g => pay(g, q.id, q.back ? 1 : 2) + (step ? pay(g, '#' + s.combo, step) : 0)); if (bells) o.earn(bells);
       words = step ? LINES[s.combo] : q.back ? LINES.back[0] : pick(LINES.first);
       ring(s.combo); sparks(at, big ? 24 : 10); if (big) fanfare(s.combo);
@@ -415,7 +419,7 @@ window.makeCheer = function (o) {
     },
     wrong(at, a) {
       a = a || {}; const p = a.p || 0, s = of(p), q = s.q || (s.q = { id: 'x', wrong: 0, t: 0 }), lv = o.level(), now = performance.now(), rest = now - q.t < 1000 ? 2600 : 1300;
-      if (!q.wrong++) { lose(s, lv); note(g => { g.miss[q.id] = 1; }); }
+      if (!q.wrong++) { lose(s, lv); dull(); note(g => { g.miss[q.id] = 1; }); }
       q.t = now + rest; s.rest = now + rest; const b = a.box; if (b) { b.style.pointerEvents = 'none'; b.style.opacity = 0.55; clearTimeout(b.ftT); b.ftT = setTimeout(() => { b.style.pointerEvents = ''; b.style.opacity = ''; }, rest); }
       return rest;
     },
@@ -908,10 +912,10 @@ function hit(c, t) {
   const [x, y] = carAt(c);
   if (t === 'jump') { c.airMax = c.air = c.v > 200 ? .8 : .35; pop(x, y, c.v > 200 ? 'WHEE!' : 'hop'); SFX.jump(); }
   else if (t === 'loop') {
-    if (c.v < LOOPV && !c.ai && c.air <= 0) { c.v = 0; c.spin = .5; pop(x, y, 'Too slow!'); SFX.plop(); if (c.tipped < 2) { c.tipped++; tip('Loops need speed! Keep holding GAS before a loop.'); } }
-    else { c.loopT = .8; c.boost = Math.max(c.boost, .4); pop(x, y, 'LOOP!'); SFX.loop(); }
+    if (c.v < LOOPV && !c.ai && c.air <= 0) { c.v = 0; c.spin = .5; if (!c.ai) window.fgMood && fgMood.oops(); pop(x, y, 'Too slow!'); SFX.plop(); if (c.tipped < 2) { c.tipped++; tip('Loops need speed! Keep holding GAS before a loop.'); } }
+    else { c.loopT = .8; c.boost = Math.max(c.boost, .4); pop(x, y, 'LOOP!'); SFX.loop(); if (!c.ai) window.fgMood && fgMood.up(.35, 4); }
   }
-  else if (t === 'boost') { c.boost = 1.1; pop(x, y, 'ZOOM!'); SFX.boost(); }
+  else if (t === 'boost') { c.boost = 1.1; pop(x, y, 'ZOOM!'); SFX.boost(); if (!c.ai) window.fgMood && fgMood.up(.35, 4); }
 }
 function pop(x, y, text) { pops.push({ x, y, up:30, text, life:1 }); }
 function stepCar(c, dt) {
@@ -1004,6 +1008,7 @@ function setupHud() {
   $('lapbox').innerHTML = R.cars.map((c, k) => `<span class="pill" id="lp${k}" style="border-color:${c.ch.c}"></span>`).join('') + '<span class="pill" id="clk"></span>';
 }
 function updateHud() {
+  if (window.fgMood && R.laps > 1 && R.cars.some(c => !c.ai && !c.done && c.s >= (R.laps - 1) * G.L)) fgMood.least(.7, 1);   // the last lap
   R.cars.forEach((c, k) => { const el = $('lp' + k); if (!el) return; const lap = Math.min(R.laps, Math.floor(c.s / G.L) + 1); el.textContent = (c.who || '🤖') + (c.done ? ' 🏁' : ` Lap ${lap}/${R.laps}`); });
   $('clk').textContent = R.t.toFixed(1) + ' s';
   const p = [$('ped1'), $('ped2')];

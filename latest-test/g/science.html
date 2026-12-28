@@ -107,6 +107,8 @@
   SP.removeItem = function (k) { return r0.call(this, pre + k); };
   // the page plays each game's music (more/music.js); a game can turn it down, or off while it plays a tune of its own: fgMusic(0 to 1)
   window.fgMusic = v => { try { P.GMUS.level = v; } catch (e) {} };
+  // a livelier version of the same tune while things go well: fgMood.up(0.2) for each good thing, fgMood.least(0.8) for a last lap or a boost, fgMood.oops() for a mistake
+  window.fgMood = { up: (w, s) => { try { P.GMUS.up(w, s); } catch (e) {} }, least: (v, s) => { try { P.GMUS.least(v, s); } catch (e) {} }, oops: () => { try { P.GMUS.oops(); } catch (e) {} } };
   // ---- voice and sound: same voice as the page, and quiet when the page is quiet ----
   const quiet = () => { if (document.hidden || window.fgPaused) return true; try { return !!FG && !FG.sound; } catch (e) { return false; } };   // also while the tab is in the background, or its music would play on
   if (window.speechSynthesis) {
@@ -477,7 +479,7 @@ function predict(q,opts){step(0);say(q);return buttons(opts,CREW.guess(opts)||'I
 function tryIt(m){step(1);say(m)}
 const RIGHT=['You were right!','Great guess, scientist!','Yes! Just like you predicted!'];
 const SURP=['Surprise! Scientists love surprises.','Ooh, a surprise! Now we know something new.','Not what we guessed, and that is how scientists learn!'];
-async function reveal(ok,why,id,nt){step(2);ok?ding():hmm();say((ok?rnd(RIGHT):rnd(SURP))+' '+why);star(id);if(nt)note(id,nt);await wait(500)}
+async function reveal(ok,why,id,nt){if(window.fgMood)ok?fgMood.up(.4,14):fgMood.oops();step(2);ok?ding():hmm();say((ok?rnd(RIGHT):rnd(SURP))+' '+why);star(id);if(nt)note(id,nt);await wait(500)}
 const next=(label='Next ➜')=>buttons([{label,cls:'go'}]);
 function tapOn(sel){const t=RUN,sc=$('#sc');return new Promise(r=>{const h=e=>{const el=e.target.closest(sel);if(el){sc.removeEventListener('click',h);r(el)}};sc.addEventListener('click',h)}).then(v=>{live(t);tone(520,.06);return v})}
 const add=(parent,html)=>{parent.insertAdjacentHTML('beforeend',html);return parent.lastElementChild};
