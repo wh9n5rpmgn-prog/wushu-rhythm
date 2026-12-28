@@ -2925,7 +2925,7 @@ const tireOf = (t, u, c, off) => { return c.wx === 'ice' ? t.ice : c.wx === 'sno
 
 // ===== how many points make 2 and 3 stars, and the roads of the class cups. No drawing here, so tests can use it =====
 // points for 2 and 3 stars: [Easy, Medium, Pro]. Finishing is always 1 star. Numbers come from tests/bots.js
-const GOAL = { park: [[7000, 13000], [7500, 19000], [7500, 17000]], lot: [[8000, 15000], [7000, 16000], [6000, 14000]], snow: [[9000, 16000], [12000, 30000], [8000, 15000]], canyon: [[4000, 7200], [9000, 23000], [8000, 17000]], city: [[5000, 9000], [9000, 21000], [8000, 15000]],
+const GOAL = { park: [[7000, 13000], [7500, 19000], [7500, 17000]], lot: [[8000, 15000], [7000, 16000], [6000, 14000]], snow: [[9000, 16000], [12000, 30000], [8000, 15000]], canyon: [[4000, 7200], [9000, 23000], [8000, 17000]], city: [[5000, 9000], [9000, 21000], [8000, 13000]],
   pass: [[6500, 11800], [8000, 16000], [6000, 10000]], beach: [[6500, 12000], [16000, 42000], [11000, 24000]], candy: [[16000, 29000], [15000, 36000], [11000, 24000]], harbor: [[12000, 20000], [7000, 16000], [6500, 15000]],
   lombard: [[9000, 17000], [22000, 52000], [15000, 34000]] };
 // slippery roads are slower (and ice is one lap, on the hill snow too), so stars need fewer points there. [Easy, Medium, Pro]
@@ -3024,7 +3024,7 @@ function driveCar(c, h, mu, aLat, aLon, swing, free = 0) {
   // on a hill gravity also pulls down the slope. The driver steers and holds against it, as far as the tires allow.
   // Two things are gentler than real, or a sliding car would never get back up: on ice only part of the pull counts, and going up only a quarter does
   const v = Math.hypot(c.vx, c.vz), down = PH.T && PH.T.hill ? -PH.g * grade(PH.T, c.z) * Math.min(1, mu / .5) * (1 - .75 * clamp(c.vz / Math.max(v, 3), 0, 1)) : 0, ph = v > .4 ? Math.atan2(c.vx, -c.vz) : c.hd, be = angd(c.hd, ph), cb = Math.cos(be), sb = Math.sin(be), al = v * cb, ac = -v * sb; // al, ac = speed along and to the right of the car
-  const N = c.N, all = N[0] + N[1] + N[2] + N[3] || 1, drv = c.U.drv, front = N[0] + N[1] || 1, back = N[2] + N[3] || 1, stop = aLon * al < 0 && v > .3; c.mu = mu; if (down) { const most = mu * PH.g; aLat = clamp(aLat - down * Math.sin(ph), -most, most); if (v < .3) aLon += down * Math.cos(ph); }
+  const N = c.N, all = N[0] + N[1] + N[2] + N[3] || 1, drv = c.U.drv, front = N[0] + N[1] || 1, back = N[2] + N[3] || 1, stop = aLon < 0 && v > .3; c.mu = mu; if (down) { const most = mu * PH.g; aLat = clamp(aLat - down * Math.sin(ph), -most, most); if (v < .3) aLon += down * Math.cos(ph); }
   // the front wheels point where they give the wished push. In a slide that is the way the car is going: countersteer
   const need = clamp(aLat * c.kg / (Math.max(mu, .01) * all), -1, 1), way = v > 1.5 && cb > 0 ? Math.atan2(ac + c.r * c.lf, Math.max(al, 1)) + need * .12 : clamp(c.L * aLat / Math.max(v * v, 4), -.6, .6) * (al < -.2 ? -1 : 1); c.steer += clamp(clamp(way, -1.1, 1.1) - c.steer, -h * 14, h * 14); c.ctl.SetDriverInput(0, c.steer / 1.2, 0, 0);
   for (let i = 0; i < 4; i++) { const f = i < 2, q = c.need[i], way = f ? c.steer : 0, r = c.W[i][1], cw = Math.cos(way), sw = Math.sin(way), av = ac + c.r * (f ? c.lf : -c.lr), gv = al * cw + av * sw, side = av * cw - al * sw; // speed of this bit of road under the tire: along it and across it
@@ -3058,7 +3058,8 @@ const LV = [0, .9, 1.9, 3.3]; // seconds of sliding for a small, big and super b
 const CHAIN = 10, linkTime = (mode, m) => mode === 0 ? 3.5 : Math.max(1, (mode === 1 ? 2.7 : 2.3) - .17 * (m - 1));
 // spinning out (Medium and Pro): the front wheels can only turn so far to catch the tail. Steering hard into a slide for too long swings the tail past that point, and then nothing holds the car until it has gone all the way round.
 // HOLDS = seconds of full steering into a slide at speed before the tail goes; HOLDLOT = the same on the open lots, where donuts are the point. It is quicker on slippery roads in Pro and slower at donut speed. WARN = the share of it at which the player is told
-const HOLDS = [0, 1.9, 1], HOLDLOT = [0, 4.2, 3.2], WARN = .55, SPINR = 6.6;
+const HOLDS = [0, 1.9, 1], HOLDLOT = [0, 4.2, 3.2], ARC = 6, HELP = .35, WARN = .55, SPINR = 6.6;
+// closing the arc: steering into a slide lets go of the gas and lets the sideways tires scrub off speed, down to what a bend of about ARC metres takes. So the harder you steer in, the tighter the slide gets
 function makeSim(T, mode, car, cond, setup, wheels) {
   const U = tune(setup || STOCK, car); physWorld(T, GRAV); const B = physCar(U, wheels); PH.cam = null; standThings(T, mode); // B = the car's body in Jolt
   const C = settle(cond || T.D.cond);
@@ -3084,7 +3085,7 @@ function makeSim(T, mode, car, cond, setup, wheels) {
     if (S.over) I = { steer: 0, drift: false, gas: 0, brake: 1 };
     S.t += h; const steerT = clamp(I.steer || 0, -1, 1); S.st += clamp(steerT - S.st, -h * 7, h * 7);
     const want = !!I.drift && !S.over && !S.out; let top = S.top, turn = 0;
-    S.mu = Math.min(1.2, muOf(C, S.tire, S.off > .5) * tireMul(U.u, C, S.off > .5, U) * U.load); const lim = S.mu * GRAV; let acc = 0, rocket = S.boost > 0;
+    S.mu = Math.min(1.2, muOf(C, S.tire, S.off > .5) * tireMul(U.u, C, S.off > .5, U) * U.load); const lim = S.mu * GRAV; let acc = 0, rocket = S.boost > 0, scrub = 0;
     if (S.boost > 0) { S.boost -= h; top += S.boostV * clamp(S.boost / .5, 0, 1); }
     if (S.out) { // ---- spinning: the wheels are locked and slide, the car goes on the way it went
       S.brakeOn = true; acc = S.v > 5 ? -lim * .38 : 0; S.bt = 0; if (mode === 1 && !T.open) { const p = spot(T, S.idx + 8 / T.ds, 0); turn = clamp(angd(Math.atan2(p.x - S.x, -(p.z - S.z)), S.ph) * 1.6, -1, 1); }
@@ -3101,16 +3102,17 @@ function makeSim(T, mode, car, cond, setup, wheels) {
       if (want && !S.dr && S.v > 5) { let d = Math.abs(steerT) > .15 ? Math.sign(steerT) : Math.abs(S.be) > .12 ? Math.sign(S.be) : med && !T.open ? on : 0; if (d) startDrift(d); }
       if (!want && S.dr) endDrift(); if (S.dr && S.v < 3.2) endDrift();
       // the way the road wants to go, for the helper
-      let help = 0; if (med && !T.open) { const p = spot(T, S.idx + clamp(S.v * .5, 6, 13) / T.ds, clamp(S.o, -3, 3) * .5), a = Math.atan2(p.x - S.x, -(p.z - S.z)); help = clamp(angd(a, S.ph) * 2.8, -1.7, 1.7); }
+      let help = 0; if (!T.open && (med || S.dr)) { const p = spot(T, S.idx + clamp(S.v * .5, 6, 13) / T.ds, clamp(S.o, -3, 3) * .5), a = Math.atan2(p.x - S.x, -(p.z - S.z)); help = clamp(angd(a, S.ph) * 2.8, -1.7, 1.7); }
       const sf = .5 + .5 * 23 / Math.max(S.v, 7);
       if (S.dr) {
         const s = S.st * S.dir; if (s < -.55 && Math.abs(S.be) < .42) { S.dir = -S.dir; S.kick = S.dir * 1.2; ev('flick', S.dir); if (S.sw > .6 && S.peak > .35) { addLink(); S.pend += 60 * S.mult; S.turns = 0; ev('switch', 60 * S.mult); } S.sw = 0; S.peak = 0; S.lastD = S.dir; }
         S.sw += h; S.peak = Math.max(S.peak, Math.abs(S.be)); const s2 = S.st * S.dir; S.bt = S.dir * clamp((.68 + (s2 > 0 ? .44 : .62) * s2) * car.sl * U.ang, .05, med ? 1.02 : 1.2);
+        const need = S.dir * T.k[wrapI(T, Math.round(S.idx))] * S.v, easy = med && !T.open ? clamp(need / .85, .5, 1.25) : 1; // need = how fast the road itself turns. In Medium a hairpin may be held all the way round, a wide bend not
         const hard = clamp((s2 - .7) / .25, 0, 1) * clamp((Math.abs(S.be) - .5) / .2, 0, 1) * clamp((S.v - 6) / 7, 0, 1) * (med ? 1 : lerp(1.3, 1, clamp(S.mu / .8, 0, 1)))
-          * (T.open ? 1 : clamp((S.dir * S.turn - S.dir * T.k[wrapI(T, Math.round(S.idx))] * S.v) / (med ? .35 : .5), .12, 1)); // how hard the tail is being pushed past what the front wheels can catch. Holding on through a long bend is fine, turning tighter than the bend is not
+          * (T.open ? 1 : clamp((S.dir * S.turn - need) / (med ? .35 * easy * easy : .5), .12, 1) / easy * clamp((S.o * S.dir + 2) / 4, 0, 1)); // how hard the tail is being pushed past what the front wheels can catch. Holding on through a long bend is fine, turning tighter than the bend is not. While the car is still on the outside of the road it never counts, because then it needs all the steering it can get
         S.tight = clamp(S.tight + h * (hard > .05 ? hard / (T.open ? HOLDLOT : HOLDS)[mode] : s2 < -.1 ? -2.2 : -.9), 0, 1); S.bt += S.dir * .32 * clamp((S.tight - .4) / .6, 0, 1); if (S.tight > WARN && !S.warned) { S.warned = true; ev('loose'); } if (S.tight < .2) S.warned = false;
         if (S.tight >= 1) spinOut();
-        const bite = clamp(S.be * S.dir / .4 + .25, -.2, 1.2); turn = S.dir * (.92 + .78 * s2) * bite * sf * lerp(1, U.nose, .6); if (med) turn = lerp(turn, help, .42);
+        const bite = clamp(S.be * S.dir / .4 + .25, -.2, 1.2); turn = S.dir * (.92 + .78 * s2) * bite * sf * lerp(1, U.nose, .6); turn = lerp(turn, help, med ? .42 : T.open ? 0 : HELP);
         const sl = Math.sin(clamp(Math.abs(S.be), 0, 1.5)) ** 2; top *= 1 - (T.open ? .6 : .3) * sl * U.fade;
       } else {
         S.tight = Math.max(0, S.tight - h * 1.2); if (S.tight < .2) S.warned = false; const g = 1.32 * clamp(S.v / 9, 0, 1) * clamp(1.25 - S.v / 62, .6, 1); turn = S.st * g * U.nose; if (med) turn = Math.abs(steerT) > .1 ? turn + help * .3 : help * .45;
@@ -3118,8 +3120,9 @@ function makeSim(T, mode, car, cond, setup, wheels) {
       }
       S.off += ((Math.abs(S.o) > HW + .6 && !T.open ? 1 : 0) - S.off) * Math.min(1, h * 8); if (S.off > .5) top *= .62;
       if (med && !S.dr && !T.open) top -= Math.min(5, Math.abs(ahead(16)) * 110);
-      if (med && !T.open) top = Math.min(top, safe(S.dr ? .95 : .72));
+      if (!T.open && (med || S.dr)) top = Math.min(top, med ? safe(S.dr ? .95 : .72) : safe(1, .3)); // Pro keeps its own speed until it slides, then a bend that is much too fast takes the gas away
       S.sp += ((gas && !brk ? 1 : 0) - S.sp) * Math.min(1, h / (gas && !brk ? Math.max(.05, U.lag * .5) : .35)); let a = 0; if (brk) a = S.v > .3 ? -Math.min(19, lim * .95) : med || S.v < -5 ? 0 : -6; else if (gas) a = S.v < top ? (S.boost > 0 ? 30 : 11.5 * U.acc * U.pull(S.v / top, S.sp) * clamp(1.35 - S.v / top, .25, 1)) : -Math.min(10, (S.v - top) * 2.2); else a = Math.abs(S.v) < .15 ? 0 : S.v > 0 ? -5 : 8; if (S.over && S.v < .4) a = 0;
+      if (S.dr && !T.open && S.st * S.dir > .3 && Math.abs(S.be) > .3) { const k = clamp((S.st * S.dir - .3) / .5, 0, 1), fast = S.v - Math.max(7, Math.sqrt(lim * ARC)); if (a > 0) a *= 1 - k * clamp(fast / 2 + 1, 0, 1); if (fast > 0) { scrub = Math.min(14, fast * 2.2) * k * clamp(lim / 12, .3, 1); S.boost = 0; rocket = false; } }
       acc = a; S.brakeOn = brk;
       // Medium: a car heading for the wall gets steered back, and doesn't outrun its tires while it does
       if (med && !T.open && S.v > 2) { const out = S.o + S.v * Math.sin(angd(S.ph, T.th[Math.round(S.idx) % T.n])) * .7, far = Math.abs(out) - HW + 2; if (far > 0) { turn -= Math.sign(out) * far * .32; if (far > 2 && S.boost <= 0 && !brk) acc = Math.min(acc, -far * 1.6); if (far > 2) S.boost = Math.min(S.boost, .05); } }
@@ -3137,7 +3140,7 @@ function makeSim(T, mode, car, cond, setup, wheels) {
     if (S.v < 1) swing = (turn - B.r) * 10;
     if (S.out) { S.outT += h; S.turned += Math.abs(B.r) * h; swing = (S.out * SPINR * clamp((TAU - .9 - S.turned) / 1.6, .35, 1) - B.r) * 9; if (S.turned > 3.6 && Math.abs(S.be) < .5 || S.outT > 1.8 || S.v < 1.5) { S.out = 0; S.outT = 0; } } // once round, then the driver has it again
     if (S.wall > 0) { S.wall -= h; const a = Math.atan2(-S.wx, S.wz), d = angd(B.hd, a); if (Math.abs(d) > 1.4) swing = (Math.sign(d) * 1.4 - d) * 40 - B.r * 11; if (S.v < 5) { turn = 0; if (acc > 0) acc = Math.min(acc, 7); } } // after a bump the nose comes round along the wall
-    const free = rocket && acc > 0 ? acc : 0; driveCar(B, h, S.mu, S.v < 0 ? 0 : clamp(turn * S.v, -lim, lim), free ? 0 : acc, clamp(swing, -90, 90) + (S.kick || 0) / h, free); S.kick = 0; look(h);
+    const free = rocket && acc > 0 ? acc : -scrub; driveCar(B, h, S.mu, S.v < 0 ? 0 : clamp(turn * S.v, -lim, lim), free > 0 ? 0 : S.v < -.4 ? -acc : acc, clamp(swing, -90, 90) + (S.kick || 0) / h, free); S.kick = 0; look(h);
     // bumps: anything that moved the car and was not a tire
     if (S.bonkT > 0) S.bonkT -= h; if (B.hit > .25) { S.wall = .7; S.wx = -B.hx / B.hit; S.wz = -B.hz / B.hit; if (B.hit > 2.6 && S.bonkT <= 0) { S.bonkT = .5; ev('bonk', Math.min(1, B.hit / 14)); endDrift(true); } else if (S.v > 5 && S.bonkT <= 0) ev('scrape', .2); }
     // where that leaves the car on the road
