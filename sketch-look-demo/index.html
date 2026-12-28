@@ -2202,7 +2202,7 @@ function RealCar(paint, o) {
   const arch = z => { let y = 0; for (const w of [o.zf, o.zr]) { const d = Math.abs(z - w); if (d < AR) y = Math.max(y, o.R + Math.sqrt(AR * AR - d * d)); } return y; };
   const flare = z => { let f = 0; for (const [w, k] of [[o.zf, (o.flF ?? o.fl) || 0], [o.zr, (o.flR ?? o.fl) || 0]]) f = Math.max(f, k * clamp(1.75 - Math.abs(z - w) / AR, 0, 1) ** (o.box ? .35 : 1)); return f; };
   // half of a slice, from the middle of the top (0) down to the sill (5)
-  const half = (z, a = arch(z)) => { let [ws, wm, wt, ys, ym, yt, yc] = [1, 2, 3, 4, 5, 6, 7].map(k => curve(S, z, k)); { let k = 0; for (const w of [o.zf, o.zr]) { const t = clamp((2 - Math.abs(z - w) / AR) / 1.1, 0, 1); k = Math.max(k, t * t * (3 - 2 * t) * (o.rise ?? 1)); } const up = o.R + AR + .035; if (up > ym) ym = lerp(ym, up, k); const y2 = Math.max(yt, ym + .035); yc += y2 - yt; yt = y2; } const f = flare(z), P = [[0, yc], [wt * .62, lerp(yt, yc, o.crown ?? .72)], [wt, yt], [wm + f, ym], [lerp(ws, wm, .8) + f, lerp(ys, ym, .42)], [ws + f * .8, ys]]; if (a) { const Q = P.map(p => p.slice()); for (let i = 3; i < 6; i++) if (Q[i][1] < a) { const y = a + (5 - i) * .004; let x = Q[i][0]; for (let j = 2; j < 5; j++) if (y <= Q[j][1] && y >= Q[j + 1][1]) x = lerp(Q[j][0], Q[j + 1][0], (Q[j][1] - y) / Math.max(1e-6, Q[j][1] - Q[j + 1][1])); P[i] = [x, y]; } } return P; }; // the rim of a wheel arch lies on the car's side, or it stands off and looks torn
+  const half = (z, a = arch(z)) => { let [ws, wm, wt, ys, ym, yt, yc] = [1, 2, 3, 4, 5, 6, 7].map(k => curve(S, z, k)); { let k = 0; for (const w of [o.zf, o.zr]) { const t = clamp((2 - Math.abs(z - w) / AR) / 1.1, 0, 1); k = Math.max(k, t * t * (3 - 2 * t) * (o.rise ?? 1)); } const up = o.R + AR + .035; if (up > ym) ym = lerp(ym, up, k); const y2 = Math.max(yt, ym + .035); yc += y2 - yt; yt = y2; } const f = flare(z), P = [[0, yc], [wt * .62, lerp(yt, yc, o.crown ?? .72)], [wt, yt], [wm + f, ym], [lerp(ws, wm, .8) + f, lerp(ys, ym, .42)], [ws + f * .8, ys]]; if (a) { const Q = P.map(p => p.slice()); for (let i = 3; i < 6; i++) if (Q[i][1] < a) { const y = a + (5 - i) * .0004; let x = Q[i][0]; for (let j = 2; j < 5; j++) if (y <= Q[j][1] && y >= Q[j + 1][1]) x = lerp(Q[j][0], Q[j + 1][0], (Q[j][1] - y) / Math.max(1e-6, Q[j][1] - Q[j + 1][1])); P[i] = [x, y]; } } return P; }; // the rim of a wheel arch lies on the car's side, or it stands off and looks torn
   const at = (z, q, up = 0) => { const P = half(z, 0), i = Math.min(4, Math.floor(q)), t = q - i, x = lerp(P[i][0], P[i + 1][0], t), y = lerp(P[i][1], P[i + 1][1], t), dx = P[i + 1][0] - P[i][0], dy = P[i + 1][1] - P[i][1], l = Math.hypot(dx, dy) || 1; const X = x - dy / l * up, Y = y + dx / l * up; return [X, Y, bend(x, y, z)]; };
   // --- body skin ---
   const zs = new Set(); for (let i = 0; i <= 44; i++) zs.add(+lerp(Z0, Z1, i / 44).toFixed(4)); for (const s of S) zs.add(s[0]); for (const w of [o.zf, o.zr]) { for (let i = 0; i <= 12; i++) zs.add(+(w - Math.cos(i / 12 * Math.PI) * AR * .9995).toFixed(4)); zs.add(+(w - AR - .001).toFixed(4)); zs.add(+(w + AR + .001).toFixed(4)); }
@@ -2689,14 +2689,17 @@ function keepTime(now) {
 // Each game's gfx.js puts LKG (shader text) in its shaders and turns lookLines() into a mesh. To change the look, change LK and build all three games
 const LK = {
   ink: [.055, .04, .055],
-  line: .0105, fine: .006,     // half the width of a car's long and short lines, in metres
-  short: .3, least: .16,       // edges shorter than `short` get the fine line, shorter than `least` none
-  outline: 1.3, land: 1.12,    // how much thicker the outline is than the plain cartoon one: cars, and all the rest
+  line: .014, fine: .007,     // half the width of a car's long and short lines, in metres
+  short: .3, least: .1,       // edges shorter than `short` get the fine line, shorter than `least` none
+  outline: 1.9, land: 1.4,    // how much thicker the outline is than the plain cartoon one: cars, and all the rest
+  lamp: .27,                   // lamps, grilles and other trim only get lines from this length on, or they turn into scribbles
+  apart: .045,                // a line this close to a longer one is left out, so no double lines
+  soft: .87, long: .8,         // gentle folds in the body get a line too (soft: up to which angle, 1 = flat), if they run on for `long` metres
   gap: 2.3, slide: .04,        // light streaks: metres from one to the next, and how far they move for each metre driven
   streak: .66, star: .26,      // how strong a streak is, and how big a sparkle gets, in metres
   sheen: .5,                   // how strong the bright band is that lies along the sides like a mirrored horizon
   hatch: .5, pen: .5, blotch: .16, // the world: strength of the shade lines, of the pen strokes, and of the uneven paint
-  near: 42                     // lines and sparkles are drawn up to here, in metres
+  near: 26                     // lines and sparkles are drawn up to here, in metres
 };
 const LKF = n => n.toFixed(4);
 // lkq: where on the streak pattern a spot of the car is: it slides when the camera or the car turns and when the car drives. lks: the streaks there. lkb: how big a sparkle is there
@@ -2733,21 +2736,26 @@ function lookLines(T, put) {
   // edges worth a line: a crease, a change of colour, or the end of a panel
   const near = new Map(), join = (i, e) => { const l = near.get(i); l ? l.push(e) : near.set(i, [e]); }, hot = [];
   for (const e of E.values()) {
-    const f = e.f; if (f.every(q => q.dark)) continue; let on = f.length === 1; e.hard = on;
-    for (let i = 1; i < f.length; i++) { const col = f[0].k !== f[i].k || Math.abs(f[0].c[0] - f[i].c[0]) + Math.abs(f[0].c[1] - f[i].c[1]) + Math.abs(f[0].c[2] - f[i].c[2]) > .3; if (col || dt3(f[0].n, f[i].n) < .74) on = true; }
-    if (!on) continue; e.n = nrm([0, 1, 2].map(k => f.reduce((s, q) => s + q.n[k], 0))); e.up = f.reduce((s, q) => q.k < 3 && q.n[1] > s.n[1] ? q : s, f[0]); hot.push(e); join(e.i, e); join(e.j, e);
+    const f = e.f; if (f.every(q => q.dark)) continue; e.trim = !f.some(q => q.k < 3); let on = f.length === 1, soft = false;
+    for (let i = 1; i < f.length; i++) { const col = f[0].k !== f[i].k || Math.abs(f[0].c[0] - f[i].c[0]) + Math.abs(f[0].c[1] - f[i].c[1]) + Math.abs(f[0].c[2] - f[i].c[2]) > .3; const d = dt3(f[0].n, f[i].n); if (col || d < .74) on = true; else if (d < LK.soft && f[0].k === 1) soft = true; }
+    if (!on && !soft) continue; e.soft = !on; e.n = nrm([0, 1, 2].map(k => f.reduce((s, q) => s + q.n[k], 0))); e.up = f.reduce((s, q) => q.k < 3 && q.n[1] > s.n[1] ? q : s, f[0]); hot.push(e); join(e.i, e); join(e.j, e);
   }
   // follow them into long runs
-  const step = (e, at) => at === e.i ? e.j : e.i, dir = (a, b) => nrm([pos[b][0] - pos[a][0], pos[b][1] - pos[a][1], pos[b][2] - pos[a][2]]), tri = (n, c, k, ...P) => { for (const p of P) put(p, n, c, k, [0, 0, 0]); };
+  const step = (e, at) => at === e.i ? e.j : e.i, dir = (a, b) => nrm([pos[b][0] - pos[a][0], pos[b][1] - pos[a][1], pos[b][2] - pos[a][2]]), tri = (n, c, k, ...P) => { for (let i = 0; i < P.length; i += 3) { let [a, b, d] = P.slice(i, i + 3); if (dt3(crs([b[0] - a[0], b[1] - a[1], b[2] - a[2]], [d[0] - a[0], d[1] - a[1], d[2] - a[2]]), n) < 0) [b, d] = [d, b]; /* always seen from outside */ for (const p of [a, b, d]) put(p, n, c, k, [0, 0, 0]); } };
   // a line of one even width, pointed only at its two ends
   const ribbon = (pts, half, col, kind, lift, side = 0) => {
     const A = []; for (let i = 0; i < pts.length; i++) { const a = pts[Math.max(0, i - 1)].p, b = pts[Math.min(pts.length - 1, i + 1)].p, N = pts[i].n, t = nrm([b[0] - a[0], b[1] - a[1], b[2] - a[2]]), s = nrm(crs(t, N)), h = i && i < pts.length - 1 ? half : half * .15; A.push([1, -1].map(q => [0, 1, 2].map(k => pts[i].p[k] + N[k] * lift + s[k] * (side + h * q)))); }
     for (let i = 0; i + 1 < A.length; i++) tri(pts[i].n, col, kind, A[i][0], A[i][1], A[i + 1][1], A[i][0], A[i + 1][1], A[i + 1][0]);
   };
-  for (const e0 of hot) {
+  const runs = []; for (const e0 of hot) {
     if (e0.used) continue; e0.used = 1; const run = [[e0.i, e0], [e0.j, e0]];
     for (const end of [1, 0]) for (let g = 0; g < 400; g++) { const at = end ? run[run.length - 1][0] : run[0][0], pr = end ? run[run.length - 2][0] : run[1][0], d = dir(pr, at); let b = null, bd = .8; for (const q of near.get(at)) if (!q.used) { const c = dt3(d, dir(at, step(q, at))); if (c > bd) { bd = c; b = q; } } if (!b) break; b.used = 1; end ? run.push([step(b, at), b]) : run.unshift([step(b, at), b]); }
-    let len = 0; for (let i = 1; i < run.length; i++) len += Math.hypot(...[0, 1, 2].map(k => pos[run[i][0]][k] - pos[run[i - 1][0]][k])); if (len < LK.least) continue;
+    let len = 0; for (let i = 1; i < run.length; i++) len += Math.hypot(...[0, 1, 2].map(k => pos[run[i][0]][k] - pos[run[i - 1][0]][k])); if (len < LK.least || len < LK.lamp && run.some(r => r[1].trim) || run.filter(r => r[1].soft).length > run.length * .4 && len < LK.long) continue; runs.push({ run, len });
+  }
+  const cell = new Map(), at = p => p.map(v => Math.round(v / LK.apart)), taken = (p, id) => { const c = at(p); for (let x = -1; x < 2; x++) for (let y = -1; y < 2; y++) for (let z = -1; z < 2; z++) for (const q of cell.get((c[0] + x) * 1e6 + (c[1] + y) * 1e3 + c[2] + z) || []) if (q[3] !== id && Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]) < LK.apart) return true; return false; };
+  for (const { run, len } of runs.sort((a, b) => b.len - a.len)) {
+    const S = []; for (let i = 1; i < run.length; i++) { const a = pos[run[i - 1][0]], b = pos[run[i][0]], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) / LK.apart); for (let k = 0; k < n; k++) S.push([0, 1, 2].map(q => a[q] + (b[q] - a[q]) * (k + .5) / n)); }
+    if (S.filter(p => taken(p, run)).length > S.length * .55) continue; for (const p of S) { const c = at(p), k = c[0] * 1e6 + c[1] * 1e3 + c[2], l = cell.get(k); p.push(run); l ? l.push(p) : cell.set(k, [p]); }
     const pts = run.map(([i, e]) => ({ p: pos[i], n: e.n, e })), tip = (a, b) => { const l = Math.hypot(...[0, 1, 2].map(k => b.p[k] - a.p[k])), f = Math.min(.45, .07 / l); return { p: [0, 1, 2].map(k => a.p[k] + (b.p[k] - a.p[k]) * f), n: a.n, e: a.e }; }, m = pts.length; pts.splice(m - 1, 0, tip(pts[m - 1], pts[m - 2])); pts.splice(1, 0, tip(pts[0], pts[1]));
     ribbon(pts, len < LK.short ? LK.fine : LK.line, LK.ink, 0, .006);
     // light catches the long upper edges of the paint: a thin light line lies just above the ink
