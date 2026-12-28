@@ -486,7 +486,6 @@ img.av{object-fit:cover!important;object-position:0 50%;aspect-ratio:1;image-ren
         <div id="games">
           <button class="g wide" id="bplace" style="background:#c2562b"><span class="ic">🏡</span>My house<em class="age">Ages 3 to 12</em><small id="t-place">Decorate your house and garage</small></button>
           <button class="g" data-g="story" style="background:#6b3fb8"><span class="ic">🦔</span>Animal Rescue<em class="age">Ages 4 to 9</em><small id="t-story">Find the lost animals in the snow</small></button>
-          <button class="g" data-g="drive" style="background:#2b7a4b"><span class="ic">🚗</span>Road Trip<em class="age">Ages 5 to 12</em><small>Drive safely, pick up friends and beat the weather</small></button>
           <button class="g" data-g="catch" style="background:#d93b30"><span class="ic">🧺</span>Catch!<em class="age">Ages 3 to 8</em><small id="t-catch">Catch the things they love</small></button>
           <button class="g" data-g="seek" style="background:#1f74b8"><span class="ic">⛄</span>Hide and seek<em class="age">Ages 2 to 6</em><small id="t-seek">Find the owl and the stuffed animals</small></button>
         </div>
@@ -656,7 +655,7 @@ img.av{object-fit:cover!important;object-position:0 50%;aspect-ratio:1;image-ren
   </div>
 </div>
 
-<script src="gift.js?v=df7210b8c2"></script>
+<script src="gift.js?v=dc7ae6eccd"></script>
 <script>
 // A function, not a bare { } block: Safari 16 and older can't see a block's own const/let from its functions.
 (() => {
@@ -1527,7 +1526,7 @@ document.addEventListener('keydown', e => {
   list.forEach(b => { if (b === cur) return; const [bx, by] = c(b), along = (bx - cx) * dir[0] + (by - cy) * dir[1], off = Math.abs((bx - cx) * dir[1]) + Math.abs((by - cy) * dir[0]); if (along < 6) return; const sc = along + off * 2.2; if (sc < bs) { bs = sc; best = b; } });
   if (best) { best.focus(); if (best.scrollIntoView) best.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
 });
-const GAMES = { drive: startDrive, story: startStory, catch: startCatch, seek: startSeek };
+const GAMES = { story: startStory, catch: startCatch, seek: startSeek };
 $('bhouse').onclick = e => { e.stopPropagation(); beep(660); goHouse(); };   // from the games list back into the house
 $('bplace').onclick = e => { e.stopPropagation(); beep(660); window.FGmini && FGmini.open('place'); };
 // the cards of these four sit in the groups that games.js draws; the ones it isn't showing wait in #games
@@ -3184,7 +3183,8 @@ function shield(n, x, y) {
   return st ? `<g><rect x="${x - w / 2}" y="${y - 2.6}" width="${w}" height="5.2" rx="1.4" fill="#fff" stroke="#2c6e2f" stroke-width=".5"/><text x="${x}" y="${y + 1.2}" class="mshd" fill="#1d3b1e">${n}</text></g>`
     : `<g><path d="M${x - w / 2} ${y - 2.6} h${w} v2.6 q0 2.8 -${w / 2} 3.6 q-${w / 2} -.8 -${w / 2} -3.6z" fill="#1f4fa8" stroke="#fff" stroke-width=".4"/><rect x="${x - w / 2}" y="${y - 2.6}" width="${w}" height="1.3" fill="#c8262c"/><text x="${x}" y="${y + 1.5}" class="mshd" fill="#fff">${n}</text></g>`;
 }
-function driveTo(name) { HOUSE.back = false; goHome(); HOUSE.back = true; HOUSE.room = 'garage'; $('end').classList.remove('on'); current = 'drive'; const l = allCars(); startTrip(l[F.carSel | 0] || l[0], true, name); }
+// straight to a friend's house (until Dec 28 2026 the player drove there in the old Road Trip, which has no button any more; the last page with it: backups/2026-12-28_racers-controls-music)
+function visitFriend(name) { HOUSE.visit = name; HOUSE.back = true; goHome(); }
 function startTrip(car, short, to) {
   roboSaid = false;
   // the player is driving, so they are never on the pick-up list
@@ -4071,12 +4071,12 @@ function startDrive() { show('drive', 'Road Trip'); driveOn = false; $('dmap').c
 // Every game takes its characters and things from here. Each kind has stand-ins until a grown-up adds a picture.
 const CATS = [
   { k: 'hero', n: 'Playable characters', e: '🦸', d: 'Kids can play as one of these instead of their own picture.', mv: 'walk', at: [] },
-  { k: 'npc', n: 'Other characters', e: '👋', d: 'Friendly faces. They cross the road, watch you play and hide in the snow.', mv: 'walk', at: ['drive', 'catch', 'seek'] },
-  { k: 'side', n: 'Sidekicks', e: '🐾', d: 'Good helpers. They ride along, catch things, give hints and warn you about bad guys.', mv: 'hop', at: ['drive', 'catch', 'seek', 'story'] },
-  { k: 'enemy', n: 'Silly bad guys', e: '😈', d: 'They get in the way and drop yucky things. Honk to scare them off the road.', mv: 'float', at: ['drive', 'catch', 'seek', 'story'] },
-  { k: 'obs', n: 'Obstacles', e: '🪨', d: 'Things to steer around on the road, or to look behind in Hide and seek.', mv: 'still', at: ['drive', 'seek'] },
-  { k: 'item', n: 'Items', e: '🍪', d: 'Good things to collect. They give extra stars.', mv: 'spin', at: ['drive', 'catch', 'seek'] },
-  { k: 'extra', n: 'Extras', e: '🎈', d: 'Anything else. They decorate the roadside and the snow.', mv: 'float', at: ['drive', 'catch', 'seek'] },
+  { k: 'npc', n: 'Other characters', e: '👋', d: 'Friendly faces. They cross the road, watch you play and hide in the snow.', mv: 'walk', at: ['catch', 'seek'] },
+  { k: 'side', n: 'Sidekicks', e: '🐾', d: 'Good helpers. They ride along, catch things, give hints and warn you about bad guys.', mv: 'hop', at: ['catch', 'seek', 'story'] },
+  { k: 'enemy', n: 'Silly bad guys', e: '😈', d: 'They get in the way and drop yucky things. Honk to scare them off the road.', mv: 'float', at: ['catch', 'seek', 'story'] },
+  { k: 'obs', n: 'Obstacles', e: '🪨', d: 'Things to steer around on the road, or to look behind in Hide and seek.', mv: 'still', at: ['seek'] },
+  { k: 'item', n: 'Items', e: '🍪', d: 'Good things to collect. They give extra stars.', mv: 'spin', at: ['catch', 'seek'] },
+  { k: 'extra', n: 'Extras', e: '🎈', d: 'Anything else. They decorate the roadside and the snow.', mv: 'float', at: ['catch', 'seek'] },
 ];
 const SEEDS = [
   ['hero1', 'hero', '🤖', 'Robot'], ['hero2', 'hero', '🦸', 'Super Kid'], ['hero3', 'hero', '🧚', 'Fairy', 'float'], ['hero4', 'hero', '🥷', 'Ninja'],
@@ -5043,7 +5043,7 @@ window.makeCheer = function (o) {
 };
 /* end of cheer.js */
 window.FT = makeCheer({ game: 'road', extra: ['🚗', '⭐', '🎈', '🌈'], level: () => tier(), likes: () => F.likes, quiet: () => !sound, earn: n => earn(n), load: () => F.ft, save: b => { F.ft = b; save(); } });
-window.FG = { house: HOUSE, stats: PLAYLOG, played, driveTo, label, isSample, made: MADE, save, earn, spend, settle, get bells() { return purse(); }, openAvatar, cars: { list: allCars, preview: previewCar, kodiak: kodiakArt, get locked() { return !(LIB.unlocks && LIB.unlocks.semi); } }, avatar: { of: f => heroOf(f || F) ? null : avOf(f || F), options: AVO, poses: AVPOSE, draw: avDraw, face: avFace, full: avFull, frame: avFrame, walk: avWalk, me: mePic, still: avStill, clean: avClean }, get F() { return F; }, get R() { return R; }, get friends() { return PALS; }, openFriends, grab, drawA, asCanvas, get sound() { return sound; }, nm, say, beep, show, goHome, stopAll, spoken, voice: () => VOICE || pickVoice() };
+window.FG = { house: HOUSE, stats: PLAYLOG, played, visit: visitFriend, label, isSample, made: MADE, save, earn, spend, settle, get bells() { return purse(); }, openAvatar, cars: { list: allCars, preview: previewCar, kodiak: kodiakArt, get locked() { return !(LIB.unlocks && LIB.unlocks.semi); } }, avatar: { of: f => heroOf(f || F) ? null : avOf(f || F), options: AVO, poses: AVPOSE, draw: avDraw, face: avFace, full: avFull, frame: avFrame, walk: avWalk, me: mePic, still: avStill, clean: avClean }, get F() { return F; }, get R() { return R; }, get friends() { return PALS; }, openFriends, grab, drawA, asCanvas, get sound() { return sound; }, nm, say, beep, show, goHome, stopAll, spoken, voice: () => VOICE || pickVoice() };
 window.bestVoice = window.FG.voice;
 
 /* ---------- boot ---------- */
@@ -5053,10 +5053,10 @@ const boot = d => { useR(d && d.R ? d.R : load()); openWho(); };
 if (HOT && HOT.ready) HOT.ready(boot); else boot((HOT && HOT.data) || {});
 })();
 </script>
-<script src="games.js?v=df7210b8c2" defer></script>
+<script src="games.js?v=dc7ae6eccd" defer></script>
 <script>
 (function () { // a newer version is out: load it, but never in the middle of a game
-  var V = 'df7210b8c2', busy = false;
+  var V = 'dc7ae6eccd', busy = false;
   function calm() { var s = document.querySelector('.screen.on'), k = document.getElementById('task'); return (!s || s.id === 'home' || s.id === 'who') && !(k && k.classList.contains('on')); }
   function house() { var f = document.querySelector('iframe'), k = document.getElementById('task'); return !!f && !(k && k.classList.contains('on')) && /\/place(\.html)?(\?|$)/.test(f.src); } // the house saves with every tap, so coming back to it is a safe moment too
   function look(e) {

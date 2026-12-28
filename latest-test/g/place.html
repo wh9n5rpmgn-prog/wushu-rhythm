@@ -604,7 +604,7 @@ button:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
 </head>
 <body>
 <div id="app">
-  <div id="bar"><button id="mapb" aria-label="House map"></button><button data-m="deco">🎨 Decorate</button><button data-m="play" hidden>✓ Done</button><button data-go="home" hidden>🚗 Drive home</button><div id="purse" role="status">🔔 0</div></div>
+  <div id="bar"><button id="mapb" aria-label="House map"></button><button data-m="deco">🎨 Decorate</button><button data-m="play" hidden>✓ Done</button><button data-go="home" hidden>🏡 Go home</button><div id="purse" role="status">🔔 0</div></div>
   <div id="stage"><canvas id="cv" role="img" aria-label="Your place. Walk with the arrow keys."></canvas><div id="msg" role="status"></div><div id="tools" hidden></div><button id="mmap" aria-label="Map of the house" hidden><canvas></canvas><i></i></button><button id="act" hidden></button><button class="step" id="prev" aria-label="The game to the left" hidden>◀</button><button class="step" id="next" aria-label="The game to the right" hidden>▶</button></div>
   <div id="panel"><div id="cats"></div><div id="list"></div></div>
 </div>
@@ -797,6 +797,11 @@ const ITEMS = [
   ['g_adv', 'Rainbow and crayons', 0, 'y', 'f', 180, 130, t => { shadow(84, 7); RAIN.forEach((c, i) => { g.beginPath(); g.arc(0, -14, 74 - i * 9, Math.PI, 0); g.lineWidth = i ? 10 : 17; if (!i) { g.strokeStyle = INK; g.stroke(); g.lineWidth = 10; } g.strokeStyle = c; g.stroke(); }); g.beginPath(); g.arc(0, -14, 23, Math.PI, 0); g.lineWidth = 3.5; g.strokeStyle = INK; g.stroke(); [-52, 52].forEach(q => [[-22, 0, 15], [0, -9, 20], [22, 0, 15]].forEach(([a, b, r]) => C(q + a, -14 + b, r, '#fff', 3))); [['#e8443c', -.18], ['#4d93e0', .16]].forEach(([c, r], i) => { g.save(); g.translate(-9 + i * 18, -4 + Math.sin(t * 3 + i * 2) * 2); g.rotate(r); B(-6, -40, 12, 36, 2, c, 3); P([-6, -40, 0, -52, 6, -40], c, 3); g.restore(); }); }, { game: 'm:adventure' }],
   ['g_track', 'Toy race track', 0, 'g', 'u', 270, 110, t => { const p = () => { g.beginPath(); g.ellipse(0, 0, 112, 38, 0, 0, TAU); }; p(); g.strokeStyle = INK; g.lineWidth = 34; g.stroke(); g.strokeStyle = '#5a5f6b'; g.lineWidth = 27; g.stroke(); g.setLineDash([10, 9]); g.strokeStyle = '#ffe27a'; g.lineWidth = 3; g.stroke(); g.setLineDash([]); for (let i = 0; i < 4; i++) fr(-6 + i % 2 * 6, 26 + (i / 2 | 0) * 12, 6, 12, '#fff'); [['#e8443c', 0], ['#4d93e0', 2.6]].forEach(([c, o]) => { const a = t * 1.3 + o; g.save(); g.translate(Math.cos(a) * 112, Math.sin(a) * 38 - 4); B(-12, -8, 24, 13, 5, c, 3); B(-6, -14, 12, 8, 3, '#cfeefb', 2.5); g.restore(); }); }, { game: 'm:drawtrack' }],
   ['g_donut', 'Donut box', 0, 'g', 'f', 140, 110, () => { shadow(62, 7); P([-60, -40, 60, -40, 52, -96, -52, -96], '#ffb8d2'); B(-62, -42, 124, 38, 5, '#ff8fb8'); [[-38, '#ef6fa8'], [0, '#8a5a35'], [38, '#ffd93b']].forEach(([x, c]) => { E(x, -44, 20, 15, '#e6b27c', 3.5); E(x, -47, 17, 11, c, 0); E(x, -46, 6, 4, '#ff8fb8', 2.5); for (let i = 0; i < 5; i++) D(`M${x - 11 + i * 5} ${-51 + i % 2 * 9}l3 2`, 0, 2.5, '#fff'); }); D('M-50-20h100', 0, 5, '#fff'); }, { game: 'm:drift' }],
+  ['g_ink', 'Ink race car', 0, 'g', 'f', 200, 120, t => { shadow(84, 7); const K = '#1b1626';
+    [[-84, -58, 19, 13], [-64, -86, 12, 9], [-97, -88, 6, 5], [-42, -103, 7, 6], [84, -78, 8, 7]].forEach(([x, y, a, b]) => E(x, y, a, b, K, 0)); D('M-84-58Q-104-52-106-40M-64-86Q-58-104-66-112M-84-46V-28', 0, 7, K); // ink thrown off behind it
+    D('M-78-22V-44L-52-52-26-80H22L46-54 78-46 82-22Z', '#e8302e'); P([-20, -74, -2, -74, -2, -54, -38, -54], '#8fd0f7', 3); P([6, -74, 19, -74, 36, -54, 6, -54], '#8fd0f7', 3); D('M-78-36H80', 0, 6, '#ffcf1f');
+    D('M-74-46V-66M-88-68H-58', 0, 6, K); E(-4, -29, 15, 9, K, 0, -.2); E(13, -37, 5, 4, K, 0); E(-21, -39, 4, 3, K, 0); B(68, -42, 13, 9, 3, '#fff3b0', 3);
+    const r = Math.sin(t * 1.4) * .5; [-46, 48].forEach(x => { C(x, -18, 18, '#2b2438'); C(x, -18, 9, '#ffcf1f', 3); D(`M${x - Math.cos(r) * 9} ${-18 - Math.sin(r) * 9}L${x + Math.cos(r) * 9} ${-18 + Math.sin(r) * 9}`, 0, 3); }); }, { game: 'm:ink' }],
   ['g_tank', 'Toy tank', 0, 'g', 'f', 160, 110, () => { shadow(70, 7); B(-68, -36, 136, 32, 16, '#4c5560'); [-46, -16, 14, 44].forEach(x => C(x, -20, 10, '#aab4bf', 3)); D('M-58-36L-46-62H46L60-36Z', '#8a98a6'); B(-32, -92, 58, 32, 10, '#a3b0bd'); L('M26-78H72', '#8a98a6', 11, 5); B(66, -86, 12, 16, 3, '#5b6673', 3); ST(-4, -76, 9, '#ffd93b', 2.5); D('M-22-92V-112', 0, 4); P([-22, -112, 0, -105, -22, -98], '#e8443c', 2.5); }, { game: 'm:tank' }],
   // ===== Aliya's, Audrey's and Isaiah's own rooms: e Aliya, u Audrey, i Isaiah. kid: a second way into a game that also has its place elsewhere =====
   ['sign_aliya', "Aliya's name", 0, 'e', 'w', 290, 160, () => nameSign('ALIYA', '#8a4fd0', '#ffd93b'), { cat: 'wall' }],
@@ -1100,7 +1105,7 @@ const FG = P0 && P0.FG;
 const TEST = !FG || !FG.earn; // opened by itself: play with a pretend save
 let F0 = null; const F = () => { if (!TEST) return FG.F; if (!F0) { try { F0 = JSON.parse(localStorage.getItem('myPlaceTest')); } catch (e) {} F0 = F0 || { bells: 0 }; } return F0; };
 const save = () => { if (V) return; if (!TEST) FG.save(); else try { localStorage.setItem('myPlaceTest', JSON.stringify(F0)); } catch (e) {} };
-// what the page knows about the house: which room to come back to, and whose house a Road Trip ended at
+// what the page knows about the house: which room to come back to, and whose house to visit
 const HS = !TEST && FG.house || null;
 let V = null; // the friend whose house this is, while visiting. A visit only looks: nothing in it is ever saved.
 const bells = () => F().bells | 0;
@@ -1131,7 +1136,7 @@ const START = { living: [['window', 900, 200, 1, 1], ['rugred', 540, 770, 1, 1.5
   hall: [['clock', 110, 200, 1, 1], ['picrain', 344, 220, 1, 1], ['picrain', 550, 220, 1, 1], ['picrain', 751, 220, 1, 1], ['plant', 30, 600, 1, 1], ['coffee', 344, 590, 1, 1], ['plant', 720, 590, 1, 1]],
   aliya: [['sign_aliya', 500, 175, 1, 1], ['window', 215, 220, 1, 1], ['picrain', 800, 220, 1, 1], ['rugrain', 500, 745, 1, 1.5], ['bedrain', 835, 640, 1, 1], ['plant', 60, 620, 1, 1]], audrey: [['sign_audrey', 500, 175, 1, 1], ['window', 210, 220, 1, 1], ['flags', 815, 150, 1, 1], ['rugstar', 500, 745, 1, 1.5], ['bedpup', 150, 640, 1, 1], ['pupaud', 895, 760, 1, 1]], isaiah: [['sign_isaiah', 500, 175, 1, 1], ['window', 800, 220, 1, 1], ['posrace', 215, 215, 1, 1], ['rugroad', 500, 745, 1, 1.5], ['bedbrick', 165, 640, 1, 1], ['blocks', 945, 610, 1, 1]] };
 // the things that open a game, and where they start
-const GSPOT = { room: [['g_bear', 390, 640]], living: [['g_tv', 560, 200], ['g_photos', 150, 230], ['g_book', 100, 640], ['g_axo', 915, 650], ['g_cards', 180, 810], ['g_tree', 750, 650], ['g_orn', 830, 810]], kitchen: [['g_oven', 640, 625], ['g_fruit', 130, 815], ['g_mix', 370, 815], ['g_ginger', 640, 815]], yard: [['g_story', 225, 740], ['g_farm', 330, 840], ['g_dig', 480, 835], ['g_fort', 400, 690], ['g_rocket', 965, 700], ['g_adv', 912, 845], ['g_pickle', 760, 747]], garage: [['g_tank', 620, 625], ['g_donut', 110, 800], ['g_track', 800, 800]],
+const GSPOT = { room: [['g_bear', 390, 640]], living: [['g_tv', 560, 200], ['g_photos', 150, 230], ['g_book', 100, 640], ['g_axo', 915, 650], ['g_cards', 180, 810], ['g_tree', 750, 650], ['g_orn', 830, 810]], kitchen: [['g_oven', 640, 625], ['g_fruit', 130, 815], ['g_mix', 370, 815], ['g_ginger', 640, 815]], yard: [['g_story', 225, 740], ['g_farm', 330, 840], ['g_dig', 480, 835], ['g_fort', 400, 690], ['g_rocket', 965, 700], ['g_adv', 912, 845], ['g_pickle', 760, 747]], garage: [['g_tank', 620, 625], ['g_donut', 110, 800], ['g_track', 800, 800], ['g_ink', 612, 748]],
   play: [['g_toys', 130, 640], ['g_town', 800, 640], ['g_chess', 190, 820]], attic: [['g_pads', 640, 815]], bath: [['g_tub', 500, 660], ['toilet', 890, 640]], studio: [['g_easel', 350, 640], ['g_type', 590, 635], ['g_band', 810, 690]], cellar: [['g_lab', 270, 630], ['g_robot', 800, 640], ['g_monster', 540, 720], ['g_clue', 250, 825], ['g_map', 760, 830]],
   // what each of them likes. Aliya: art, writing letters, her adventure, the axolotl she drew, chess. Audrey: puppies, peekaboo and animals. Isaiah: bricks, racing, the robots he builds, chess.
   aliya: [['k_art', 310, 635], ['k_adv', 545, 625], ['k_axo', 215, 815], ['k_chess_a', 850, 815]], audrey: [['k_toys', 410, 650], ['k_farm', 660, 640], ['k_bear', 190, 815]], isaiah: [['k_town', 430, 635], ['k_boss', 680, 635], ['k_race', 165, 815], ['k_chess_i', 800, 825]] };
@@ -1342,9 +1347,9 @@ const rideSave = () => { let s = {}; try { s = JSON.parse(localStorage.getItem('
 const setRide = o => { let s = {}; try { s = JSON.parse(localStorage.getItem('neighborhoodRide')) || {}; } catch (e) {} try { localStorage.setItem('neighborhoodRide', JSON.stringify(Object.assign(s, o))); } catch (e) {} RS = rideSave(); };
 let RS = rideSave();
 const hit = (x, y, a, b, c, d) => x >= a && x <= c && y >= b && y <= d;
-const car = () => { play(myCar().unlock ? 'train' : 'boing'); bounce.set('car', now()); mode === 'play' ? where() : pickCat('cars'); };
+const car = () => { play(myCar().unlock ? 'train' : 'boing'); bounce.set('car', now()); mode === 'play' ? launch('m:sim') : pickCat('cars'); };
 // things that are always there: [id, name, its middle (0 to 1000), left, top, right, bottom on the plan around that middle, unused, where you stand, what it does, its icon, its game]
-const FIXED = { garage: [['car', 'Road Trip', 395, -170, YL('garage', 740) - 200, 170, YL('garage', 740) + 20, 0, 760, car, '🚗'], ['bike', '', 805, -120, YL('garage', 650) - 190, 130, YL('garage', 650) + 10, 0, 660, () => { play('mail'); bounce.set('bike', now()); mode === 'play' ? launch('m:ride') : pickCat('bikes'); }, '▶', 'm:ride'], ['brick', '', 757, -150, 60, 150, 260, 0, 0, () => { play('blocks'); bounce.set('brick', now()); if (mode === 'play') return launch('m:brickracer'); pickCat('cars'); msg('Your car from Isaiah\'s Brick Racer'); }, '▶', 'm:brickracer']], yard: [['house', '', 500, -WW('yard') / 2, -BACK, WW('yard') / 2, WALLH, 0, 0, () => { play('boing'); pickCat('house'); }, '']] };
+const FIXED = { garage: [['car', '', 395, -170, YL('garage', 740) - 200, 170, YL('garage', 740) + 20, 0, 760, car, '🚗', 'm:sim'], ['bike', '', 805, -120, YL('garage', 650) - 190, 130, YL('garage', 650) + 10, 0, 660, () => { play('mail'); bounce.set('bike', now()); mode === 'play' ? launch('m:ride') : pickCat('bikes'); }, '▶', 'm:ride'], ['brick', '', 757, -150, 60, 150, 260, 0, 0, () => { play('blocks'); bounce.set('brick', now()); if (mode === 'play') return launch('m:brickracer'); pickCat('cars'); msg('Your car from Isaiah\'s Brick Racer'); }, '▶', 'm:brickracer']], yard: [['house', '', 500, -WW('yard') / 2, -BACK, WW('yard') / 2, WALLH, 0, 0, () => { play('boing'); pickCat('house'); }, '']] };
 const fixedAt = (x, y) => (FIXED[S] || []).find(f => hit(x, y, X(f[2]) + f[3], f[4], X(f[2]) + f[5], f[6]));
 // ----- what you can walk up to. x and y are places in the room, r is half as wide as the thing -----
 function targets() {
@@ -1474,7 +1479,7 @@ function mini() {
   const over = a => l.reduce((n, b) => n + Math.max(0, Math.min(b[2], (a + w + 8) * e) - Math.max(b[0], (a - 8) * e)), 0), L0 = over(8), R0 = over(W2 - w - 8), left = M.classList.contains('left'); if (left ? L0 > R0 + 4 || !R0 : R0 > L0 + 4) M.classList.toggle('left', left ? L0 > 0 || !R0 : true);
 }
 $('mmap').onclick = () => {
-  if (going || shut) return; ac(); $('mmap').blur(); play('mail'); say('Where do you want to go?'); trip = null; plan = [];
+  if (going || shut) return; ac(); $('mmap').blur(); play('mail'); say('Who do you want to visit?'); trip = null; plan = [];
   const pc = (v, t) => v / t * 100 + '%', shutG = s => V && s === 'garage'; card(`<h2>Where to?</h2><div id="bigmap"><canvas></canvas>${ROOMS.map(s => `<button data-go="${s}" class="${s === S ? 'here' : ''}" ${shutG(s) ? 'disabled' : ''} style="left:${pc(OX(s) - MP.x0, MAPW)};top:${pc(OY(s) - MP.y0 + (s === 'yard' ? 400 : 0), MAPH)};width:${pc(WW(s), MAPW)};height:${pc(RH(s) - (s === 'yard' ? 400 : 0), MAPH)}"><span>${RN[s][0]}</span><b>${rname(s).replace(/'s room$/, '')}</b></button>`).join('')}</div><div class="row"><button id="cno">Close</button></div>`, c => drawMap(c, 900));
   $('cno').onclick = () => { play('tap'); if (shut) shut(); };
   $('bigmap').onclick = e => { const b = e.target.closest('button'); if (!b || !shut) return; const s = b.dataset.go; shut(); if (s !== S) { say('To ' + (KROOM[s] && !V ? '' : 'the ') + said1(s)); walkTo(s, s === 'yard' ? YARDX : WW(s) / 2, s === 'yard' ? 640 : s === 'garage' ? 815 : 750); } };
@@ -1576,7 +1581,7 @@ $('bar').onclick = e => { const b = e.target.closest('button'); if (!b) return; 
 // the house map: every floor and every room
 function map() {
   const row = (c, l) => `<div class="${c}">${l.map(k => `<button data-s="${k}" class="${k === S ? 'sel' : ''}"><span>${RN[k][0]}</span>${rname(k)}</button>`).join('')}</div>`, g1 = V ? ['kitchen', 'living', 'studio'] : ['garage', 'kitchen', 'living', 'studio']; play('mail'); say('Where in the house?');
-  card(`<h2>${V ? esc(V.n) + "'s house" : 'My house'}</h2><div class="map">${row('up', ['isaiah', 'audrey', 'aliya'])}${row('up', ['room', 'attic', 'play'])}${row('', ['bath', 'hall', 'cellar'])}${row('down', g1)}${row('out', ['yard'])}</div>${V ? '' : '<div class="row"><button data-w="1">🚗 Go somewhere</button><button data-w="2">🙂 My character</button></div>'}<div class="row"><button id="cno">Close</button></div>`);
+  card(`<h2>${V ? esc(V.n) + "'s house" : 'My house'}</h2><div class="map">${row('up', ['isaiah', 'audrey', 'aliya'])}${row('up', ['room', 'attic', 'play'])}${row('', ['bath', 'hall', 'cellar'])}${row('down', g1)}${row('out', ['yard'])}</div>${V ? '' : '<div class="row"><button data-w="1">👋 Visit friends</button><button data-w="2">🙂 My character</button></div>'}<div class="row"><button id="cno">Close</button></div>`);
   $('cno').onclick = () => { play('tap'); if (shut) shut(); }; const c = $('card').firstElementChild; c.querySelector('.map').onclick = e => { const b = e.target.closest('button'); if (!b || !shut) return; shut(); go(b.dataset.s); }; c.querySelectorAll('[data-w]').forEach(b => { b.onclick = () => { if (!shut) return; shut(); b.dataset.w === '1' ? where() : character(); }; });
 }
 function cats() { $('cats').innerHTML = CATS[S].map(c => `<button data-c="${c[0]}" class="${c[0] === cat ? 'sel' : ''}" aria-pressed="${c[0] === cat}"><span>${c[1]}</span>${c[2]}</button>`).join(''); const b = $('cats').querySelector('.sel'); if (b) $('cats').scrollLeft = b.offsetLeft - 60; }
@@ -1590,9 +1595,9 @@ function list() {
   const Q = $('list'); purse(); if (mode === 'play') { Q.innerHTML = ''; return; }
   if (cat === 'cars') {
     const l = CARS ? CARS.list() : [myCar()], c = myCar(), cur = F().carSel | 0;
-    Q.innerHTML = (c.unlock || c.kind === 'brick' ? '' : `<h3>Paint ${esc(c.name)}</h3>${csw(FREEC.concat(PREM), c.color, 'car')}`) + `<button class="wide" data-go="drive">🚗 Go for a drive</button><h3>Pick your car</h3>` + l.map((q, i) => `<button class="it${i === cur ? ' sel' : ''}" data-car="${i}"><canvas width="150" height="125"></canvas>${esc(q.name || 'My car')}</button>`).join('') + (CARS && CARS.locked ? '<div class="it"><canvas width="150" height="125" id="kod"></canvas>🔒 Kodiak truck<small>Finish a road trip with no tickets</small></div>' : '') + '<h3>My brick car</h3><button class="wide alt" data-go="brickracer">🏎️ Build and race in Isaiah\'s Brick Racer</button>';
+    Q.innerHTML = (c.unlock || c.kind === 'brick' ? '' : `<h3>Paint ${esc(c.name)}</h3>${csw(FREEC.concat(PREM), c.color, 'car')}`) + `<button class="wide" data-go="sim">🚗 Go for a drive</button><h3>Pick your car</h3>` + l.map((q, i) => `<button class="it${i === cur ? ' sel' : ''}" data-car="${i}"><canvas width="150" height="125"></canvas>${esc(q.name || 'My car')}</button>`).join('')  + '<h3>My brick car</h3><button class="wide alt" data-go="brickracer">🏎️ Build and race in Isaiah\'s Brick Racer</button>';
     const put = (el, q) => { const p = carPic(q, q.unlock ? 300 : 200, q.unlock ? 150 : 300), x = el.getContext('2d'), go = () => { x.clearRect(0, 0, 150, 125); q.unlock ? x.drawImage(p, 3, 26, 144, 72) : x.drawImage(p, 0, 100, 200, 200, 13, 2, 122, 122); }; go(); if (q.pic || q.kind === 'brick') setTimeout(go, 400); };
-    Q.querySelectorAll('[data-car]').forEach(b => put(b.querySelector('canvas'), l[+b.dataset.car])); if ($('kod')) { put($('kod'), { unlock: 1 }); $('kod').style.opacity = .45; }
+    Q.querySelectorAll('[data-car]').forEach(b => put(b.querySelector('canvas'), l[+b.dataset.car]));
     return;
   }
   if (cat === 'bikes') {
@@ -1617,10 +1622,10 @@ $('list').onclick = e => {
   if (d.p) { setRide({ [d.p]: d.v }); bounce.set('bike', now()); play('twinkle'); list(); return; }
   if (d.car) { F().carSel = +d.car; save(); bounce.set('car', now()); play('boing'); say(myCar().name || 'My car'); list(); return; }
   if (d.ride) { setRide({ v: d.ride }); bounce.set('bike', now()); play('mail'); say(b.textContent); list(); return; }
-  if (d.go) { play('win'); if (d.go === 'character') return character(); if (d.go === 'where') return where(); launch((d.go === 'drive' ? 'n:' : 'm:') + d.go); }
+  if (d.go) { play('win'); if (d.go === 'character') return character(); if (d.go === 'where') return where(); launch('m:' + d.go); }
 };
 // ===== games in the house =====
-const NATIVE = { seek: ['Hide and seek', '2 to 6'], catch: ['Catch!', '3 to 8'], quiz: ['Friend quiz', '4 to 8'], story: ['Animal Rescue', '4 to 9'], drive: ['Road Trip', '5 to 12'] };
+const NATIVE = { seek: ['Hide and seek', '2 to 6'], catch: ['Catch!', '3 to 8'], quiz: ['Friend quiz', '4 to 8'], story: ['Animal Rescue', '4 to 9'] };
 // [name, ages] of a game, or nothing when this copy doesn't have it
 function info(k) { const id = k.slice(2); if (TEST) return NATIVE[id] || [id, '']; if (k[0] === 'n') return P0.document.querySelector(`[data-g=${id}]`) ? NATIVE[id] : null; const m = P0.FGmini && P0.FGmini.games.find(q => q.id === id); return m ? [m.t, m.age] : null; }
 const known = {}; const opens = k => k in known ? known[k] : known[k] = !!info(k);
@@ -1640,19 +1645,18 @@ function launch(k, sure) {
 }
 function start(k) { if (going) return; const n = info(k); if (!n) return; going = true; play('win'); msg(n[0] + '!'); say(n[0]); setTimeout(() => { going = false; if (!V) leaveTo(k); }, 420); }
 // goes straight to a game, all in one step: timers started here die with this frame. The page brings the player back to this room afterwards.
-function leaveTo(k) { if (TEST) return; save(); const p = P0, fg = FG, s = doll ? '' : S, id = k.replace(/^[nm]:/, ''); fg.goHome(); if (fg.house) { fg.house.back = true; fg.house.room = s; fg.house.me = s ? me[s].slice() : null; fg.house.hush = !s; } if (k[0] === 'n' && k[1] === ':' || id === 'drive') p.document.querySelector(`[data-g=${id}]`).click(); else p.FGmini.open(id); }
-// ===== get in the car: whose house? =====
+function leaveTo(k) { if (TEST) return; save(); const p = P0, fg = FG, s = doll ? '' : S, id = k.replace(/^[nm]:/, ''); fg.goHome(); if (fg.house) { fg.house.back = true; fg.house.room = s; fg.house.me = s ? me[s].slice() : null; fg.house.hush = !s; } if (k[0] === 'n' && k[1] === ':') p.document.querySelector(`[data-g=${id}]`).click(); else p.FGmini.open(id); }
+// ===== whose house? =====
 // the friends the players made come first (FG.friends), then everyone else on the list; a name shows once
 const pals = () => TEST ? [] : (FG.friends || []).concat(FG.R.list).filter((f, i, l) => l.findIndex(q => (q.name || '').trim().toLowerCase() === (f.name || '').trim().toLowerCase()) === i && (f.name || '').trim().toLowerCase() !== (F().name || '').trim().toLowerCase()).filter(f => f !== F() && (f.name || '').trim() && !(FG.isSample && FG.isSample(f)));
-const visits = () => !TEST && HS && FG.driveTo ? pals().length + (FG.openFriends ? 1 : 0) : 0;
+const visits = () => !TEST && HS && FG.visit ? pals().length + (FG.openFriends ? 1 : 0) : 0;
 const face = f => { const a = FG.avatar.of(f), u = a ? FG.avatar.still(a) : f.pic; return u ? `<img alt="" src="${esc(u)}">` : `<span>${esc((f.likes || []).find(e => LOVE[e]) || f.name.trim()[0].toUpperCase())}</span>`; }; // no picture yet: the thing they love most, for children who don't read
 function where() {
-  if (TEST) return msg('Road Trip is on the main page.'); const l = HS && FG.driveTo ? pals() : [];
-  if (!l.length && !FG.openFriends) return launch('n:drive');
-  say('Where do you want to go?');
-  card(`<h2>Where do you want to go?</h2><div class="dest"><button class="far" data-to=""><span>🎄</span>The Christmas party</button>${FG.openFriends ? '<button data-add="1"><span>➕</span>Add a friend</button>' : ''}${l.map((f, i) => `<button data-to="${i}">${face(f)}${esc(f.name.trim())}'s house</button>`).join('')}</div><div class="row"><button id="cno">Stay home</button></div>`);
+  if (TEST) return msg('Friends are on the main page.'); const l = visits() ? pals() : []; if (!l.length && !FG.openFriends) return;
+  say('Who do you want to visit?');
+  card(`<h2>Who do you want to visit?</h2><div class="dest">${FG.openFriends ? '<button data-add="1"><span>➕</span>Add a friend</button>' : ''}${l.map((f, i) => `<button data-to="${i}">${face(f)}${esc(f.name.trim())}'s house</button>`).join('')}</div><div class="row"><button id="cno">Stay home</button></div>`);
   $('cno').onclick = () => { play('tap'); if (shut) shut(); };
-  $('card').querySelector('.dest').onclick = e => { const b = e.target.closest('button'); if (!b || !shut) return; if (b.dataset.add) { shut(); FG.openFriends(goBack); return; } play('train'); shut(); if (!b.dataset.to) return leaveTo('n:drive'); save(); FG.driveTo(l[+b.dataset.to].name.trim()); };
+  $('card').querySelector('.dest').onclick = e => { const b = e.target.closest('button'); if (!b || !shut) return; if (b.dataset.add) { shut(); FG.openFriends(goBack); return; } play('mail'); shut(); save(); FG.visit(l[+b.dataset.to].name.trim()); };
 }
 // ===== at a friend's house =====
 // If that friend plays on this device it is their own place. If they haven't made one yet, a house is made up from the things they love, the same one every time.
@@ -1721,7 +1725,7 @@ const ansRow = (a, b) => `<div class="ans">${answers(a, b).map(v => `<button dat
 function buy(o, done) {
   const have = bells(), short = o.p - have, lv = level(), no = t => `<div class="row"><button id="cno">${t}</button></div>`;
   if (short > 0) {
-    play('no'); const how = '<p>Every game pays: 1 star is 5 bells, and Road Trip has bells on the road.</p>';
+    play('no'); const how = '<p>Every game pays: 1 star is 5 bells.</p>';
     if (!lv) { say(`${o.n} costs ${o.p} bells. You need ${short} more. Play games to get bells!`); card(`<canvas></canvas><h2>${o.n}: ${o.p} 🔔</h2><p>You have ${have} 🔔. You need ${short} more!</p>${how}<div class="row"><button class="yes" id="cno">OK</button></div>`, o.draw); }
     else { say(`${o.n} costs ${o.p} bells. You have ${have}. How many more do you need?`); card(`<canvas></canvas><h2>${o.n}: ${o.p} 🔔</h2><p>You have ${have} 🔔. How many more do you need?</p>${ansRow(o.p, have)}${no('Close')}`, o.draw);
       sum(o.p, have, () => { play('twinkle'); say(`Yes! ${short} more bells. Play games to get them!`); $('card').querySelector('.ans').outerHTML = `<h2>Yes! Save up ${short} more 🔔</h2>`; $('card').querySelector('.hint').outerHTML = how; }); }
@@ -1754,16 +1758,16 @@ function go(s, quiet, from, walked) {
 let doll = false, cells = {}, deco = false; // deco: the player was decorating, and goes on in the next room
 const gameOf = q => { const it = ITEM[q[0]]; return it && it.game && opens(it.game) ? it.game : null; };
 // the one toy of each destination that shows on the map with a gold dot: its first game that is out somewhere. The others stay things to tap.
-const FIXGAMES = ['n:drive', 'm:ride', 'm:brickracer'];
+const FIXGAMES = ['m:sim', 'm:ride', 'm:brickracer'];
 const isMain = k => { const d = dest(k); if (!d || d.parts.length < 2) return true; const out = q => FIXGAMES.includes(q) || Object.values(place().put).some(l => Array.isArray(l) && l.some(x => ITEM[x[0]] && ITEM[x[0]].game === q)), m = d.toy && out(d.toy) ? d.toy : (d.parts.find(p => out(p.k)) || {}).k; return !m || m === k; };
 const mainGames = s => { if (KROOM[s]) return roomGames(s); /* their rooms show all their favorites */ const l = roomGames(s), m = l.filter(o => isMain(o.k)); return m.length ? m : l.slice(0, 1); }; // no room is left without a game
-const roomGames = s => { const l = [], fixed = s === 'garage' ? [['n:drive', 'car'], ['m:ride', 'bike'], ['m:brickracer', 'brick']] : []; fixed.forEach(([k, id]) => { if (opens(k)) l.push({ k, id }); }); (place().put[s] || []).forEach(q => { const k = gameOf(q); if (k) l.push({ k, id: q[0] + q[1] + q[2], q }); }); return l; };
+const roomGames = s => { const l = [], fixed = s === 'garage' ? [['m:sim', 'car'], ['m:ride', 'bike'], ['m:brickracer', 'brick']] : []; fixed.forEach(([k, id]) => { if (opens(k)) l.push({ k, id }); }); (place().put[s] || []).forEach(q => { const k = gameOf(q); if (k) l.push({ k, id: q[0] + q[1] + q[2], q }); }); return l; };
 const THING = {}; ITEMS.forEach(q => { const it = ITEM[q[0]]; if (it.game && !it.kid) THING[it.game] = it; });
 // draws the thing that opens game k, standing on y, in a square of the given size
 function thing(k, x, y, size, own) {
   g.save(); let it = own || THING[k]; if (it && it.card) it = it.card;
   if (it) { const s = Math.min(size / (it.w + 8), size / (it.h + 8)); g.translate(x, it.k === 'f' ? y : y - it.h * s / 2); g.scale(s, s); it.d(1.2, false); }
-  else if (k === 'n:drive') { const c = myCar(), p = c.unlock ? carPic(c, 300, 150) : carPic(c, 200, 300); if (c.unlock) g.drawImage(p, x - size / 2, y - size / 2, size, size / 2); else g.drawImage(p, 0, 100, 200, 200, x - size / 2, y - size * .93, size, size); }
+  else if (k === 'm:sim') { const c = myCar(), p = c.unlock ? carPic(c, 300, 150) : carPic(c, 200, 300); if (c.unlock) g.drawImage(p, x - size / 2, y - size / 2, size, size / 2); else g.drawImage(p, 0, 100, 200, 200, x - size / 2, y - size * .93, size, size); }
   else if (k === 'm:ride') { const s = size / 145; g.translate(x + (RS.v === 'wagon' ? size * .26 : 0), y); g.scale(s, s); drawRide(RS.v, RS); }
   else if (k === 'm:brickracer') { const s = size / 300; g.translate(x, y); g.scale(s, s); g.translate(-757, -292); bikeShelf(now()); }
   g.restore();
@@ -1791,7 +1795,7 @@ function drawCell(s, w, h, best) {
   if (big || s === 'hall') { // every thing where it stands
     const z = [], G = yd ? 2.5 : 2.1, H1 = big ? 1.5 : 1.3, put = (q, it) => { const f = it.game && mains.includes(q) ? G : H1, c = v * Math.min((q[4] || 1) * ISC(it) * f, it.game && it.w > 60 ? Math.max((yd ? 480 : 330) / it.w, ISC(it) * 1.1) : 9); g.save(); g.translate(fx1(q[1]), fy(it, q[2])); g.scale(c * (q[3] < 0 ? -1 : 1), c); it.d(1.2, off.has(q)); g.restore(); }, l0 = (place().put[s] || []).filter(q => ITEM[q[0]] && !(yd && ITEM[q[0]].k === 'w'));
     l0.filter(q => ITEM[q[0]].k === 'w').forEach(q => put(q, ITEM[q[0]])); l0.filter(q => ITEM[q[0]].k === 'u').forEach(q => put(q, ITEM[q[0]])); l0.filter(q => ITEM[q[0]].k === 'f').forEach(q => z.push([q[2], () => put(q, ITEM[q[0]])]));
-    const fixed = { 'n:drive': [395, 740, 600], 'm:ride': [805, 650, 400], 'm:brickracer': [757, 0, 400] }; l.forEach(o => { const f = !o.q && fixed[o.k]; if (f) z.push([f[1], () => thing(o.k, fx1(f[0]), f[1] ? fy({ k: 'f' }, f[1]) : wall * .8, f[2] * v)]); });
+    const fixed = { 'm:sim': [395, 740, 600], 'm:ride': [805, 650, 400], 'm:brickracer': [757, 0, 400] }; l.forEach(o => { const f = !o.q && fixed[o.k]; if (f) z.push([f[1], () => thing(o.k, fx1(f[0]), f[1] ? fy({ k: 'f' }, f[1]) : wall * .8, f[2] * v)]); });
     kids.forEach((q, i) => z.push([700 + i * 40, () => kid(q, w * [.13, .31, .74, .9][i], wall + (h - wall) * [.66, .9, .92, .7][i], 330 * v)])); z.sort((a, b) => a[0] - b[0]).forEach(q => q[1]());
     cells[s] = l.map(o => { const it = o.q && ITEM[o.q[0]], f = fixed[o.k], x = fx1(it ? o.q[1] : f[0]), by = it ? fy(it, o.q[2]) : f[1] ? fy({ k: 'f' }, f[1]) : wall * .8, c = v * (it && it.k === 'u' ? ISC(it) * 1.1 : ISC(it || { k: 'f' }) * G), hh = it ? it.h * c : f[2] * v * .6, sz = Math.max(40, it ? it.w * c : f[2] * v), y = it && it.k !== 'f' ? by : by - hh / 2; return { x, y, sz, o, star: best.includes(o.k), sy: y - hh / 2 }; });
   } else { // small rooms: the games in tidy rows, as large as they fit
@@ -1809,7 +1813,7 @@ function openHouse() {
   if (V) return map(); deco = mode === 'deco'; doll = true; setMode('play'); trip = null; keys = {}; RS = rideSave(); $('act').hidden = true; nearId = ''; near = null;
   const best = PICKS(), rec = recent(), again = rec.length ? rec : best.filter(opens).slice(0, 3), O = $('open'), who = NAME || 'Me'; let pic = ''; try { const a = FG.avatar.of(); pic = a ? FG.avatar.still(a, true) : P0.document.getElementById('hpic').src; P0.document.getElementById('app').classList.add('dollhouse'); } catch (e) {}
   const cell = (s, c) => `<button class="oc ${c}${mainGames(s).some(o => best.includes(o.k)) ? ' star' : ''}" data-s="${s}" aria-label="${RN[s][1]}: ${mainGames(s).map(o => esc(nameOf(o.k))).join(', ')}"><b>${RN[s][1]}</b></button>`;
-  O.innerHTML = `<div class="ohead"><button id="ome" aria-label="${esc(who)}: my character and more">${pic ? `<img alt="" src="${esc(pic)}">` : '🙂'}<span>${esc(who)}</span></button>${visits() ? '<button id="ovisit" aria-label="Visit a friend">🚗 Visit<span> friends</span></button>' : ''}<button id="opurse" aria-label="${bells()} jingle bells. Decorate a room.">🔔 ${bells()}</button></div><p id="otip" hidden></p><div id="ohouse"><div id="orooms"><canvas></canvas>${['audrey', 'isaiah', 'attic', 'aliya', 'room', 'bath', 'play', 'hall', 'cellar', 'garage', 'kitchen', 'living', 'studio', 'yard'].map(s => cell(s, '')).join('')}</div></div>` + (again.length ? `<div id="oagain"><h3>${rec.length ? '<span>↩️</span> Play again' : '<span>⭐</span> For you'}</h3>${again.map(k => `<button data-k="${k}"><canvas></canvas>${esc(partOf(k))}</button>`).join('')}</div>` : '');
+  O.innerHTML = `<div class="ohead"><button id="ome" aria-label="${esc(who)}: my character and more">${pic ? `<img alt="" src="${esc(pic)}">` : '🙂'}<span>${esc(who)}</span></button>${visits() ? '<button id="ovisit" aria-label="Visit a friend">👋 Visit<span> friends</span></button>' : ''}<button id="opurse" aria-label="${bells()} jingle bells. Decorate a room.">🔔 ${bells()}</button></div><p id="otip" hidden></p><div id="ohouse"><div id="orooms"><canvas></canvas>${['audrey', 'isaiah', 'attic', 'aliya', 'room', 'bath', 'play', 'hall', 'cellar', 'garage', 'kitchen', 'living', 'studio', 'yard'].map(s => cell(s, '')).join('')}</div></div>` + (again.length ? `<div id="oagain"><h3>${rec.length ? '<span>↩️</span> Play again' : '<span>⭐</span> For you'}</h3>${again.map(k => `<button data-k="${k}"><canvas></canvas>${esc(partOf(k))}</button>`).join('')}</div>` : '');
   O.hidden = false; decoTip(); drawDoll(best); setTimeout(() => { if (doll) drawDoll(best); }, 450); /* the driver's picture in the brick car loads a moment later */ setTimeout(pictures, 700);
 }
 const decoTip = () => { const T = $('otip'); T.className = deco ? 'deco' : ''; T.hidden = !deco; T.innerHTML = deco ? '🎨 Tap a room to decorate <button id="odone">✓ Done</button>' : ''; };
@@ -1857,7 +1861,7 @@ function meMenu() {
 const goBack = () => { const h = P0.FG; h.house.back = true; h.goHome(); };
 // the list of games on the main page shows the same pictures as the house. They are made a few at a time, once.
 function pictures() {
-  if (TEST || !FG || !doll) return; const all = Object.keys(THING).filter(opens).concat(['n:drive', 'm:ride', 'm:brickracer'].filter(opens)), A = FG.art = FG.art || {}, todo = all.filter(k => !A[k] || !THING[k]);
+  if (TEST || !FG || !doll) return; const all = Object.keys(THING).filter(opens).concat(['m:sim', 'm:ride', 'm:brickracer'].filter(opens)), A = FG.art = FG.art || {}, todo = all.filter(k => !A[k] || !THING[k]);
   const step = () => { if (!doll) return; todo.splice(0, 3).forEach(k => { const c = document.createElement('canvas'); c.width = 168; c.height = 140; const g0 = g; g = c.getContext('2d'); try { thing(k, 84, 136, 138); A[k] = c.toDataURL('image/png'); } catch (e) {} g = g0; }); if (todo.length) setTimeout(step, 60); else FG.artReady = 1; }; step();
 }
 let sizeT = 0; addEventListener('resize', () => { clearTimeout(sizeT); sizeT = setTimeout(() => { if (doll) drawDoll(PICKS()); }, 150); });
@@ -1870,7 +1874,7 @@ addEventListener('keydown', e => {
   l.forEach(b => { if (b === c) return; const [p, q] = m(b), f = (p - x) * dx + (q - y) * dy, o = Math.abs((p - x) * dy) + Math.abs((q - y) * dx); if (f < 6) return; const v = f + o * 2.2; if (v < bs) { bs = v; best = b; } }); if (best) best.focus();
 }, true);
 try { if (!TEST && FG.settle) FG.settle(); } catch (e) {}
-// where to start: a friend's house after a drive, the room a game was opened from, or the front yard
+// where to start: a friend's house on a visit, the room a game was opened from, or the front yard
 const room = HS && ROOMS.includes(HS.room) ? HS.room : '', to = HS && HS.visit; if (HS) { if (room && Array.isArray(HS.me)) me[room] = HS.me; HS.me = null; HS.room = ''; HS.visit = ''; }
 try { const b = P0 && FG.house && P0.document.getElementById('back'); if (b) b.textContent = '🔎 Find a game'; } catch (e) {}
 const hush = HS && HS.hush; if (HS) HS.hush = false; const first = !place().hello2; place(); go(room || 'yard', true); setMode('play');
