@@ -110,8 +110,8 @@ h2{margin:0;font-family:Bangers,Impact,sans-serif;font-weight:400;letter-spacing
 /* science panel */
 .tag{position:fixed;left:0;top:0;background:var(--ink);border-radius:8px;padding:2px 8px;font-weight:600;font-size:15px;pointer-events:none;white-space:nowrap;opacity:0}
 #key{list-style:none;margin:0;padding:0;font-size:16px;line-height:1.25;display:grid;gap:6px}#key li{display:flex;align-items:center;gap:10px}#key i{flex:none;width:18px;height:18px;border-radius:6px}#key .ds{border:3px dashed #ff9a2e;border-radius:50%}
-#qk{position:fixed;left:var(--l);top:calc(var(--t) + var(--sc) * 1.55 + 14px);display:flex;flex-direction:column;gap:6px;pointer-events:none;color:#fff;font-size:15px;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap}#qk>div{display:flex;align-items:center;gap:6px}#qk>div>div{background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:10px;padding:5px 9px;font-weight:600}
-#qk button{pointer-events:auto;width:58px;height:46px;min-height:46px;padding:0;font-size:13px;line-height:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-width:3px}#qk button b{font-size:16px}#qk [aria-pressed=true]{background:var(--sun)}#dg{display:inline-block;min-width:2em}#cal span{color:#5d546f}
+#qk{position:fixed;left:var(--l);top:calc(var(--t) + var(--sc) * 1.55 + 14px);display:flex;flex-direction:column;gap:6px;pointer-events:none;color:#fff;font-size:15px;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap}#qk{align-items:flex-start}#qk>div{background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:10px;padding:5px 9px;font-weight:600}
+#dg{display:inline-block;min-width:2em}#cal span{color:#5d546f}
 #pM{width:100%;font-size:16px;line-height:1.3;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px 14px;font-variant-numeric:tabular-nums}#pM h3,#pM p{grid-column:1/-1;margin:0}#pM h3{font-size:18px}#pM span{color:#6a6180;font-size:15px}
 #noS{position:fixed;right:var(--r);top:calc(var(--t) + 58px);min-height:44px;padding:0 12px;font-size:15px;border-radius:14px}#noS.off{background:#ffc928;color:#1b1626}#sound{background:rgba(27,22,38,.72)}#sound p{margin:0;text-align:center;font-size:17px;line-height:1.3}#soR{font-size:14px!important;color:#6a6180}
 /* setup and switches */
@@ -144,7 +144,7 @@ h2{margin:0;font-family:Bangers,Impact,sans-serif;font-weight:400;letter-spacing
 /* race */
 #hud{position:fixed;left:var(--l);right:var(--r);top:var(--t);pointer-events:none}.out{color:#fff;font-family:Bangers,Impact,sans-serif;letter-spacing:.02em;-webkit-text-stroke:.16em var(--ink);paint-order:stroke fill;font-variant-numeric:tabular-nums;white-space:nowrap}
 #score,#lap{width:fit-content}#score{font-size:var(--sc);line-height:1}#lap{font-size:calc(var(--sc) * .5);line-height:1.1}:root{--sc:clamp(38px,7.4vmin,64px)}
-#hud button{position:absolute;top:0;pointer-events:auto}#pz{right:0}#vw{right:112px}#as{right:168px}
+#hud button{position:absolute;top:0;pointer-events:auto}#pz{right:0}
 #meter{position:fixed;left:50%;top:calc(var(--t) + 2px);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none;opacity:0;transition:opacity .2s}
 #meter.on{opacity:1}
 #mP{font-family:Bangers,Impact,sans-serif;letter-spacing:.02em;font-size:clamp(38px,7.6vmin,64px);line-height:1;color:#fff;-webkit-text-stroke:.16em var(--ink);paint-order:stroke fill;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -158,9 +158,9 @@ h2{margin:0;font-family:Bangers,Impact,sans-serif;font-weight:400;letter-spacing
 #cols{display:flex;flex-direction:column;gap:10px}#cols.hide{display:none}#lockN{margin:0;font-size:16px;font-weight:600;text-align:center}
 @media (max-width:620px){#home h1{font-size:min(56px,14vw);padding:0;margin-top:48px}#noS{right:auto!important;left:var(--l);top:var(--t)!important;min-height:48px}}
 @media (max-height:620px) and (orientation:portrait){#home h1{font-size:34px;margin-top:46px}#home.op h1,#home.op #tiers{display:none}#pick{padding:8px 10px;gap:8px;margin-bottom:10px}#pick .arr{width:48px;height:48px}#carN{font-size:20px}#go #allC{min-height:56px}}
-#tip{position:fixed;left:50%;top:var(--t);transform:translateX(-50%);background:#fff;border:4px solid var(--ink);border-radius:12px;padding:8px 16px;font-weight:600;font-size:clamp(18px,3.2vmin,26px);line-height:1.2;text-align:center;width:max-content;max-width:min(620px,calc(100vw - 500px));pointer-events:none}
+#tip{position:fixed;left:50%;top:var(--t);transform:translateX(-50%);background:#fff;border:4px solid var(--ink);border-radius:12px;padding:8px 16px;font-weight:600;font-size:clamp(18px,3.2vmin,26px);line-height:1.2;text-align:center;width:max-content;max-width:min(620px,calc(100vw - 340px));pointer-events:none}
 @media (max-height:520px){#tip{font-size:16px;padding:5px 12px}}
-@media (max-width:700px){#tip{left:calc(var(--l) + 66px);right:var(--r);transform:none;width:auto;max-width:none;font-size:17px;padding:8px 12px;top:calc(var(--t) + var(--sc) * 1.55 + 14px)}#tip.lo{left:var(--l);top:calc(var(--t) + var(--sc) * 1.55 + 122px)}}@media (max-width:560px){#meter{top:calc(var(--t) + var(--sc) * 1.55 + 122px)}}@media (max-width:380px){#mB{width:120px}}@media (min-width:900px) and (min-height:600px){#qk{font-size:20px}#qk button{width:76px;height:64px;font-size:16px}#qk button b{font-size:21px}#qk svg{width:30px;height:25px}}
+@media (max-width:700px){#tip{left:var(--l);right:var(--r);transform:none;width:auto;max-width:none;font-size:17px;padding:8px 12px;top:calc(var(--t) + var(--sc) * 1.55 + 14px)}#tip.lo{left:var(--l);top:calc(var(--t) + var(--sc) * 1.55 + 122px)}}@media (max-width:560px){#meter{top:calc(var(--t) + var(--sc) * 1.55 + 14px)}.sc #meter{top:calc(var(--t) + var(--sc) * 1.55 + 122px)}}@media (max-width:380px){#mB{width:120px}}@media (min-width:900px) and (min-height:600px){#qk{font-size:20px}}
 /* the buttons and key hints that the three racing games share (controls.js). Each game sets --l --r --t --b, the safe edges */
 .rc{--ph:clamp(78px,13.5vmin,118px);--pw:clamp(150px,30vmin,270px);--mb:clamp(84px,15vmin,132px);--sb:clamp(62px,11vmin,96px);position:absolute;inset:0;pointer-events:none}
 .rc b{pointer-events:auto;touch-action:none;display:flex;align-items:center;justify-content:center;border:4px solid #1b1626;background:rgba(255,255,255,.88);color:#1b1626;font:400 clamp(17px,2.9vmin,25px)/1 Bangers,Impact,sans-serif;letter-spacing:.02em;border-radius:50%;-webkit-tap-highlight-color:transparent}
@@ -180,9 +180,14 @@ h2{margin:0;font-family:Bangers,Impact,sans-serif;font-weight:400;letter-spacing
 @media (max-width:520px){.rc{--pw:min(42vw,170px);--mb:min(25vw,100px);--sb:min(18vw,72px)}.rcR{grid-template-columns:auto;gap:9px}.rcR .up,.rcR .br,.rcR .mn{grid-column:1;grid-row:auto}}
 /* the name of the view, for a moment, at the top out of the road's way */
 .rcV{position:absolute;top:calc(var(--t) + 58px);right:var(--r);background:#fff;color:#1b1626;border:4px solid #1b1626;border-radius:12px;padding:6px 12px;font-weight:600;font-size:17px;visibility:hidden}.rcV.on{visibility:visible}
-/* Assist, left of View: yellow = the game helps to steer, white and crossed out = the player does it all */
-button.rcA{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:52px!important;padding:0!important;background:#fff!important;line-height:1}button.rcA.on{background:#ffcf1f!important}button.rcA svg{width:23px!important;height:23px!important;margin:0!important}button.rcA small{font:600 12px/1 Fredoka,sans-serif;color:#1b1626;margin:0}
-@media (min-width:1000px) and (min-height:900px){button.rcA{width:64px!important}button.rcA svg{width:30px!important;height:30px!important}button.rcA small{font-size:15px}}
+/* the key hints leave the road free after the first seconds of a run */
+.rc.old .kg{visibility:hidden}
+/* the toggles in the pause window */
+.rcW{display:grid;grid-template-columns:1fr 1fr;gap:8px}.rcW button{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:50px;padding:0 12px;background:#fff;color:#1b1626;border:4px solid #1b1626;border-radius:12px;font:600 18px/1.1 Fredoka,sans-serif;text-align:left}
+.rcW button:last-child:nth-child(odd){grid-column:1/-1}.rcW em{font-style:normal;font-size:15px;text-align:right}
+.rcW i{flex:none;position:relative;width:46px;height:26px;border:3px solid #1b1626;border-radius:15px;background:#cfc9da;box-sizing:content-box}.rcW i:after{content:"";position:absolute;left:2px;top:2px;width:22px;height:22px;border-radius:50%;background:#fff;border:0;box-shadow:0 0 0 2px #1b1626}.rcW [aria-checked=true] i{background:#ffcf1f}.rcW [aria-checked=true] i:after{transform:translateX(20px)}
+@media (max-height:520px){.rcW{grid-template-columns:repeat(4,1fr);gap:6px}.rcW button{min-height:44px;padding:0 8px;font-size:16px;border-width:3px}.rcW i{width:36px;height:20px}.rcW i:after{width:16px;height:16px}.rcW [aria-checked=true] i:after{transform:translateX(16px)}.rcW button:last-child:nth-child(odd){grid-column:1/-1}}
+@media (min-width:1000px) and (min-height:900px){.rcW button{min-height:62px;font-size:22px}.rcW em{font-size:18px}}
 
 #ctl{position:fixed;left:0;right:0;top:0;bottom:0}
 /* Easy steers and slows down by itself, so it only has Drift, bigger. Medium has no Brake button */
@@ -207,8 +212,8 @@ button.rcA{display:flex!important;flex-direction:column;align-items:center;justi
 #end.cup #eF{display:none}@media (max-height:700px){#end.cup .card{gap:6px;padding:10px 14px}#end.cup #eL>:nth-child(n+7){display:none}#end.cup #eS svg,#end.cup #eS i{width:44px;height:44px}#end.cup #eP{font-size:36px;line-height:1}#end.cup .big{min-height:52px}}@media (max-height:420px){#end.cup #eL,#end.cup #eS{display:none}}
 @media (min-width:900px) and (min-height:521px) and (max-height:900px) and (orientation:landscape){#home{align-items:flex-end}#home h1{align-self:flex-start;text-align:left}#pick,#go{width:min(480px,46%)}#pick .sw span{display:none}#pick .sw{gap:5px}#pick .sw button{width:36px;height:40px;min-height:40px}}
 /* a big tablet or a tall window: words and buttons grow with it */
-@media (min-width:1000px) and (min-height:900px){#pick,#go{width:min(720px,100%)}#pick{padding:16px 18px;gap:12px}.arr{width:74px;height:74px}#carN{font-size:38px}#carN small{font-size:18px}#tiers{gap:7px}#tiers button{min-height:50px;font-size:20px}#tabs button{min-height:56px;font-size:21px}#pick .spec div{padding:9px 2px}#pick .spec b{font-size:22px}#pick .spec small{font-size:16px}#carS p,#lockN{font-size:19px}#pick .sw{gap:9px}#pick .sw button{width:52px;height:54px}#pick .sw span{font-size:19px;width:64px}#go .big{min-height:84px;font-size:46px}#go #allC{min-height:84px;font-size:24px}#cup b{font-size:32px}#cup small{font-size:16px}#trk .in{width:min(1120px,100%)}#modes,#tools{max-width:820px}#modes button{font-size:25px;min-height:74px}#modes small,#tools small{font-size:18px}#tools button{font-size:22px;min-height:70px}#tks button{font-size:22px}#tks small{font-size:17px}#trk .sws button{font-size:20px}#mute,#hud button{width:60px;height:60px}#mute svg,#hud button svg{width:32px;height:32px}#vw{right:136px}#as{right:204px}#race:not(.hide)~#mute{right:calc(var(--r) + 68px)}#qk{font-size:18px}#qk button{width:76px;height:60px;font-size:16px}#qk button b{font-size:20px}.card{width:min(600px,100%);padding:26px 28px;gap:14px}.card button{font-size:21px;min-height:58px}.card .big{min-height:76px;font-size:42px}#key,#pM{font-size:19px}#eL{font-size:21px;max-width:none}#eF{font-size:20px}}
-</style></head><body>
+@media (min-width:1000px) and (min-height:900px){#pause .card{width:min(660px,100%)}#pSw{width:100%}#pause .row button{min-height:62px;font-size:22px}#pM{font-size:18px}#pick,#go{width:min(720px,100%)}#pick{padding:16px 18px;gap:12px}.arr{width:74px;height:74px}#carN{font-size:38px}#carN small{font-size:18px}#tiers{gap:7px}#tiers button{min-height:50px;font-size:20px}#tabs button{min-height:56px;font-size:21px}#pick .spec div{padding:9px 2px}#pick .spec b{font-size:22px}#pick .spec small{font-size:16px}#carS p,#lockN{font-size:19px}#pick .sw{gap:9px}#pick .sw button{width:52px;height:54px}#pick .sw span{font-size:19px;width:64px}#go .big{min-height:84px;font-size:46px}#go #allC{min-height:84px;font-size:24px}#cup b{font-size:32px}#cup small{font-size:16px}#trk .in{width:min(1120px,100%)}#modes,#tools{max-width:820px}#modes button{font-size:25px;min-height:74px}#modes small,#tools small{font-size:18px}#tools button{font-size:22px;min-height:70px}#tks button{font-size:22px}#tks small{font-size:17px}#trk .sws button{font-size:20px}#mute,#hud button{width:60px;height:60px}#mute svg,#hud button svg{width:32px;height:32px}#race:not(.hide)~#mute{right:calc(var(--r) + 68px)}#qk{font-size:18px}.card{width:min(600px,100%);padding:26px 28px;gap:14px}.card button{font-size:21px;min-height:58px}.card .big{min-height:76px;font-size:42px}#key,#pM{font-size:19px}#eL{font-size:21px;max-width:none}#eF{font-size:20px}}
+#pSw{align-self:stretch}</style></head><body>
 <canvas id="cv"></canvas>
 <div id="home" class="scr"><h1>Donut Drift</h1><div class="grow"></div>
   <div id="pick"><div class="top"><button class="arr" id="cPrev" aria-label="Car before">◀</button><div><div id="carN"></div></div><button class="arr" id="cNext" aria-label="Next car">▶</button></div><div id="tiers" role="group" aria-label="Speed class"></div>
@@ -226,13 +231,13 @@ button.rcA{display:flex!important;flex-direction:column;align-items:center;justi
     <div id="leM"><div class="lb"><span id="le1"></span><span id="le2"></span></div><div class="tr"><i id="leB"></i><u id="leK"></u></div><p id="le3"></p></div><div id="leA"></div>
     <div class="nv"><button id="leP">Back</button><button id="leN">Next</button></div></div></div>
 <div id="race" class="hide">
-  <div id="hud"><div id="score" class="out">0</div><div id="lap" class="out"></div><button id="as"></button><button id="vw"></button><button id="pz" aria-label="Pause"></button></div>
-  <div id="qk"><div><button id="phy" aria-pressed="false"><svg viewBox="0 0 24 24" width="24" height="20"><path d="M3 20h18L17 4z" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linejoin="round"/></svg>Physics</button><div id="sci" class="hide">Drift <b id="dg">0°</b></div></div><div><button id="clc" aria-pressed="false"><b>1+2</b>Math</button><div id="cal" class="hide"></div></div></div>
+  <div id="hud"><div id="score" class="out">0</div><div id="lap" class="out"></div><button id="pz" aria-label="Pause"></button></div>
+  <div id="qk"><div id="sci" class="hide">Drift <b id="dg">0°</b></div><div id="cal" class="hide"></div></div>
   <div id="meter"><div id="mP"></div><div id="mB"><i></i></div></div><div id="tip" class="hide" role="status"></div>
   <div id="ctl"></div>
 </div>
 <button id="mute"></button>
-<div id="pause" class="scr hide"><div class="card"><h2>Paused</h2><ul id="key"><li><i style="background:#39b7ff"></i>Speed: the way the car is going</li><li><i style="background:#ffd93b"></i>Drift angle: how far it points away from that</li><li><i style="background:#ff9a2e"></i>Grip force: how the road pushes the car</li><li><i class="ds"></i>Most grip this road can give: μ × weight</li></ul><div class="sws"><button data-sw="phys" role="switch"></button><button data-sw="calc" role="switch"></button></div><button class="big" id="pGo">Keep driving</button><div class="row"><button id="pRe">Start over</button><button id="pOut">Pick a track</button><button id="pCar">Change car</button></div><div id="pM"></div></div></div>
+<div id="pause" class="scr hide"><div class="card"><h2>Paused</h2><button class="big" id="pGo">Keep driving</button><div id="pSw" role="group" aria-label="Settings"></div><div class="row"><button id="pRe">Start over</button><button id="pOut">Pick a track</button><button id="pCar">Change car</button></div><div class="kg" id="pK"></div><ul id="key"><li><i style="background:#39b7ff"></i>Speed: the way the car is going</li><li><i style="background:#ffd93b"></i>Drift angle: how far it points away from that</li><li><i style="background:#ff9a2e"></i>Grip force: how the road pushes the car</li><li><i class="ds"></i>Most grip this road can give: μ × weight</li></ul><div id="pM"></div></div></div>
 <div id="end" class="scr hide"><div class="card"><img id="eV" class="hide" alt=""><h2 id="eT"></h2><div id="eS"></div><div id="eP"></div><div id="eL"></div><div id="eC" class="hide"><b></b><span></span></div><div id="eN" class="hide"></div><p id="eF"></p><button class="big" id="again">Drive again</button><div class="row"><button id="eTrk">Pick a track</button><button id="eCar">Change car</button></div></div></div>
 <script>// SPDX-FileCopyrightText: 2022-2024 Jorrit Rouwe
 // SPDX-License-Identifier: MIT
@@ -2917,12 +2922,11 @@ const RCSVG = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`, RCI
 const RCICON = {
   l: RCSVG(`<path d="M16 3 6 12l10 9z" fill="${RCINK}"/>`), r: RCSVG(`<path d="M8 3l10 9-10 9z" fill="${RCINK}"/>`), g: RCSVG(`<path d="M3 16l9-10 9 10z" fill="${RCINK}"/>`), b: RCSVG(`<path d="M3 8l9 10 9-10z" fill="${RCINK}"/>`),
   view: RCSVG(`<path d="M2 7h5l2-3h6l2 3h5v13H2z" fill="${RCINK}"/><circle cx="12" cy="13" r="4.2" fill="#fff"/>`), pause: RCSVG(`<path d="M5 3h5v18H5zM14 3h5v18h-5z" fill="${RCINK}"/>`),
-  assist: on => RCSVG(`<g fill="none" stroke="${RCINK}" stroke-width="2.6"><circle cx="12" cy="12" r="9"/><path d="M3.500 11h17M12 12v9"/></g><circle cx="12" cy="12" r="3" fill="${RCINK}"/>` + (on ? '' : `<path d="M3 21 21 3" stroke="#fff" stroke-width="5.4"/><path d="M3 21 21 3" stroke="#e8302e" stroke-width="2.8"/>`)),
   sound: on => RCSVG(`<path d="M3 9h4l6-5v16l-6-5H3z" fill="${RCINK}"/>` + (on ? `<path d="M16 8q3 4 0 8M19 5q6 7 0 14" stroke="${RCINK}" stroke-width="2.6" fill="none"/>` : `<path d="M16 9l6 6m0-6l-6 6" stroke="${RCINK}" stroke-width="3"/>`))
 };
 /* o.host: an empty element that covers the screen while driving.
    o.main, o.brake, o.up: the buttons bottom right (corner, beside it, above it). o.left: buttons above the steering pad. Each is { k, id, text, label }, where k is the letter in RACEKEYS and `once` a function for a tap instead of holding.
-   o.space: the letter for the space bar when it isn't 'd'. o.live(): true while the player drives. o.pause(): P or Esc. o.view(): C. o.assist: { el: its button at the top right, on(): is help on, set(v) } for the Assist button and T.
+   o.space: the letter for the space bar when it isn't 'd'. o.live(): true while the player drives. o.pause(): P or Esc. o.view(): C. o.assist: { on(): is help on, set(v) } for the Assist switch and T.
    o.keys: what the hints say, [[letters, words], ...] for the left and the right side. */
 function raceControls(o) {
   const IN = { st: 0, l: 0, r: 0 }, KEYS = {}, fingers = new Map(), list = [...(o.left || []), o.up, o.brake, o.main].filter(Boolean), map = { ...RACEKEYS, Space: o.space || 'd' }, once = { c: o.view, t: () => o.assist && flipAssist() };
@@ -2955,12 +2959,22 @@ function raceControls(o) {
   addEventListener('keyup', e => { const k = map[e.code]; if (k) { KEYS[k] = 0; lit(); } }); addEventListener('blur', clear); document.addEventListener('visibilitychange', () => { if (document.hidden) clear(); });
   const chip = document.createElement('div'); chip.className = 'rcV'; chip.setAttribute('role', 'status'); o.host.append(chip); let chipT = 0;
   const chipSay = t => { chip.textContent = t; chip.classList.add('on'); clearTimeout(chipT); chipT = setTimeout(() => chip.classList.remove('on'), 1100); };
-  // Assist: the game helps to steer, or the player does it all. paintAssist() after anything else changed it
-  const paintAssist = () => { const q = o.assist, on = !!q.on(); q.el.classList.add('rcA'); q.el.classList.toggle('on', on); q.el.setAttribute('aria-pressed', on); q.el.setAttribute('aria-label', 'Assist: ' + (on ? 'on' : 'off')); q.el.innerHTML = RCICON.assist(on) + '<small>Assist</small>'; };
-  const flipAssist = () => { const on = !o.assist.on(); o.assist.set(on); paintAssist(); chipSay(on ? 'Assist on' : 'Assist off'); return on; }; if (o.assist) paintAssist();
+  // ----- the toggles in the pause window, the same set in every game: Assist, Sound, the game's own ones, View -----
+  // host = an empty element. w.sound = { on(), flip() }, w.view() steps to the next view, w.more = [{ name, on(), flip() }]. paintSwitches() after anything else changed one
+  let SW = []; const paintSwitches = () => { for (const q of SW) if (q.on) q.el.setAttribute('aria-checked', !!q.on()); else q.el.lastChild.textContent = VIEWS[GARAGE.view]; };
+  const switches = (host, w) => {
+    host.classList.add('rcW'); host.textContent = ''; SW = [{ name: 'Assist', on: o.assist.on, flip: () => o.assist.set(!o.assist.on()) }, { name: 'Sound', ...w.sound }, ...(w.more || []), { name: 'View', flip: w.view }].map(q => {
+      const el = document.createElement('button'); if (q.on) el.setAttribute('role', 'switch'); el.innerHTML = q.on ? `<span>${q.name}</span><i></i>` : `<span>${q.name}</span><em></em>`; el.dataset.s = q.name.toLowerCase(); let lifted = false; const go = () => { q.flip(); paintSwitches(); };
+      el.addEventListener('pointerup', e => { const r = el.getBoundingClientRect(); if (e.button || e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return; lifted = true; go(); }); el.addEventListener('pointerdown', () => { lifted = false; }); el.addEventListener('click', () => { if (lifted) lifted = false; else go(); }); // on a lifted finger, because a phone sends no click while another finger rests on the screen
+      host.append(el); return { ...q, el }; }); paintSwitches();
+  };
+  // T while driving
+  const flipAssist = () => { const on = !o.assist.on(); o.assist.set(on); paintSwitches(); chipSay(on ? 'Assist on' : 'Assist off'); return on; };
+  // a new run: the key hints show for its first seconds, then the road is clear. They are always listed in the pause window
+  let hintT = 0; const fresh = () => { o.host.classList.remove('old'); clearTimeout(hintT); hintT = setTimeout(() => o.host.classList.add('old'), 12000); };
   // the next camera view of `n` views, saved for all three games; its name shows for a moment
   const nextView = n => { GARAGE.view = (GARAGE.view < n ? GARAGE.view + 1 : 1) % n; chipSay(VIEWS[GARAGE.view]); return GARAGE.view; };
-  return { IN, KEYS, el, clear, nextView, flipAssist, paintAssist, hint, on: k => !!(IN[k] || KEYS[k]), steer: () => clamp(IN.st + (IN.r || KEYS.r ? 1 : 0) - (IN.l || KEYS.l ? 1 : 0), -1, 1) };
+  return { IN, KEYS, el, clear, nextView, flipAssist, switches, paintSwitches, fresh, hint, on: k => !!(IN[k] || KEYS[k]), steer: () => clamp(IN.st + (IN.r || KEYS.r ? 1 : 0) - (IN.l || KEYS.l ? 1 : 0), -1, 1) };
 }
 
 // ===== music of the three racing games: "Midnight Donuts", one tune, played a little differently by each game (TWISTS) and fuller while a run goes well (heat) =====
@@ -3914,7 +3928,7 @@ const SAVE = { car: '', smoke: 0, mode: AGE <= 5 ? 0 : AGE <= 8 ? 1 : 2, helped:
 let HAD = false; try { const o = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem(OLDKEY)); if (o && typeof o === 'object') HAD = true; if (HAD) for (const k in SAVE) if (o[k] != null && typeof o[k] === typeof SAVE[k]) SAVE[k] = typeof SAVE[k] === 'object' ? Object.assign(SAVE[k], o[k]) : o[k]; } catch (e) {}
 // Assist, shared by the three racers: on = Easy or Medium, off = Pro
 function readAssist() { const a = GARAGE.assist; if (a !== undefined) SAVE.mode = a ? SAVE.helped : 2; }
-function setMode(m) { SAVE.mode = m; if (m < 2) SAVE.helped = m; GARAGE.assist = m < 2; save(); if (typeof RC !== 'undefined') RC.paintAssist(); }
+function setMode(m) { SAVE.mode = m; if (m < 2) SAVE.helped = m; GARAGE.assist = m < 2; save(); if (typeof RC !== 'undefined') RC.paintSwitches(); }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(SAVE)); } catch (e) {} };
 SAVE.car = GARAGE.start(SAVE.car); /* the car from the garage, one choice for all three games */ SAVE.mode = clamp(SAVE.mode | 0, 0, 2); if (SAVE.helped !== 0 && SAVE.helped !== 1) SAVE.helped = SAVE.mode < 2 ? SAVE.mode : 1; /* helped = Easy or Medium, whichever was picked last */ readAssist(); SAVE.smoke = clamp(SAVE.smoke | 0, 0, SMOKES.length - 1); SAVE.track = clamp(SAVE.track | 0, 0, TRACKS.length - 1);
 if (!WX.includes(SAVE.lab.wx)) SAVE.lab.wx = 'dry'; if (SAVE.lab.surf !== 'gravel') SAVE.lab.surf = 'pave'; SAVE.lab.F = clamp(+SAVE.lab.F || 0, 0, 110);
@@ -3945,7 +3959,7 @@ const smokeC = () => { const s = SMOKES[SAVE.smoke].c; return hex(s[(smokeI++ >>
 const LVC = ['#ffffff', '#57c8ff', '#ff9a2e', '#ff5fd0'];
 const calm = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
 
-function show(id) { page = id; paintMute(); for (const s of ['home', 'sound', 'cars', 'trk', 'lab', 'setup', 'les', 'race', 'pause', 'end']) $(s).classList.toggle('hide', s !== id && !(s === 'race' && (id === 'pause'))); $('mute').classList.toggle('hide', id === 'pause' || id === 'end' || id === 'les' || id === 'setup' || id === 'cars' || id === 'lab'); if (id !== 'les') { LS = null; $('pop').style.left = $('pop').style.top = ''; } }
+function show(id) { page = id; paintMute(); for (const s of ['home', 'sound', 'cars', 'trk', 'lab', 'setup', 'les', 'race', 'pause', 'end']) $(s).classList.toggle('hide', s !== id && !(s === 'race' && (id === 'pause'))); $('mute').classList.toggle('hide', id === 'race' || id === 'pause' || id === 'end' || id === 'les' || id === 'setup' || id === 'cars' || id === 'lab'); if (id !== 'les') { LS = null; $('pop').style.left = $('pop').style.top = ''; } }
 function focusOn(id) { const e = $(id); if (e && document.body.classList.contains('kb')) try { e.focus({ preventScroll: true }); } catch (_) {} else if (document.activeElement) document.activeElement.blur(); }
 
 GARAGE.changed = () => { if (!$('home').classList.contains('hide')) { if (SAVE.car !== GARAGE.car) { SAVE.car = GARAGE.car; view = null; } paintHome(); } };
@@ -3997,7 +4011,7 @@ const cupRoad = k => { const q = CUPROADS[k][CUPS.runNo(SAVE, k) - 1]; return [T
 function cupRun(k) { cup = k; start(cupRoad(k)[0]); }
 
 const MODES = [['Easy', 'It steers for you'], ['Medium', 'You steer, it helps'], ['Pro', 'No assist']];
-function tracks() { readAssist(); RC.paintAssist(); mode = 'home'; cup = null; paused = false; if (tkI !== 1 || LS) { T = trackOf(1); W = worldOf(1); tkI = 1; S = null; FX.length = 0; clearSkids(); } show('trk'); paintTracks(); focusOn('tk' + SAVE.track); }
+function tracks() { readAssist(); mode = 'home'; cup = null; paused = false; if (tkI !== 1 || LS) { T = trackOf(1); W = worldOf(1); tkI = 1; S = null; FX.length = 0; clearSkids(); } show('trk'); paintTracks(); focusOn('tk' + SAVE.track); }
 function paintTracks() {
   $('modes').innerHTML = MODES.map((m, i) => `<button data-m="${i}" class="${i === SAVE.mode ? 'sel' : ''}" aria-pressed="${i === SAVE.mode}">${m[0]}<small>${m[1]}</small></button>`).join('');
   $('tks').innerHTML = TRACKS.map((t, i) => `<button id="tk${i}" data-t="${i}" class="${t.id === 'city' || t.id === 'pass' ? '' : 'nt'}" style="background:${THEMES[t.theme].id || { park: '#8fd866', lot: '#ffb3d1', snow: '#cfdcff', canyon: '#f3a765', city: '#474f94', pass: '#6d5f9c', beach: '#ffd9a0', candy: '#ffb9dc', harbor: '#a9cfdf', lombard: '#f0b7a0' }[t.id]}"><canvas width="220" height="200"></canvas>${t.name}<small>${(c => `${condName(c)}, ${c.F}°F`)(condOf(t))}</small><span class="st">${stars(SAVE.st[t.id + SAVE.mode] | 0)}</span></button>`).join('');
@@ -4017,17 +4031,17 @@ let waiting = null; function waitFor(f) { waiting = f; $('tLoad').classList.remo
 const TIPS = ['Hold Drift when the road bends', 'Hold Drift in the bends. Start the next slide soon to grow your chain', 'Chain your slides. Swing side to side and brush the donut posts'];
 function start(i) {
   if (!PH.ready) { waitFor(() => start(i)); return; }
-  if (cup == null) { SAVE.track = i; save(); } tkI = i; T = trackOf(i); const cond = cup == null ? condOf(T.D) : cupCond(T.D, cupRoad(cup)[1]); W = worldOf(i, cond); clearSkids(); FX.length = 0; S = makeSim(T, SAVE.mode, CARS.find(c => c.id === SAVE.car), cond, SAVE.setup, carMesh().W); mode = 'race'; paused = false; count = 3.4; endT = 0; shake = 0; seenDrift = 0; shown = 0; hs = 1; wheelT = 0; RC.clear(); readIn(); cyaw = S.ph; CAM.lh = CAM.ld = null; cd = 0; flash = 0;
+  if (cup == null) { SAVE.track = i; save(); } tkI = i; T = trackOf(i); const cond = cup == null ? condOf(T.D) : cupCond(T.D, cupRoad(cup)[1]); W = worldOf(i, cond); clearSkids(); FX.length = 0; S = makeSim(T, SAVE.mode, CARS.find(c => c.id === SAVE.car), cond, SAVE.setup, carMesh().W); RC.fresh(); mode = 'race'; paused = false; count = 3.4; endT = 0; shake = 0; seenDrift = 0; shown = 0; hs = 1; wheelT = 0; RC.clear(); readIn(); cyaw = S.ph; CAM.lh = CAM.ld = null; cd = 0; flash = 0;
   show('race'); if (document.activeElement) document.activeElement.blur(); $('ctl').className = 'rc m' + SAVE.mode; $('meter').className = ''; $('cD').classList.remove('pulse'); $('pop').classList.remove('go'); const slick = S.C.wx === 'ice' ? 'Ice! Slow down early' : S.C.wx === 'snow' ? 'Snow is slippery. Slow down before bends' : ''; $('tip').textContent = SAVE.mode === 2 && slick ? slick : T.open && SAVE.mode ? T.D.id === 'lot' ? 'Hold Drift and steer to spin donuts. Ease off before you spin out' : 'Slide around the containers, left and right' : TIPS[SAVE.mode]; if (cup != null) $('tip').textContent = `Cup ${CLASSES[cup]}, run ${CUPS.runNo(SAVE, cup)} of ${CUPS.runs}: ${T.D.name}, ${condName(S.C).toLowerCase()}. ${goals()[1].toLocaleString('en-US')} points make 3 stars`; $('tip').className = SAVE.phys || SAVE.calc ? 'lo' : ''; hud(true); $('sci').className = SAVE.mode ? '' : 'ez'; sciDraw(true); calDraw(true); say($('tip').textContent);
 }
 function hud(all) { const v = Math.round(S.score / 10) * 10; if (all || v !== shown) { shown = v; $('score').textContent = v.toLocaleString('en-US'); } const l = T.open ? Math.max(0, Math.ceil(T.D.secs - S.t)) + ' s' : S.laps > 1 ? `Lap ${Math.min(S.lap + 1, S.laps)} of ${S.laps}` : `${Math.min(100, Math.floor(S.prog / T.len * 100))}%`; if (l !== hud.l || all) { hud.l = l; $('lap').textContent = l; } }
 function pop(t, c = '#fff', sm) { const p = $('pop'); p.classList.toggle('sm', !!sm); p.textContent = t; p.style.color = c; p.classList.remove('go'); void p.offsetWidth; p.classList.add('go'); }
-function pause(on) { if (mode !== 'race' || S.over) return; paused = on; show(on ? 'pause' : 'race'); if (on) { engineSet(false); paintSw(); pauseMath(); focusOn('pGo'); } else { last = 0; if (document.activeElement) document.activeElement.blur(); } RC.clear(); readIn(); }
+function pause(on) { if (mode !== 'race' || S.over) return; paused = on; show(on ? 'pause' : 'race'); if (on) { $('key').classList.toggle('hide', !SAVE.phys); engineSet(false); paintSw(); RC.paintSwitches(); pauseMath(); focusOn('pGo'); } else { last = 0; if (document.activeElement) document.activeElement.blur(); } RC.clear(); readIn(); }
 $('pz').onclick = () => pause(true);
 // the camera button: from above, or low behind the car. Works on a lifted finger too (touchend below)
-const viewN = () => GARAGE.view > 2 ? 0 : GARAGE.view, viewSay = () => $('vw').setAttribute('aria-label', 'View: ' + VIEWS[viewN()]);
-const swapView = () => { RC.nextView(3); SFX.click(); viewSay(); CAM.lh = CAM.ld = null; };
-$('vw').innerHTML = RCICON.view; $('pz').innerHTML = RCICON.pause; $('vw').onclick = swapView; $('as').onclick = () => { RC.flipAssist(); SFX.click(); }; viewSay(); $('pGo').onclick = () => { SFX.click(); pause(false); }; $('pRe').onclick = () => start(tkI); $('pOut').onclick = $('eTrk').onclick = () => { SFX.click(); tracks(); }; $('again').onclick = () => cup == null ? start(tkI) : cupRun(cup); $('eCar').onclick = $('pCar').onclick = () => { SFX.click(); home(); };
+const viewN = () => GARAGE.view > 2 ? 0 : GARAGE.view;
+const swapView = () => { RC.nextView(3); SFX.click(); CAM.lh = CAM.ld = null; };
+$('pz').innerHTML = RCICON.pause;  $('pGo').onclick = () => { SFX.click(); pause(false); }; $('pRe').onclick = () => start(tkI); $('pOut').onclick = $('eTrk').onclick = () => { SFX.click(); tracks(); }; $('again').onclick = () => cup == null ? start(tkI) : cupRun(cup); $('eCar').onclick = $('pCar').onclick = () => { SFX.click(); home(); };
 const nextCar = n => { const c = GARAGE.next(); return c ? `${c.need - n} more ${c.need - n === 1 ? 'star' : 'stars'} for the ${c.name}.` : ''; };
 function finish() {
   mode = 'end'; const id = T.D.id + S.mode, bk = bestKey(), g = goals(), sc = Math.round(S.score / 10) * 10, st = sc >= g[1] ? 3 : sc >= g[0] ? 2 : 1, was = total(), pb = SAVE.best[bk] | 0, rec = sc > pb; if (rec) SAVE.best[bk] = sc; if (st > (SAVE.st[id] | 0)) SAVE.st[id] = st; save(); const C = cup == null ? null : CUPS.add(SAVE, cup, st); save(); const won = GARAGE.pay(st + (C ? C.prize : 0)), now = total();
@@ -4040,7 +4054,9 @@ function finish() {
 }
 
 // ----- controls: the buttons and keys come from ../garage/controls.js, the same in all three racing games -----
-const RC = raceControls({ host: $('ctl'), main: { k: 'd', id: 'cD', text: 'Drift' }, brake: { k: 'b', id: 'cB', text: 'Brake' }, live: () => mode === 'race' && !paused, pause: onEsc, view: swapView, assist: { el: $('as'), on: () => SAVE.mode < 2, set: v => { setMode(v ? SAVE.helped : 2); if (S && S.setMode && mode === 'race') { S.setMode(SAVE.mode); $('ctl').className = 'rc m' + SAVE.mode; $('sci').className = SAVE.mode ? '' : 'ez'; $('tip').classList.add('hide'); readIn(); } } }, keys: [[['lr', 'Steer']], [['d', 'Drift'], ['b', 'Brake'], ['t', 'Assist'], ['c', 'View'], ['p', 'Pause']]] });
+const RC = raceControls({ host: $('ctl'), main: { k: 'd', id: 'cD', text: 'Drift' }, brake: { k: 'b', id: 'cB', text: 'Brake' }, live: () => mode === 'race' && !paused, pause: onEsc, view: swapView, assist: { on: () => SAVE.mode < 2, set: v => { setMode(v ? SAVE.helped : 2); if (S && S.setMode && mode === 'race') { S.setMode(SAVE.mode); for (let i = 0; i < 3; i++) $('ctl').classList.toggle('m' + i, i === SAVE.mode); $('sci').classList.toggle('ez', !SAVE.mode); $('tip').classList.add('hide'); readIn(); } } }, keys: [[['lr', 'Steer']], [['d', 'Drift'], ['b', 'Brake'], ['p', 'Pause']]] });
+RC.switches($('pSw'), { sound: { on: () => !muted(), flip: () => { ac(true); $('mute').onclick(); } }, more: [['Physics', 'phys'], ['Math', 'calc']].map(([name, k]) => ({ name, on: () => SAVE[k], flip: () => { SAVE[k] = SAVE[k] ? 0 : 1; save(); SFX.click(); paintSw(); sciDraw(true); calDraw(true); } })), view: swapView });
+$('pK').innerHTML = RC.hint([['lr', 'Steer'], ['d', 'Drift'], ['b', 'Brake'], ['t', 'Assist'], ['c', 'View'], ['p', 'Pause']]);
 function readIn() { // the car speeds up by itself in every mode. On Easy it also steers itself, and any driving key drifts
   const k = RC.KEYS, br = RC.on('b'); IN.steer = RC.steer(); IN.drift = RC.on('d') || SAVE.mode === 0 && !!(k.l || k.r || k.g || k.b); IN.brake = br ? 1 : 0; IN.gas = br ? 0 : 1;
 }
@@ -4049,7 +4065,7 @@ addEventListener('pointerdown', e => ac(e.pointerType === 'mouse'), true);
 for (const n of ['touchend', 'pointerup', 'click']) addEventListener(n, e => ac(e.isTrusted !== false), true); // a phone or iPad only lets sound start when a finger LIFTS, not when it lands
 for (const k of ['touchstart', 'touchmove']) $('race').addEventListener(k, e => { if (!e.target.closest('button')) e.preventDefault(); }, { passive: false });
 // browsers make no click while another finger still rests on the screen, as at the end of a race, so then a lifted finger presses the button itself
-document.addEventListener('touchend', e => { if (!e.touches.length || !e.cancelable) return; const b = e.target.closest && e.target.closest('.scr button, #les button:not(#leH), #pz, #vw, #as, #mute'); if (!b || b.disabled) return; const t = e.changedTouches[0], r = b.getBoundingClientRect(); e.preventDefault(); if (t.clientX > r.left - 12 && t.clientX < r.right + 12 && t.clientY > r.top - 12 && t.clientY < r.bottom + 12) b.click(); }, { passive: false });
+document.addEventListener('touchend', e => { if (!e.touches.length || !e.cancelable) return; const b = e.target.closest && e.target.closest('.scr button, #les button:not(#leH), #pz, #mute'); if (!b || b.disabled) return; const t = e.changedTouches[0], r = b.getBoundingClientRect(); e.preventDefault(); if (t.clientX > r.left - 12 && t.clientX < r.right + 12 && t.clientY > r.top - 12 && t.clientY < r.bottom + 12) b.click(); }, { passive: false });
 addEventListener('contextmenu', e => e.preventDefault());
 const KM = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', Space: 'p' }; // keys in the menus and in Drift school
 function onEsc(e) { // P or Esc while driving, and Esc to go back one page anywhere else
@@ -4274,9 +4290,6 @@ let sciT = 0;
 function sciDraw(force) { // Physics while driving: the arrows on the car, and the drift angle in one small tag
   const on = SAVE.phys && !S.over; $('sci').classList.toggle('hide', !on); if (!on || !force && ++sciT % 3) return; const t = DEG(S.be) + '°'; if ($('dg').textContent !== t) $('dg').textContent = t;
 }
-// the two quick buttons. They work on a lifted finger, because a phone sends no click while another finger is steering
-function quick(id, k, name) { const go = () => { SAVE[k] = SAVE[k] ? 0 : 1; save(); SFX.click(); paintSw(); if (S) { sciDraw(true); calDraw(true); } if (document.activeElement) document.activeElement.blur(); }; let up = 0; $(id).addEventListener('pointerup', e => { up = performance.now(); go(); }); $(id).addEventListener('click', () => { if (performance.now() - up > 700) go(); }); }
-quick('phy', 'phys'); quick('clc', 'calc');
 
 // ----- Road lab: choose the road and see what happens to mu and to stopping -----
 const condOf = D => SAVE.lab.on ? settle(SAVE.lab) : settle(D.cond);
@@ -4443,7 +4456,7 @@ $('suL').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return
 $('suGo').onclick = () => { SFX.click(); tracks(); }; $('suR').onclick = () => { Object.assign(SAVE.setup, STOCK); save(); SFX.click(); setDraw(); focusOn('suGo'); }; $('setB').onclick = () => { SFX.click(); setup2(); };
 
 // the switches sit on the track screen and the pause screen, and work the same in both places
-function paintSw() { for (const b of document.querySelectorAll('[data-sw]')) { const on = !!SAVE[b.dataset.sw]; b.setAttribute('aria-checked', on); b.innerHTML = `${b.dataset.sw === 'phys' ? 'Physics' : 'Math'}<i></i>`; } $('phy').setAttribute('aria-pressed', !!SAVE.phys); $('clc').setAttribute('aria-pressed', !!SAVE.calc); }
+function paintSw() { for (const b of document.querySelectorAll('[data-sw]')) { const on = !!SAVE[b.dataset.sw]; b.setAttribute('aria-checked', on); b.innerHTML = `${b.dataset.sw === 'phys' ? 'Physics' : 'Math'}<i></i>`; } $('race').classList.toggle('sc', !!(SAVE.phys || SAVE.calc)); }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-sw]'); if (!b) return; const k = b.dataset.sw; SAVE[k] = SAVE[k] ? 0 : 1; save(); SFX.click(); paintSw(); if (S && mode === 'race') { sciDraw(true); calDraw(true); } });
 let calT = 0;
 function sums() { // the sums behind the arrows, with the numbers of this very moment: [name, sum, short name]
