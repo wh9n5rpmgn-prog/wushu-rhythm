@@ -64,6 +64,8 @@ h1{font-size:clamp(60px,15vmin,150px);line-height:.86;transform:rotate(-4deg);tr
 #eTab{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;font-size:16px}#eTab li{display:flex;justify-content:space-between;gap:8px;border-bottom:3px solid var(--ink);line-height:1.5;white-space:nowrap}#eTab span{overflow:hidden;text-overflow:ellipsis}#eTab .me{background:var(--sun)}#lap{white-space:pre;line-height:1.15}
 #mp{position:absolute;right:var(--r);top:calc(var(--t) + 54px);display:flex;align-items:center;gap:8px;padding:5px 12px 5px 6px;text-align:left;line-height:1.15;background:#fff}#mp canvas{width:78px;height:78px;background:#8fd0c4;border:3px solid var(--ink);border-radius:9px;flex:none}#mp span{display:flex;flex-direction:column;width:178px}#mp b{font-family:Bangers,Impact,sans-serif;font-weight:400;font-size:27px}#mp small{font-size:14px}
 /* while racing */
+/* the rear-view mirror of the view from the hood: the same place and size as in Road Trip Sim */
+:root{--mw:clamp(150px,30vw,380px);--mh:clamp(44px,9.5vmin,96px)}#mir{position:absolute;left:50%;top:var(--t);transform:translateX(-50%);width:var(--mw);height:var(--mh);border:4px solid var(--ink);border-radius:12px;pointer-events:none}
 #hud{pointer-events:none}#hud.off,#hud.off *{visibility:hidden;pointer-events:none}#hud button{pointer-events:auto}
 #pos{position:absolute;left:var(--l);top:var(--t);font-size:clamp(54px,11vmin,92px);line-height:.95}#pos small{font-size:.42em}
 #lap{position:absolute;left:var(--l);top:calc(var(--t) + clamp(56px,11.6vmin,98px));font-size:clamp(20px,3.6vmin,30px)}
@@ -123,7 +125,7 @@ h1{font-size:clamp(60px,15vmin,150px);line-height:.86;transform:rotate(-4deg);tr
 <div id="paint" class="hide" role="group" aria-label="Paint color"></div>
 <div class="kg" aria-label="Keys"></div>
 <div class="row w"><button class="go" id="go">Race!</button><button id="cup"></button><button class="sm" id="help"></button></div></div></div>
-<div id="hud" class="scr hide"><div id="pos" class="bang out"></div><div id="lap" class="bang out"></div>
+<div id="hud" class="scr hide"><div id="mir" class="hide"></div><div id="pos" class="bang out"></div><div id="lap" class="bang out"></div>
 <div id="side"><div class="row"><button class="ic" id="pz" aria-label="Pause"></button></div><div id="ph" class="hide">Weight on each tire<div><u><i></i></u><u><i></i></u><u><i></i></u><u><i></i></u></div><span id="phT"></span></div><canvas id="map" width="300" height="300"></canvas></div>
 <div id="big" class="bang out"></div><div id="spd" class="bang out"><span></span><small> mph</small><span id="bst"><i></i><em></em></span></div>
 <div id="ctl"></div></div>
@@ -3304,22 +3306,23 @@ const setLook = l => { LOOK = { ...SUNSET, ...l }; FOG.splice(0, 3, ...LOOK.fog)
 // what the camera can see: a ball at (x, y, z) with size r
 const inView = (x, y, z, r) => { const [ox, oy] = CAM.off || [0, 0]; const dx = x - CAM.e[0], dy = y - CAM.e[1], dz = z - CAM.e[2], f = dx * CAM.f[0] + dy * CAM.f[1] + dz * CAM.f[2]; if (f < -r) return false; const a = Math.abs(dx * CAM.r[0] + dy * CAM.r[1] + dz * CAM.r[2] + f * CAM.tx * ox), b = Math.abs(dx * CAM.u[0] + dy * CAM.u[1] + dz * CAM.u[2] + f * CAM.ty * oy); return (a - f * CAM.tx) * CAM.cx < r && (b - f * CAM.ty) * CAM.cy < r; };
 // chunks: pieces of the city {m, x, y, z, r, cast, ink}. things: [mesh, matrix, ink?, tint?, glow?]
-function render(chunks, things, at) {
-  const W = cv.width, H = cv.height, asp = W / H; CAM.ty = Math.tan(CAM.fov / 2); CAM.tx = CAM.ty * asp; CAM.cx = 1 / Math.hypot(1, CAM.tx); CAM.cy = 1 / Math.hypot(1, CAM.ty);
+// o.box: draw only in that part of the picture, as a mirror: [x, y, w, h] in dots, seen the other way round, over the finished picture. It keeps the shadows of that picture and leaves out ink lines, smoke and all that is farther than o.far
+function render(chunks, things, at, o = {}) {
+  const [X0, Y0, W, H] = o.box || [0, 0, cv.width, cv.height], asp = W / H; CAM.ty = Math.tan(CAM.fov / 2); CAM.tx = CAM.ty * asp; CAM.cx = 1 / Math.hypot(1, CAM.tx); CAM.cy = 1 / Math.hypot(1, CAM.ty);
   const PJ = persp(CAM.fov, asp, .25, 900), [ox, oy] = CAM.off || [0, 0], sk = [0, 1, 2]; PJ[8] = -ox; PJ[9] = -oy; // off: the middle of the picture moves there, from -1 to 1
-  CAM.V = mul(PJ, lookAt(CAM.e, CAM.t, CAM.up || [0, 1, 0], CAM)); sk.forEach(i => { sk[i] = CAM.f[i] - CAM.r[i] * CAM.tx * ox - CAM.u[i] * CAM.ty * oy; });
+  if (o.box) PJ[0] = -PJ[0]; CAM.V = mul(PJ, lookAt(CAM.e, CAM.t, CAM.up || [0, 1, 0], CAM)); sk.forEach(i => { sk[i] = CAM.f[i] - CAM.r[i] * CAM.tx * ox - CAM.u[i] * CAM.ty * oy; }); const all = o.far ? chunks.filter(k => Math.hypot(k.x - CAM.e[0], k.z - CAM.e[2]) - k.r < o.far) : chunks;
   // 1. shadows, from the sun's place, around the player. Moves in whole dots so edges stay still
   const R = 58, q = R * 2 / SHN * 8, c = [0, 1, 2].map(i => Math.round(at[i] / q) * q), S = mul(ortho(R, 1, 260), lookAt([c[0] + SUN[0] * 130, c[1] + SUN[1] * 130, c[2] + SUN[2] * 130], c, [0, 1, 0]));
   gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true);
-  if (shOK) { gl.bindFramebuffer(gl.FRAMEBUFFER, shFB); gl.viewport(0, 0, SHN, SHN); gl.clear(gl.DEPTH_BUFFER_BIT); gl.disable(gl.CULL_FACE); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 3); const u = PR.dep.u; gl.useProgram(PR.dep.p); gl.uniformMatrix4fv(u.S, false, S); gl.uniformMatrix4fv(u.M, false, I4);
+  if (shOK && !o.box) { gl.bindFramebuffer(gl.FRAMEBUFFER, shFB); gl.viewport(0, 0, SHN, SHN); gl.clear(gl.DEPTH_BUFFER_BIT); gl.disable(gl.CULL_FACE); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 3); const u = PR.dep.u; gl.useProgram(PR.dep.p); gl.uniformMatrix4fv(u.S, false, S); gl.uniformMatrix4fv(u.M, false, I4);
     for (const k of chunks) if (k.cast && Math.hypot(k.x - c[0], k.z - c[2]) < R * 1.45 + k.r) { gl.bindVertexArray(k.m.v); gl.drawArrays(gl.TRIANGLES, 0, k.m.n); } for (const t of things) if (!t[5] && Math.hypot(t[1][12] - c[0], t[1][14] - c[2]) < R + 4) { gl.uniformMatrix4fv(u.M, false, t[1]); gl.bindVertexArray(t[0].v); gl.drawArrays(gl.TRIANGLES, 0, t[0].n); } gl.disable(gl.POLYGON_OFFSET_FILL); gl.bindFramebuffer(gl.FRAMEBUFFER, null); }
-  gl.viewport(0, 0, W, H); gl.clearColor(...FOG, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.viewport(X0, Y0, W, H); if (o.box) { gl.enable(gl.SCISSOR_TEST); gl.scissor(X0, Y0, W, H); gl.frontFace(gl.CW); gl.clear(gl.DEPTH_BUFFER_BIT); } else { gl.clearColor(...FOG, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); }
   // 2. shapes in flat bands of light, 3. the same shapes again, bigger and inside out, as ink
-  const P = PR.cel, u = P.u, vis = chunks.filter(k => inView(k.x, k.y, k.z, k.r)), th = things.filter(t => !t[6] && inView(t[1][12], t[1][13], t[1][14], 3)); gl.useProgram(P.p); gl.uniform1i(u.X, 0); gl.uniform1i(u.Z, 1); gl.uniformMatrix4fv(u.V, false, CAM.V); gl.uniformMatrix4fv(u.S, false, S); gl.uniform3fv(u.E, CAM.e); gl.uniform3fv(u.SUN, SUN); gl.uniform3fv(u.FOG, FOG); gl.uniform3f(u.TINT, 1, 1, 1); gl.uniform1f(u.B, 0); gl.uniform3fv(u.AMB, LOOK.amb); gl.uniform3fv(u.LA, LOOK.la); gl.uniform3fv(u.LB, LOOK.lb); gl.uniform1f(u.NI, LOOK.night); gl.uniform1f(u.GO, 0); if (LOOK.night) { const m = fromQ(me.dp, 0, -.1, me.back - .4); gl.uniform3f(u.HP, m[12], m[13], m[14]); gl.uniform3f(u.HD, m[8], m[9], m[10]); }
+  const P = PR.cel, u = P.u, vis = all.filter(k => inView(k.x, k.y, k.z, k.r)), th = things.filter(t => !t[6] && !(o.box && t[5]) && inView(t[1][12], t[1][13], t[1][14], 3)); gl.useProgram(P.p); gl.uniform1i(u.X, 0); gl.uniform1i(u.Z, 1); gl.uniformMatrix4fv(u.V, false, CAM.V); gl.uniformMatrix4fv(u.S, false, S); gl.uniform3fv(u.E, CAM.e); gl.uniform3fv(u.SUN, SUN); gl.uniform3fv(u.FOG, FOG); gl.uniform3f(u.TINT, 1, 1, 1); gl.uniform1f(u.B, 0); gl.uniform3fv(u.AMB, LOOK.amb); gl.uniform3fv(u.LA, LOOK.la); gl.uniform3fv(u.LB, LOOK.lb); gl.uniform1f(u.NI, LOOK.night); gl.uniform1f(u.GO, 0); if (LOOK.night) { const m = fromQ(me.dp, 0, -.1, me.back - .4); gl.uniform3f(u.HP, m[12], m[13], m[14]); gl.uniform3f(u.HD, m[8], m[9], m[10]); }
   const pass = ink => { gl.uniform4f(u.L, ink, W, H, LK.land); gl.uniformMatrix4fv(u.M, false, I4); for (const k of vis) if (!ink || k.ink) { gl.bindVertexArray(k.m.v); gl.drawArrays(gl.TRIANGLES, 0, k.m.n); } gl.uniform4f(u.L, ink, W, H, LK.outline); for (const t of th) if (!ink || t[2]) { gl.uniformMatrix4fv(u.M, false, t[1]); if (!ink) { if (t[3]) gl.uniform3fv(u.TINT, t[3]); if (t[4]) gl.uniform1f(u.B, t[4]); if (t[7] != null) gl.uniform1f(u.GO, t[7]); } gl.bindVertexArray(t[0].v); gl.drawArrays(gl.TRIANGLES, 0, t[0].n); if (!ink) { if (t[3]) gl.uniform3f(u.TINT, 1, 1, 1); if (t[4]) gl.uniform1f(u.B, 0); } } };
-  gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); pass(0); gl.cullFace(gl.FRONT); pass(Math.max(1.3, H / 330)); gl.disable(gl.CULL_FACE);
+  gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); pass(0); if (!o.box) { gl.cullFace(gl.FRONT); pass(Math.max(1.3, H / 330)); } gl.disable(gl.CULL_FACE);
   // 4. sky behind everything, 5. smoke and speed marks
-  gl.useProgram(PR.sky.p); const k = PR.sky.u; gl.uniform1i(k.X, 0); gl.uniform3fv(k.R, CAM.r); gl.uniform3fv(k.U, CAM.u); gl.uniform3fv(k.F, sk); gl.uniform3fv(k.FOG, FOG); gl.uniform3fv(k.SUN, SUN); gl.uniform3fv(k['Q[0]'], LOOK.sky.flat()); gl.uniform3fv(k.DC, LOOK.disc); gl.uniform3fv(k.CT, LOOK.cloud); gl.uniform2f(k.T, CAM.tx, CAM.ty); gl.depthFunc(gl.LEQUAL); gl.depthMask(false); gl.bindVertexArray(skyB); gl.drawArrays(gl.TRIANGLES, 0, 3); fxDraw(); gl.depthMask(true); gl.bindVertexArray(null);
+  gl.useProgram(PR.sky.p); const k = PR.sky.u; gl.uniform1i(k.X, 0); gl.uniform3fv(k.R, o.box ? CAM.r.map(q => -q) : CAM.r); gl.uniform3fv(k.U, CAM.u); gl.uniform3fv(k.F, sk); gl.uniform3fv(k.FOG, FOG); gl.uniform3fv(k.SUN, SUN); gl.uniform3fv(k['Q[0]'], LOOK.sky.flat()); gl.uniform3fv(k.DC, LOOK.disc); gl.uniform3fv(k.CT, LOOK.cloud); gl.uniform2f(k.T, CAM.tx, CAM.ty); gl.depthFunc(gl.LEQUAL); gl.depthMask(false); gl.bindVertexArray(skyB); gl.drawArrays(gl.TRIANGLES, 0, 3); if (!o.box) fxDraw(); gl.disable(gl.SCISSOR_TEST); gl.frontFace(gl.CCW); gl.depthMask(true); gl.bindVertexArray(null);
 }
 
 // ===== what stands round the track: road and barriers on every map, then a town (Downtown, Neon Night), a harbor or a mountain, and the things you can smash =====
@@ -3650,6 +3653,11 @@ function homeCam(cp) {
   const { h, d } = homeCam.at || { h: [0, 0, W, H], d: 12 }, [m0, m1] = turn(d), a = m0 + m1 * Math.sin(orbit), o = edges(a, d, q), an = me.h + a; CAM.t = [cp[0], y0 + mid, cp[2]]; CAM.e = [cp[0] + Math.sin(an) * Math.cos(tilt) * d, y0 + mid + Math.sin(tilt) * d, cp[2] + Math.cos(an) * Math.cos(tilt) * d];
   CAM.off = [(h[0] + h[2]) / W - 1 - (o[0] + o[2]) / 2, 1 - (h[1] + h[3]) / H - (o[1] + o[3]) / 2];
 }
+// what is behind the car, drawn small into the frame at the top (#mir)
+function mirror(L, cp) {
+  const K = { ...CAM }, b = $('mir').getBoundingClientRect(), q = cv.width / cv.clientWidth, s = Math.sin(me.h), z = Math.cos(me.h), M = fromQ(cp, 0, shapeOf(me.d.id).H - .1 - me.lift, -me.back * .6); CAM.off = null; CAM.e = [M[12], M[13], M[14]]; CAM.t = [M[12] - s * 10, M[13] - .5 - M[9] * 10, M[14] - z * 10]; CAM.up = null; CAM.fov = .3;
+  render(CITY, L, cp, { box: [Math.round((b.left + 4) * q), Math.round(cv.height - (b.bottom - 4) * q), Math.round((b.width - 8) * q), Math.round((b.height - 8) * q)], far: 260 }); Object.assign(CAM, K);
+}
 function frame(a, dt) {
   const view = mode === 'race' ? GARAGE.view % 3 : 0; // 0 behind, 1 high above, 2 on the hood
   const L = []; TRAILS = [];
@@ -3660,7 +3668,7 @@ function frame(a, dt) {
     const slope = T.y[T.w(me.i + 5)] - T.y[T.w(me.i - 5)]; CAM.gy = CAM.set ? CAM.gy + (cp[1] - CAM.gy) * (1 - Math.exp(-dt * 11)) : cp[1]; CAM.sl = CAM.set ? CAM.sl + (slope - CAM.sl) * k * .5 : slope; CAM.set = 1; CAM.e = [cp[0] - s2 * CAM.d + (Math.random() - .5) * sh, CAM.gy + (1.72 + me.big[1] * .8) * pt - CAM.sl * .16 + (Math.random() - .5) * sh, cp[2] - c2 * CAM.d]; CAM.t = spin ? [cp[0], cp[1] + .3, cp[2]] : [cp[0] + s * 6, CAM.gy + .3 + CAM.sl * .3, cp[2] + c * 6]; const ei = T.near(CAM.e[0], me.p[1], CAM.e[2], me.i), el = (CAM.e[0] - T.x[ei]) * T.rx(ei) + (CAM.e[2] - T.z[ei]) * T.rz(ei), eo = el - clamp(el, .5 - WALL, WALL - .5); CAM.e[0] -= T.rx(ei) * eo; CAM.e[2] -= T.rz(ei) * eo; /* the camera stays inside the barriers */ const f = 1 + z * .27 + (me.IN.boost ? .16 : me.kick > 0 ? .1 : 0); CAM.fov += (f - CAM.fov) * k; const tl = clamp(-me.w[1] * .03, -.05, .05); CAM.up = [Math.cos(CAM.h) * tl, 1, -Math.sin(CAM.h) * tl]; const li = clamp((me.fast - 29) / 12, 0, .5) + (me.IN.boost || me.kick > 0 ? .45 : 0); LINES += (li - LINES) * k;
     if (view === 1) { const H = 15 + z * 3 + me.big[0]; CAM.e = [cp[0] - s * H * .62, CAM.gy + H * pt, cp[2] - c * H * .62]; CAM.t = [cp[0] + s * 3, CAM.gy, cp[2] + c * 3]; CAM.up = null; }
     if (view === 2) { const M = fromQ(cp, 0, Math.max(1.08, shapeOf(me.d.id).H * .8) - me.lift, .75); CAM.e = [M[12], M[13], M[14]]; CAM.t = [M[12] + lerp(M[8], s, .4) * 10, M[13] + M[9] * 10 - .7, M[14] + lerp(M[10], c, .4) * 10]; CAM.up = [M[4] * .5, 1, M[6] * .5]; CAM.fov = (cv.height > cv.width ? 1.25 : 1) + z * .08 + (me.IN.boost ? .12 : 0); } }
-  render(CITY, L, cp);
+  render(CITY, L, cp); const hood = view === 2; if (hood === $('mir').classList.contains('hide')) $('mir').classList.toggle('hide', !hood); if (hood) mirror(L, cp);
 }
 // ----- words and dials on top -----
 const TH = ['', '1st', '2nd', '3rd', '4th'], set = (e, k, v) => { if (e['_' + k] !== v) { e['_' + k] = v; k === 't' ? e.textContent = v : e.style[k] = v; } }; let mapB = null;
