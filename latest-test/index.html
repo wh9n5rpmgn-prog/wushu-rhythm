@@ -473,7 +473,7 @@ img.av{object-fit:cover!important;object-position:0 50%;aspect-ratio:1;image-ren
 .avb,#hpic.avb{animation:avb 6s step-end infinite}.avf{animation:avf 5s step-end infinite}.wc:nth-child(3n) .avf{animation-delay:-1.7s}.wc:nth-child(3n+1) .avf{animation-delay:-3.4s}
 #epic.avb,#hpic.avb.joy,.spot.found .avb{animation:avj .65s step-end infinite}#qfr.avb.hop{animation:hop .6s,avj .6s step-end}
 #hpic.avb{width:clamp(130px,31vmin,240px);height:clamp(130px,31vmin,240px);cursor:pointer}#hero.avb{width:clamp(78px,15vmin,132px);height:clamp(78px,15vmin,132px)}#qfr.avb{width:clamp(80px,17vmin,140px)}.spot .fr.avb{width:calc(var(--cv)*1.4)}
-.avm{align-self:flex-start;min-height:min(74vh,660px);display:grid;grid-template-columns:minmax(200px,300px) 1fr;gap:14px;width:100%;align-items:start}.avp{position:sticky;top:0;z-index:2;background:#fff;display:flex;flex-direction:column;align-items:center;gap:10px}
+.avn{display:flex;align-items:center;gap:8px;margin-bottom:6px}.avn label{font-weight:700;white-space:nowrap}.avn input{flex:1;min-width:0;width:auto;margin:0;font:inherit;font-size:18px;padding:8px 12px;min-height:44px;border:3px solid #cfe0d6;border-radius:14px}.avn .btn{min-height:44px;padding:6px 14px;flex:none}.avn [hidden]{display:none}.avnn{margin:0 0 6px;font-weight:700;color:#1d6b3a}.avnn.no{color:#b3261e}.avnn:empty{display:none}.avm{align-self:flex-start;align-content:start;min-height:min(74vh,660px);display:grid;grid-template-columns:minmax(200px,300px) 1fr;gap:14px;width:100%;align-items:start}.avp{position:sticky;top:0;z-index:2;background:#fff;display:flex;flex-direction:column;align-items:center;gap:10px}
 #avc{width:100%;max-width:280px;aspect-ratio:1;background:radial-gradient(#dff1fb,#fff 72%);border-radius:24px}.avb1{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}.avb1 .big{grid-column:1/-1}.avb1 button{padding-left:6px;padding-right:6px}.avb1 button[disabled]{opacity:.4}#avno{grid-column:auto}.avb1 #avr{grid-column:1/-1;white-space:nowrap}
 .avt{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:6px;margin-bottom:12px}.avt button{background:#eef5f1;color:var(--ink);border:3px solid transparent;border-radius:14px;padding:4px 2px;font-size:13px;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}.avt span{font-size:24px}.avt .sel{border-color:var(--gold);background:#fff6dc}
 .avg{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:8px;margin-bottom:12px}.avx{background:#eef5f1;border:4px solid transparent;border-radius:18px;padding:3px;overflow:hidden}.avx canvas{width:100%;height:auto;display:block;border-radius:12px}.avx.sel{border-color:var(--gold);background:#fff6dc}
@@ -677,7 +677,7 @@ img.av{object-fit:cover!important;object-position:0 50%;aspect-ratio:1;image-ren
   </div>
 </div>
 
-<script src="gift.js?v=dd8d3a7392"></script>
+<script src="gift.js?v=3029daf3f3"></script>
 <script>
 // A function, not a bare { } block: Safari 16 and older can't see a block's own const/let from its functions.
 (() => {
@@ -1956,7 +1956,16 @@ function renderMap() {
 const readyToBuild = () => ST().done.length >= ANIMALS.length && !ST().built;
 const offerBuild = () => dlg([{ who: 'isaiah', t: `All ${ANIMALS.length} animals are safe!` }, { who: 'aliya', t: `Now let's build them a cozy ${CHAPS[CHI].home}.` }], startBuild);
 function openPanel(title) { $('ttitle').textContent = title; $('tbody').innerHTML = ''; $('task').classList.add('on'); $('app').classList.add('paneled'); $('task').querySelector('.panel').scrollTop = 0; }
-function closePanel() { $('task').classList.remove('on'); $('app').classList.remove('paneled'); }
+function closePanel() { $('task').classList.remove('on'); $('app').classList.remove('paneled'); if (renamed) freshName(); }
+// after a new name, the house (or the home page) behind the panel opens again, because it read the old name when it started
+let renamed = false;
+function freshName() {
+  renamed = false; const fr = document.querySelector('#mini.on iframe'); let m = null; try { m = fr && fr.contentWindow.__mp; } catch (e) {}
+  setTimeout(() => {
+    if ($('task').classList.contains('on')) { renamed = true; return; }
+    if (m && fr.isConnected) { const s = m.doll || m.V ? '' : m.S; HOUSE.room = s; HOUSE.me = s && m.me[s] ? m.me[s].slice() : null; HOUSE.hush = true; goHouse(); } else if ($('home').classList.contains('on')) goHome();
+  }, 0);
+}
 $('tclose').onclick = () => {
   if (likeX) { const go = likeX; likeX = null; beep(440); closePanel(); go(); return; }
   GEN++; beep(440); closePanel(); say(''); draft = null; if ($('home').classList.contains('on')) goHome(); else if ($('who').classList.contains('on')) openWho(); if ($('lib').classList.contains('on')) libGrid();
@@ -4656,13 +4665,46 @@ function avRandom(was) {
   a.size = was.size; a.skin = was.skin; if (a.hair === 'none' && Math.random() < 0.8) a.hair = 'short'; return a;
 }
 let avLoop = 0;
+// A new name for the player who is playing. The mini games keep their saves under the name, so those move along; everything else is in F and stays.
+// Returns what is wrong, or '' when the name is saved. If the browser has no room, everything goes back as it was.
+const cleanName = s => String(s || '').replace(/[<>&"`\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 20).replace(/[\ud800-\udbff]$/, '').trim();
+function renameMe(raw) {
+  const n = cleanName(raw), was = F.name, a = lowName(F) || 'friend', b = n.toLowerCase(); if (!n) return 'Type a name first.'; if (n === was) return '';
+  if (a !== b) {
+    const o = R.list.find(f => f !== F && !isSample(f) && lowName(f) === b);
+    if (o) { const q = o.name.trim(); return o.gone ? `${q} has a file that was put away. Add a letter, like ${q} B.` : `There is already a ${q}. Add a letter, like ${q} B.`; }
+    if (PALS.some(q => q.name.toLowerCase() === b)) return `You have a friend called ${n}. Add a letter, like ${n} B.`;
+  }
+  const names = R.list.filter(saved).map(lowName), old = a === b ? [] : progKeys(a, names).map(k => [k, localStorage.getItem(k)]), over = new Map(), notes = NOTES.filter(q => q.by === nm());
+  try {
+    old.forEach(([k, v]) => { const t = BKPRE(b) + k.slice(BKPRE(a).length); over.set(t, localStorage.getItem(t)); localStorage.removeItem(k); localStorage.setItem(t, v); });
+    F.name = n; if (!save()) throw new Error('full');
+  } catch (e) {
+    F.name = was; over.forEach((v, t) => { try { localStorage.removeItem(t); } catch (x) {} }); old.forEach(([k, v]) => { try { localStorage.setItem(k, v); } catch (x) {} }); over.forEach((v, t) => { try { if (v != null) localStorage.setItem(t, v); } catch (x) {} });
+    save(); return 'This browser is out of room, so the name was not changed.';
+  }
+  if (notes.length) { notes.forEach(q => { q.by = n; }); saveNotes(); }
+  renamed = true; return '';
+}
 // pal = one of the players' own friends; without it, the maker works on the player
 function openAvatar(then, first, pal, at) {
   const who = pal ? pal.name : nm(), F_ = pal || F;
   let a = avClean(F_.avatar || { size: avAge() }), tab = at || (F_.avatar && !(pal && !pal.done) && !F_.mk ? 'hair' : 'skin'), undo = [], hop = 0, me = F_, all = !!(F_.avMore || at || (F_.avatar && !F_.mk && !F_.quick && !(pal && !pal.done)));
   const tabs = () => { $('avt').innerHTML = AVTABS.filter(t => (!pal || t[0] !== 'friends') && (all || AVBASIC.includes(t[0]))).map(t => `<button type="button" data-t="${t[0]}"><span>${t[1]}</span>${t[2]}</button>`).join('') + (all ? '' : '<button type="button" data-t="more"><span>✨</span>More</button>'); };
   openPanel(pal ? `Make ${who}!` : first ? `Make your character, ${nm()}!` : 'My character'); say(pal ? `What does ${who} look like? Pick the skin, the hair and the clothes.` : first ? `Let's make your character, ${nm()}! Pick your skin, your hair and your clothes.` : 'Change anything you like!');
-  $('tbody').innerHTML = `<div class="avm"><div class="avp"><canvas id="avc" width="400" height="400" role="img" aria-label="${pal ? esc(who) : 'Your character'}"></canvas><div class="avb1"><button type="button" class="big" id="avok">${first ? "That's me!" : 'Done'}</button><button type="button" class="btn" id="avr">🎲 Surprise me</button><button type="button" class="btn lt" id="avu" disabled>↶ Undo</button>${first && !F.mk ? '<button type="button" class="btn lt" id="avno">Not now</button>' : ''}</div></div><div class="avo"><div class="avt" id="avt"></div><div id="avs"></div></div></div>`;
+  $('tbody').innerHTML = `<div class="avm"><div class="avp"><canvas id="avc" width="400" height="400" role="img" aria-label="${pal ? esc(who) : 'Your character'}"></canvas><div class="avb1"><button type="button" class="big" id="avok">${first ? "That's me!" : 'Done'}</button><button type="button" class="btn" id="avr">🎲 Surprise me</button><button type="button" class="btn lt" id="avu" disabled>↶ Undo</button>${first && !F.mk ? '<button type="button" class="btn lt" id="avno">Not now</button>' : ''}</div></div><div class="avo">${pal ? '' : `<div class="avn"><label for="avnm">✏️ My name</label><input type="text" id="avnm" autocomplete="off" autocapitalize="words" enterkeyhint="done" maxlength="20"><button type="button" class="btn" id="avns" hidden>Save</button></div><p class="avnn" id="avnn" role="status"></p>`}<div class="avt" id="avt"></div><div id="avs"></div></div></div>`;
+  let badAt = 0;
+  if (!pal) {
+    const i = $('avnm'), sv = $('avns'), note = $('avnn'); i.value = F.name;
+    const commit = () => {
+      if (cleanName(i.value) === F.name) { i.value = F.name; sv.hidden = true; return; }
+      const no = renameMe(i.value); i.value = F.name; sv.hidden = true; note.classList.toggle('no', !!no);
+      if (no) { badAt = performance.now(); note.textContent = `${no} Your name is still ${nm()}.`; beep(220); say(no); return; }
+      note.textContent = `Saved! Your name is ${nm()} now.`; tune([659, 880]); say(`Hi, ${nm()}!`); if (first) $('ttitle').textContent = `Make your character, ${nm()}!`;
+    };
+    i.oninput = () => { sv.hidden = cleanName(i.value) === F.name; note.textContent = ''; }; i.onchange = commit; sv.onclick = commit;
+    i.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); commit(); i.blur(); } };
+  }
   const keep = () => { me.avatar = a; if (pal) { keepPal(pal); return; } me.usePic = 0; save(); }; // saved with every tap, so closing never loses it
   const paint = () => {
     $('avs').querySelectorAll('canvas').forEach(c => {
@@ -4692,7 +4734,8 @@ function openAvatar(then, first, pal, at) {
   };
   $('avr').onclick = () => { tune([523, 659, 784]); change(avRandom(a)); paint(); };
   $('avu').onclick = () => { if (!undo.length) return; beep(440); a = undo.pop(); keep(); paint(); };
-  $('avok').onclick = () => { if (pal) pal.done = 1; else { me.hero = null; delete me.mk; } keep(); tune([659, 880]); closePanel(); then(); say(pal ? `${who} is ready! Look for ${who} in your games.` : `Looking good, ${nm()}!`); };
+  $('avok').onclick = () => { if (badAt && performance.now() - badAt < 600) { badAt = 0; return; }   // the same tap just said that the new name can't be used: stay, so it can be read
+    if (pal) pal.done = 1; else { me.hero = null; delete me.mk; } keep(); tune([659, 880]); closePanel(); then(); say(pal ? `${who} is ready! Look for ${who} in your games.` : `Looking good, ${nm()}!`); };
   if ($('avno')) $('avno').onclick = () => { beep(440); if (!undo.length) { delete me.avatar; save(); } closePanel(); then(); };
   const run = ++avLoop, cv = $('avc'), x = cv.getContext('2d');
   const tick = now => {
@@ -5077,10 +5120,10 @@ const boot = d => { useR(d && d.R ? d.R : load()); openWho(); };
 if (HOT && HOT.ready) HOT.ready(boot); else boot((HOT && HOT.data) || {});
 })();
 </script>
-<script src="games.js?v=dd8d3a7392" defer></script>
+<script src="games.js?v=3029daf3f3" defer></script>
 <script>
 (function () { // a newer version is out: load it, but never in the middle of a game
-  var V = 'dd8d3a7392', busy = false;
+  var V = '3029daf3f3', busy = false;
   function calm() { var s = document.querySelector('.screen.on'), k = document.getElementById('task'); return (!s || s.id === 'home' || s.id === 'who') && !(k && k.classList.contains('on')); }
   function house() { var f = document.querySelector('iframe'), k = document.getElementById('task'); return !!f && !(k && k.classList.contains('on')) && /\/place(\.html)?(\?|$)/.test(f.src); } // the house saves with every tap, so coming back to it is a safe moment too
   function look(e) {
