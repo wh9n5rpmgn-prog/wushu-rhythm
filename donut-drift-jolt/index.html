@@ -144,7 +144,7 @@ h2{margin:0;font-family:Bangers,Impact,sans-serif;font-weight:400;letter-spacing
 /* race */
 #hud{position:fixed;left:var(--l);right:var(--r);top:var(--t);pointer-events:none}.out{color:#fff;font-family:Bangers,Impact,sans-serif;letter-spacing:.02em;-webkit-text-stroke:.16em var(--ink);paint-order:stroke fill;font-variant-numeric:tabular-nums;white-space:nowrap}
 #score,#lap{width:fit-content}#score{font-size:var(--sc);line-height:1}#lap{font-size:calc(var(--sc) * .5);line-height:1.1}:root{--sc:clamp(38px,7.4vmin,64px)}
-#hud button{position:absolute;top:0;pointer-events:auto}#pz{right:0}#vw{right:112px}
+#hud button{position:absolute;top:0;pointer-events:auto}#pz{right:0}#vw{right:112px}#as{right:168px}
 #meter{position:fixed;left:50%;top:calc(var(--t) + 2px);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none;opacity:0;transition:opacity .2s}
 #meter.on{opacity:1}
 #mP{font-family:Bangers,Impact,sans-serif;letter-spacing:.02em;font-size:clamp(38px,7.6vmin,64px);line-height:1;color:#fff;-webkit-text-stroke:.16em var(--ink);paint-order:stroke fill;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -158,7 +158,7 @@ h2{margin:0;font-family:Bangers,Impact,sans-serif;font-weight:400;letter-spacing
 #cols{display:flex;flex-direction:column;gap:10px}#cols.hide{display:none}#lockN{margin:0;font-size:16px;font-weight:600;text-align:center}
 @media (max-width:620px){#home h1{font-size:min(56px,14vw);padding:0;margin-top:48px}#noS{right:auto!important;left:var(--l);top:var(--t)!important;min-height:48px}}
 @media (max-height:620px) and (orientation:portrait){#home h1{font-size:34px;margin-top:46px}#home.op h1,#home.op #tiers{display:none}#pick{padding:8px 10px;gap:8px;margin-bottom:10px}#pick .arr{width:48px;height:48px}#carN{font-size:20px}#go #allC{min-height:56px}}
-#tip{position:fixed;left:50%;top:var(--t);transform:translateX(-50%);background:#fff;border:4px solid var(--ink);border-radius:12px;padding:8px 16px;font-weight:600;font-size:clamp(18px,3.2vmin,26px);line-height:1.2;text-align:center;width:max-content;max-width:min(620px,calc(100vw - 400px));pointer-events:none}
+#tip{position:fixed;left:50%;top:var(--t);transform:translateX(-50%);background:#fff;border:4px solid var(--ink);border-radius:12px;padding:8px 16px;font-weight:600;font-size:clamp(18px,3.2vmin,26px);line-height:1.2;text-align:center;width:max-content;max-width:min(620px,calc(100vw - 500px));pointer-events:none}
 @media (max-height:520px){#tip{font-size:16px;padding:5px 12px}}
 @media (max-width:700px){#tip{left:calc(var(--l) + 66px);right:var(--r);transform:none;width:auto;max-width:none;font-size:17px;padding:8px 12px;top:calc(var(--t) + var(--sc) * 1.55 + 14px)}#tip.lo{left:var(--l);top:calc(var(--t) + var(--sc) * 1.55 + 122px)}}@media (max-width:560px){#meter{top:calc(var(--t) + var(--sc) * 1.55 + 122px)}}@media (max-width:380px){#mB{width:120px}}@media (min-width:900px) and (min-height:600px){#qk{font-size:20px}#qk button{width:76px;height:64px;font-size:16px}#qk button b{font-size:21px}#qk svg{width:30px;height:25px}}
 /* the buttons and key hints that the three racing games share (controls.js). Each game sets --l --r --t --b, the safe edges */
@@ -180,6 +180,9 @@ h2{margin:0;font-family:Bangers,Impact,sans-serif;font-weight:400;letter-spacing
 @media (max-width:520px){.rc{--pw:min(42vw,170px);--mb:min(25vw,100px);--sb:min(18vw,72px)}.rcR{grid-template-columns:auto;gap:9px}.rcR .up,.rcR .br,.rcR .mn{grid-column:1;grid-row:auto}}
 /* the name of the view, for a moment, at the top out of the road's way */
 .rcV{position:absolute;top:calc(var(--t) + 58px);right:var(--r);background:#fff;color:#1b1626;border:4px solid #1b1626;border-radius:12px;padding:6px 12px;font-weight:600;font-size:17px;visibility:hidden}.rcV.on{visibility:visible}
+/* Assist, left of View: yellow = the game helps to steer, white and crossed out = the player does it all */
+button.rcA{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:52px!important;padding:0!important;background:#fff!important;line-height:1}button.rcA.on{background:#ffcf1f!important}button.rcA svg{width:23px!important;height:23px!important;margin:0!important}button.rcA small{font:600 12px/1 Fredoka,sans-serif;color:#1b1626;margin:0}
+@media (min-width:1000px) and (min-height:900px){button.rcA{width:64px!important}button.rcA svg{width:30px!important;height:30px!important}button.rcA small{font-size:15px}}
 
 #ctl{position:fixed;left:0;right:0;top:0;bottom:0}
 /* Easy steers and slows down by itself, so it only has Drift, bigger. Medium has no Brake button */
@@ -204,7 +207,7 @@ h2{margin:0;font-family:Bangers,Impact,sans-serif;font-weight:400;letter-spacing
 #end.cup #eF{display:none}@media (max-height:700px){#end.cup .card{gap:6px;padding:10px 14px}#end.cup #eL>:nth-child(n+7){display:none}#end.cup #eS svg,#end.cup #eS i{width:44px;height:44px}#end.cup #eP{font-size:36px;line-height:1}#end.cup .big{min-height:52px}}@media (max-height:420px){#end.cup #eL,#end.cup #eS{display:none}}
 @media (min-width:900px) and (min-height:521px) and (max-height:900px) and (orientation:landscape){#home{align-items:flex-end}#home h1{align-self:flex-start;text-align:left}#pick,#go{width:min(480px,46%)}#pick .sw span{display:none}#pick .sw{gap:5px}#pick .sw button{width:36px;height:40px;min-height:40px}}
 /* a big tablet or a tall window: words and buttons grow with it */
-@media (min-width:1000px) and (min-height:900px){#pick,#go{width:min(720px,100%)}#pick{padding:16px 18px;gap:12px}.arr{width:74px;height:74px}#carN{font-size:38px}#carN small{font-size:18px}#tiers{gap:7px}#tiers button{min-height:50px;font-size:20px}#tabs button{min-height:56px;font-size:21px}#pick .spec div{padding:9px 2px}#pick .spec b{font-size:22px}#pick .spec small{font-size:16px}#carS p,#lockN{font-size:19px}#pick .sw{gap:9px}#pick .sw button{width:52px;height:54px}#pick .sw span{font-size:19px;width:64px}#go .big{min-height:84px;font-size:46px}#go #allC{min-height:84px;font-size:24px}#cup b{font-size:32px}#cup small{font-size:16px}#trk .in{width:min(1120px,100%)}#modes,#tools{max-width:820px}#modes button{font-size:25px;min-height:74px}#modes small,#tools small{font-size:18px}#tools button{font-size:22px;min-height:70px}#tks button{font-size:22px}#tks small{font-size:17px}#trk .sws button{font-size:20px}#mute,#hud button{width:60px;height:60px}#mute svg,#hud button svg{width:32px;height:32px}#vw{right:136px}#race:not(.hide)~#mute{right:calc(var(--r) + 68px)}#qk{font-size:18px}#qk button{width:76px;height:60px;font-size:16px}#qk button b{font-size:20px}.card{width:min(600px,100%);padding:26px 28px;gap:14px}.card button{font-size:21px;min-height:58px}.card .big{min-height:76px;font-size:42px}#key,#pM{font-size:19px}#eL{font-size:21px;max-width:none}#eF{font-size:20px}}
+@media (min-width:1000px) and (min-height:900px){#pick,#go{width:min(720px,100%)}#pick{padding:16px 18px;gap:12px}.arr{width:74px;height:74px}#carN{font-size:38px}#carN small{font-size:18px}#tiers{gap:7px}#tiers button{min-height:50px;font-size:20px}#tabs button{min-height:56px;font-size:21px}#pick .spec div{padding:9px 2px}#pick .spec b{font-size:22px}#pick .spec small{font-size:16px}#carS p,#lockN{font-size:19px}#pick .sw{gap:9px}#pick .sw button{width:52px;height:54px}#pick .sw span{font-size:19px;width:64px}#go .big{min-height:84px;font-size:46px}#go #allC{min-height:84px;font-size:24px}#cup b{font-size:32px}#cup small{font-size:16px}#trk .in{width:min(1120px,100%)}#modes,#tools{max-width:820px}#modes button{font-size:25px;min-height:74px}#modes small,#tools small{font-size:18px}#tools button{font-size:22px;min-height:70px}#tks button{font-size:22px}#tks small{font-size:17px}#trk .sws button{font-size:20px}#mute,#hud button{width:60px;height:60px}#mute svg,#hud button svg{width:32px;height:32px}#vw{right:136px}#as{right:204px}#race:not(.hide)~#mute{right:calc(var(--r) + 68px)}#qk{font-size:18px}#qk button{width:76px;height:60px;font-size:16px}#qk button b{font-size:20px}.card{width:min(600px,100%);padding:26px 28px;gap:14px}.card button{font-size:21px;min-height:58px}.card .big{min-height:76px;font-size:42px}#key,#pM{font-size:19px}#eL{font-size:21px;max-width:none}#eF{font-size:20px}}
 </style></head><body>
 <canvas id="cv"></canvas>
 <div id="home" class="scr"><h1>Donut Drift</h1><div class="grow"></div>
@@ -223,7 +226,7 @@ h2{margin:0;font-family:Bangers,Impact,sans-serif;font-weight:400;letter-spacing
     <div id="leM"><div class="lb"><span id="le1"></span><span id="le2"></span></div><div class="tr"><i id="leB"></i><u id="leK"></u></div><p id="le3"></p></div><div id="leA"></div>
     <div class="nv"><button id="leP">Back</button><button id="leN">Next</button></div></div></div>
 <div id="race" class="hide">
-  <div id="hud"><div id="score" class="out">0</div><div id="lap" class="out"></div><button id="vw"></button><button id="pz" aria-label="Pause"></button></div>
+  <div id="hud"><div id="score" class="out">0</div><div id="lap" class="out"></div><button id="as"></button><button id="vw"></button><button id="pz" aria-label="Pause"></button></div>
   <div id="qk"><div><button id="phy" aria-pressed="false"><svg viewBox="0 0 24 24" width="24" height="20"><path d="M3 20h18L17 4z" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linejoin="round"/></svg>Physics</button><div id="sci" class="hide">Drift <b id="dg">0°</b></div></div><div><button id="clc" aria-pressed="false"><b>1+2</b>Math</button><div id="cal" class="hide"></div></div></div>
   <div id="meter"><div id="mP"></div><div id="mB"><i></i></div></div><div id="tip" class="hide" role="status"></div>
   <div id="ctl"></div>
@@ -2300,6 +2303,8 @@ const GARAGE = (() => {
     get car() { return S.car || FIRST; }, set car(id) { load(); if (CARLIST.some(c => c.id === id && isOpen(c))) S.car = id; save(); }, get stars() { return S.stars; },
     // the camera view, one choice for all three games: 0 behind the car, 1 high above, 2 on the hood, 3 driver's seat (only Road Trip Sim has it; the others show 0)
     get view() { return clampView(S.view); }, set view(v) { load(); S.view = clampView(v); save(); },
+    // the Assist button, one choice for all three games: true = the game helps to steer, false = the player does it all. undefined until somebody presses it; till then each game keeps its own older setting
+    get assist() { return typeof S.assist === 'boolean' ? S.assist : undefined; }, set assist(v) { load(); S.assist = !!v; save(); },
     // stars won: returns the cars that they opened
     pay(n) { load(); const shut = CARLIST.filter(c => !isOpen(c)); S.stars += Math.max(0, Math.floor(n) || 0); save(); return shut.filter(isOpen); },
     next() { return CARLIST.find(c => !isOpen(c)); }, // the list stands in order of stars
@@ -2906,21 +2911,23 @@ for (const id of Object.keys(REALSIZE)) { const D = CARS3[id] ? CARS3 : REAL, dr
 { const cop = CARS3.cop; REALSIZE.cop = REALSIZE.suv; CARS3.cop = p => trueSize('cop', cop(p)); REALSIZE.cop = [...REALSIZE.suv, { roof: 1.75 }]; }
 
 // ===== the buttons and keys that the three racing games share. How they should be: RACERS.md =====
-const RACEKEYS = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'g', KeyW: 'g', ArrowDown: 'b', KeyS: 'b', Space: 'd', ShiftLeft: 'n', ShiftRight: 'n', KeyH: 'h', KeyC: 'c', KeyQ: 'q', KeyE: 'e' };
+const RACEKEYS = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'g', KeyW: 'g', ArrowDown: 'b', KeyS: 'b', Space: 'd', ShiftLeft: 'n', ShiftRight: 'n', KeyH: 'h', KeyC: 'c', KeyQ: 'q', KeyE: 'e', KeyT: 't' };
 const VIEWS = ['Behind the car', 'High above', 'On the hood', 'In the driver’s seat'];
 const RCSVG = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`, RCINK = '#1b1626';
 const RCICON = {
   l: RCSVG(`<path d="M16 3 6 12l10 9z" fill="${RCINK}"/>`), r: RCSVG(`<path d="M8 3l10 9-10 9z" fill="${RCINK}"/>`), g: RCSVG(`<path d="M3 16l9-10 9 10z" fill="${RCINK}"/>`), b: RCSVG(`<path d="M3 8l9 10 9-10z" fill="${RCINK}"/>`),
   view: RCSVG(`<path d="M2 7h5l2-3h6l2 3h5v13H2z" fill="${RCINK}"/><circle cx="12" cy="13" r="4.2" fill="#fff"/>`), pause: RCSVG(`<path d="M5 3h5v18H5zM14 3h5v18h-5z" fill="${RCINK}"/>`),
+  assist: on => RCSVG(`<g fill="none" stroke="${RCINK}" stroke-width="2.6"><circle cx="12" cy="12" r="9"/><path d="M3.500 11h17M12 12v9"/></g><circle cx="12" cy="12" r="3" fill="${RCINK}"/>` + (on ? '' : `<path d="M3 21 21 3" stroke="#fff" stroke-width="5.4"/><path d="M3 21 21 3" stroke="#e8302e" stroke-width="2.8"/>`)),
   sound: on => RCSVG(`<path d="M3 9h4l6-5v16l-6-5H3z" fill="${RCINK}"/>` + (on ? `<path d="M16 8q3 4 0 8M19 5q6 7 0 14" stroke="${RCINK}" stroke-width="2.6" fill="none"/>` : `<path d="M16 9l6 6m0-6l-6 6" stroke="${RCINK}" stroke-width="3"/>`))
 };
 /* o.host: an empty element that covers the screen while driving.
    o.main, o.brake, o.up: the buttons bottom right (corner, beside it, above it). o.left: buttons above the steering pad. Each is { k, id, text, label }, where k is the letter in RACEKEYS and `once` a function for a tap instead of holding.
-   o.space: the letter for the space bar when it isn't 'd'. o.live(): true while the player drives. o.pause(): P or Esc. o.view(): C. o.keys: what the hints say, [[letters, words], ...] for the left and the right side. */
+   o.space: the letter for the space bar when it isn't 'd'. o.live(): true while the player drives. o.pause(): P or Esc. o.view(): C. o.assist: { el: its button at the top right, on(): is help on, set(v) } for the Assist button and T.
+   o.keys: what the hints say, [[letters, words], ...] for the left and the right side. */
 function raceControls(o) {
-  const IN = { st: 0, l: 0, r: 0 }, KEYS = {}, fingers = new Map(), list = [...(o.left || []), o.up, o.brake, o.main].filter(Boolean), map = { ...RACEKEYS, Space: o.space || 'd' }, once = { c: o.view };
+  const IN = { st: 0, l: 0, r: 0 }, KEYS = {}, fingers = new Map(), list = [...(o.left || []), o.up, o.brake, o.main].filter(Boolean), map = { ...RACEKEYS, Space: o.space || 'd' }, once = { c: o.view, t: () => o.assist && flipAssist() };
   for (const b of list) { IN[b.k] = 0; if (b.once) once[b.k] = b.once; }
-  const cap = { l: ['←', 'Left arrow', RCICON.l], r: ['→', 'Right arrow', RCICON.r], g: ['↑', 'Up arrow', RCICON.g], b: ['↓', 'Down arrow', RCICON.b], d: ['Space'], n: ['Shift'], h: ['H'], c: ['C'], q: ['Q'], e: ['E'], p: ['P'] }; if (o.space) cap[o.space] = ['Space'];
+  const cap = { l: ['←', 'Left arrow', RCICON.l], r: ['→', 'Right arrow', RCICON.r], g: ['↑', 'Up arrow', RCICON.g], b: ['↓', 'Down arrow', RCICON.b], d: ['Space'], n: ['Shift'], h: ['H'], c: ['C'], t: ['T'], q: ['Q'], e: ['E'], p: ['P'] }; if (o.space) cap[o.space] = ['Space'];
   const but = (b, cls) => b ? `<b id="${b.id}" class="${cls}" role="button" aria-label="${b.label || b.text}">${b.text}</b>` : '', hint = rows => rows.map(([ks, t]) => `<span>${[...ks].map(k => `<kbd data-k="${k}"${cap[k][1] ? ` aria-label="${cap[k][1]}"` : ''}>${cap[k][2] || cap[k][0]}</kbd>`).join('')}<em>${t}</em></span>`).join('');
   o.host.classList.add('rc');
   o.host.innerHTML = `<div class="rcL">${o.left ? `<div class="rcU">${o.left.map(b => but(b, 'sm')).join('')}</div>` : ''}<b id="rcS" role="slider" aria-label="Steer" aria-valuemin="-1" aria-valuemax="1" aria-valuenow="0">${RCICON.l}<i></i>${RCICON.r}</b></div><div class="rcR">${but(o.up, 'up')}${but(o.brake, 'br')}${but(o.main, 'mn')}</div><div class="kg a">${hint(o.keys[0])}</div><div class="kg b">${hint(o.keys[1])}</div>`;
@@ -2947,9 +2954,13 @@ function raceControls(o) {
   });
   addEventListener('keyup', e => { const k = map[e.code]; if (k) { KEYS[k] = 0; lit(); } }); addEventListener('blur', clear); document.addEventListener('visibilitychange', () => { if (document.hidden) clear(); });
   const chip = document.createElement('div'); chip.className = 'rcV'; chip.setAttribute('role', 'status'); o.host.append(chip); let chipT = 0;
+  const chipSay = t => { chip.textContent = t; chip.classList.add('on'); clearTimeout(chipT); chipT = setTimeout(() => chip.classList.remove('on'), 1100); };
+  // Assist: the game helps to steer, or the player does it all. paintAssist() after anything else changed it
+  const paintAssist = () => { const q = o.assist, on = !!q.on(); q.el.classList.add('rcA'); q.el.classList.toggle('on', on); q.el.setAttribute('aria-pressed', on); q.el.setAttribute('aria-label', 'Assist: ' + (on ? 'on' : 'off')); q.el.innerHTML = RCICON.assist(on) + '<small>Assist</small>'; };
+  const flipAssist = () => { const on = !o.assist.on(); o.assist.set(on); paintAssist(); chipSay(on ? 'Assist on' : 'Assist off'); return on; }; if (o.assist) paintAssist();
   // the next camera view of `n` views, saved for all three games; its name shows for a moment
-  const nextView = n => { GARAGE.view = (GARAGE.view < n ? GARAGE.view + 1 : 1) % n; chip.textContent = VIEWS[GARAGE.view]; chip.classList.add('on'); clearTimeout(chipT); chipT = setTimeout(() => chip.classList.remove('on'), 1100); return GARAGE.view; };
-  return { IN, KEYS, el, clear, nextView, hint, on: k => !!(IN[k] || KEYS[k]), steer: () => clamp(IN.st + (IN.r || KEYS.r ? 1 : 0) - (IN.l || KEYS.l ? 1 : 0), -1, 1) };
+  const nextView = n => { GARAGE.view = (GARAGE.view < n ? GARAGE.view + 1 : 1) % n; chipSay(VIEWS[GARAGE.view]); return GARAGE.view; };
+  return { IN, KEYS, el, clear, nextView, flipAssist, paintAssist, hint, on: k => !!(IN[k] || KEYS[k]), steer: () => clamp(IN.st + (IN.r || KEYS.r ? 1 : 0) - (IN.l || KEYS.l ? 1 : 0), -1, 1) };
 }
 
 // ===== music of the three racing games: "Midnight Donuts", one tune, played a little differently by each game (TWISTS) and fuller while a run goes well (heat) =====
@@ -3338,6 +3349,8 @@ function makeSim(T, mode, car, cond, setup, wheels) {
   const C = settle(cond || T.D.cond);
   const S = { T, mode, car, t: 0, x: T.x[0], z: T.z[0], ph: T.th[0], be: 0, bw: 0, v: 0, st: 0, dr: false, dir: 1, dt: 0, idx: 0, o: 0, prog: 0, lap: 0, boost: 0, boostV: 0, grip: 1, off: 0, over: false, laps: C.wx === 'ice' || C.wx === 'snow' && T.hill || mode === 0 && T.len > 950 ? 1 : T.D.laps,
     score: 0, pend: 0, mult: 1, link: 0, bestDrift: 0, bestMult: 1, drifts: 0, got: 0, spin: 0, spins: 0, slowT: 0, wrong: 0, roll: 0, ev: [], brakeOn: false, taken: T.donuts.map(() => 0), top: TOP[mode] * car.sp, C, U, mu: muOf(C, C.F) * tireMul(U.u, C, false, U) * U.load, tire: C.F, fLat: 0, fLong: 0, maxA: 0, maxV: 0, sp: 0, linkMax: 1, pot: 0, lastC: -9, lastD: 0, sw: 0, peak: 0, turns: 0, clips: 0, bonus: 0, clipT: (T.clips || []).map(() => 0), B, steer: 0, pitch: 0, pit0: 0, lift: 0, wall: 0, wx: 0, wz: 0, bonkT: 0, stuck: 0, tight: 0, warned: false, out: 0, outT: 0, outs: 0 };
+  // Assist switched during a run: the car drives on in the other mode. S.mode = the mode with the most help used in this run, and the points count for that one
+  const posts = mode > 0; S.setMode = m => { mode = m; S.mode = Math.min(S.mode, m); S.top = TOP[m] * car.sp; S.tight = 0; S.warned = false; if (!m) S.mult = Math.min(S.mult, 5); };
   const ev = (k, v) => S.ev.push([k, v]);
   const ahead = m => { let s = 0, n = 0; for (let j = 0; j <= m / T.ds; j++) { s += T.k[wrapI(T, Math.round(S.idx) + j)]; n++; } return s / n; };
   // the fastest the tires can hold for the bends coming up, counting the room there is to slow down
@@ -3427,7 +3440,7 @@ function makeSim(T, mode, car, cond, setup, wheels) {
       if (S.off > .5) S.dt = Math.min(S.dt, LV[1]);
       let lv = 0; while (lv < 3 && S.dt >= LV[lv + 1]) lv++; if (lv > (S.lv || 0)) { S.lv = lv; ev('charge', lv); }
       S.spin += turn * h; if (Math.abs(S.spin) > TAU) { S.spin -= Math.sign(S.spin) * TAU; S.spins++; S.pend += 200 * S.mult; ev('spin', 200 * S.mult); if (mode && S.turns++ < 2) addLink(); }
-      if (mode && a > .25 && T.clips) for (let i = 0; i < T.clips.length; i++) { const c = T.clips[i]; if (S.t > S.clipT[i] && (c.x - S.x) ** 2 + (c.z - S.z) ** 2 < c.r * c.r) { S.clipT[i] = S.t + 8; S.clips++; S.hot = true; const p = 100 * S.mult; S.pend += p; S.dt += .5; ev('clip', i); } } }
+      if (mode && posts && a > .25 && T.clips) for (let i = 0; i < T.clips.length; i++) { const c = T.clips[i]; if (S.t > S.clipT[i] && (c.x - S.x) ** 2 + (c.z - S.z) ** 2 < c.r * c.r) { S.clipT[i] = S.t + 8; S.clips++; S.hot = true; const p = 100 * S.mult; S.pend += p; S.dt += .5; ev('clip', i); } } }
     else if (S.link > 0) { S.link -= h; if (S.link <= 0) dropChain(); }
     const R = mode === 0 ? 4.6 : 3; for (let i = 0; i < T.donuts.length; i++) { const d = T.donuts[i]; if (S.taken[i]) { if (S.t > S.taken[i]) S.taken[i] = 0; continue; } if ((d.x - S.x) ** 2 + (d.z - S.z) ** 2 < R * R) { S.taken[i] = S.t + 14; S.got++; S.score += 50; ev('donut', i); } }
     if (!S.over) { if (T.open) { if (S.t >= T.D.secs) { endDrift(); dropChain(); S.over = true; ev('end'); } } else { const l = Math.floor(S.prog / T.len); if (l > S.lap || S.t > (T.hill ? 260 : 210)) { S.lap = l; if (l >= S.laps || S.t > (T.hill ? 260 : 210)) { endDrift(); dropChain(); S.over = true; ev('end'); } else ev('lap', l); } } }
@@ -3896,11 +3909,14 @@ const AGE = (() => { try { return +(PG.F && PG.F.age) || 7; } catch (e) { return
 GARAGE.join('drift'); // cars, stars and paint are in the shared garage (../garage/garage.js)
 const KEY = 'donutDriftJolt', OLDKEY = 'donutDrift', PAINTS = SHADES.ink;
 const SMOKES = [{ c: ['#ffffff'], need: 0 }, { c: ['#ff9ccb'], need: 0 }, { c: ['#8fdcff'], need: 0 }, { c: ['#ffd24a'], need: 3 }, { c: ['#ff7b7b', '#ffc44d', '#fff07a', '#8be87f', '#7ccbff', '#c79bff'], need: 7 }];
-const SAVE = { car: '', smoke: 0, mode: AGE <= 5 ? 0 : AGE <= 8 ? 1 : 2, track: 0, phys: 0, calc: 0, clear: 0, heard: 0, out: 0, setup: Object.assign({}, STOCK), lab: { on: 0, surf: 'pave', wx: 'dry', F: 75 }, best: {}, st: {}, med: {}, cups: {}, seen: {}, mute: 0 };
+const SAVE = { car: '', smoke: 0, mode: AGE <= 5 ? 0 : AGE <= 8 ? 1 : 2, helped: -1, track: 0, phys: 0, calc: 0, clear: 0, heard: 0, out: 0, setup: Object.assign({}, STOCK), lab: { on: 0, surf: 'pave', wx: 'dry', F: 75 }, best: {}, st: {}, med: {}, cups: {}, seen: {}, mute: 0 };
 // the first time, this copy starts from the save of the first Donut Drift if the page can see it, and never writes to that one
 let HAD = false; try { const o = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem(OLDKEY)); if (o && typeof o === 'object') HAD = true; if (HAD) for (const k in SAVE) if (o[k] != null && typeof o[k] === typeof SAVE[k]) SAVE[k] = typeof SAVE[k] === 'object' ? Object.assign(SAVE[k], o[k]) : o[k]; } catch (e) {}
+// Assist, shared by the three racers: on = Easy or Medium, off = Pro
+function readAssist() { const a = GARAGE.assist; if (a !== undefined) SAVE.mode = a ? SAVE.helped : 2; }
+function setMode(m) { SAVE.mode = m; if (m < 2) SAVE.helped = m; GARAGE.assist = m < 2; save(); if (typeof RC !== 'undefined') RC.paintAssist(); }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(SAVE)); } catch (e) {} };
-SAVE.car = GARAGE.start(SAVE.car); /* the car from the garage, one choice for all three games */ SAVE.mode = clamp(SAVE.mode | 0, 0, 2); SAVE.smoke = clamp(SAVE.smoke | 0, 0, SMOKES.length - 1); SAVE.track = clamp(SAVE.track | 0, 0, TRACKS.length - 1);
+SAVE.car = GARAGE.start(SAVE.car); /* the car from the garage, one choice for all three games */ SAVE.mode = clamp(SAVE.mode | 0, 0, 2); if (SAVE.helped !== 0 && SAVE.helped !== 1) SAVE.helped = SAVE.mode < 2 ? SAVE.mode : 1; /* helped = Easy or Medium, whichever was picked last */ readAssist(); SAVE.smoke = clamp(SAVE.smoke | 0, 0, SMOKES.length - 1); SAVE.track = clamp(SAVE.track | 0, 0, TRACKS.length - 1);
 if (!WX.includes(SAVE.lab.wx)) SAVE.lab.wx = 'dry'; if (SAVE.lab.surf !== 'gravel') SAVE.lab.surf = 'pave'; SAVE.lab.F = clamp(+SAVE.lab.F || 0, 0, 110);
 const total = () => GARAGE.stars; // one pot of stars for all three racing games. SAVE.st still holds the best stars of each track
 if (!SAVE.clear) { SAVE.clear = 1; SAVE.phys = SAVE.calc = 0; if (HAD) save(); } // Version 11: every race starts with a clear road, until a player turns Physics or Math on
@@ -3980,8 +3996,8 @@ $('cup').onclick = () => { const k = CARS.find(c => c.id === SAVE.car).cls; if (
 const cupRoad = k => { const q = CUPROADS[k][CUPS.runNo(SAVE, k) - 1]; return [TRACKS.findIndex(t => t.id === q[0]), q[1]]; };
 function cupRun(k) { cup = k; start(cupRoad(k)[0]); }
 
-const MODES = [['Easy', 'It steers for you'], ['Medium', 'You steer, it helps'], ['Pro', 'You steer and brake']];
-function tracks() { mode = 'home'; cup = null; paused = false; if (tkI !== 1 || LS) { T = trackOf(1); W = worldOf(1); tkI = 1; S = null; FX.length = 0; clearSkids(); } show('trk'); paintTracks(); focusOn('tk' + SAVE.track); }
+const MODES = [['Easy', 'It steers for you'], ['Medium', 'You steer, it helps'], ['Pro', 'No assist']];
+function tracks() { readAssist(); RC.paintAssist(); mode = 'home'; cup = null; paused = false; if (tkI !== 1 || LS) { T = trackOf(1); W = worldOf(1); tkI = 1; S = null; FX.length = 0; clearSkids(); } show('trk'); paintTracks(); focusOn('tk' + SAVE.track); }
 function paintTracks() {
   $('modes').innerHTML = MODES.map((m, i) => `<button data-m="${i}" class="${i === SAVE.mode ? 'sel' : ''}" aria-pressed="${i === SAVE.mode}">${m[0]}<small>${m[1]}</small></button>`).join('');
   $('tks').innerHTML = TRACKS.map((t, i) => `<button id="tk${i}" data-t="${i}" class="${t.id === 'city' || t.id === 'pass' ? '' : 'nt'}" style="background:${THEMES[t.theme].id || { park: '#8fd866', lot: '#ffb3d1', snow: '#cfdcff', canyon: '#f3a765', city: '#474f94', pass: '#6d5f9c', beach: '#ffd9a0', candy: '#ffb9dc', harbor: '#a9cfdf', lombard: '#f0b7a0' }[t.id]}"><canvas width="220" height="200"></canvas>${t.name}<small>${(c => `${condName(c)}, ${c.F}°F`)(condOf(t))}</small><span class="st">${stars(SAVE.st[t.id + SAVE.mode] | 0)}</span></button>`).join('');
@@ -3992,7 +4008,7 @@ function paintTracks() {
     if (d.open) { const b = d.id === 'lot'; x.fillStyle = THEMES[d.theme].road; x.beginPath(); x.rect(-(b ? 52 : 63), -(b ? 52 : 63), b ? 104 : 126, b ? 104 : 126); x.fill(); t.posts.forEach((p, q) => { if (!b) { x.fillStyle = ['#e0564a', '#2f86c9', '#f0a52e', '#3fa56b'][q % 4]; x.fillRect(p.x - 8, p.z - 8, 16, 16); return; } x.lineWidth = 9; x.strokeStyle = ['#ff7fb2', '#8a4a2c', '#7fd0ff', '#9be06f'][q]; x.beginPath(); x.arc(p.x, p.z, 11, 0, 7); x.stroke(); }); return; }
     x.beginPath(); t.x.forEach((a, j) => x.lineTo(a, t.z[j])); x.closePath(); x.lineWidth = 21; x.strokeStyle = '#fff'; x.stroke(); x.lineWidth = 15; x.strokeStyle = '#4a4660'; x.stroke(); });
 }
-$('modes').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; SAVE.mode = +b.dataset.m; save(); SFX.click(); say(MODES[SAVE.mode].join('. ')); paintTracks(); const f = document.querySelector(`[data-m="${SAVE.mode}"]`); if (document.body.classList.contains('kb')) f.focus(); };
+$('modes').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; setMode(+b.dataset.m); SFX.click(); say(MODES[SAVE.mode].join('. ')); paintTracks(); const f = document.querySelector(`[data-m="${SAVE.mode}"]`); if (document.body.classList.contains('kb')) f.focus(); };
 $('tks').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; SFX.click(); start(+b.dataset.t); };
 $('tBack').onclick = () => { SFX.click(); home(); };
 
@@ -4011,7 +4027,7 @@ $('pz').onclick = () => pause(true);
 // the camera button: from above, or low behind the car. Works on a lifted finger too (touchend below)
 const viewN = () => GARAGE.view > 2 ? 0 : GARAGE.view, viewSay = () => $('vw').setAttribute('aria-label', 'View: ' + VIEWS[viewN()]);
 const swapView = () => { RC.nextView(3); SFX.click(); viewSay(); CAM.lh = CAM.ld = null; };
-$('vw').innerHTML = RCICON.view; $('pz').innerHTML = RCICON.pause; $('vw').onclick = swapView; viewSay(); $('pGo').onclick = () => { SFX.click(); pause(false); }; $('pRe').onclick = () => start(tkI); $('pOut').onclick = $('eTrk').onclick = () => { SFX.click(); tracks(); }; $('again').onclick = () => cup == null ? start(tkI) : cupRun(cup); $('eCar').onclick = $('pCar').onclick = () => { SFX.click(); home(); };
+$('vw').innerHTML = RCICON.view; $('pz').innerHTML = RCICON.pause; $('vw').onclick = swapView; $('as').onclick = () => { RC.flipAssist(); SFX.click(); }; viewSay(); $('pGo').onclick = () => { SFX.click(); pause(false); }; $('pRe').onclick = () => start(tkI); $('pOut').onclick = $('eTrk').onclick = () => { SFX.click(); tracks(); }; $('again').onclick = () => cup == null ? start(tkI) : cupRun(cup); $('eCar').onclick = $('pCar').onclick = () => { SFX.click(); home(); };
 const nextCar = n => { const c = GARAGE.next(); return c ? `${c.need - n} more ${c.need - n === 1 ? 'star' : 'stars'} for the ${c.name}.` : ''; };
 function finish() {
   mode = 'end'; const id = T.D.id + S.mode, bk = bestKey(), g = goals(), sc = Math.round(S.score / 10) * 10, st = sc >= g[1] ? 3 : sc >= g[0] ? 2 : 1, was = total(), pb = SAVE.best[bk] | 0, rec = sc > pb; if (rec) SAVE.best[bk] = sc; if (st > (SAVE.st[id] | 0)) SAVE.st[id] = st; save(); const C = cup == null ? null : CUPS.add(SAVE, cup, st); save(); const won = GARAGE.pay(st + (C ? C.prize : 0)), now = total();
@@ -4024,7 +4040,7 @@ function finish() {
 }
 
 // ----- controls: the buttons and keys come from ../garage/controls.js, the same in all three racing games -----
-const RC = raceControls({ host: $('ctl'), main: { k: 'd', id: 'cD', text: 'Drift' }, brake: { k: 'b', id: 'cB', text: 'Brake' }, live: () => mode === 'race' && !paused, pause: onEsc, view: swapView, keys: [[['lr', 'Steer']], [['d', 'Drift'], ['b', 'Brake'], ['c', 'View'], ['p', 'Pause']]] });
+const RC = raceControls({ host: $('ctl'), main: { k: 'd', id: 'cD', text: 'Drift' }, brake: { k: 'b', id: 'cB', text: 'Brake' }, live: () => mode === 'race' && !paused, pause: onEsc, view: swapView, assist: { el: $('as'), on: () => SAVE.mode < 2, set: v => { setMode(v ? SAVE.helped : 2); if (S && S.setMode && mode === 'race') { S.setMode(SAVE.mode); $('ctl').className = 'rc m' + SAVE.mode; $('sci').className = SAVE.mode ? '' : 'ez'; $('tip').classList.add('hide'); readIn(); } } }, keys: [[['lr', 'Steer']], [['d', 'Drift'], ['b', 'Brake'], ['t', 'Assist'], ['c', 'View'], ['p', 'Pause']]] });
 function readIn() { // the car speeds up by itself in every mode. On Easy it also steers itself, and any driving key drifts
   const k = RC.KEYS, br = RC.on('b'); IN.steer = RC.steer(); IN.drift = RC.on('d') || SAVE.mode === 0 && !!(k.l || k.r || k.g || k.b); IN.brake = br ? 1 : 0; IN.gas = br ? 0 : 1;
 }
@@ -4033,7 +4049,7 @@ addEventListener('pointerdown', e => ac(e.pointerType === 'mouse'), true);
 for (const n of ['touchend', 'pointerup', 'click']) addEventListener(n, e => ac(e.isTrusted !== false), true); // a phone or iPad only lets sound start when a finger LIFTS, not when it lands
 for (const k of ['touchstart', 'touchmove']) $('race').addEventListener(k, e => { if (!e.target.closest('button')) e.preventDefault(); }, { passive: false });
 // browsers make no click while another finger still rests on the screen, as at the end of a race, so then a lifted finger presses the button itself
-document.addEventListener('touchend', e => { if (!e.touches.length || !e.cancelable) return; const b = e.target.closest && e.target.closest('.scr button, #les button:not(#leH), #pz, #vw, #mute'); if (!b || b.disabled) return; const t = e.changedTouches[0], r = b.getBoundingClientRect(); e.preventDefault(); if (t.clientX > r.left - 12 && t.clientX < r.right + 12 && t.clientY > r.top - 12 && t.clientY < r.bottom + 12) b.click(); }, { passive: false });
+document.addEventListener('touchend', e => { if (!e.touches.length || !e.cancelable) return; const b = e.target.closest && e.target.closest('.scr button, #les button:not(#leH), #pz, #vw, #as, #mute'); if (!b || b.disabled) return; const t = e.changedTouches[0], r = b.getBoundingClientRect(); e.preventDefault(); if (t.clientX > r.left - 12 && t.clientX < r.right + 12 && t.clientY > r.top - 12 && t.clientY < r.bottom + 12) b.click(); }, { passive: false });
 addEventListener('contextmenu', e => e.preventDefault());
 const KM = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', Space: 'p' }; // keys in the menus and in Drift school
 function onEsc(e) { // P or Esc while driving, and Esc to go back one page anywhere else
