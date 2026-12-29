@@ -193,6 +193,9 @@ h2{margin:0;font-family:Bangers,Impact,sans-serif;font-weight:400;letter-spacing
 /* Easy steers and slows down by itself, so it only has Drift, bigger. Medium has no Brake button */
 .rc.m0{--mb:clamp(124px,24vmin,200px)}.m0 .rcL,.m0 .kg.a,.m0 .br,.m1 .br,.m0 .kg.b span:nth-child(2){display:none!important}
 @keyframes pul{50%{outline-color:#fff;outline-offset:10px;transform:scale(1.06)}}
+#cN{flex-direction:column;gap:3px;font-size:clamp(16px,2.7vmin,24px)}#cN.none{background:rgba(255,255,255,.55);color:#1b1626}#cN.got{animation:got .45s}@keyframes got{40%{transform:scale(1.22)}}
+.rc.old .kg.b span:last-child{visibility:visible}/* the saved boosts stay in sight when the other hints go */
+.pips{display:inline-flex;gap:4px;vertical-align:middle}.pips u{width:12px;height:12px;box-sizing:border-box;border:2.5px solid #1b1626;border-radius:50%;background:rgba(27,22,38,.28)}.kg .pips{margin-left:7px}.kg .pips u{width:17px;height:17px;border-width:3px;background:rgba(255,255,255,.4)}
 #cD.pulse{outline:6px solid rgba(255,255,255,0);animation:pul .6s ease-in-out infinite}
 #tLoad{background:#fff;color:var(--ink);border:4px solid var(--ink);border-radius:12px;padding:10px 18px;font-weight:600;font-size:18px;text-align:center}
 /* end + pause */
@@ -206,7 +209,7 @@ h2{margin:0;font-family:Bangers,Impact,sans-serif;font-weight:400;letter-spacing
 #eL{display:grid;grid-template-columns:1fr auto;gap:4px 18px;font-size:18px;width:100%;max-width:330px}#eL b{text-align:right}
 #eN{font-weight:600;font-size:18px;text-align:center;line-height:1.25;background:var(--sun);border:4px solid var(--ink);border-radius:12px;padding:8px 14px}
 @media (max-height:520px){.card{padding:12px;gap:6px;width:min(640px,100%)}#eS i{width:40px;height:40px}#eV{display:none}#eP{font-size:30px}#eL{grid-template-columns:auto auto auto auto;max-width:none;font-size:16px}.card .big{min-height:46px;font-size:26px}.card h2{font-size:26px}.card{gap:5px;padding:8px 14px}#eN{padding:3px 12px;font-size:16px}#eF{font-size:15px}#end .row button,#pause .row button,#pause .sws button{min-height:44px;font-size:16px}}
-@media (prefers-reduced-motion:reduce){#pop.go,#eS i.on,#cD.pulse{animation-duration:.01s}#pop.go{animation:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){#pop.go,#eS i.on,#cD.pulse,#cN.got{animation-duration:.01s}#pop.go{animation:none;opacity:1}}
 @media (max-width:420px),(max-width:700px) and (max-height:520px){#tiers button{font-size:14px}#tiers .medal{width:6px;height:6px;margin-right:3px}#go{gap:7px}}@media (max-width:350px){#tiers button{font-size:12.5px;padding:0}#go #allC{font-size:16px;padding:0 6px}#go .big{font-size:22px;padding:0 4px}#cup{padding:2px 5px}#cup small{font-size:12px}}
 @media (max-height:520px) and (orientation:landscape){#carS p{display:none}#tiers button{min-height:32px}#cup b{font-size:20px}}@media (max-height:620px){#eC b{font-size:20px}#eC{line-height:1.15}}
 #end.cup #eF{display:none}@media (max-height:700px){#end.cup .card{gap:6px;padding:10px 14px}#end.cup #eL>:nth-child(n+7){display:none}#end.cup #eS svg,#end.cup #eS i{width:44px;height:44px}#end.cup #eP{font-size:36px;line-height:1}#end.cup .big{min-height:52px}}@media (max-height:420px){#end.cup #eL,#end.cup #eS{display:none}}
@@ -3351,6 +3354,8 @@ const TOP = [19, 23.5, 27.5];
 // The list itself, with names and the stars that open each car, is in ../garage/garage.js, shared with Road Trip Sim and Ink Racers. rar = its tier there
 const RAR = TIERS.map(q => q[0]), CARS = garageCars('drift').map(c => ({ ...c, rar: c.t }));
 const LV = [0, .9, 1.9, 3.3]; // seconds of sliding for a small, big and super boost
+// Boosts are saved up, KEEP at most, the strongest first (S.store = their sizes). S.fire() uses the first one. A full store swaps its weakest for a stronger one
+const KEEP = 3, BTIME = [0, .7, 1.1, 1.6], BFAST = [0, 5, 8, 11];
 // chains (Medium and Pro): the next slide has to start before the chain runs out, and the time gets shorter as the chain grows. A new link needs a new bend or a swing to the other side,
 // and past x5 it also takes something special: a swing, a close pass by a clipping post, or a long slide
 const CHAIN = 10, linkTime = (mode, m) => mode === 0 ? 3.5 : Math.max(1, (mode === 1 ? 2.7 : 2.3) - .17 * (m - 1));
@@ -3361,7 +3366,7 @@ const HOLDS = [0, 1.9, 1], HOLDLOT = [0, 4.2, 3.2], ARC = 6, HELP = .35, WARN = 
 function makeSim(T, mode, car, cond, setup, wheels) {
   const U = tune(setup || STOCK, car); physWorld(T, GRAV); const B = physCar(U, wheels); PH.cam = null; standThings(T, mode); // B = the car's body in Jolt
   const C = settle(cond || T.D.cond);
-  const S = { T, mode, car, t: 0, x: T.x[0], z: T.z[0], ph: T.th[0], be: 0, bw: 0, v: 0, st: 0, dr: false, dir: 1, dt: 0, idx: 0, o: 0, prog: 0, lap: 0, boost: 0, boostV: 0, grip: 1, off: 0, over: false, laps: C.wx === 'ice' || C.wx === 'snow' && T.hill || mode === 0 && T.len > 950 ? 1 : T.D.laps,
+  const S = { T, mode, car, t: 0, x: T.x[0], z: T.z[0], ph: T.th[0], be: 0, bw: 0, v: 0, st: 0, dr: false, dir: 1, dt: 0, idx: 0, o: 0, prog: 0, lap: 0, boost: 0, boostV: 0, store: [], ask: false, noB: false, grip: 1, off: 0, over: false, laps: C.wx === 'ice' || C.wx === 'snow' && T.hill || mode === 0 && T.len > 950 ? 1 : T.D.laps,
     score: 0, pend: 0, mult: 1, link: 0, bestDrift: 0, bestMult: 1, drifts: 0, got: 0, spin: 0, spins: 0, slowT: 0, wrong: 0, roll: 0, ev: [], brakeOn: false, taken: T.donuts.map(() => 0), top: TOP[mode] * car.sp, C, U, mu: muOf(C, C.F) * tireMul(U.u, C, false, U) * U.load, tire: C.F, fLat: 0, fLong: 0, maxA: 0, maxV: 0, sp: 0, linkMax: 1, pot: 0, lastC: -9, lastD: 0, sw: 0, peak: 0, turns: 0, clips: 0, bonus: 0, clipT: (T.clips || []).map(() => 0), B, steer: 0, pitch: 0, pit0: 0, lift: 0, wall: 0, wx: 0, wz: 0, bonkT: 0, stuck: 0, tight: 0, warned: false, out: 0, outT: 0, outs: 0 };
   // Assist switched during a run: the car drives on in the other mode. S.mode = the mode with the most help used in this run, and the points count for that one
   const posts = mode > 0; S.setMode = m => { mode = m; S.mode = Math.min(S.mode, m); S.top = TOP[m] * car.sp; S.tight = 0; S.warned = false; if (!m) S.mult = Math.min(S.mult, 5); };
@@ -3372,16 +3377,22 @@ function makeSim(T, mode, car, cond, setup, wheels) {
   // a chain that ends without a bump pays extra: 4% of its points for every link
   function dropChain(bonk) { if (mode && S.mult > 2) { if (bonk) ev('lost', S.mult); else { const p = Math.round(S.pot * .04 * S.mult / 10) * 10; S.bonus += p; S.score += p; ev('chain', p); } } else if (S.mult > 1 && !bonk) ev('unlink'); S.mult = 1; S.link = 0; S.pot = 0; S.lastC = -9; S.lastD = 0; S.turns = 0; S.hot = false; }
   const addLink = plain => { if (mode && plain && S.mult >= 5 && !S.hot) { ev('keep', S.mult); return; } S.hot = false; if (S.mult < (mode ? CHAIN : 5)) { S.mult++; S.bestMult = Math.max(S.bestMult, S.mult); } ev('link', S.mult); };
-  function spinOut() { const d = S.dir; endDrift(true); S.tight = 0; S.warned = false; S.out = d; S.outT = 0; S.turned = 0; S.outs++; S.boost = 0; ev('out'); }
+  function spinOut() { const d = S.dir; endDrift(true); S.tight = 0; S.warned = false; S.out = d; S.outT = 0; S.turned = 0; S.outs++; S.boost = 0; S.ask = false; ev('out'); }
   const bend = () => T.cid ? T.cid[wrapI(T, Math.round(S.idx) + 2)] : -1;
   function endDrift(bonk) {
     if (!S.dr) return; S.dr = false; const p = Math.round(S.pend / 10) * 10; let lv = 0; while (lv < 3 && S.dt >= LV[lv + 1]) lv++; if (lv > 1) S.hot = true;
     if (p >= 30) { S.score += p; S.drifts++; S.bestDrift = Math.max(S.bestDrift, p); if (S.dt > .7 || mode && S.link > 0) { S.link = Math.max(S.link, 0); if (S.dt > .7) S.link = S.linkMax = linkTime(mode, S.mult); } S.pot += p; ev('bank', p); }
-    if (bonk) dropChain(true); else if (lv) { S.boost = [0, .7, 1.1, 1.6][lv]; S.boostV = [0, 5, 8, 11][lv]; ev('boost', lv); }
+    if (bonk) dropChain(true); else if (lv && !S.over && S.auto) { use(lv); if (lv > 1) keep(lv - 1); } else if (lv && !S.over) keep(lv);
     S.pend = 0; S.dt = 0; S.spin = 0; S.lv = 0;
   }
+  // Auto boost: letting go uses the boost at once, and a longer slide also saves one, a size smaller
+  function keep(lv) { const full = S.store.length >= KEEP; if (!full || lv > S.store[KEEP - 1]) { if (full) S.store.pop(); S.store.push(lv); S.store.sort((a, b) => b - a); ev('store', lv); } else ev('full'); }
   function startDrift(d) { S.dr = true; S.dir = d; S.dt = 0; S.pend = 0; S.spin = 0; S.lv = 0; S.kick = d * 2.4 * U.quick; S.sw = 0; S.peak = 0; const c = bend(); if (S.link > 0 && (!mode || d !== S.lastD || c >= 0 && c !== S.lastC)) addLink(true); S.lastD = d; if (c >= 0) S.lastC = c; ev('start', d); }
+  // the player wants a boost. While braking, or steering hard into a slide, it waits, because it would be gone without a push. A second one on top makes it longer
+  S.fire = () => { if (S.over || S.out || !S.store.length) return false; S.ask = true; return true; };
+  const use = lv => { S.boostV = S.boost > 0 ? Math.max(S.boostV, BFAST[lv]) : BFAST[lv]; S.boost = Math.max(0, S.boost) + BTIME[lv]; ev('boost', lv); }, burn = () => { S.ask = false; use(S.store.shift()); };
   S.step = (h, I) => {
+    S.auto = !!I.auto; if (S.ask && !S.noB && !S.over && !(mode && I.brake > 0)) burn(); S.noB = false;
     if (S.over) I = { steer: 0, drift: false, gas: 0, brake: 1 };
     S.t += h; const steerT = clamp(I.steer || 0, -1, 1); S.st += clamp(steerT - S.st, -h * 7, h * 7);
     const want = !!I.drift && !S.over && !S.out; let top = S.top, turn = 0;
@@ -3422,10 +3433,10 @@ function makeSim(T, mode, car, cond, setup, wheels) {
       if (med && !S.dr && !T.open) top -= Math.min(5, Math.abs(ahead(16)) * 110);
       if (!T.open && (med || S.dr)) top = Math.min(top, med ? safe(S.dr ? .95 : .72) : safe(1, .3)); // Pro keeps its own speed until it slides, then a bend that is much too fast takes the gas away
       S.sp += ((gas && !brk ? 1 : 0) - S.sp) * Math.min(1, h / (gas && !brk ? Math.max(.05, U.lag * .5) : .35)); let a = 0; if (brk) a = S.v > .3 ? -Math.min(19, lim * .95) : med || S.v < -5 ? 0 : -6; else if (gas) a = S.v < top ? (S.boost > 0 ? 30 : 11.5 * U.acc * U.pull(S.v / top, S.sp) * clamp(1.35 - S.v / top, .25, 1)) : -Math.min(10, (S.v - top) * 2.2); else a = Math.abs(S.v) < .15 ? 0 : S.v > 0 ? -5 : 8; if (S.over && S.v < .4) a = 0;
-      if (S.dr && !T.open && S.st * S.dir > .3 && Math.abs(S.be) > .3) { const k = clamp((S.st * S.dir - .3) / .5, 0, 1), fast = S.v - Math.max(7, Math.sqrt(lim * ARC)); if (a > 0) a *= 1 - k * clamp(fast / 2 + 1, 0, 1); if (fast > 0) { scrub = Math.min(14, fast * 2.2) * k * clamp(lim / 12, .3, 1); S.boost = 0; rocket = false; } }
-      acc = a; S.brakeOn = brk;
+      if (S.dr && !T.open && S.st * S.dir > .3 && Math.abs(S.be) > .3) { const k = clamp((S.st * S.dir - .3) / .5, 0, 1), fast = S.v - Math.max(7, Math.sqrt(lim * ARC)); if (a > 0) a *= 1 - k * clamp(fast / 2 + 1, 0, 1); if (fast > 0) { S.noB = true; scrub = Math.min(14, fast * 2.2) * k * clamp(lim / 12, .3, 1); S.boost = 0; rocket = false; } }
+      acc = a; S.brakeOn = brk; if (brk) S.noB = true;
       // Medium: a car heading for the wall gets steered back, and doesn't outrun its tires while it does
-      if (med && !T.open && S.v > 2) { const out = S.o + S.v * Math.sin(angd(S.ph, T.th[Math.round(S.idx) % T.n])) * .7, far = Math.abs(out) - HW + 2; if (far > 0) { turn -= Math.sign(out) * far * .32; if (far > 2 && S.boost <= 0 && !brk) acc = Math.min(acc, -far * 1.6); if (far > 2) S.boost = Math.min(S.boost, .05); } }
+      if (med && !T.open && S.v > 2) { const out = S.o + S.v * Math.sin(angd(S.ph, T.th[Math.round(S.idx) % T.n])) * .7, far = Math.abs(out) - HW + 2; if (far > 0) { turn -= Math.sign(out) * far * .32; if (far > 2 && S.boost <= 0 && !brk) acc = Math.min(acc, -far * 1.6); if (far > 2) { S.boost = Math.min(S.boost, .05); S.noB = true; } } }
       if (S.v < 0) turn = -S.st * .9; // backing up
       // lost? a gentle lift back to the middle of the road
       if (!T.open && !S.over) { const face = Math.cos(angd(S.ph, T.th[Math.round(S.idx) % T.n])); S.wrong = !S.out && face < -.25 && S.v > 1 ? S.wrong + h : 0; if (S.wrong > 1.6) S.rescue(); }
@@ -3459,7 +3470,7 @@ function makeSim(T, mode, car, cond, setup, wheels) {
     const R = mode === 0 ? 4.6 : 3; for (let i = 0; i < T.donuts.length; i++) { const d = T.donuts[i]; if (S.taken[i]) { if (S.t > S.taken[i]) S.taken[i] = 0; continue; } if ((d.x - S.x) ** 2 + (d.z - S.z) ** 2 < R * R) { S.taken[i] = S.t + 14; S.got++; S.score += 50; ev('donut', i); } }
     if (!S.over) { if (T.open) { if (S.t >= T.D.secs) { endDrift(); dropChain(); S.over = true; ev('end'); } } else { const l = Math.floor(S.prog / T.len); if (l > S.lap || S.t > (T.hill ? 260 : 210)) { S.lap = l; if (l >= S.laps || S.t > (T.hill ? 260 : 210)) { endDrift(); dropChain(); S.over = true; ev('end'); } else ev('lap', l); } } }
   };
-  S.rescue = () => { S.out = 0; S.tight = 0; const th = T.th[Math.round(S.idx) % T.n], p = spot(T, S.idx, 0); endDrift(true); S.idx = wrapI(T, Math.round(S.idx)); putCar(B, p.x, p.z, th, 5); look(0); S.wrong = S.stuck = S.wall = 0; S.o = 0; ev('tow'); };
+  S.rescue = () => { S.out = 0; S.ask = false; S.tight = 0; const th = T.th[Math.round(S.idx) % T.n], p = spot(T, S.idx, 0); endDrift(true); S.idx = wrapI(T, Math.round(S.idx)); putCar(B, p.x, p.z, th, 5); look(0); S.wrong = S.stuck = S.wall = 0; S.o = 0; ev('tow'); };
   S.ram = (x, z, hd, v) => { S.idx = wrapI(T, Math.round(locate(T, x, z)[0])); putCar(B, x, z, hd, v); look(0); }; // for tests
   S.launch = v => { putCar(B, S.x, S.z, S.ph + S.be, v); look(0); };
   // read the car back from Jolt: speed, the way it travels, the slide angle, the lean, and what the tires gave
@@ -3923,7 +3934,7 @@ const AGE = (() => { try { return +(PG.F && PG.F.age) || 7; } catch (e) { return
 GARAGE.join('drift'); // cars, stars and paint are in the shared garage (../garage/garage.js)
 const KEY = 'donutDriftJolt', OLDKEY = 'donutDrift', PAINTS = SHADES.ink;
 const SMOKES = [{ c: ['#ffffff'], need: 0 }, { c: ['#ff9ccb'], need: 0 }, { c: ['#8fdcff'], need: 0 }, { c: ['#ffd24a'], need: 3 }, { c: ['#ff7b7b', '#ffc44d', '#fff07a', '#8be87f', '#7ccbff', '#c79bff'], need: 7 }];
-const SAVE = { car: '', smoke: 0, mode: AGE <= 5 ? 0 : AGE <= 8 ? 1 : 2, helped: -1, track: 0, phys: 0, calc: 0, clear: 0, heard: 0, out: 0, setup: Object.assign({}, STOCK), lab: { on: 0, surf: 'pave', wx: 'dry', F: 75 }, best: {}, st: {}, med: {}, cups: {}, seen: {}, mute: 0 };
+const SAVE = { car: '', smoke: 0, mode: AGE <= 5 ? 0 : AGE <= 8 ? 1 : 2, helped: -1, track: 0, phys: 0, calc: 0, auto: 0, clear: 0, heard: 0, out: 0, setup: Object.assign({}, STOCK), lab: { on: 0, surf: 'pave', wx: 'dry', F: 75 }, best: {}, st: {}, med: {}, cups: {}, seen: {}, mute: 0 };
 // the first time, this copy starts from the save of the first Donut Drift if the page can see it, and never writes to that one
 let HAD = false; try { const o = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem(OLDKEY)); if (o && typeof o === 'object') HAD = true; if (HAD) for (const k in SAVE) if (o[k] != null && typeof o[k] === typeof SAVE[k]) SAVE[k] = typeof SAVE[k] === 'object' ? Object.assign(SAVE[k], o[k]) : o[k]; } catch (e) {}
 // Assist, shared by the three racers: on = Easy or Medium, off = Pro
@@ -3945,10 +3956,13 @@ const stars = n => [0, 1, 2].map(i => `<i class="${i < n ? 'on' : ''}">${starSvg
 // ----- worlds and cars -----
 const TK = {}, WC = []; const trackOf = i => TK[i] || (TK[i] = makeTrack(TRACKS[i]));
 function worldOf(i, cond) { const c = cond || settle(TRACKS[i].cond), id = i + c.wx + c.surf; let e = WC.find(q => q.id === id); if (!e) { e = { id, w: loadWorld(buildWorld(trackOf(i), c)) }; WC.push(e); const k = WC.findIndex(q => q.id !== '1drypave' && q.id !== id); if (WC.length > 3 && k >= 0) dropWorld(WC.splice(k, 1)[0].w); } return e.w; }
-let CM = null, WHEEL = null, DON = null, CLP = null, BOX = null;
+let CM = null, CMS = [], WHEEL = null, DON = null, CLP = null, BOX = null;
 // the brake lights: the car's own red lamp shapes once more, a little in front and shining. Drawn only while it brakes
 function brakeShapes(V) { const red = hex(TAILC), on = hex('#ff2a2a'), B = []; for (let i = 0; i < V.length; i += 27) { if (V[i + 2] < .5 || [6, 7, 8].some((k, j) => Math.abs(V[i + k] - red[j]) > .004)) continue; for (let k = i; k < i + 27; k += 9) B.push(V[k] + V[k + 3] * .012, V[k + 1] + V[k + 4] * .012, V[k + 2] + V[k + 5] * .012 + .008, 0, 0, 0, ...on); } return B; }
-function carMesh() { const p = paintOf(SAVE.car), k = SAVE.car + p; if (CM && CM.k === k) return CM; if (CM) { dropMesh(CM.m); if (CM.bl) dropMesh(CM.bl); } const g = carGeo(SAVE.car, p), bl = brakeShapes(g.V); return CM = { k, bl: bl.length ? mesh(bl) : null, m: carBody(g.V, p), W: g.W, tail: g.tail, tw: g.tw, ty: g.ty, H: g.V.reduce((a, v, i) => i % 9 === 1 && v > a ? v : a, 0) }; }
+// the last few cars stay built (CMS, newest first), because one takes up to 0.2 s on a slow device. The first screen can show a locked car while SAVE.car is another one
+function carMesh(id = SAVE.car) { const p = paintOf(id), k = id + p; if (CM && CM.k === k) return CM; const at = CMS.findIndex(c => c.k === k), c = at < 0 ? carMake(id, p, k) : CMS.splice(at, 1)[0]; CMS.unshift(c); trimCars(); return CM = c; }
+function trimCars() { while (CMS.length > 6) { const o = CMS.pop(); dropMesh(o.m); dropMesh(o.bl); } }
+function carMake(id, p, k, g = carGeo(id, p)) { const bl = brakeShapes(g.V); return { k, bl: bl.length ? mesh(bl) : null, m: carBody(g.V, p), W: g.W, tail: g.tail, tw: g.tw, ty: g.ty, H: g.V.reduce((a, v, i) => i % 9 === 1 && v > a ? v : a, 0) }; }
 let lampM = null;
 function meshes() { WHEEL = mesh(wheelGeo('#dfe5ee')); const g = Geo(); donutSkin(g, 0, 0, 0, .8, .42, '#ff7fb2', 14, 2); sprinkles(g, 0, 0, 0, .8, .42, 12, .13); DON = mesh(g.V); const q = Geo(); for (let i = 0; i < 4; i++) q.cyl(0, i * .55, 0, .2, .2, .55, i % 2 ? '#ff5f9e' : '#ffffff', 8); q.cyl(0, 0, 0, .6, .5, .2, INK, 10); q.at(0, 2.75, 0, 0, 1); for (let i = 0; i < 18; i++) { const a = i / 18 * TAU, b = (i + 1) / 18 * TAU, P = (t, r, z) => [Math.cos(t) * r, Math.sin(t) * r, z]; for (const f of [-1, 1]) { const A = P(a, .28, f * .2), B = P(a, .78, f * .2), C = P(b, .78, f * .2), E = P(b, .28, f * .2); f > 0 ? q.quad(A, B, C, E, '#ff7fb2') : q.quad(E, C, B, A, '#ff7fb2'); } q.quad(P(a, .78, .2), P(a, .78, -.2), P(b, .78, -.2), P(b, .78, .2), '#e2a24c'); } CLP = mesh(q.V); const x = Geo(); x.box(0, -.36, 0, 1.24, .52, 1.24, '#fff6ea').box(0, .16, 0, 1.3, .2, 1.3, '#ff7fb2'); x.box(0, -.3, .625, .5, .34, .02, '#ff9ec7'); x.ring(0, .38, 0, .26, .1, '#8a4a2c', 12, 6); BOX = mesh(x.V); const l = Geo(); l.box(0, 0, 0, 1, 1, 1, '#ff2a2a', { glow: 1 }); lampM = mesh(l.V); }
 
@@ -3998,7 +4012,13 @@ function thumb() {
 }
 let view = null; // the car being looked at when it is still locked
 function turnCar(d) { const cur = CARS.indexOf(view || CARS.find(c => c.id === SAVE.car)), c = CARS[(cur + d + CARS.length) % CARS.length]; setCar(c); }
-function setCar(c) { if (isOpen(c)) { SAVE.car = GARAGE.car = c.id; view = null; save(); } else view = c; SFX.click(); clearSkids(); FX.length = 0; for (let i = 0; i < 14; i++) puff({ x: Math.sin(i) * 1.6, y: .4, z: Math.cos(i) * 1.6, vx: Math.sin(i) * 3, vz: Math.cos(i) * 3, vy: 1, r: .4, gr: .8, life: .45, c: smokeC(), a: .8 }); paintHome(); }
+// while the first screen is quiet, the next car each way is built ahead in two short steps, so choosing cars doesn't stall
+let warmAt = 0, warmG = null;
+function warmCars() {
+  const now = performance.now(); if (page !== 'home' || mode !== 'home' || now < warmAt) return; const at = CARS.findIndex(c => c.id === (view ? view.id : SAVE.car));
+  if (at < 0) return; for (const d of [1, -1, 2]) { const c = CARS[(at + d + CARS.length) % CARS.length], p = paintOf(c.id), k = c.id + p; if (CMS.some(q => q.k === k)) continue; warmAt = now + 60; if (!warmG || warmG.k !== k) { warmG = { k, g: carGeo(c.id, p) }; return; } const m = carMake(c.id, p, k, warmG.g); warmG = null; CMS.splice(1, 0, m); trimCars(); return; }
+}
+function setCar(c) { warmAt = performance.now() + 250; if (isOpen(c)) { SAVE.car = GARAGE.car = c.id; view = null; save(); } else view = c; SFX.click(); clearSkids(); FX.length = 0; for (let i = 0; i < 14; i++) puff({ x: Math.sin(i) * 1.6, y: .4, z: Math.cos(i) * 1.6, vx: Math.sin(i) * 3, vz: Math.cos(i) * 3, vy: 1, r: .4, gr: .8, life: .45, c: smokeC(), a: .8 }); paintHome(); }
 $('cPrev').onclick = () => turnCar(-1); $('cNext').onclick = () => turnCar(1);
 $('paints').onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; GARAGE.setPaint(view || { id: SAVE.car }, COLORS[+b.dataset.p]); SFX.click(); paintHome(); };
 $('smokes').onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; const s = SMOKES[+b.dataset.s]; if (total() < s.need) { say(`Get ${s.need} stars for this smoke.`); return; } SAVE.smoke = +b.dataset.s; save(); SFX.click(); paintHome(); };
@@ -4032,7 +4052,7 @@ const TIPS = ['Hold Drift when the road bends', 'Hold Drift in the bends. Start 
 function start(i) {
   if (!PH.ready) { waitFor(() => start(i)); return; }
   if (cup == null) { SAVE.track = i; save(); } tkI = i; T = trackOf(i); const cond = cup == null ? condOf(T.D) : cupCond(T.D, cupRoad(cup)[1]); W = worldOf(i, cond); clearSkids(); FX.length = 0; S = makeSim(T, SAVE.mode, CARS.find(c => c.id === SAVE.car), cond, SAVE.setup, carMesh().W); RC.fresh(); mode = 'race'; paused = false; count = 3.4; endT = 0; shake = 0; seenDrift = 0; shown = 0; hs = 1; wheelT = 0; RC.clear(); readIn(); cyaw = S.ph; CAM.lh = CAM.ld = null; cd = 0; flash = 0;
-  show('race'); if (document.activeElement) document.activeElement.blur(); $('ctl').className = 'rc m' + SAVE.mode; $('meter').className = ''; $('cD').classList.remove('pulse'); $('pop').classList.remove('go'); const slick = S.C.wx === 'ice' ? 'Ice! Slow down early' : S.C.wx === 'snow' ? 'Snow is slippery. Slow down before bends' : ''; $('tip').textContent = SAVE.mode === 2 && slick ? slick : T.open && SAVE.mode ? T.D.id === 'lot' ? 'Hold Drift and steer to spin donuts. Ease off before you spin out' : 'Slide around the containers, left and right' : TIPS[SAVE.mode]; if (cup != null) $('tip').textContent = `Cup ${CLASSES[cup]}, run ${CUPS.runNo(SAVE, cup)} of ${CUPS.runs}: ${T.D.name}, ${condName(S.C).toLowerCase()}. ${goals()[1].toLocaleString('en-US')} points make 3 stars`; $('tip').className = SAVE.phys || SAVE.calc ? 'lo' : ''; hud(true); $('sci').className = SAVE.mode ? '' : 'ez'; sciDraw(true); calDraw(true); say($('tip').textContent);
+  show('race'); if (document.activeElement) document.activeElement.blur(); $('ctl').className = 'rc m' + SAVE.mode; $('meter').className = ''; $('cD').classList.remove('pulse'); paintBoost(); $('pop').classList.remove('go'); const slick = S.C.wx === 'ice' ? 'Ice! Slow down early' : S.C.wx === 'snow' ? 'Snow is slippery. Slow down before bends' : ''; $('tip').textContent = SAVE.mode === 2 && slick ? slick : T.open && SAVE.mode ? T.D.id === 'lot' ? 'Hold Drift and steer to spin donuts. Ease off before you spin out' : 'Slide around the containers, left and right' : TIPS[SAVE.mode]; if (cup != null) $('tip').textContent = `Cup ${CLASSES[cup]}, run ${CUPS.runNo(SAVE, cup)} of ${CUPS.runs}: ${T.D.name}, ${condName(S.C).toLowerCase()}. ${goals()[1].toLocaleString('en-US')} points make 3 stars`; $('tip').className = SAVE.phys || SAVE.calc ? 'lo' : ''; hud(true); $('sci').className = SAVE.mode ? '' : 'ez'; sciDraw(true); calDraw(true); say($('tip').textContent);
 }
 function hud(all) { const v = Math.round(S.score / 10) * 10; if (all || v !== shown) { shown = v; $('score').textContent = v.toLocaleString('en-US'); } const l = T.open ? Math.max(0, Math.ceil(T.D.secs - S.t)) + ' s' : S.laps > 1 ? `Lap ${Math.min(S.lap + 1, S.laps)} of ${S.laps}` : `${Math.min(100, Math.floor(S.prog / T.len * 100))}%`; if (l !== hud.l || all) { hud.l = l; $('lap').textContent = l; } }
 function pop(t, c = '#fff', sm) { const p = $('pop'); p.classList.toggle('sm', !!sm); p.textContent = t; p.style.color = c; p.classList.remove('go'); void p.offsetWidth; p.classList.add('go'); }
@@ -4054,11 +4074,19 @@ function finish() {
 }
 
 // ----- controls: the buttons and keys come from ../garage/controls.js, the same in all three racing games -----
-const RC = raceControls({ host: $('ctl'), main: { k: 'd', id: 'cD', text: 'Drift' }, brake: { k: 'b', id: 'cB', text: 'Brake' }, live: () => mode === 'race' && !paused, pause: onEsc, view: swapView, assist: { on: () => SAVE.mode < 2, set: v => { setMode(v ? SAVE.helped : 2); if (S && S.setMode && mode === 'race') { S.setMode(SAVE.mode); for (let i = 0; i < 3; i++) $('ctl').classList.toggle('m' + i, i === SAVE.mode); $('sci').classList.toggle('ez', !SAVE.mode); $('tip').classList.add('hide'); readIn(); } } }, keys: [[['lr', 'Steer']], [['d', 'Drift'], ['b', 'Brake'], ['p', 'Pause']]] });
-RC.switches($('pSw'), { sound: { on: () => !muted(), flip: () => { ac(true); $('mute').onclick(); } }, more: [['Physics', 'phys'], ['Math', 'calc']].map(([name, k]) => ({ name, on: () => SAVE[k], flip: () => { SAVE[k] = SAVE[k] ? 0 : 1; save(); SFX.click(); paintSw(); sciDraw(true); calDraw(true); } })), view: swapView });
-$('pK').innerHTML = RC.hint([['lr', 'Steer'], ['d', 'Drift'], ['b', 'Brake'], ['t', 'Assist'], ['c', 'View'], ['p', 'Pause']]);
+// saved boosts: three dots on the Boost button and beside its key hint, in the color of the sparks that earned them
+const PIPS = '<i class="pips"><u></u><u></u><u></u></i>';
+let boostWas = false, driftWas = false, tapAt = -9e9, tapEnd = 0, twice = 0;
+function paintBoost(got) { const q = S && S.store || []; for (const p of document.querySelectorAll('.pips')) [...p.children].forEach((u, i) => { u.style.background = q[i] ? LVC[q[i]] : ''; u.classList.toggle('on', !!q[i]); }); const b = RC.el.cN; b.classList.toggle('none', !q.length); b.setAttribute('aria-label', `Boost: ${q.length} saved`); if (got) { b.classList.remove('got'); void b.offsetWidth; b.classList.add('got'); } }
+const RC = raceControls({ host: $('ctl'), main: { k: 'd', id: 'cD', text: 'Drift' }, brake: { k: 'b', id: 'cB', text: 'Brake' }, up: { k: 'n', id: 'cN', text: 'Boost' + PIPS, label: 'Boost' }, live: () => mode === 'race' && !paused, pause: onEsc, view: swapView, assist: { on: () => SAVE.mode < 2, set: v => { setMode(v ? SAVE.helped : 2); if (S && S.setMode && mode === 'race') { S.setMode(SAVE.mode); for (let i = 0; i < 3; i++) $('ctl').classList.toggle('m' + i, i === SAVE.mode); $('sci').classList.toggle('ez', !SAVE.mode); $('tip').classList.add('hide'); readIn(); } } }, keys: [[['lr', 'Steer']], [['d', 'Drift'], ['b', 'Brake'], ['p', 'Pause'], ['g', 'Boost' + PIPS]]] });
+RC.switches($('pSw'), { sound: { on: () => !muted(), flip: () => { ac(true); $('mute').onclick(); } }, more: [['Auto boost', 'auto'], ['Physics', 'phys'], ['Math', 'calc']].map(([name, k]) => ({ name, on: () => SAVE[k], flip: () => { SAVE[k] = SAVE[k] ? 0 : 1; save(); SFX.click(); paintSw(); sciDraw(true); calDraw(true); } })), view: swapView });
+$('pK').innerHTML = RC.hint([['lr', 'Steer'], ['d', 'Drift, twice: boost'], ['b', 'Brake'], ['g', 'Boost'], ['t', 'Assist'], ['c', 'View'], ['p', 'Pause']]);
 function readIn() { // the car speeds up by itself in every mode. On Easy it also steers itself, and any driving key drifts
-  const k = RC.KEYS, br = RC.on('b'); IN.steer = RC.steer(); IN.drift = RC.on('d') || SAVE.mode === 0 && !!(k.l || k.r || k.g || k.b); IN.brake = br ? 1 : 0; IN.gas = br ? 0 : 1;
+  const k = RC.KEYS, br = RC.on('b'); IN.steer = RC.steer(); IN.drift = RC.on('d') || SAVE.mode === 0 && !!(k.l || k.r || k.b); IN.brake = br ? 1 : 0; IN.gas = br ? 0 : 1;
+  const bo = RC.on('n') || RC.on('g'); if (bo && !boostWas && mode === 'race' && !paused && S && S.fire) S.fire(); boostWas = bo; // one press uses one boost, however long it is held
+  // two quick taps on Drift use a saved boost too. The second one only slides the car if it is held on
+  const dr = RC.on('d'), now = performance.now(); if (dr && !driftWas) { if (now - tapAt < 380 && tapEnd - tapAt < 230 && mode === 'race' && !paused && S && S.fire && S.fire()) { twice = now; tapAt = -9e9; setTimeout(readIn, 210); } else tapAt = now; } if (!dr && driftWas) tapEnd = now; driftWas = dr;
+  if (dr && now - twice < 200) IN.drift = false; IN.auto = SAVE.auto;
 }
 $('ctl').addEventListener('pointerdown', readIn); for (const k of ['pointermove', 'pointerup', 'pointercancel', 'keydown', 'keyup', 'blur']) addEventListener(k, readIn);
 addEventListener('pointerdown', e => ac(e.pointerType === 'mouse'), true);
@@ -4106,7 +4134,8 @@ let lostT = -1, knockT = -1;
 function events() {
   S.ev.sort((a, b) => (b[0] === 'lost') - (a[0] === 'lost')); for (const [k, v] of S.ev) {
     if (k === 'bank') { SFX.bank(); if (v >= 250) pop(v >= 2000 ? 'WOW!' : v >= 1000 ? 'Super!' : v >= 500 ? 'Great!' : 'Nice!', v >= 1000 ? '#ffd54a' : '#fff'); seenDrift++; }
-    else if (k === 'boost') { SFX.boost(v); flash = v; }
+    else if (k === 'boost') { SFX.boost(v); flash = v; paintBoost(); }
+    else if (k === 'store') { SFX.link(v); paintBoost(v); if (!SAVE.seen.boost) { SAVE.seen.boost = 1; save(); pop(document.body.classList.contains('kb') ? 'Boost saved! Press ↑, or Space twice' : 'Boost saved! Tap Boost, or Drift twice', '#8fdcff', 1); } }
     else if (k === 'charge') SFX.charge(v); else if (k === 'link') { SFX.link(v); if (v > 2) cheer(v); if (S.mode && v === 5) { const f = !SAVE.seen.five; SAVE.seen.five = 1; if (f) save(); pop(f ? 'x5! Now swing or brush a post' : 'x5!', '#ffd54a', f); } else if (v === CHAIN) pop('Top chain! x10', '#ff9ccb'); } else if (k === 'keep') { if (!SAVE.seen.keep) { SAVE.seen.keep = 1; save(); pop('Swing or brush a post for x6', '#fff', 1); } }
     else if (k === 'switch') { pop('Swing! +' + v, '#8fdcff', 1); cheer(2); } else if (k === 'clip') { SFX.donut(); pop('Close! +' + 100 * S.mult, '#ffb3d6', 1); cheer(3); const c = T.clips[v]; for (let i = 0; i < 9; i++) puff({ x: c.x, y: 1.6, z: c.z, vx: Math.sin(i * .7) * 5, vz: Math.cos(i * .7) * 5, vy: 4 + i % 3, g: 14, r: .15, gr: 0, life: .7, c: hex(['#ff7fb2', '#ffd93b', '#ffffff'][i % 3]), a: 1, k: 2, w: 9 }); }
     else if (k === 'chain') { if (v >= 100) { pop('Chain bonus +' + v.toLocaleString('en-US'), '#7dff9a', 1); SFX.lap(); cheer(4); } } else if (k === 'lost') lostT = clock; else if (k === 'donut') { SFX.donut(); const d = T.donuts[v]; for (let i = 0; i < 9; i++) puff({ x: d.x, y: 1.3, z: d.z, vx: Math.sin(i * .7) * 5, vz: Math.cos(i * .7) * 5, vy: 4 + i % 3, g: 14, r: .16, gr: 0, life: .7, c: hex(['#ff7fb2', '#ffd93b', '#ffffff', '#59d1ff'][i % 4]), a: 1, k: 2, w: 9 }); }
@@ -4123,7 +4152,7 @@ function events() {
 const SKC = { park: [.13, .13, .16], lot: [.14, .1, .16], snow: [.36, .44, .66], canyon: [.16, .1, .09], city: [.04, .04, .1], pass: [.1, .09, .14], beach: [.16, .14, .16], candy: [.2, .1, .11], harbor: [.14, .15, .18], lombard: [.2, .1, .1] };
 let sk = [null, null], smT = 0;
 function trail(h, x, z, hd, v, slip, on, lv, ph) { // skid marks and smoke at the back wheels
-  const c = carMesh(), rw = c.W.length ? c.W[2] : [-.72, .1, 1.1], c1 = Math.cos(hd), s1 = Math.sin(hd), hot = clamp((slip - .1) / .4, 0, 1) * clamp((v - 3) / 6, 0, 1); smT += h * hot * 46;
+  const c = carMesh2(), rw = c.W.length ? c.W[2] : [-.72, .1, 1.1], c1 = Math.cos(hd), s1 = Math.sin(hd), hot = clamp((slip - .1) / .4, 0, 1) * clamp((v - 3) / 6, 0, 1); smT += h * hot * 46;
   const a = hot > .05 && on < .5 ? hot * .62 : on > .5 ? .3 : 0; const col = W.H.skid;
   [-1, 1].forEach((s, i) => { const z1 = LS ? LSC : 1.15, lx = Math.abs(rw[0]) * z1 * s, lz = rw[2] * z1, px = x + c1 * lx - s1 * lz, pz = z + s1 * lx + c1 * lz, o = sk[i]; if (a > 0) { if (o && Math.hypot(px - o[0], pz - o[1]) < 4) { if (Math.hypot(px - o[0], pz - o[1]) > .45) { skid(o, [px, pz], .19, col, o[2], a); sk[i] = [px, pz, a]; } } else sk[i] = [px, pz, 0]; } else sk[i] = null;
     if (smT > 1 && (i || Math.random() < .9)) { const dust = on > .5, cc = dust ? hex(W.H.dust) : SAVE.smoke === 0 ? hex(W.H.smoke) : smokeC(), sp = v * .28; puff({ x: px, y: .3, z: pz, vx: Math.sin(ph) * sp + (Math.random() - .5) * 2.4, vz: -Math.cos(ph) * sp + (Math.random() - .5) * 2.4, vy: .9 + Math.random() * 1.1, r: .42 + Math.random() * .3, gr: 1.9 + hot, life: .75 + Math.random() * .5, c: cc, a: .62 }); }
@@ -4197,7 +4226,7 @@ function frame() {
 // where Jolt says a knocked-over thing is: [x, y, z, and its turn as a quaternion]. up = how far its drawing starts below its middle
 const lie = ([x, y, z, a, b, c, d], up, s) => { const R = [1 - 2 * (b * b + c * c), 2 * (a * b + c * d), 2 * (a * c - b * d), 2 * (a * b - c * d), 1 - 2 * (a * a + c * c), 2 * (b * c + a * d), 2 * (a * c + b * d), 2 * (b * c - a * d), 1 - 2 * (a * a + b * b)]; return new Float32Array([R[0] * s, R[1] * s, R[2] * s, 0, R[3] * s, R[4] * s, R[5] * s, 0, R[6] * s, R[7] * s, R[8] * s, 0, x + R[3] * up, y + R[4] * up, z + R[5] * up, 1]); };
 // a locked car can be looked at too
-function carMesh2() { if (!view || mode !== 'home') return carMesh(); const k = SAVE.car; SAVE.car = view.id; const m = carMesh(); SAVE.car = k; return m; }
+function carMesh2() { return carMesh(view && mode === 'home' ? view.id : SAVE.car); }
 function meterDraw() { const on = S.dr && S.pend >= 10 || S.link > 0 && S.mult > 1 && !S.over; $('meter').classList.toggle('on', on); if (!on) return; if (!$('tip').classList.contains('hide') && S.dr) $('tip').classList.add('hide'); const p = S.dr ? '+' + (Math.round(S.pend / 10) * 10).toLocaleString('en-US') : S.mode ? 'Chain' : 'Combo', m = S.mult > 1 ? 'x' + S.mult : '', k = p + m; if (k !== meterDraw.k) { meterDraw.k = k; $('mP').innerHTML = p + (m ? `<b>${m}</b>` : ''); } const b = $('mB').firstElementChild; b.style.width = (S.dr ? clamp(S.dt / LV[3], 0, 1) : clamp(S.link / S.linkMax, 0, 1)) * 100 + '%'; b.style.background = S.dr ? LVC[S.lv || 0] : S.link / S.linkMax < .4 ? '#ff5a4a' : '#ffd54a'; $('meter').classList.toggle('hot', S.mult >= 5); }
 
 
@@ -4480,19 +4509,19 @@ function loop(now) {
   if (raw < .2) { slow += ((raw > .024 ? 1 : 0) - slow) * .02; if (slow > .7 && q > .5) { q *= .8; slow = 0; } } size();
   if (!paused) { acc += dt; let n = 0; while (acc >= 1 / 120 && n++ < 7) { acc -= 1 / 120; tick(1 / 120); } if (n > 6) acc = 0; }
   if (mode === 'race' && !paused) { hud(); meterDraw(); sciDraw(); calDraw(); const near = !S.over && count <= .4 && T.corner[wrapI(T, Math.round(S.idx || 0) + 4)]; $('cD').classList.toggle('pulse', !!near && !S.dr && (S.mode === 0 || S.mode === 1 && seenDrift < 5)); }
-  if (mode === 'les') lesDraw();
+  if (mode === 'les') lesDraw(); else if (mode === 'home') warmCars();
   if (S && !paused && mode !== 'home') engineSet(true, count > .4 ? 3 + 3 * Math.sin(clock * 9) : S.v, S.top, Math.abs(S.be), S.boost > 0, !!(W.H.cold || W.H.gravel || W.H.rain), !S.over, mode === 'les' ? 0 : SAVE.car, S.sp || 0); else engineSet(false); heat(hotNow()); music(!paused);
   frame();
 }
 cv.addEventListener('webglcontextlost', e => { e.preventDefault(); dead = true; }); cv.addEventListener('webglcontextrestored', () => { setup(); dead = false; });
-function setup() { setupGL(); meshes(); CM = null; WC.length = 0; T = trackOf(tkI); W = worldOf(tkI); }
+function setup() { setupGL(); meshes(); CM = null; CMS = []; WC.length = 0; T = trackOf(tkI); W = worldOf(tkI); }
 // how hot the run is, for the music: the chain, a long slide, three stars reached, and passing your best score
 const hotNow = () => { if (mode !== 'race' || !S || S.over || count > .4) return 0; const pb = SAVE.best[bestKey()] | 0; return Math.max(clamp((S.mult - 1) / 4, 0, 1), S.dr ? clamp(S.dt / 2.5, 0, .6) : 0, S.score >= goals()[1] ? .5 : 0, pb && S.score > pb ? .85 : 0); };
 paintMute();
 ac(true); // some browsers let sound start by itself; the others wait for the first tap or key
 if (!gl) { document.body.innerHTML = '<div class="scr"><div class="card"><h2>This game needs a newer browser</h2></div></div>'; }
 else { try { setup(); lookNote(); } catch (e) { const p = lookFail(e, 'drawing'); p.style.cssText = 'position:fixed;inset:0;z-index:99;margin:0;padding:15vh 8vw;background:#fff;color:#1b1626;font:18px/1.4 sans-serif'; document.body.append(p); throw e; } home(); requestAnimationFrame(loop); lookEngine(() => physInit(wasmBytes)).then(() => { $('tLoad').classList.add('hide'); const f = waiting; waiting = null; if (f) f(); }, () => { PH.bad = true; if (waiting) waitFor(waiting); }); }
-if (location.hash === '#test') window.DD = { GARAGE, RC, readIn, PH, lesRoad, lesPlace, get snd() { return { AC, EN, MUS, hum, outEl, old, muted: muted() }; }, soundHelp, pause, finish, isOpen, get mus() { return MUS && [AC.state, +MUS.gain.value.toFixed(2), mI]; }, set hs(v) { hs = v; }, get heat() { return [HEAT, tier, mT > 0]; }, calDraw, setup2, tune, STOCK, get LS() { return LS; }, school, lesDraw, lesStep, lesPick, lesHold, get S() { return S; }, homeAt, get wheels() { return wheelT; }, get T() { return T; }, get mode() { return mode; }, SAVE, start, home, tracks, tick, frame, IN, FX, CAM, hud, meterDraw, sciDraw, lab, settle, condName, muOf, get W() { return W; }, get last() { return lastR; }, stop() { dead = true; }, size, turnCar, paintHome, GOAL, wrapI, rise, spot, angd };
+if (location.hash === '#test') window.DD = { GARAGE, RC, readIn, PH, lesRoad, lesPlace, warmCars, get CMS() { return CMS; }, get snd() { return { AC, EN, MUS, hum, outEl, old, muted: muted() }; }, soundHelp, pause, finish, isOpen, get mus() { return MUS && [AC.state, +MUS.gain.value.toFixed(2), mI]; }, set hs(v) { hs = v; }, get heat() { return [HEAT, tier, mT > 0]; }, calDraw, setup2, tune, STOCK, get LS() { return LS; }, school, lesDraw, lesStep, lesPick, lesHold, get S() { return S; }, homeAt, get wheels() { return wheelT; }, get T() { return T; }, get mode() { return mode; }, SAVE, start, home, tracks, tick, frame, IN, FX, CAM, hud, meterDraw, sciDraw, lab, settle, condName, muOf, get W() { return W; }, get last() { return lastR; }, stop() { dead = true; }, size, turnCar, paintHome, GOAL, wrapI, rise, spot, angd };
 
 })();
 </script>
