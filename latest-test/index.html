@@ -3,6 +3,26 @@
 <head>
 <script>(() => { const P = Storage.prototype, g = P.getItem, s = P.setItem, r = P.removeItem, x = 'latest-test.'; P.getItem = function (k) { return g.call(this, x + k); }; P.setItem = function (k, v) { s.call(this, x + k, v); }; P.removeItem = function (k) { r.call(this, x + k); }; })();</script>
 
+<script>/* limit.js */
+// The limiter for every page and mini game: first in <head> (limit_put.py), before anything can make a sound.
+// Many sounds in one moment (a helper picks all twelve plots, a pile of cones) add up to more than full loudness, and the speaker plays that as a tear.
+// So all sound of one sound engine goes through one limiter just before the speaker. Quiet sounds stay as loud as they were.
+(() => {
+  if (!window.AudioNode || !window.AudioDestinationNode || !window.DynamicsCompressorNode) return;
+  const con = AudioNode.prototype.connect, ins = new WeakMap(), Off = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  AudioNode.prototype.connect = function (d, ...a) {
+    if (!(d instanceof AudioDestinationNode) || Off && d.context instanceof Off) return con.call(this, d, ...a);
+    let i = ins.get(d.context);
+    if (!i) {
+      const c = d.context, l = c.createDynamicsCompressor(), g = c.createGain(); i = c.createGain();
+      l.threshold.value = -4; l.knee.value = 0; l.ratio.value = 20; l.attack.value = 0.001; l.release.value = 0.12;
+      g.gain.value = 0.77;   // a compressor makes everything louder by itself; this takes that back
+      con.call(i, l); con.call(l, g); con.call(g, d); ins.set(c, i);
+    }
+    con.call(this, i, ...a); return d;
+  };
+})();
+/* end of limit.js */</script>
 <meta name="color-scheme" content="light only"><meta name="darkreader-lock"><!-- no phone or add-on repaints the page dark -->
 <script>/* loud.js */
 // Lets the games be heard on an iPhone or iPad in silent mode. Goes first in <head> of the page and of every mini game (loud_put.py).
@@ -657,7 +677,7 @@ img.av{object-fit:cover!important;object-position:0 50%;aspect-ratio:1;image-ren
   </div>
 </div>
 
-<script src="gift.js?v=690048f776"></script>
+<script src="gift.js?v=d9915af695"></script>
 <script>
 // A function, not a bare { } block: Safari 16 and older can't see a block's own const/let from its functions.
 (() => {
@@ -5057,10 +5077,10 @@ const boot = d => { useR(d && d.R ? d.R : load()); openWho(); };
 if (HOT && HOT.ready) HOT.ready(boot); else boot((HOT && HOT.data) || {});
 })();
 </script>
-<script src="games.js?v=690048f776" defer></script>
+<script src="games.js?v=d9915af695" defer></script>
 <script>
 (function () { // a newer version is out: load it, but never in the middle of a game
-  var V = '690048f776', busy = false;
+  var V = 'd9915af695', busy = false;
   function calm() { var s = document.querySelector('.screen.on'), k = document.getElementById('task'); return (!s || s.id === 'home' || s.id === 'who') && !(k && k.classList.contains('on')); }
   function house() { var f = document.querySelector('iframe'), k = document.getElementById('task'); return !!f && !(k && k.classList.contains('on')) && /\/place(\.html)?(\?|$)/.test(f.src); } // the house saves with every tap, so coming back to it is a safe moment too
   function look(e) {
