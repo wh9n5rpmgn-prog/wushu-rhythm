@@ -1168,19 +1168,19 @@ const NAME = window.FRIEND || '';
 const CARS = !TEST && FG.cars || null;
 
 // ===== save: F.place. Ids and field names are for keeps =====
-const ROOMS = ['yard', 'living', 'kitchen', 'room', 'garage', 'play', 'bath', 'studio', 'cellar', 'attic', 'hall', 'aliya', 'audrey', 'isaiah'];
-const RN = { yard: ['🏡', 'Yard'], living: ['🛋️', 'Living room'], kitchen: ['🍳', 'Kitchen'], garage: ['🚗', 'Garage'], room: ['🛏️', 'Bedroom'], play: ['🧩', 'Playroom'], bath: ['🛁', 'Bathroom'], studio: ['🎨', 'Studio'], cellar: ['🔬', 'Lab'], attic: ['🪜', 'Loft'], hall: ['🚪', 'Hallway'], aliya: ['🎨', "Aliya's room"], audrey: ['🐶', "Audrey's room"], isaiah: ['🧱', "Isaiah's room"] };
+const ROOMS = ['yard', 'living', 'kitchen', 'garage', 'bath', 'studio', 'cellar', 'attic', 'hall', 'aliya', 'audrey', 'isaiah'];
+const RN = { yard: ['🏡', 'Yard'], living: ['🛋️', 'Living room'], kitchen: ['🍳', 'Kitchen'], garage: ['🚗', 'Garage'], bath: ['🛁', 'Bathroom'], studio: ['🎨', 'Studio'], cellar: ['🔬', 'Lab'], attic: ['🪜', 'Loft'], hall: ['🚪', 'Hallway'], aliya: ['🎨', "Aliya's room"], audrey: ['🐶', "Audrey's room"], isaiah: ['🧱', "Isaiah's room"] };
 // Aliya, Audrey and Isaiah each have a room of their own off the loft. At a friend's house these are guest rooms, without their names.
 const KROOM = { aliya: 'e', audrey: 'u', isaiah: 'i' }, rname = s => V && KROOM[s] ? 'Guest room' : RN[s][1];
-const codes = s => KROOM[s] ? 'r' + KROOM[s] : s[0], suits = (it, s) => [...codes(s)].some(c => it.at.includes(c)); // which things a room takes: the letters in items.js. Their rooms take what a bedroom takes, and a few things of their own
+const codes = s => KROOM[s] ? 'rp' + KROOM[s] : s[0], suits = (it, s) => [...codes(s)].some(c => it.at.includes(c)); // which things a room takes: the letters in items.js. Their rooms take what a bedroom (r) and a playroom (p) take, and a few things of their own
 // the floor plan of the house: where each room's top left corner is, how wide it is and how deep. A hallway runs through the middle, stairs go up to the loft with the three kids' rooms around it, and the yard lies in front.
-const PLANS = { audrey: [2400, -968, 1300, 900], isaiah: [900, 0, 1132, 900], attic: [2100, 0, 1900, 900], aliya: [4068, 0, 1136, 900], room: [900, 968, 1300, 1000], bath: [2268, 968, 1100, 1000], play: [3704, 968, 1500, 1000], hall: [900, 2036, 4304, 620], cellar: [5272, 1400, 1000, 1256], garage: [0, 2724, 1560, 1180], kitchen: [1628, 2724, 1300, 1180], living: [2996, 2724, 1700, 1400], studio: [4764, 2724, 1508, 1180], yard: [-200, 4158, 6544, 1200] };
+const PLANS = { isaiah: [1502, 0, 1132, 900], attic: [2702, 0, 1900, 900], audrey: [900, 968, 1300, 1000], bath: [2268, 968, 1100, 1000], aliya: [3704, 968, 1500, 1000], hall: [900, 2036, 4304, 620], cellar: [5272, 1400, 1000, 1256], garage: [0, 2724, 1560, 1180], kitchen: [1628, 2724, 1300, 1180], living: [2996, 2724, 1700, 1400], studio: [4764, 2724, 1508, 1180], yard: [-200, 4158, 6544, 1200] };
 const STAIR = [3436, 968, 200, 1000], T = 34, FH = 330, BACK = 220; // the stairwell, half a wall, how high the front of the house is, and how much further back it is beside the living room
 const WALLH = 330, ART = 4, RH = s => PLANS[s][3], DY = s => (RH(s) - WALLH) / (880 - FLOOR[s]);
 // Saves keep places as 0 to 1000 from left to right. X turns a saved place into steps from the room's left wall, UX turns it back.
 const WW = s => PLANS[s][2], SX = s => (WW(s) - 120) / 1000, X = (x, s = S) => 60 + x * SX(s), UX = x => (x - 60) / SX(S);
 // doorways: [room, the room below it, how far from the left on the plan], or [room, the room to the right of it, 0, how far down on the plan]
-const LINKS = [['room', 'hall', 1800], ['bath', 'hall', 3010], ['attic', 'hall', 3536], ['play', 'hall', 4604], ['hall', 'garage', 1414], ['hall', 'kitchen', 2774], ['hall', 'living', 3562], ['hall', 'studio', 5034], ['hall', 'cellar', 0, 2516], ['kitchen', 'living', 0, 3480], ['garage', 'yard', 630], ['living', 'yard', 3846], ['audrey', 'attic', 3350], ['isaiah', 'attic', 0, 640], ['attic', 'aliya', 0, 640]];
+const LINKS = [['audrey', 'hall', 1800], ['bath', 'hall', 3010], ['attic', 'hall', 3536], ['aliya', 'hall', 4604], ['hall', 'garage', 1414], ['hall', 'kitchen', 2774], ['hall', 'living', 3562], ['hall', 'studio', 5034], ['hall', 'cellar', 0, 2516], ['kitchen', 'living', 0, 3480], ['garage', 'yard', 630], ['living', 'yard', 3846], ['isaiah', 'attic', 0, 640]];
 const WAYS = {}; LINKS.forEach(([a, b, x, y]) => [[a, b, x ? 's' : 'e'], [b, a, x ? 'n' : 'w']].forEach(([s, to, side]) => (WAYS[s] = WAYS[s] || []).push({ to, side, x: x ? x - PLANS[s][0] : 0, y: y ? y - PLANS[s][1] : 0 })));
 const YARDX = 3846 + 200; // the front door, in the yard's own steps
 const doors = s => WAYS[s];
@@ -1195,7 +1195,7 @@ const GSPOT = { room: [['g_bear', 390, 640]], living: [['g_tv', 560, 200], ['g_p
   aliya: [['k_art', 310, 635], ['k_adv', 545, 625], ['k_axo', 215, 815], ['k_chess_a', 850, 815]], audrey: [['k_toys', 410, 650], ['k_farm', 660, 640], ['k_bear', 190, 815]], isaiah: [['k_town', 430, 635], ['k_boss', 680, 635], ['k_race', 165, 815], ['k_chess_i', 800, 825]] };
 // where things stood in the house before this one. What a player never moved goes to its new place; what they moved stays where they put it.
 const WERE = { attic: { rugoval: [480, 770] }, living: { rugred: [480, 745], couch: [470, 645], g_tv: [480, 250], g_photos: [180, 230], g_book: [110, 640], g_axo: [880, 640], g_cards: [190, 810], g_tree: [690, 640], g_orn: [800, 800] }, kitchen: { cupboard: [720, 190], g_ginger: [850, 800] }, room: { rugoval: [540, 715], bed: [770, 640], g_bear: [345, 625] }, garage: { g_tank: [640, 625], g_donut: [110, 790], g_track: [830, 780] }, yard: { mailbox: [610, 690], tree: [75, 640], flowers: [205, 610], g_story: [160, 725], g_farm: [130, 835], g_dig: [545, 835], g_fort: [800, 720], g_rocket: [935, 830], g_adv: [725, 850] }, play: { picrain: [790, 220], rugoval: [480, 745], chair: [480, 620], g_toys: [150, 640], g_chess: [190, 815] }, bath: { mirror: [330, 260], window: [640, 210], towels: [890, 260], sinkb: [330, 620], toilet: [890, 625], bathmat: [620, 760], g_tub: [610, 650] }, studio: { window: [480, 220], picrain: [180, 230], rugoval: [480, 760], plant: [930, 630], g_easel: [190, 640], g_type: [480, 630], g_band: [760, 660] }, cellar: { g_lab: [260, 640], g_robot: [520, 640], g_monster: [800, 650], g_clue: [180, 820], g_map: [640, 825] } };
-const GIFTS = { living: ['fire'], room: ['lamp', 'toybox'], play: ['flags', 'blocks', 'train'], yard: ['snowman'] }; // a house-warming gift for players who had a house already
+const GIFTS = { living: ['fire'], yard: ['snowman'] }; // a house-warming gift for players who had a house already
 // these started in another room before the house got its upstairs and basement. They move, unless a player had put them somewhere special.
 const MOVED = { g_lab: ['kitchen', 875, 635], g_clue: ['kitchen', 830, 820], g_robot: ['room', 905, 720], g_monster: ['room', 110, 815], g_toys: ['room', 800, 815], g_easel: ['room', 215, 650], g_band: ['living', 820, 810], g_pads: ['living', 510, 822] };
 // ===== the furnished house (Dec 29 2026): every room set up as a room. OLDPOS is where things stood before; what a player never moved goes to its new place (mv5) =====
@@ -1206,21 +1206,33 @@ const PLACES = {
   garage: 'tools 470 96, plates 182 96, ladder 1229 152, toolbox 161 92, tires 161 725, bins 1340 780, g_tank 960 92',
   kitchen: 'windowk 385 108, hood 662 84, cupboard 886 105, fridgek 125 40, counter 385 40, counter2 886 40, plant 1200 730, rugred 340 730, g_oven 662 40, g_mix 640 400, g_fruit 340 730',
   living: 'rugred 1390 330 1.5, couch 255 72, fire 1010 48, console 1390 44, coffee 1390 320, couchb 1390 520, lamp 1640 60, plant 100 640, g_tv 1390 122, g_photos 255 104, g_book 770 44, g_axo 170 930, g_cards 560 830, g_tree 1490 930',
-  room: 'window 330 108, mirror 1090 95, rugoval 520 400 1.5, bed 330 80, nightstand 595 42, dresser 1090 40, lamp 960 45, plant 1190 560, toybox 160 520, g_bear 800 90',
-  play: 'window 800 104, picrain 1190 100, flags 400 62, rugoval 620 350 1.5, cubby 260 44, chair 800 60, blocks 940 400, train 620 350, g_toys 590 55, g_town 1190 60, g_chess 1230 460',
   bath: 'mirror 170 100, window 590 104, towels 405 105, sinkb 170 45, toilet 405 55, bathmat 850 250, hamper 110 420, g_tub 850 70',
   studio: 'artline 860 52, window 1090 108, cloth 800 170, musicrug 1040 570, rugoval 330 540, paintcab 510 44, plant 100 45, speaker 1410 60, chair 330 500, g_easel 800 140, g_type 1090 50, g_band 1040 570',
   cellar: 'labshelf 270 92, blueprint 560 100, cluewall 805 100, plant 560 45, g_lab 270 45, g_clue 805 50, g_monster 190 420, g_robot 830 440, g_map 540 700',
   attic: 'loftsign 950 100, fairylights 270 48, fairylights 1640 48, window 1530 112, rugoval 560 250 1.25, cubby 230 40, beanbag 400 290, beanbag 730 290, tent 1730 60, g_pads 570 60',
   hall: 'clock 700 95, picrain 1200 100, picrain 1600 100, picrain 3180 100, coats 300 38, coffee 1400 40, dresser 3180 38, plant 2340 35, plant 4020 35',
-  aliya: 'sign_aliya 655 76, window 200 106, rugrain 580 330 1.5, bedrain 920 60, k_art 190 50, k_adv 470 36, k_axo 190 470, k_chess_a 930 440',
-  audrey: 'sign_audrey 660 78, window 1120 98, flags 300 56, rugstar 620 330 1.5, bedpup 200 60, dresser 1120 40, pupaud 830 330, k_toys 520 50, k_farm 810 45, k_bear 230 400',
+  aliya: 'sign_aliya 690 76, window 200 106, k_art 190 50, k_adv 480 36, mirror 930 95, dresser 930 40, bedrain 1270 60, rugrain 640 330 1.5, k_axo 190 470, chair 1330 330, k_chess_a 1230 560',
+  audrey: 'sign_audrey 660 78, window 1120 98, flags 300 56, rugstar 540 340 1.5, bedpup 200 60, dresser 1120 40, pupaud 760 330, train 1070 360, k_toys 520 50, k_farm 810 45, k_bear 230 460',
   isaiah: 'sign_isaiah 640 74, posrace 210 95, window 975 98, rugroad 500 330 1.5, bedbrick 215 60, dresser 975 40, blocks 680 300, k_town 535 45, k_boss 745 45, k_race 200 460, k_chess_i 890 480' };
 Object.entries(PLACES).forEach(([s, l]) => { const a = l.split(', ').map(q => { const [id, x, y, z] = q.split(' '), it = ITEM[id]; return [id, Math.round((x - 60) / SX(s)), Math.round(it.k === 'w' ? (y - 12) / .56 : FLOOR[s] + y * (880 - FLOOR[s]) / (RH(s) - WALLH)), 1, +(z || 1)]; }), game = q => !!ITEM[q[0]].game; START[s] = a.filter(q => !game(q)); if (GSPOT[s]) GSPOT[s] = a.filter(game).map(q => q.slice(0, 3)); });
+// The bedroom and the playroom that belonged to nobody (Dec 29 2026): Audrey's room is now where the bedroom was, Aliya's where the playroom was. A save still says room and play until moveIn has been over it.
+const SPARE = { room: 'audrey', play: 'aliya' }, TWICE = ['g_bear', 'g_toys', 'g_town', 'g_chess']; // these four games stand in the children's own rooms too
+const FURN = { room: [['window', 229, 171], ['mirror', 873, 148], ['rugoval', 390, 751], ['bed', 229, 598], ['nightstand', 453, 580], ['dresser', 873, 579], ['lamp', 763, 581], ['plant', 958, 827], ['toybox', 85, 808], ['g_bear', 627, 603]], play: [['window', 536, 164], ['picrain', 819, 157], ['flags', 246, 89], ['rugoval', 406, 727], ['cubby', 145, 581], ['chair', 536, 589], ['blocks', 638, 751], ['train', 406, 727], ['g_toys', 384, 586], ['g_town', 819, 589], ['g_chess', 848, 780]] }; // the furnished version of these two rooms, on the test link for a day
+delete START.room; delete START.play; delete GSPOT.room; delete GSPOT.play;
+// What a player bought, or moved to a place of their own, stays exactly where it stood, in the room that is there now. The rest was the room's own furniture; it stays in the list of things to put out.
+function moveIn(p) {
+  let moved = false; Object.entries(SPARE).forEach(([k, to]) => {
+    if (!Array.isArray(p.put[k]) || !p.put[k].length) return; moved = true; const l = p.put[k], T = p.put[to] = Array.isArray(p.put[to]) ? p.put[to] : START[to].concat((GSPOT[to] || []).map(q => [q[0], q[1], q[2], 1, 1])).map(q => q.slice()); p.put[k] = [];
+    l.forEach(q => { const it = Array.isArray(q) && ITEM[q[0]]; if (!it || TWICE.includes(q[0]) || GONE.includes(q[0])) return; if (OLDPOS[k].concat(FURN[k]).some(o => o[0] === q[0] && Math.abs(o[1] - q[1]) < 2 && Math.abs(o[2] - q[2]) < 2)) return;
+      const hit = clash(it, q[1], q[2], to, T); if (!hit) return void T.push(q); if (!it.p && !it.game || it.k === 'u' && T.some(o => o[0] === q[0])) return; const a = spot(it, to, T); q[1] = a[0]; q[2] = a[1]; T.push(q); });
+    if (p.look) [['room', 'wall', 'uwall'], ['room', 'floor', 'ufloor'], ['play', 'pwall', 'ewall'], ['play', 'pfloor', 'efloor']].forEach(([r, a, b]) => { if (r === k && p.look[a] && !p.look[b]) p.look[b] = p.look[a]; });
+  });
+  if (moved && p.g) TWICE.forEach(id => { delete p.g[id]; }); return moved;
+}
 function place() {
   if (V) return V.p; const f = F(); let p = f.place;
   if (!p || typeof p !== 'object') { p = f.place = { v: 1, own: {}, put: JSON.parse(JSON.stringify(START)), look: {} }; Object.values(START).forEach(l => l.forEach(q => { p.own[q[0]] = 1; })); p.look.sky = 'snow'; p.mv5 = {}; ROOMS.forEach(k => { p.mv5[k] = 1; }); earn(50); p.hello = 1; save(); }
-  p.own = p.own || {}; p.put = p.put || {}; p.look = p.look || {}; let news = false; const fresh = {}; p.mv5 = p.mv5 || {}; if (!p.g) ROOMS.forEach(k => { fresh[k] = 1; });
+  p.own = p.own || {}; p.put = p.put || {}; p.look = p.look || {}; let news = false; const fresh = {}; p.mv5 = p.mv5 || {}; Object.keys(SPARE).forEach(k => { if (!Array.isArray(p.put[k])) p.put[k] = []; }); if (!p.g) ROOMS.forEach(k => { fresh[k] = 1; });
   ROOMS.forEach(k => { if (Array.isArray(p.put[k])) return; p.put[k] = []; fresh[k] = p.mv5[k] = 1; START[k].forEach(q => { p.put[k].push(q.slice()); p.own[q[0]] = (p.own[q[0]] | 0) + 1; }); news = true; });
   // everyone gets every game thing once (p.g remembers which), beside whatever they had already put there
   if (!p.mv) { p.mv = 1; news = true; if (p.g) Object.entries(MOVED).forEach(([id, [k, x, y]]) => { const i = p.put[k].findIndex(q => q[0] === id && q[1] === x && q[2] === y && (q[4] || 1) === 1); if (i >= 0) { p.put[k].splice(i, 1); delete p.g[id]; } }); }
@@ -1228,7 +1240,7 @@ function place() {
   p.g = p.g || {}; Object.entries(GSPOT).forEach(([k, l]) => l.forEach(([id, x, y]) => { if (p.g[id]) return; p.g[id] = 1; news = true; if (p.put[k].some(q => q[0] === id)) return; const it = ITEM[id], at = fresh[k] || roomAt(it, x, y, k, p.put[k]) > .42 ? [x, y] : spot(it, k, p.put[k]); p.put[k].push([id, at[0], at[1], 1, 1]); }));
   if (!p.mv3) { p.mv3 = 1; news = true; const to = (k, id) => OLDPOS[k].find(q => q[0] === id); // the old places first; mv5 below goes on from there
 
-    Object.entries(WERE).forEach(([k, l]) => Object.entries(l).forEach(([id, o]) => p.put[k].forEach(q => { if (q[0] === id && q[1] === o[0] && q[2] === o[1]) { const n = to(k, id); q[1] = n[1]; q[2] = n[2]; if ((q[4] || 1) === 1) q[4] = n[4]; } })));
+    Object.entries(WERE).forEach(([k, l]) => Object.entries(l).forEach(([id, o]) => (p.put[k] || []).forEach(q => { if (q[0] === id && q[1] === o[0] && q[2] === o[1]) { const n = to(k, id); q[1] = n[1]; q[2] = n[2]; if ((q[4] || 1) === 1) q[4] = n[4]; } })));
     Object.entries(GIFTS).forEach(([k, l]) => l.forEach(id => { const n = to(k, id), it = ITEM[id]; if (p.put[k].some(q => q[0] === id) || roomAt(it, n[1], n[2], k, p.put[k]) < .55) return; p.put[k].push(n.slice()); p.own[id] = (p.own[id] | 0) + 1; })); }
   if (!p.mv4) { p.mv4 = 1; news = true; [['g_adv', 790, 820], ['g_rocket', 930, 790]].forEach(([id, x, y]) => p.put.yard.forEach(q => { if (q[0] === id && q[1] === x && q[2] === y) { const n = GSPOT.yard.find(o => o[0] === id); q[1] = n[1]; q[2] = n[2]; } })); } // room for the pickleball court, unless a player had moved them
   // the furnished rooms: see PLACES
@@ -1238,6 +1250,7 @@ function place() {
     p.put[k] = l.filter(q => !drop.includes(q)); START[k].forEach((n, i) => { if (was.filter(o => o[0] === n[0]).length > nth(START[k], i)) return; if (same || !clash(ITEM[n[0]], n[1], n[2], k, p.put[k])) { p.put[k].push(n.slice()); p.own[n[0]] = (p.own[n[0]] | 0) + 1; } });
   });
   ROOMS.forEach(k => { if (p.put[k].some(q => GONE.includes(q[0]))) { p.put[k] = p.put[k].filter(q => !GONE.includes(q[0])); GONE.forEach(id => { delete p.g[id]; }); news = true; } });
+  if (moveIn(p)) news = true;
   if (news) save(); return p;
 }
 // would this piece stand in another one?
@@ -1316,7 +1329,7 @@ function rimOf(c, still) {
 function lit(c, x, y, t, on, still) { const a = g.globalAlpha; g.globalAlpha = a * (on ? 1 : .82 + Math.sin(t * 2.4) * .18); showArt(rimOf(c, still), x - 4 * ART, y - 4 * ART); g.globalAlpha = a; }
 function badge(x, y, t, on, me) { const k = dotK, r = (on ? 31 + Math.sin(t * 5) * 2.5 : 17) * k, s = r / 31; C(x, y, r, '#ffcf5a', (on ? 5 : 3.5) * k); if (me) { eyes(x, y - 5 * s, 10 * s, 4 * s); D(`M${x - 12 * s} ${y + 7 * s}q${12 * s} ${12 * s} ${24 * s} 0`, 0, 4 * s); } else P([x - 9 * s, y - 15 * s, x + 16 * s, y, x - 9 * s, y + 15 * s], INK, 2 * k); }
 // ----- rooms, walls and doorways -----
-const WF = { living: ['lwall', 'lfloor'], kitchen: ['kwall', 'kfloor'], room: ['wall', 'floor'], garage: ['gwall', 'gfloor'], play: ['pwall', 'pfloor'], bath: ['bwall', 'bfloor'], studio: ['swall', 'sfloor'], cellar: ['cwall', 'cfloor'], attic: ['awall', 'afloor'], hall: ['hwall', 'hfloor'], aliya: ['ewall', 'efloor'], audrey: ['uwall', 'ufloor'], isaiah: ['iwall', 'ifloor'] };
+const WF = { living: ['lwall', 'lfloor'], kitchen: ['kwall', 'kfloor'], garage: ['gwall', 'gfloor'], bath: ['bwall', 'bfloor'], studio: ['swall', 'sfloor'], cellar: ['cwall', 'cfloor'], attic: ['awall', 'afloor'], hall: ['hwall', 'hfloor'], aliya: ['ewall', 'efloor'], audrey: ['uwall', 'ufloor'], isaiah: ['iwall', 'ifloor'] };
 const CAP = '#4b3440', CAP2 = '#7b5a5e';
 // the floor from straight above: T is one tile
 function tiles(id, c, w, y, h) {
@@ -1373,18 +1386,18 @@ function pane(x, y, w, h, lit) { B(x - w / 2, y - h / 2, w, h, 6, '#fff', 7); fr
 // draws all of it. ax and ay stretch the floor plan (the home page fits it to the screen); x0 to y1 is how much of the garden shows
 function shell(ax, ay, x0, y0, x1, y1) {
   const R = s => { const p = s === 'stair' ? STAIR : PLANS[s]; return [p[0] * ax, p[1] * ay, p[2] * ax, p[3] * ay]; }, sky = lk('sky', look('sky'))[0], st = look('house'), snow = sky === 'snow', lit = sky === 'night' || sky === 'moon' || snow, body = BODY[st] || look('paint'), roof = look('roof'), tx = T * ax, ty = T * ay, [a, b] = GROUND[sky] || GROUND.day;
-  const [bx, by, bw] = R('room'), pr = R('play'), cr = R('cellar'), gr = R('garage'), lv = R('living'), at = R('attic'), kl = R('isaiah'), kr = R('aliya'), tr = R('audrey'), bk = pr[0] + pr[2] - bx, W1 = cr[0] + cr[2];
+  const [bx, by] = R('audrey'), pr = R('aliya'), cr = R('cellar'), gr = R('garage'), lv = R('living'), at = R('attic'), kl = R('isaiah'), tr = [kl[0], at[1], at[0] + at[2] - kl[0], at[3]], bk = pr[0] + pr[2] - bx, W1 = cr[0] + cr[2];
   // the garden
   fr(x0, y0, x1 - x0, y1 - y0, a); seed(9); const area = (x1 - x0) * (y1 - y0); for (let i = 0; i < area / 260000; i++) E(x0 + rnd() * (x1 - x0), y0 + rnd() * (y1 - y0), 60 + rnd() * 110, 16 + rnd() * 26, b, 0);
   if (!/snow|moon|candy/.test(sky)) { g.save(); g.translate(x0, y0); grass(x1 - x0, 0, y1 - y0, mixc(b, .85), mixc(a, 1.15), area / 110000); g.restore(); }
-  const fy = at[1] - 560; [[x0, kl[0] - 420], [kr[0] + kr[2] + 420, x1]].forEach(([p, q]) => { fr(p, fy + 50, q - p, 20, '#fff'); fr(p, fy + 104, q - p, 20, '#fff'); for (let j = p + 20; j < q; j += 118) B(j, fy, 50, 156, 14, '#fff', 6); });
+  const fy = by - 560; [[x0, bx - 420], [pr[0] + pr[2] + 420, x1]].forEach(([p, q]) => { fr(p, fy + 50, q - p, 20, '#fff'); fr(p, fy + 104, q - p, 20, '#fff'); for (let j = p + 20; j < q; j += 118) B(j, fy, 50, 156, 14, '#fff', 6); });
   [[170, .06, 1.9], [760, .1, 1.5], [1290, .0, 1.3], [-420, .13, 2], [330, .5, 1.7], [-340, .62, 1.6], [560, .83, 1.5], [90, .96, 1.6], [-560, 1.35, 1.8]].forEach(([x, u, s]) => pine(x * ax, at[1] - 330 + u * (gr[1] - at[1]), s, sky));
-  [[4980, .02, 1.5], [5560, -.04, 1.9], [6120, .08, 1.6], [5900, .2, 1.3], [6700, .3, 1.9], [6760, .9, 1.7], [6640, 1.5, 1.8]].forEach(([x, u, s]) => pine(x * ax, at[1] - 200 + u * (gr[1] - at[1]), s, sky));
+  [[5330, .02, 1.5], [5760, -.04, 1.9], [6120, .08, 1.6], [5900, .2, 1.3], [6700, .3, 1.9], [6760, .9, 1.7], [6640, 1.5, 1.8]].forEach(([x, u, s]) => pine(x * ax, at[1] - 200 + u * (gr[1] - at[1]), s, sky));
   // its shadow
-  g.fillStyle = 'rgba(50,50,95,.2)'; ['room', 'play', 'hall', 'cellar', 'kitchen', 'studio', 'garage', 'living', 'attic', 'isaiah', 'aliya', 'audrey'].forEach(s => { const r = R(s); if (s === 'room') r[2] = bk; if (s === 'garage') r[2] = W1; if (s === 'kitchen' || s === 'studio' || s === 'play') return; const f = s === 'garage' || s === 'living' ? FH : 0; g.fillRect(r[0] + 90, r[1] + 90, r[2] + 60, r[3] + ty + f); });
-  // roofs, chimney and the gable over the room at the top
-  const E1 = 190; eave(kl[0] - tx, at[1] - ty - E1, kr[0] + kr[2] - kl[0] + tx * 2, E1, st, roof, snow); eave(gr[0] - tx, gr[1] - ty - E1, bx - gr[0], E1, st, roof, snow); eave(cr[0] - tx + 40, cr[1] - ty - E1, cr[2] + tx * 2 - 40, E1, st, roof, snow);
-  const cx = at[0] + at[2] + (pr[0] + pr[2] - at[0] - at[2]) * .62, cy = at[1] - ty - 60; B(cx - 115, cy - 330, 230, 380, 6, '#b9605a', 9); for (let r = 0; r < 7; r++) { fr(cx - 110, cy - 290 + r * 46, 220, 6, '#8c423e'); for (let j = r % 2 * 40; j < 200; j += 80) fr(cx - 96 + j, cy - 290 + r * 46, 6, 46, '#8c423e'); } B(cx - 148, cy - 392, 296, 74, 6, snow ? '#fff' : '#d8d3cc', 9);
+  g.fillStyle = 'rgba(50,50,95,.2)'; ['audrey', 'hall', 'cellar', 'garage', 'living', 'isaiah'].forEach(s => { const r = R(s); if (s === 'audrey') r[2] = bk; if (s === 'isaiah') r[2] = tr[2]; if (s === 'garage') r[2] = W1; const f = s === 'garage' || s === 'living' ? FH : 0; g.fillRect(r[0] + 90, r[1] + 90, r[2] + 60, r[3] + ty + f); });
+  // roofs, chimney and the gable over the top floor
+  const E1 = 190; eave(bx - tx, by - ty - E1, bk + tx * 2, E1, st, roof, snow); eave(gr[0] - tx, gr[1] - ty - E1, bx - gr[0], E1, st, roof, snow); eave(cr[0] - tx + 40, cr[1] - ty - E1, cr[2] + tx * 2 - 40, E1, st, roof, snow);
+  const cx = at[0] + at[2] + (pr[0] + pr[2] - at[0] - at[2]) * .62, cy = by - ty - 60; B(cx - 115, cy - 330, 230, 380, 6, '#b9605a', 9); for (let r = 0; r < 7; r++) { fr(cx - 110, cy - 290 + r * 46, 220, 6, '#8c423e'); for (let j = r % 2 * 40; j < 200; j += 80) fr(cx - 96 + j, cy - 290 + r * 46, 6, 46, '#8c423e'); } B(cx - 148, cy - 392, 296, 74, 6, snow ? '#fff' : '#d8d3cc', 9);
   const ox = tr[0] + tr[2] / 2, gy = tr[1] - ty, gw = tr[2] / 2 + tx, gh = Math.min(620, gw * .6), ow = gw + 210, oh = gh * ow / gw, base = gy + 60; // half as wide, and how high
   [0, 1, 2].forEach(i => C(cx + 40 + i * 58, cy - 470 - i * 120, 62 + i * 22, 'rgba(255,255,255,.88)', 6));
   if (st === 'castle') { siding(ox - gw, gy - 250, gw * 2, 250, st, body); for (let j = ox - gw - 20; j < ox + gw; j += 190) B(j, gy - 330, 112, 100, 3, body, 8); [-1, 1].forEach(q => { P([ox + q * gw - 150, gy - 300, ox + q * gw, gy - 640, ox + q * gw + 150, gy - 300], roof, 10); B(ox + q * gw - 110, gy - 300, 220, 300, 4, body, 9); pane(ox + q * gw, gy - 160, 90, 130, lit); }); fr(ox - gw, gy - 6, gw * 2, 8, INK); }
@@ -1395,7 +1408,7 @@ function shell(ax, ay, x0, y0, x1, y1) {
     C(ox, gy - gh * .42, 118, lit ? '#ffe08a' : '#a9dcf3', 16); C(ox, gy - gh * .42, 118, 0, 0); fr(ox - 7, gy - gh * .42 - 112, 14, 224, '#fff'); fr(ox - 112, gy - gh * .42 - 7, 224, 14, '#fff');
   }
   // the thick walls
-  const all = ['audrey', 'attic', 'isaiah', 'aliya', 'room', 'bath', 'play', 'stair', 'hall', 'cellar', 'garage', 'kitchen', 'living', 'studio'].map(R), top = mixc(body, 1.66), ts = Math.min(tx, ty * 1.3); all.forEach(r => fr(r[0] - tx - 10, r[1] - ty - 10, r[2] + tx * 2 + 20, r[3] + ty * 2 + 20, INK)); all.forEach(r => fr(r[0] - tx, r[1] - ty, r[2] + tx * 2, r[3] + ty * 2, top)); all.forEach(r => fr(r[0] - 7, r[1] - 7, r[2] + 14, r[3] + 14, INK));
+  const all = ['attic', 'isaiah', 'audrey', 'bath', 'aliya', 'stair', 'hall', 'cellar', 'garage', 'kitchen', 'living', 'studio'].map(R), top = mixc(body, 1.66), ts = Math.min(tx, ty * 1.3); all.forEach(r => fr(r[0] - tx - 10, r[1] - ty - 10, r[2] + tx * 2 + 20, r[3] + ty * 2 + 20, INK)); all.forEach(r => fr(r[0] - tx, r[1] - ty, r[2] + tx * 2, r[3] + ty * 2, top)); all.forEach(r => fr(r[0] - 7, r[1] - 7, r[2] + 14, r[3] + 14, INK));
   // the stairs up to the loft
   const sr = R('stair'), y2 = R('hall')[1]; fr(sr[0], sr[1], sr[2], sr[3], '#6b4630'); fr(sr[0], at[1] + at[3], sr[2], sr[1] - at[1] - at[3] + 2, '#d9a566'); for (let y = at[1] + at[3] + 4, i = 0; y < y2 + 10; y += 46, i++) { fr(sr[0] + 18, y, sr[2] - 36, 46, i % 2 ? '#c08a56' : '#dcab6e'); fr(sr[0] + 18, y + 36, sr[2] - 36, 10, '#7d5230'); } [sr[0] + 2, sr[0] + sr[2] - 20].forEach(x => B(x, sr[1] - 10, 18, sr[3] + 20, 6, '#8a5a3c', 6));
   D(`M${sr[0] + sr[2] / 2} ${sr[1] + sr[3] * .62}v-${sr[3] * .3 | 0}m-46 50l46-50l46 50`, 0, 18, '#fff');
@@ -1509,7 +1522,7 @@ function drawMe(t) {
   E(x, y, 44, 13, 'rgba(30,20,40,.25)', 0); if (im) person(im, x, y - up - hopy - fly, 262, moving ? dir : 'd', own); else { g.save(); g.translate(x, y - up - fly); B(-26, -96, 52, 92, 20, '#4d93e0'); C(0, -124, 36, '#f0c39b'); eyes(0, -124, 12, 4, bl(t)); g.restore(); }
 }
 // ----- kids who came to play: a few in the loft, and one somewhere else in the house (only in the friends' pack: window.CREW, from friend-gift/more/crew.js) -----
-const KIDS = []; try { if (window.CREW && CREW.list && CREW.list.length) { const l = CREW.list.slice(0, 5); l.forEach((c, i) => KIDS.push({ c, s: i < 4 ? 'attic' : ['living', 'kitchen', 'room', 'play', 'studio'][Math.random() * 5 | 0], x: 0, y: 0, tx: 0, ty: 0, t: 0, hop: -9, go: false, ph: i * 1.7 })); } } catch (e) {}
+const KIDS = []; try { if (window.CREW && CREW.list && CREW.list.length) { const l = CREW.list.slice(0, 5); l.forEach((c, i) => KIDS.push({ c, s: i < 4 ? 'attic' : ['living', 'kitchen', 'studio'][Math.random() * 3 | 0], x: 0, y: 0, tx: 0, ty: 0, t: 0, hop: -9, go: false, ph: i * 1.7 })); } } catch (e) {}
 const kidsHere = (s = S) => V || mode !== 'play' && s === S ? [] : KIDS.filter(q => q.s === s && q.x);
 function kidStep(q, t, dt) {
   if (!q.x) { const i = KIDS.indexOf(q); q.x = q.tx = WW(q.s) * [.12, .31, .7, .9, .3][i]; q.y = q.ty = [690, 810, 830, 850, 700][i]; q.t = t + 2 + i; } if (near && near.kid === q) { q.go = false; q.t = t + 2; return; }
@@ -1571,7 +1584,7 @@ const MP = { x0: -260, y0: -1490, x1: 6530, y1: 5420 }, MAPW = MP.x1 - MP.x0, MA
 function drawMap(c, w) {
   c.width = w; c.height = Math.round(w * MAPH / MAPW); const g0 = g; g = c.getContext('2d'); g.scale(w / MAPW, w / MAPW); g.translate(-MP.x0, -MP.y0);
   try {
-    const roof = look('roof'); fr(MP.x0, MP.y0, MAPW, MAPH, mixc((GROUND[lk('sky', look('sky'))[0]] || GROUND.day)[0], S === 'yard' ? 1 : .93)); const [ax, ay, aw] = PLANS.audrey;
+    const roof = look('roof'); fr(MP.x0, MP.y0, MAPW, MAPH, mixc((GROUND[lk('sky', look('sky'))[0]] || GROUND.day)[0], S === 'yard' ? 1 : .93)); const [ax, ay] = PLANS.isaiah, aw = PLANS.attic[0] + PLANS.attic[2] - ax;
     P([ax - 190, ay + 60, ax + aw / 2, ay - 470, ax + aw + 190, ay + 60], roof, 0); const all = ROOMS.filter(s => s !== 'yard').map(s => PLANS[s]).concat([STAIR]); all.forEach(r => fr(r[0] - 90, r[1] - 90, r[2] + 180, r[3] + 180, CAP)); fr(OX('living') + 610, OY('yard') + 60, 480, 330, roof);
     ROOMS.forEach(s => { if (s === 'yard') return; const c = lk(WF[s][0], look(WF[s][0]))[3]; fr(OX(s), OY(s), WW(s), RH(s), s === S ? c : mixc(c, .86)); }); for (let i = 0; i < 6; i++) fr(STAIR[0], STAIR[1] - 60 + i * 190, STAIR[2], 130, '#d9a566');
     LINKS.forEach(([a, b, x, y]) => { const c = '#f0d9ae'; if (b === 'yard') return fr(x - 130, OY(a) + RH(a) - 30, 260, 150, c); x ? fr(x - 110, OY(a) + RH(a) - 30, 220, a === 'attic' ? 130 : 130, c) : fr(OX(a) + WW(a) - 30, y - 110, 130, 220, c); }); fr(3426, 1960, 220, 100, '#f0d9ae');
@@ -1688,7 +1701,7 @@ $('bar').onclick = e => { const b = e.target.closest('button'); if (!b) return; 
 // the house map: every floor and every room
 function map() {
   const row = (c, l) => `<div class="${c}">${l.map(k => `<button data-s="${k}" class="${k === S ? 'sel' : ''}"><span>${RN[k][0]}</span>${rname(k)}</button>`).join('')}</div>`, g1 = V ? ['kitchen', 'living', 'studio'] : ['garage', 'kitchen', 'living', 'studio']; play('mail'); say('Where in the house?');
-  card(`<h2>${V ? esc(V.n) + "'s house" : 'My house'}</h2><div class="map">${row('up', ['isaiah', 'audrey', 'aliya'])}${row('up', ['room', 'attic', 'play'])}${row('', ['bath', 'hall', 'cellar'])}${row('down', g1)}${row('out', ['yard'])}</div>${V ? '' : '<div class="row"><button data-w="1">👋 Visit friends</button><button data-w="2">🙂 My character</button></div>'}<div class="row"><button id="cno">Close</button></div>`);
+  card(`<h2>${V ? esc(V.n) + "'s house" : 'My house'}</h2><div class="map">${row('up', ['isaiah', 'attic'])}${row('up', ['audrey', 'bath', 'aliya'])}${row('', ['hall', 'cellar'])}${row('down', g1)}${row('out', ['yard'])}</div>${V ? '' : '<div class="row"><button data-w="1">👋 Visit friends</button><button data-w="2">🙂 My character</button></div>'}<div class="row"><button id="cno">Close</button></div>`);
   $('cno').onclick = () => { play('tap'); if (shut) shut(); }; const c = $('card').firstElementChild; c.querySelector('.map').onclick = e => { const b = e.target.closest('button'); if (!b || !shut) return; shut(); go(b.dataset.s); }; c.querySelectorAll('[data-w]').forEach(b => { b.onclick = () => { if (!shut) return; shut(); b.dataset.w === '1' ? where() : character(); }; });
 }
 function cats() { $('cats').innerHTML = CATS[S].map(c => `<button data-c="${c[0]}" class="${c[0] === cat ? 'sel' : ''}" aria-pressed="${c[0] === cat}"><span>${c[1]}</span>${c[2]}</button>`).join(''); const b = $('cats').querySelector('.sel'); if (b) $('cats').scrollLeft = b.offsetLeft - 60; }
@@ -1715,7 +1728,7 @@ function list() {
   if (cat === 'house') { Q.innerHTML = '<h3>House style</h3>' + LOOKS.house.map(q => `<button class="it${look('house') === q[0] ? ' sel' : ''}" data-l="house" data-v="${q[0]}"><canvas width="170" height="142"></canvas>${q[1]}${tag(q[2], count('house:' + q[0]))}</button>`).join('') + ['paint', 'roof', 'door'].map(k => `<h3>${{ paint: 'Walls', roof: 'Roof', door: 'Front door' }[k]}</h3>${LOOKS[k].map(q => swatch(k, q)).join('')}`).join(''); Q.querySelectorAll('.it canvas').forEach(c => houseIcon(c, c.parentNode.dataset.v)); return; }
   if (cat === 'look') { const k = WF[S] || ['sky']; Q.innerHTML = k.map(n => `<h3>${n === 'sky' ? 'Weather and sky' : n === 'gwall' ? 'Walls' : /wall/.test(n) ? 'Wallpaper' : 'Floor'}</h3>` + LOOKS[n].map(q => `<button class="it${look(n) === q[0] ? ' sel' : ''}" data-l="${n}" data-v="${q[0]}"><canvas width="150" height="110"></canvas>${q[1]}${tag(q[2], count((LBASE[n] || n) + ':' + q[0]))}</button>`).join('')).join(''); Q.querySelectorAll('.it').forEach(b => lookIcon(b.querySelector('canvas'), b.dataset.l, b.dataset.v)); return; }
   const its = ITEMS.map(q => ITEM[q[0]]).filter(i => suits(i, S) && i.cat === cat);
-  Q.innerHTML = (cat === 'toy' && S === 'room' ? '<button class="wide alt" data-go="character">🙂 Change my character</button>' : '') + its.map(i => { const have = count(i.id), left = have - placed(i.id); return `<button class="it" data-i="${i.id}"><canvas width="150" height="125"></canvas>${i.n}${left > 0 ? `<b class="in">Tap to add</b>` : have && i.p ? `<b class="in">✓ Out</b>` : i.p ? `<b class="buy">${i.p} 🔔</b>` : '<b class="in">Free</b>'}</button>`; }).join('');
+  Q.innerHTML = (cat === 'toy' && KROOM[S] ? '<button class="wide alt" data-go="character">🙂 Change my character</button>' : '') + its.map(i => { const have = count(i.id), left = have - placed(i.id); return `<button class="it" data-i="${i.id}"><canvas width="150" height="125"></canvas>${i.n}${left > 0 ? `<b class="in">Tap to add</b>` : have && i.p ? `<b class="in">✓ Out</b>` : i.p ? `<b class="buy">${i.p} 🔔</b>` : '<b class="in">Free</b>'}</button>`; }).join('');
   Q.querySelectorAll('[data-i]').forEach(b => icon(b.querySelector('canvas'), ITEM[b.dataset.i]));
 }
 const tag = (p, own) => own ? '<b class="in">✓ Yours</b>' : p ? `<b class="buy">${p} 🔔</b>` : '<b class="in">Free</b>';
@@ -1784,15 +1797,15 @@ const LOVE = { '🐶': 'puppy', '🐾': 'puppy', '🐱': 'kitten', '🐰': 'bunn
 function madeUp(f) {
   let h = 7; for (const c of f.name.trim().toLowerCase()) h = (h * 31 + c.codePointAt(0)) % 99991;
   const n = m => { h = (h * 137 + 29) % 99991; return h % m; }, one = l => l[n(l.length)], p = { put: JSON.parse(JSON.stringify(START)), look: {}, own: {} };
-  p.look = { sky: 'snow', house: one(LOOKS.house)[0], paint: one(LOOKS.paint)[0], roof: one(LOOKS.roof)[0], door: one(LOOKS.door)[0], wall: one(LOOKS.wall)[0], lwall: one(LOOKS.wall.slice(0, 11))[0], kwall: one(LOOKS.wall.slice(0, 9))[0], floor: one(LOOKS.floor.slice(0, 6))[0], lfloor: one(LOOKS.floor.slice(0, 2))[0] };
+  p.look = { sky: 'snow', house: one(LOOKS.house)[0], paint: one(LOOKS.paint)[0], roof: one(LOOKS.roof)[0], door: one(LOOKS.door)[0], uwall: one(LOOKS.wall)[0], lwall: one(LOOKS.wall.slice(0, 11))[0], kwall: one(LOOKS.wall.slice(0, 9))[0], ufloor: one(LOOKS.floor.slice(0, 6))[0], lfloor: one(LOOKS.floor.slice(0, 2))[0] };
   const add = (s, id) => { const it = ITEM[id]; if (!it || !suits(it, s) || p.put[s].some(q => q[0] === id)) return; if (/^bed/.test(id)) p.put[s] = p.put[s].filter(q => q[0] !== 'bed'); const a = spot(it, s, p.put[s]); p.put[s].push([id, a[0], a[1], 1, 1]); };
-  (f.likes || []).slice(0, 5).forEach(e => { if (LOVE[e]) add('room', LOVE[e]); });
-  ['living', 'kitchen', 'room', 'play', 'bath', 'yard'].forEach(s => { const l = ITEMS.map(q => ITEM[q[0]]).filter(i => i.p && !i.game && !/^bed/.test(i.id) && i.at.includes(s[0]) && i.w < 260); for (let i = 0; i < 4; i++) add(s, one(l).id); }); return p;
+  (f.likes || []).slice(0, 5).forEach(e => { if (LOVE[e]) add('audrey', LOVE[e]); });
+  ['living', 'kitchen', 'audrey', 'aliya', 'bath', 'yard'].forEach(s => { const l = ITEMS.map(q => ITEM[q[0]]).filter(i => i.p && !i.game && !/^bed/.test(i.id) && i.at.includes(KROOM[s] ? 'r' : s[0]) && i.w < 260); for (let i = 0; i < 4; i++) add(s, one(l).id); }); return p;
 }
 function visit(name) {
   const f = pals().find(q => q.name.trim() === name); if (!f) return false; let p = null;
   try { p = f.place && f.place.put ? JSON.parse(JSON.stringify(f.place)) : madeUp(f); } catch (e) { p = madeUp(f); }
-  p.own = p.own || {}; p.look = p.look || {}; ROOMS.forEach(k => { p.put[k] = (Array.isArray(p.put[k]) ? p.put[k] : START[k].map(q => q.slice())).filter(q => Array.isArray(q) && ITEM[q[0]] && !ITEM[q[0]].game && !/^sign_/.test(q[0])); });
+  p.own = p.own || {}; p.look = p.look || {}; moveIn(p); ROOMS.forEach(k => { p.put[k] = (Array.isArray(p.put[k]) ? p.put[k] : START[k].map(q => q.slice())).filter(q => Array.isArray(q) && ITEM[q[0]] && !ITEM[q[0]].game && !/^sign_/.test(q[0])); });
   V = { f, p, n: name, a: FG.avatar.of(f) || (f.avatar ? FG.avatar.clean(f.avatar) : null), /* no character made yet: their teddy bear opens the door */ t: now(), hop: now() + .6, at: {} };
   me = {}; mode = 'play'; topBar(); go('yard', true); setMode('play'); msg(`Welcome to ${name}'s house!`, 5000); say(`You made it! Welcome to ${name}'s house. Walk to the door to go inside.`); return true;
 }
@@ -1867,7 +1880,7 @@ function owned(it) {
   $('cback').onclick = e => { const b = e.currentTarget; if (!b.dataset.s) { b.dataset.s = 1; b.textContent = 'Sure? Tap again'; play('tap'); return; } shut(); const p = place(); let gone = mine[mine.length - 1], where = S; if (!gone) where = ROOMS.find(k => (gone = p.put[k].filter(q => q[0] === it.id).pop())); if (gone) p.put[where].splice(p.put[where].indexOf(gone), 1); if (sel === gone) { sel = null; tools(); } p.own[it.id]--; if (!p.own[it.id]) delete p.own[it.id]; earn(it.p); save(); play('coin'); purse(true); list(); };
 }
 // ===== moving around =====
-const SAY = { yard: 'yard', living: 'living room', kitchen: 'kitchen', room: 'bedroom', garage: 'garage', play: 'playroom', bath: 'bathroom', studio: 'studio', cellar: 'lab', attic: 'loft', hall: 'hallway' }, said1 = s => KROOM[s] ? V ? 'guest room' : RN[s][1] : SAY[s]; // how a room is said out loud
+const SAY = { yard: 'yard', living: 'living room', kitchen: 'kitchen', garage: 'garage', bath: 'bathroom', studio: 'studio', cellar: 'lab', attic: 'loft', hall: 'hallway' }, said1 = s => KROOM[s] ? V ? 'guest room' : RN[s][1] : SAY[s]; // how a room is said out loud
 // from: the room you came from, so you step out of the right door
 function go(s, quiet, from, walked) {
   S = s; sel = null; trip = null; plan = []; thru = null; if (!walked) drag = null; air = 0; tools(); RS = rideSave(); const t = now(); still = t + .1; near = null; nearId = ''; $('act').hidden = true;
@@ -1899,7 +1912,7 @@ const PICKS = () => { try { return !TEST && P0.FGmini.best ? P0.FGmini.best() : 
 // the whole house in one picture, fitted to the screen: a tall screen gets deeper rooms, a wide one gets wider rooms
 let HP = null;
 function layHouse(w, h) {
-  const m = w < 600 ? 80 : 260, up = 780, yd = w < 600 ? 900 : 1000, Wb = 6272, TOP = PLANS.audrey[1], Hb = 4124 - TOP; let k = Math.min(w / (Wb + m * 2), h / (Hb + up + T + FH + yd)), ax = Math.min(1.7, (w / k - m * 2) / Wb), ay = Math.min(1.9, (h / k - up - T - FH - yd) / Hb);
+  const m = w < 600 ? 80 : 260, up = 780, yd = w < 600 ? 900 : 1000, Wb = 6272, TOP = PLANS.attic[1], Hb = 4124 - TOP; let k = Math.min(w / (Wb + m * 2), h / (Hb + up + T + FH + yd)), ax = Math.min(1.7, (w / k - m * 2) / Wb), ay = Math.min(1.9, (h / k - up - T - FH - yd) / Hb);
   const W2 = w / k, H2 = h / k, x0 = (Wb * ax - W2) / 2, y0 = TOP * ay - up - Math.max(0, H2 - (Hb * ay + up + T + FH + yd)) * .5; return { k, ax, ay, x0, y0, x1: x0 + W2, y1: y0 + H2 };
 }
 const homeRect = s => { const { k, ax, ay, x0, y0, x1, y1 } = HP, p = PLANS[s], r = s === 'yard' ? [Math.max(x0, -200 * ax), PLANS.living[1] * ay + (PLANS.living[3] + T) * ay + FH] : [p[0] * ax, p[1] * ay, p[2] * ax, p[3] * ay]; if (s === 'yard') { r[2] = Math.min(x1, 6472 * ax) - r[0]; r[3] = y1 - r[1]; } return [(r[0] - x0) * k, (r[1] - y0) * k, r[2] * k, r[3] * k]; };
@@ -1929,7 +1942,7 @@ function openHouse() {
   if (V) return map(); deco = mode === 'deco'; doll = true; setMode('play'); trip = null; keys = {}; RS = rideSave(); $('act').hidden = true; nearId = ''; near = null;
   const best = PICKS(), rec = recent(), again = rec.length ? rec : best.filter(opens).slice(0, 3), O = $('open'), who = NAME || 'Me'; let pic = ''; try { const a = FG.avatar.of(); pic = a ? FG.avatar.still(a, true) : P0.document.getElementById('hpic').src; P0.document.getElementById('app').classList.add('dollhouse'); } catch (e) {}
   const cell = (s, c) => `<button class="oc ${c}${mainGames(s).some(o => starred(o, best)) ? ' star' : ''}" data-s="${s}" aria-label="${RN[s][1]}: ${[...new Set(mainGames(s).flatMap(o => gamesOf(o)).map(k => esc(nameOf(k))))].join(', ')}"><b>${RN[s][1]}</b></button>`;
-  O.innerHTML = `<div class="ohead"><button id="ome" aria-label="${esc(who)}: my character and more">${pic ? `<img alt="" src="${esc(pic)}">` : '🙂'}<span>${esc(who)}</span></button>${visits() ? '<button id="ovisit" aria-label="Visit a friend">👋 Visit<span> friends</span></button>' : ''}<button id="opurse" aria-label="${bells()} jingle bells. Decorate a room.">🔔 ${bells()}</button></div><p id="otip" hidden></p><div id="ohouse"><div id="orooms"><canvas></canvas>${['audrey', 'isaiah', 'attic', 'aliya', 'room', 'bath', 'play', 'hall', 'cellar', 'garage', 'kitchen', 'living', 'studio', 'yard'].map(s => cell(s, '')).join('')}</div></div>` + (again.length ? `<div id="oagain"><h3>${rec.length ? '<span>↩️</span> Play again' : '<span>⭐</span> For you'}</h3>${again.map(k => `<button data-k="${k}"><canvas></canvas>${esc(partOf(k))}</button>`).join('')}</div>` : '');
+  O.innerHTML = `<div class="ohead"><button id="ome" aria-label="${esc(who)}: my character and more">${pic ? `<img alt="" src="${esc(pic)}">` : '🙂'}<span>${esc(who)}</span></button>${visits() ? '<button id="ovisit" aria-label="Visit a friend">👋 Visit<span> friends</span></button>' : ''}<button id="opurse" aria-label="${bells()} jingle bells. Decorate a room.">🔔 ${bells()}</button></div><p id="otip" hidden></p><div id="ohouse"><div id="orooms"><canvas></canvas>${['isaiah', 'attic', 'audrey', 'bath', 'aliya', 'hall', 'cellar', 'garage', 'kitchen', 'living', 'studio', 'yard'].map(s => cell(s, '')).join('')}</div></div>` + (again.length ? `<div id="oagain"><h3>${rec.length ? '<span>↩️</span> Play again' : '<span>⭐</span> For you'}</h3>${again.map(k => `<button data-k="${k}"><canvas></canvas>${esc(partOf(k))}</button>`).join('')}</div>` : '');
   O.hidden = false; decoTip(); drawDoll(best); setTimeout(() => { if (doll) drawDoll(best); }, 450); /* the driver's picture in the brick car loads a moment later */ setTimeout(pictures, 700);
 }
 const decoTip = () => { const T = $('otip'); T.className = deco ? 'deco' : ''; T.hidden = !deco; T.innerHTML = deco ? '🎨 Tap a room to decorate <button id="odone">✓ Done</button>' : ''; };
