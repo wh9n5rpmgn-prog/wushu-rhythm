@@ -677,7 +677,7 @@ img.av{object-fit:cover!important;object-position:0 50%;aspect-ratio:1;image-ren
   </div>
 </div>
 
-<script src="gift.js?v=16c9834561"></script>
+<script src="gift.js?v=f6702e087b"></script>
 <script>
 // A function, not a bare { } block: Safari 16 and older can't see a block's own const/let from its functions.
 (() => {
@@ -798,7 +798,47 @@ function load() {
 }
 const APPV = 33;
 try { const was = localStorage.getItem('friendGames.app'), raw = localStorage.getItem(RKEY); if (raw && was !== String(APPV)) localStorage.setItem('friendGames.backup', JSON.stringify({ from: was || 'before 8', at: new Date().toISOString(), roster: raw })); localStorage.setItem('friendGames.app', String(APPV)); } catch (e) {}
-function save() { try { localStorage.setItem(RKEY, JSON.stringify(Object.assign({}, R, { list: R.list.map(f => f.gid ? Object.assign({}, f, { pic: null }) : f) }))); return true; } catch (e) { return false; } }
+// Two tabs of the house: each keeps the players in memory, so an old tab would write its old bells and rooms over newer ones. Before every save, and
+// whenever another tab saved, that tab's changes since our last look are taken in first (merge3: was = what both started from). Test: tests/two-tabs.js
+let SEEN = null, WAS = null, stale = false; // the roster text this tab last read or wrote, the same as this tab had it, and whether the page has to be drawn again
+const obj = v => !!v && typeof v === 'object' && !Array.isArray(v), same = (a, b) => JSON.stringify(a) === JSON.stringify(b), SUMS = ['bells', 'rts', 'plays'];
+function fill(at, v) { if (Array.isArray(at)) at.splice(0, at.length, ...v); else { Object.keys(at).forEach(k => { if (!(k in v)) delete at[k]; }); Object.keys(v).forEach(k => put3(at, k, v[k])); } }
+function put3(o, k, v) { const m = o[k]; if (v === undefined) delete o[k]; else if ((obj(m) && obj(v)) || (Array.isArray(m) && Array.isArray(v))) fill(m, v); else o[k] = v; } // the same objects stay in use, a game may hold them
+function merge3(was, me, it) {
+  new Set([...Object.keys(me), ...Object.keys(it)]).forEach(k => {
+    if (k === '__proto__') return; const w = was ? was[k] : undefined, m = me[k], t = it[k]; if (same(t, w) || same(t, m)) return;
+    if (same(m, w)) put3(me, k, t);
+    else if (SUMS.includes(k) && typeof m === 'number' && typeof t === 'number') me[k] = Math.max(0, m + t - (+w || 0));
+    else if (obj(m) && obj(t)) merge3(obj(w) ? w : null, m, t);
+    else if (Array.isArray(m) && Array.isArray(t)) {
+      const o = Array.isArray(w) ? w : [];
+      if (m.length === t.length && o.length === m.length) t.forEach((q, i) => { if (same(m[i], o[i])) m[i] = q; });
+      else { const has = (l, q) => l.some(x => same(x, q)), left = m.filter(q => !has(o, q) || has(t, q)); m.splice(0, m.length, ...left, ...t.filter(q => !has(o, q) && !has(left, q))); }
+    }
+  });
+}
+function takeIn() {
+  let raw = null, it = null; try { raw = localStorage.getItem(RKEY); if (!raw || raw === SEEN) return false; it = migrate(JSON.parse(raw)); } catch (e) { return false; }
+  if (!it || !Array.isArray(it.list)) return false;
+  const low = f => String(f && f.name || '').trim().toLowerCase(), was = (() => { try { return JSON.parse(WAS).list; } catch (e) { return []; } })(), mine = R.list.slice(), used = new Set(), name = low(F);
+  const find = (l, x, from) => l.find(q => low(q) === low(x)) || (x.slot ? l.find(q => q.slot === x.slot && !from.some(z => low(z) === low(q))) : undefined); // a player with a new name is still in the same save file
+  const keep = [];
+  mine.forEach(m => { const w = find(was, m, mine), t = find(it.list, w || m, w ? was : mine); if (t && !used.has(t)) { used.add(t); merge3(w, m, t); keep.push(m); } else if (!w) keep.push(m); });
+  it.list.forEach(t => { if (!used.has(t) && !was.some(w => low(w) === low(t))) keep.push(fix(t)); });
+  if (!keep.includes(F) || (low(F) !== name)) { SEEN = raw; if (booted) { gone = true; location.reload(); return true; } } // this player was put away or got a new name in the other tab
+  R.list.splice(0, R.list.length, ...keep); R.cur = Math.max(0, keep.indexOf(F)); if (!keep.includes(F)) F = R.list[R.cur];
+  SEEN = raw; WAS = rosterText(); stale = true; return true;
+}
+const rosterText = () => JSON.stringify(Object.assign({}, R, { list: R.list.map(f => f.gid ? Object.assign({}, f, { pic: null }) : f) }));
+let booted = false, gone = false;
+function save() { if (gone) return true; try { takeIn(); if (gone) return true; const s = rosterText(); localStorage.setItem(RKEY, s); SEEN = WAS = s; return true; } catch (e) { return false; } }
+function lookAgain() {
+  if (!booted || gone) return; takeIn(); if (gone || document.hidden || $('task').classList.contains('on')) return;
+  if (reread()) stale = true; if (!stale) return; stale = false; placeText();
+  if ($('who').classList.contains('on')) openWho(); else if ($('home').classList.contains('on')) goHome();
+}
+addEventListener('storage', e => { if (booted && !gone && (e.key === null || e.key.endsWith(RKEY))) takeIn(); });
+addEventListener('pageshow', lookAgain); addEventListener('focus', lookAgain); document.addEventListener('visibilitychange', () => { if (!document.hidden) lookAgain(); });
 // Shared library: photos of the host kids and the kids' drawn obstacles.
 const LKEY = 'friendGames.lib';
 const packed = () => JSON.parse(JSON.stringify(GIFT.lib));
@@ -809,6 +849,15 @@ const PKEY = 'friendGames.friends', MAXPALS = 8, palName = s => String(s || '').
 // p.kid = one of the made-up kids (MADE) that a player changed; it doesn't count toward the 8
 let PALS = (() => { try { const l = JSON.parse(localStorage.getItem(PKEY)); return Array.isArray(l) ? l.filter(p => p && palName(p.name) && p.avatar && typeof p.avatar === 'object').slice(0, MAXPALS + 10) : []; } catch (e) { return []; } })();
 const savePals = () => { try { localStorage.setItem(PKEY, JSON.stringify(PALS)); return true; } catch (e) { return false; } };
+let SIDE = null; // My friends, the notes and the picture library are read again when another tab changed them
+function reread() {
+  const raw = [PKEY, NKEY, LKEY].map(k => { try { return localStorage.getItem(k); } catch (e) { return null; } }), had = SIDE; SIDE = raw; if (!had) return false;
+  const get = (i, f) => { if (raw[i] === had[i] || !raw[i]) return false; try { return f(JSON.parse(raw[i])) !== false; } catch (e) { return false; } };
+  const a = get(0, l => { if (!Array.isArray(l) || same(l, PALS)) return false; PALS = l.filter(p => p && palName(p.name) && p.avatar && typeof p.avatar === 'object').slice(0, MAXPALS + 10); });
+  const b = get(1, l => { if (!Array.isArray(l) || same(l, NOTES)) return false; NOTES = l.filter(n => n && typeof n === 'object'); });
+  const c = get(2, l => { if (!obj(l) || same(l, LIB)) return false; LIB = Object.assign({ kids: {}, obs: [] }, l); });
+  return a || b || c;
+}
 const palOf = n => PALS.find(p => p.name.toLowerCase() === String(n).trim().toLowerCase());
 const HOSTKIDS = ['Aliya', 'Isaiah', 'Audrey'].concat(GIFT.others);
 function kidSrc(name) {
@@ -5116,14 +5165,14 @@ window.bestVoice = window.FG.voice;
 /* ---------- boot ---------- */
 const HOT = window.claude && window.claude.hot;
 if (HOT && HOT.snapshot) HOT.snapshot(() => ({ R }));
-const boot = d => { useR(d && d.R ? d.R : load()); openWho(); };
+const boot = d => { useR(d && d.R ? d.R : load()); try { SEEN = localStorage.getItem(RKEY); } catch (e) {} WAS = rosterText(); booted = true; reread(); openWho(); };
 if (HOT && HOT.ready) HOT.ready(boot); else boot((HOT && HOT.data) || {});
 })();
 </script>
-<script src="games.js?v=16c9834561" defer></script>
+<script src="games.js?v=f6702e087b" defer></script>
 <script>
 (function () { // a newer version is out: load it, but never in the middle of a game
-  var V = '16c9834561', busy = false;
+  var V = 'f6702e087b', busy = false;
   function calm() { var s = document.querySelector('.screen.on'), k = document.getElementById('task'); return (!s || s.id === 'home' || s.id === 'who') && !(k && k.classList.contains('on')); }
   function house() { var f = document.querySelector('iframe'), k = document.getElementById('task'); return !!f && !(k && k.classList.contains('on')) && /\/place(\.html)?(\?|$)/.test(f.src); } // the house saves with every tap, so coming back to it is a safe moment too
   function look(e) {
