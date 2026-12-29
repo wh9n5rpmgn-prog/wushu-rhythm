@@ -2479,7 +2479,7 @@ const GARAGE = (() => {
   let S = {}, game = 'trip';
   // always read again before a change: another game may be open in another tab
   const load = () => { const o = read(KEY) || S; S = { ...o, v: 1, stars: Math.max(0, Math.floor(+o.stars) || 0), own: obj(o.own), paint: obj(o.paint), up: obj(o.up), from: obj(o.from), car: typeof o.car === 'string' ? o.car : '', house: typeof o.house === 'string' ? o.house : '' }; return S; };
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+  const save = () => { if (G.quiet) return; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
   const nameOf = (g, hex) => { const i = SHADES[g].indexOf(hex); return i < 0 ? hex : COLORS[i]; };
   // ----- moving an old save in, once for each game. The old save itself stays as it was -----
   const DP = ['Red', 'Orange', 'Yellow', 'Green', 'Blue', 'Purple', 'Pink', 'Black', 'White'], DP0 = { zip: 0, comet: 4, boulder: 1, jingle: 0, sprinkle: 5, rod: 7, sundae: 4, ae86: 8, s15: 4, rx7: 2, m3: 0, supra: 1, stang: 7 };
@@ -2498,7 +2498,7 @@ const GARAGE = (() => {
   const FIRST = 'gt86', WON = { pup: 'puppy', bus: 'camper', stang: 'stang' }, REARS = { coop: 'coop', esc: 'esc', transit: 'transit', f150: 'truck', m3: 'tesla' }, KIND = { racer: FIRST, mini: 'coop', suv: 'suv', van: 'transit', truck: 'truck', sedan: 'optima', semi: 'rig', brick: 'brick' };
   const parked = () => { try { const P = parent !== window && parent.FG, l = P && P.cars && P.cars.list(), c = l && (l[P.F.carSel | 0] || l[0]); if (!c) return ''; const id = c.won ? WON[c.won] || c.won : REARS[c.rear] || KIND[c.kind] || FIRST; return (CARLIST.some(q => q.id === id) ? id : FIRST) + '|' + (/^#[0-9a-f]{6}$/i.test(c.color) ? c.color : ''); } catch (e) { return ''; } };
   const G = {
-    join, load, isOpen, changed: null,
+    join, load, isOpen, changed: null, own: null, quiet: false,
     // was = the car in this game's own older save, or nothing for a new player. Returns the id to start in
     start(was) { load(); const h = parked(); if (h && h !== S.house) { const [id, col] = h.split('|'); S.house = h; S.car = id; if (col && !S.paint[id]) S.paint[id] = col; }
       const ok = id => CARLIST.some(c => c.id === id && isOpen(c)); if (!ok(S.car)) S.car = was !== 'ae86' && ok(was) ? was : FIRST; save(); return S.car; }, // the AE86 was every new player's car once, so an old save with it says nothing
@@ -2514,7 +2514,11 @@ const GARAGE = (() => {
     paintOf(c) { const q = G.colorOf(c), i = COLORS.indexOf(q); return i < 0 ? q : SHADES[game][i]; }, // the hex to draw with in this game
     setPaint(c, name) { load(); if (name) S.paint[c.id] = name; else delete S.paint[c.id]; save(); }
   };
-  const again = () => { const a = JSON.stringify(S); load(); if (a !== JSON.stringify(S) && G.changed) G.changed(); };
+  // The same game can be open in two tabs, and each keeps its own save (cups, best scores) in memory. So a tab reads it again before it shows or writes anything, or an old tab would put its old cups over the new ones.
+  // A game sets G.own = { key, save: () => SAVE, busy: () => true while driving }. While driving only the results are taken over, not the car or the settings
+  const WON_KEYS = ['med', 'cups', 'best', 'time', 'st', 'mis', 'book', 'jk'];
+  const reread = () => { const w = G.own, o = w && read(w.key), M = w && w.save(); let d = false; if (o) for (const k in o) if ((!w.busy() || WON_KEYS.includes(k)) && (M[k] === undefined || typeof M[k] === typeof o[k]) && JSON.stringify(M[k]) !== JSON.stringify(o[k])) { M[k] = o[k]; d = true; } return d; };
+  const again = () => { const a = JSON.stringify(S); load(); const d = reread(); if ((d || a !== JSON.stringify(S)) && G.changed) { G.quiet = true; try { G.changed(); } finally { G.quiet = false; } } }; // quiet: only show what another tab did, save nothing. Writing here could undo what that tab saves a moment later
   if (typeof addEventListener === 'function' && typeof document !== 'undefined') { addEventListener('storage', again); addEventListener('pageshow', again); document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); }); }
   return G;
 })();
@@ -5210,7 +5214,7 @@ const CUPT = 120, GOALS = [[1000, 4000, 11000], [2000, 7000, 18000], [3000, 1000
 let newbie = 1; try { const o = localStorage.getItem(KEY); newbie = !o; const q = JSON.parse(o || '{}'); if (!q.rt) q.drive = 'fwy'; /* the freeways are new: open on them once */ SAVE = Object.assign(SAVE, q); } catch (e) {}
 if (SAVE.v !== 2) { SAVE.carId = ['optima', 'suv', 'truck', 'm3', 'stang'][SAVE.car] || 'optima'; SAVE.from = 'run'; SAVE.v = 2; } // a save from before the locks
 const owned = GARAGE.isOpen; SAVE.carId = GARAGE.start(newbie ? undefined : SAVE.carId); SAVE.car = Math.max(0, PICK.findIndex(d => d.id === SAVE.carId)); // the car from the garage: one choice for all three racers
-const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(SAVE)); } catch (e) {} };
+const keep = () => { if (GARAGE.quiet) return; try { localStorage.setItem(KEY, JSON.stringify(SAVE)); } catch (e) {} };
 if (PG && PG.earn) { const had = Math.floor(+SAVE.bells) || 0; Object.defineProperty(SAVE, 'bells', { enumerable: false, get: () => PG.bells, set(v) { const d = Math.floor(v - PG.bells); if (d > 0) PG.earn(d); else if (d < 0) PG.spend(-d); } }); if (had > 0) { SAVE.bells += had; keep(); } } /* the house's own bells; what this game had kept for itself moves over once */
 let mode = 'load', paused = false, me = null, carsMe = [], shake = 0, fpsN = 0, fpsT = 0, fpsNow = 60, dark = 0, orbit = 0, endT = 0, stuckT = 0, missT = 0, tlane = null, gasT = 0, laneKey = '';
 let RC = null; const viewNow = () => mode === 'drive' ? GARAGE.view % 4 : 0; // the buttons and keys, and the camera, are the same in the three racers (../garage/controls.js)
@@ -5257,6 +5261,7 @@ function preCars(n) { clearTimeout(preT); const todo = [n + 1, n - 1].map(i => P
 function keepClear() { for (const c of TR) if (c.st !== 'off' && !c.east && (c.st === 'crash' ? Math.abs(c.s - me.s) < 40 : Math.abs(c.s - me.s) < c.L + me.L + 9 && Math.abs(c.o - me.o2) < c.X + me.X + .9)) park(c); }
 function pickCar(n) { SAVE.car = (n + PICK.length) % PICK.length; preCars(SAVE.car); const c0 = carAt(SAVE.car); carsMe.forEach(c => carOn(c, c === c0)); me = c0; const d = me.d, on = owned(d); if (on) SAVE.carId = GARAGE.car = d.id; keep();
   fsdMenu(); $('nmN').textContent = d.name; $('nmS').textContent = `${d.say} · ${TIERS[d.t][0]}`; CUPS.button($('cup'), SAVE, d.cls, on); CUPS.classes($('tiers'), SAVE, d.cls); $('nm').classList.toggle('lock', !on); $('go').disabled = !on; $('go').textContent = on ? 'Drive' : `Get ${d.need - GARAGE.stars} more ${d.need - GARAGE.stars === 1 ? 'star' : 'stars'}`; $('tbC').classList.toggle('hide', !on); if (!on && tab === 'c') tab = ''; paintTabs(); $('mH').classList.toggle('mis', !!MIS); $('mH').textContent = MIS ? MIS.name : DRIVES[driveNow()].name; if (MIS) $('cup').classList.add('hide'); $('mSt').textContent = `★ ${GARAGE.stars}  ·  ${PICK.filter(owned).length} of ${PICK.length} cars`; [...$('paint').children].forEach((b, i) => { const own = i === PAINTS.length; if (own) { b.style.background = d.col; b.classList.toggle('hide', COLORS.includes(d.col)); } const on = (own ? d.col : COLORS[i]) === GARAGE.colorOf(d); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); if (mode === 'home') { const s = S(RD.home); setCar(me, s, laneO(shape(s), shape(s).n - 1)); syncP1(); keepClear(); } }
+GARAGE.own = { key: KEY, save: () => SAVE, busy: () => mode === 'drive' };
 GARAGE.changed = () => { syncUI(); if (mode !== 'home') return; if (SAVE.carId !== GARAGE.car) SAVE.car = Math.max(0, PICK.findIndex(d => d.id === GARAGE.car)); pickCar(SAVE.car); };
 function menu() { tab = ''; bank(); syncUI(); cup = null; GARAGE.load(); mode = 'home'; paused = false; for (const s of ['hud', 'pause', 'end', 'tick']) show(s, false); closeBay(); show('menu', true); skN = 0; PF.length = 0; P1 = P1 || { touch() {} }; G = null; if (RD.fw) fwHome(RD.home); G = newTrip(); pickCar(SAVE.car); TM = TIMES[SAVE.time]; resetTraffic(busy()); IND.on = 0; }
 function start() {
