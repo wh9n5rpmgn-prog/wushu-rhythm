@@ -2287,7 +2287,7 @@ const GARAGE = (() => {
   let S = {}, game = 'trip';
   // always read again before a change: another game may be open in another tab
   const load = () => { const o = read(KEY) || S; S = { ...o, v: 1, stars: Math.max(0, Math.floor(+o.stars) || 0), own: obj(o.own), paint: obj(o.paint), up: obj(o.up), from: obj(o.from), car: typeof o.car === 'string' ? o.car : '', house: typeof o.house === 'string' ? o.house : '' }; return S; };
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+  const save = () => { if (G.quiet) return; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
   const nameOf = (g, hex) => { const i = SHADES[g].indexOf(hex); return i < 0 ? hex : COLORS[i]; };
   // ----- moving an old save in, once for each game. The old save itself stays as it was -----
   const DP = ['Red', 'Orange', 'Yellow', 'Green', 'Blue', 'Purple', 'Pink', 'Black', 'White'], DP0 = { zip: 0, comet: 4, boulder: 1, jingle: 0, sprinkle: 5, rod: 7, sundae: 4, ae86: 8, s15: 4, rx7: 2, m3: 0, supra: 1, stang: 7 };
@@ -2306,7 +2306,7 @@ const GARAGE = (() => {
   const FIRST = 'gt86', WON = { pup: 'puppy', bus: 'camper', stang: 'stang' }, REARS = { coop: 'coop', esc: 'esc', transit: 'transit', f150: 'truck', m3: 'tesla' }, KIND = { racer: FIRST, mini: 'coop', suv: 'suv', van: 'transit', truck: 'truck', sedan: 'optima', semi: 'rig', brick: 'brick' };
   const parked = () => { try { const P = parent !== window && parent.FG, l = P && P.cars && P.cars.list(), c = l && (l[P.F.carSel | 0] || l[0]); if (!c) return ''; const id = c.won ? WON[c.won] || c.won : REARS[c.rear] || KIND[c.kind] || FIRST; return (CARLIST.some(q => q.id === id) ? id : FIRST) + '|' + (/^#[0-9a-f]{6}$/i.test(c.color) ? c.color : ''); } catch (e) { return ''; } };
   const G = {
-    join, load, isOpen, changed: null,
+    join, load, isOpen, changed: null, own: null, quiet: false,
     // was = the car in this game's own older save, or nothing for a new player. Returns the id to start in
     start(was) { load(); const h = parked(); if (h && h !== S.house) { const [id, col] = h.split('|'); S.house = h; S.car = id; if (col && !S.paint[id]) S.paint[id] = col; }
       const ok = id => CARLIST.some(c => c.id === id && isOpen(c)); if (!ok(S.car)) S.car = was !== 'ae86' && ok(was) ? was : FIRST; save(); return S.car; }, // the AE86 was every new player's car once, so an old save with it says nothing
@@ -2322,7 +2322,11 @@ const GARAGE = (() => {
     paintOf(c) { const q = G.colorOf(c), i = COLORS.indexOf(q); return i < 0 ? q : SHADES[game][i]; }, // the hex to draw with in this game
     setPaint(c, name) { load(); if (name) S.paint[c.id] = name; else delete S.paint[c.id]; save(); }
   };
-  const again = () => { const a = JSON.stringify(S); load(); if (a !== JSON.stringify(S) && G.changed) G.changed(); };
+  // The same game can be open in two tabs, and each keeps its own save (cups, best scores) in memory. So a tab reads it again before it shows or writes anything, or an old tab would put its old cups over the new ones.
+  // A game sets G.own = { key, save: () => SAVE, busy: () => true while driving }. While driving only the results are taken over, not the car or the settings
+  const WON_KEYS = ['med', 'cups', 'best', 'time', 'st', 'mis', 'book', 'jk'];
+  const reread = () => { const w = G.own, o = w && read(w.key), M = w && w.save(); let d = false; if (o) for (const k in o) if ((!w.busy() || WON_KEYS.includes(k)) && (M[k] === undefined || typeof M[k] === typeof o[k]) && JSON.stringify(M[k]) !== JSON.stringify(o[k])) { M[k] = o[k]; d = true; } return d; };
+  const again = () => { const a = JSON.stringify(S); load(); const d = reread(); if ((d || a !== JSON.stringify(S)) && G.changed) { G.quiet = true; try { G.changed(); } finally { G.quiet = false; } } }; // quiet: only show what another tab did, save nothing. Writing here could undo what that tab saves a moment later
   if (typeof addEventListener === 'function' && typeof document !== 'undefined') { addEventListener('storage', again); addEventListener('pageshow', again); document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); }); }
   return G;
 })();
@@ -3944,7 +3948,7 @@ let HAD = false; try { const o = JSON.parse(localStorage.getItem(KEY) || localSt
 // Assist, shared by the three racers: on = Easy or Medium, off = Pro
 function readAssist() { const a = GARAGE.assist; if (a !== undefined) SAVE.mode = a ? SAVE.helped : 2; }
 function setMode(m) { SAVE.mode = m; if (m < 2) SAVE.helped = m; GARAGE.assist = m < 2; save(); if (typeof RC !== 'undefined') RC.paintSwitches(); }
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(SAVE)); } catch (e) {} };
+const save = () => { if (GARAGE.quiet) return; try { localStorage.setItem(KEY, JSON.stringify(SAVE)); } catch (e) {} };
 SAVE.car = GARAGE.start(SAVE.car); /* the car from the garage, one choice for all three games */ SAVE.mode = clamp(SAVE.mode | 0, 0, 2); if (SAVE.helped !== 0 && SAVE.helped !== 1) SAVE.helped = SAVE.mode < 2 ? SAVE.mode : 1; /* helped = Easy or Medium, whichever was picked last */ readAssist(); SAVE.smoke = clamp(SAVE.smoke | 0, 0, SMOKES.length - 1); SAVE.track = clamp(SAVE.track | 0, 0, TRACKS.length - 1);
 if (!WX.includes(SAVE.lab.wx)) SAVE.lab.wx = 'dry'; if (SAVE.lab.surf !== 'gravel') SAVE.lab.surf = 'pave'; SAVE.lab.F = clamp(+SAVE.lab.F || 0, 0, 110);
 const total = () => GARAGE.stars; // one pot of stars for all three racing games. SAVE.st still holds the best stars of each track
@@ -3980,6 +3984,7 @@ const calm = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)'
 function show(id) { page = id; paintMute(); for (const s of ['home', 'sound', 'cars', 'trk', 'lab', 'setup', 'les', 'race', 'pause', 'end']) $(s).classList.toggle('hide', s !== id && !(s === 'race' && (id === 'pause'))); $('mute').classList.toggle('hide', id === 'race' || id === 'pause' || id === 'end' || id === 'les' || id === 'setup' || id === 'cars' || id === 'lab'); if (id !== 'les') { LS = null; $('pop').style.left = $('pop').style.top = ''; } }
 function focusOn(id) { const e = $(id); if (e && document.body.classList.contains('kb')) try { e.focus({ preventScroll: true }); } catch (_) {} else if (document.activeElement) document.activeElement.blur(); }
 
+GARAGE.own = { key: KEY, save: () => SAVE, busy: () => mode === 'race' || mode === 'les' };
 GARAGE.changed = () => { if (!$('home').classList.contains('hide')) { if (SAVE.car !== GARAGE.car) { SAVE.car = GARAGE.car; view = null; } paintHome(); } };
 function home() { GARAGE.load(); mode = 'home'; cup = null; paused = false; tkI = 1; T = trackOf(1); W = worldOf(1); S = null; FX.length = 0; clearSkids(); show('home'); paintHome(); focusOn('drive'); }
 function paintHome() {
