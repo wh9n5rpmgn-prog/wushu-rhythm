@@ -106,7 +106,7 @@
 </script><script>// Added to every mini game inside Friend gift games (build.py puts it first in <head>).
 // Gives each friend their own saves, the page's voice and sound switch, and keyboard play on laptops. CFG comes from build.py.
 (() => {
-  const CFG = {"hands": 1};
+  const CFG = {"hands": 1, "tabs": 1};
   let P = null; try { P = parent !== window && parent.FG ? parent : null; } catch (e) {}
   const FG = P && P.FG; window.FG_IN = !!FG;
   const who = (() => { try { return String(FG.nm() || '').trim(); } catch (e) { return ''; } })();
@@ -118,13 +118,20 @@
   // The games' own sound buttons are hidden, because the page has one beside every game. An old saved mute would then leave a game silent
   // with no button to turn it back on, so it no longer counts.
   const unmute = v => typeof v !== 'string' ? v : v[0] === '{' ? v.replace(/"(muted?)":(?:true|1)(?=[,}])/g, '"$1":false') : v;
-  SP.getItem = function (k) { const v = g0.call(this, pre + k); return !CFG.snd || !FG || v === null ? v : k === 'toyBoxMute' ? '0' : k === 'tankSound' ? 'on' : unmute(v).replace(/"snd":0(?=[,}])/, '"snd":1'); };
+  // Two tabs: a game keeps its save in memory, so one left open in an old tab would write its old save over a newer one. While its tab is in the background it
+  // writes nothing over what another tab saved, and when it is looked at again it starts again with the newer save. The house and the racers do this themselves ("tabs" in games.json).
+  const last = new Map(), mark = (s, k, v) => { if (s === localStorage && k !== 'playroomStars') last.set(k, v); }, newer = k => last.has(k) && g0.call(localStorage, pre + k) !== last.get(k);   // every game reads the star jar again before it adds to it
+  let old = false; const look = () => { if (CFG.tabs || old || document.hidden) return; for (const k of last.keys()) if (newer(k)) { old = true; location.reload(); return; } };
+  if (FG) { document.addEventListener('visibilitychange', look); addEventListener('pageshow', look); addEventListener('focus', look); }
+  const halt = (s, k) => !CFG.tabs && !!FG && s === localStorage && (old || (document.hidden && newer(k)));
+  SP.getItem = function (k) { const v = g0.call(this, pre + k); mark(this, k, v); return !CFG.snd || !FG || v === null ? v : k === 'toyBoxMute' ? '0' : k === 'tankSound' ? 'on' : unmute(v).replace(/"snd":0(?=[,}])/, '"snd":1'); };
   // games catch a save that doesn't fit and say nothing, so the page is told here and shows the message (games.src.js: noRoom)
   SP.setItem = function (k, v) {
-    try { s0.call(this, pre + k, v); } catch (e) { try { FG.noRoom(pre + k); } catch (x) {} throw e; }
+    if (halt(this, k)) return;
+    try { s0.call(this, pre + k, v); mark(this, k, String(v)); } catch (e) { try { FG.noRoom(pre + k); } catch (x) {} throw e; }
     try { FG.saved(pre + k); } catch (x) {}
   };
-  SP.removeItem = function (k) { return r0.call(this, pre + k); };
+  SP.removeItem = function (k) { if (halt(this, k)) return; mark(this, k, null); return r0.call(this, pre + k); };
   // the page plays each game's music (more/music.js); a game can turn it down, or off while it plays a tune of its own: fgMusic(0 to 1)
   window.fgMusic = v => { try { P.GMUS.level = v; } catch (e) {} };
   // a livelier version of the same tune while things go well: fgMood.up(0.2) for each good thing, fgMood.least(0.8) for a last lap or a boost, fgMood.oops() for a mistake
