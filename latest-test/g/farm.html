@@ -508,13 +508,25 @@ button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparen
 #basket{display:flex;gap:5px;overflow-x:auto;max-width:52%;scrollbar-width:none}
 #basket::-webkit-scrollbar{display:none}
 #basket .chip{font-size:18px;padding:3px 7px}
-#field{flex:1;position:relative;overflow:hidden;background:linear-gradient(#9fdcff 50%,#7cc35a 50%)}
-#world{position:absolute;left:0;top:0;width:1000px;height:700px;transform-origin:0 0;overflow:hidden;
-  background:linear-gradient(#9fdcff 0 150px,#8fd16a 150px 545px,#d9b27a 545px 560px,#e8c896 560px)}
+#field{flex:1;position:relative;overflow:hidden;background:#9fdcff}
+#world{position:absolute;left:0;top:0;width:1000px;height:700px;transform-origin:0 0}
+#world.go{transition:transform .5s ease-in}
+/* the land runs past every edge of the screen, so no screen shape shows a seam */
+#land{position:absolute;left:-3000px;top:150px;width:9000px;height:3000px;background:linear-gradient(#8fd16a 0 395px,#d9b27a 395px 410px,#e8c896 410px 536px,#d9b27a 536px 550px,#8fd16a 550px)}
+#land i{position:absolute;left:0;right:0;height:7px;opacity:.55;background:repeating-linear-gradient(90deg,#cfa468 0 70px,transparent 70px 96px)}
+#road2{position:absolute;overflow:visible;left:0;top:0;width:1px;height:1px;pointer-events:none}
+#scenery span{position:absolute;line-height:1;translate:-50% -100%;pointer-events:none}
+#marketBtn{position:absolute;padding:0;border:0;background:none;translate:-50% -100%;z-index:540}
+#marketBtn svg{display:block;width:100%;height:auto;overflow:visible}
+#marketBtn:active svg{transform:scale(.97)}
+#marketBtn:focus{outline:none}#marketBtn:focus-visible{outline:6px solid #fff;outline-offset:6px;border-radius:20px}
+#marketBtn .flag{position:absolute;left:50%;top:-3%;translate:-50% -100%;background:#fff;border-radius:22px;padding:3px 12px;font-size:var(--flag,28px);font-weight:bold;white-space:nowrap;box-shadow:0 3px 0 rgba(0,0,0,.15);animation:pulse 1s infinite;display:none}
+#marketBtn.sell .flag{display:block}
+.decoMode #marketBtn{pointer-events:none}.decoMode #marketBtn .flag{display:none}
 #world .sun{position:absolute;left:470px;top:8px;font-size:70px;animation:spin 30s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .cloud{position:absolute;font-size:64px;opacity:.95;animation:drift 70s linear infinite}
-@keyframes drift{from{transform:translateX(-200px)}to{transform:translateX(1200px)}}
+@keyframes drift{from{transform:translateX(var(--L,-200px))}to{transform:translateX(var(--R,1200px))}}
 #house{position:absolute;left:20px;top:30px;font-size:110px;line-height:1}
 #barn{position:absolute;left:760px;top:14px;width:170px;height:140px}
 #house,#barn{transform-origin:50% 100%}.crop #house{transform:scale(.45)}.crop #barn{transform:scale(.4)}
@@ -565,11 +577,11 @@ button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparen
 .seed.on{background:#ffe27a;box-shadow:0 4px 0 #d99a1e,0 0 0 3px #fff}
 .big{flex:none;border:0;border-radius:18px;height:62px;padding:0 14px;font-size:20px;font-weight:bold;box-shadow:0 5px 0 rgba(0,0,0,.25);color:#fff;display:flex;align-items:center;gap:6px}
 .big span{font-size:30px}
-#marketBtn{background:#e0573a}#decoBtn{background:#9a5ad6}#helpBtn{background:#3a9ad9;width:62px;justify-content:center;padding:0}
+#decoBtn{background:#9a5ad6}#helpBtn{background:#3a9ad9;width:62px;justify-content:center;padding:0}
 #doneBtn{background:#2f9e57;display:none}
 #tray{display:none}
 .decoMode #tray,.decoMode #doneBtn{display:flex}
-.decoMode #seeds,.decoMode #marketBtn,.decoMode #decoBtn,.decoMode #helpBtn{display:none}
+.decoMode #seeds,.decoMode #decoBtn,.decoMode #helpBtn{display:none}
 /* market */
 #market{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;background:linear-gradient(#ffd9a0 0 55%,#c98a52 55% 57%,#e8b07a 57%)}
 #mTop{display:flex;align-items:center;gap:8px;padding:max(6px,env(safe-area-inset-top)) 8px 4px}
@@ -635,6 +647,9 @@ button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparen
   </div>
   <div id="field">
     <div id="world">
+      <div id="land"><i style="top:448px"></i><i style="top:496px"></i></div>
+      <svg id="road2" aria-hidden="true"><clipPath id="r2c"><rect x="-3000" y="699" width="9000" height="3000"/></clipPath><path id="r2edge" clip-path="url(#r2c)" fill="none" stroke="#d9b27a" stroke-width="128"/><path id="r2" fill="none" stroke="#e8c896" stroke-width="100"/><path id="r2rut" clip-path="url(#r2c)" fill="none" stroke="#cfa468" stroke-opacity=".55" stroke-width="7" stroke-dasharray="70 26"/></svg>
+      <div id="scenery"></div>
       <div class="sun">☀️</div>
       <div class="cloud" style="top:20px;animation-delay:-10s">☁️</div>
       <div class="cloud" style="top:60px;animation-delay:-45s;font-size:48px">☁️</div>
@@ -643,6 +658,16 @@ button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparen
       <div id="soil"></div>
       <div id="pen"></div>
       <div id="trough">🪣</div>
+      <button id="marketBtn" aria-label="Go to the market"><svg viewBox="0 0 240 236" aria-hidden="true"><ellipse cx="120" cy="228" rx="122" ry="10" fill="#000" opacity=".14"/>
+<path d="M50 4H190V32H208L232 74V112H220V228H20V112H8V74L32 32H50Z" fill="#ffcf5a" stroke="#ffcf5a" stroke-width="12" stroke-linejoin="round"/>
+<path d="M22 80H218V226H22Z" fill="#f3cf94" stroke="#7a2018" stroke-width="5"/><path d="M12 76L36 34H204L228 76Z" fill="#a8412f" stroke="#7a2018" stroke-width="5" stroke-linejoin="round"/>
+<path d="M36 112H152V176H36Z" fill="#6b4423" stroke="#7a2018" stroke-width="4"/><path d="M38 146H150" stroke="#c98a52" stroke-width="5"/>
+<g stroke="#4a2b12" stroke-width="2"><rect x="46" y="128" width="13" height="16" rx="3" fill="#fff"/><rect x="63" y="128" width="13" height="16" rx="3" fill="#fff"/><ellipse cx="92" cy="139" rx="7" ry="6" fill="#fff3e0"/><ellipse cx="107" cy="139" rx="7" ry="6" fill="#fff3e0"/><circle cx="130" cy="136" r="9" fill="#ff9ec4"/></g>
+<circle cx="42" cy="186" r="8" fill="#f08a24" stroke="#b85c0c" stroke-width="2"/><circle cx="53" cy="181" r="8" fill="#f08a24" stroke="#b85c0c" stroke-width="2"/><circle cx="64" cy="186" r="8" fill="#f08a24" stroke="#b85c0c" stroke-width="2"/><path d="M34 190h38l-3 28h-32z" fill="#c98a52" stroke="#7a2018" stroke-width="3"/><path d="M36 203h34" stroke="#7a2018" stroke-width="2"/><circle cx="84" cy="186" r="8" fill="#e23b30" stroke="#96201a" stroke-width="2"/><circle cx="95" cy="181" r="8" fill="#e23b30" stroke="#96201a" stroke-width="2"/><circle cx="106" cy="186" r="8" fill="#e23b30" stroke="#96201a" stroke-width="2"/><path d="M76 190h38l-3 28h-32z" fill="#c98a52" stroke="#7a2018" stroke-width="3"/><path d="M78 203h34" stroke="#7a2018" stroke-width="2"/><circle cx="126" cy="186" r="8" fill="#ffd84a" stroke="#b98a12" stroke-width="2"/><circle cx="137" cy="181" r="8" fill="#ffd84a" stroke="#b98a12" stroke-width="2"/><circle cx="148" cy="186" r="8" fill="#ffd84a" stroke="#b98a12" stroke-width="2"/><path d="M118 190h38l-3 28h-32z" fill="#c98a52" stroke="#7a2018" stroke-width="3"/><path d="M120 203h34" stroke="#7a2018" stroke-width="2"/>
+<path d="M166 122H208V226H166Z" fill="#3a9ad9" stroke="#7a2018" stroke-width="4"/><rect x="174" y="131" width="26" height="30" rx="3" fill="#ffe9a8" stroke="#7a2018" stroke-width="3"/><circle cx="174" cy="184" r="4" fill="#ffcf5a" stroke="#7a2018" stroke-width="2"/>
+<g stroke="#7a2018" stroke-width="3"><path d="M16 76 h26 v34 a13 13 0 0 1 -26 0z" fill="#e0573a"/><path d="M42 76 h26 v34 a13 13 0 0 1 -26 0z" fill="#fff7e6"/><path d="M68 76 h26 v34 a13 13 0 0 1 -26 0z" fill="#e0573a"/><path d="M94 76 h26 v34 a13 13 0 0 1 -26 0z" fill="#fff7e6"/><path d="M120 76 h26 v34 a13 13 0 0 1 -26 0z" fill="#e0573a"/><path d="M146 76 h26 v34 a13 13 0 0 1 -26 0z" fill="#fff7e6"/><path d="M172 76 h26 v34 a13 13 0 0 1 -26 0z" fill="#e0573a"/><path d="M198 76 h26 v34 a13 13 0 0 1 -26 0z" fill="#fff7e6"/></g>
+<rect x="46" y="6" width="148" height="46" rx="8" fill="#fff7e6" stroke="#7a2018" stroke-width="5"/><text x="120" y="39" text-anchor="middle" textLength="122" lengthAdjust="spacingAndGlyphs" font-size="28" font-weight="bold" fill="#7a2018">MARKET</text>
+<circle cx="218" cy="206" r="20" fill="#ffcf5a" stroke="#3b2a12" stroke-width="4"/><path d="M212 196L228 206L212 216Z" fill="#3b2a12"/></svg><span class="flag">🧺 Sell!</span></button>
       <div id="layer"></div>
       <div id="decoBar"><button id="dBig">➕</button><button id="dSmall">➖</button><button id="dAway">📦</button></div>
     </div>
@@ -653,7 +678,6 @@ button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparen
     <div id="tray"></div>
     <button class="big" id="helpBtn"><span>💡</span></button>
     <button class="big" id="decoBtn"><span>🎨</span>Decorate</button>
-    <button class="big" id="marketBtn"><span>🏪</span>Market</button>
     <button class="big" id="doneBtn"><span>✅</span>Done</button>
   </div>
 </div>
@@ -768,11 +792,43 @@ const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.f
 
 // ---------- world scaling ----------
 const W = 1000, H = 700, world = $('world'), field = $('field'), layer = $('layer');
-let SC = 1, OX = 0, OY = 0;
-function resize() {   // short wide screens (phones) crop some sky so the farm stays big
-  const r = field.getBoundingClientRect(); SC = Math.min(r.width / W, r.height / H); OX = (r.width - W * SC) / 2; OY = (r.height - H * SC) / 2;
-  const crop = r.width / W > r.height / H * 1.1; world.classList.toggle('crop', crop);   // the house and barn shrink so they stay whole
-  if (crop) { SC = Math.min(r.width / W, r.height / (H - 90)); OX = (r.width - W * SC) / 2; OY = r.height - H * SC; } world.style.transform = `translate(${OX}px,${OY}px) scale(${SC})`; }
+let SC = 1, OX = 0, OY = 0, VL = 0, VR = W, MX = 1100, MY = 552;   // VL, VR = the scene's left and right edges on screen; MX, MY = the market's doorstep
+// The farm keeps its 1000x700 shape. The market stands where the screen has room: down the road to the right on wide screens,
+// or round the bend below the farm on tall ones.
+const SIDE = 1215, TALL = 965;
+function resize() {
+  const r = field.getBoundingClientRect(), w = r.width, h = r.height; if (!w || !h) return;
+  const side = Math.min(w / SIDE, h / H) >= Math.min(w / W, h / TALL), crop = side && w / SIDE > h / H * 1.05;   // short wide screens (phones) crop some sky so the farm stays big
+  world.classList.toggle('crop', crop);   // the house and barn shrink so they stay whole
+  SC = side ? Math.min(w / SIDE, h / (crop ? H - 90 : H)) : Math.min(w / W, h / TALL);
+  const vw = w / SC, vh = h / SC, flag = Math.max(26, 17 / SC); let mw, top;
+  if (side) {
+    const spare = vw - SIDE; top = crop ? H - vh : -(vh - H) * .65; VL = -Math.min(260, spare * .3);
+    const room = VL + vw - 990; mw = Math.min(room - 26, 440, (545 - Math.max(top, 0) - 14 - flag * 1.6) * .98); MX = 990 + Math.min(room / 2, mw * .5 + 130); MY = 552;
+    $('r2edge').parentNode.style.display = 'none';
+  } else {
+    const spare = vh - TALL; top = -Math.min(120, spare * .25); VL = -(vw - W) / 2;
+    const end = top + vh, by = end - 62; MY = by - 34; mw = Math.min(520, MY - 700); MX = 940 - mw / 2;
+    const d = `M150 640 C70 ${700 + (by - 700) * .3} 60 ${by} 260 ${by} L4000 ${by}`;
+    ['r2edge', 'r2', 'r2rut'].forEach(i => $(i).setAttribute('d', d)); $('r2edge').parentNode.style.display = 'block';
+  }
+  VR = VL + vw; OX = -VL * SC; OY = -top * SC;
+  const m = $('marketBtn'); m.style.left = MX + 'px'; m.style.top = MY + 'px'; m.style.width = mw + 'px'; m.style.setProperty('--flag', flag + 'px');
+  world.style.setProperty('--L', VL - 120 + 'px'); world.style.setProperty('--R', VR + 60 + 'px');
+  world.style.transform = `translate(${OX}px,${OY}px) scale(${SC})`; scenery(side, mw, top + vh);
+}
+function scenery(side, mw, end) {   // trees and flowers fill the land around the farm; only what fits is drawn
+  const out = [], put = (e, x, y, z) => out.push(`<span style="left:${x}px;top:${y}px;font-size:${z}px">${e}</span>`);
+  if (side) {
+    for (let x = -60, i = 0; x > VL - 60; x -= 95, i++) { put(i % 2 ? '🌲' : '🌳', x, 190 + (i % 3) * 22, 100); put(['🌻', '🌾', '🌷'][i % 3], x + 20, 370 + (i % 2) * 90, 44); }
+    for (let x = MX + mw / 2 + 80, i = 0; x < VR + 60; x += 105, i++) { put(i % 2 ? '🌳' : '🌲', x, 200 + (i % 3) * 24, 110); put(['🌷', '🌾', '🌻'][i % 3], x, 400 + (i % 2) * 100, 46); }
+    if (MX - mw / 2 > 1090) put('🌳', (985 + MX - mw / 2) / 2, 250, 90);
+  } else {
+    const l = MX - mw / 2 - 30;
+    [['🌳', 280, 0, 110], ['🌻', 210, .55, 46], ['🌾', 385, .45, 46], ['🌲', 470, .15, 100], ['🌷', 330, .75, 42]].forEach(t => { const y = 820 + (MY - 850) * t[2]; if (t[1] + t[3] / 2 < l && y < MY - 20) put(t[0], t[1], y, t[3]); });
+  }
+  $('scenery').innerHTML = out.join('');
+}
 addEventListener('resize', resize); setTimeout(resize, 50);
 const toWorld = (cx, cy) => { const r = field.getBoundingClientRect(); return [(cx - r.left - OX) / SC, (cy - r.top - OY) / SC]; };
 function fx(x, y, t, size) { const e = document.createElement('div'); e.className = 'fx'; e.textContent = t; e.style.left = x + 'px'; e.style.top = y + 'px'; if (size) e.style.fontSize = size + 'px'; world.appendChild(e); setTimeout(() => e.remove(), 1150); }
@@ -783,6 +839,7 @@ let shopQ = null;   // the shop question being asked; the coin counter shows ? u
 function renderTop() {
   $('coins').textContent = '🪙 ' + SAVE.coins; $('mCoins').textContent = '🪙 ' + (shopQ && !shopQ.html ? '?' : SAVE.coins);
   $('basket').innerHTML = Object.keys(ITEMS).filter(k => SAVE.inv[k] > 0).map(k => `<div class="chip">${ITEMS[k][0]} ${SAVE.inv[k]}</div>`).join('') || '<div class="chip">🧺 empty</div>';
+  $('marketBtn').classList.toggle('sell', SAVE.sold < 3 && Object.values(SAVE.inv).some(n => n > 0));   // the first few times, the market calls out
 }
 function addCoins(n) { SAVE.coins += n; renderTop(); const c = $('coins'); c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); clink(); store(); }
 
@@ -810,7 +867,7 @@ function water(i) { const p = SAVE.plots[i]; if (!p || p.s === 3 || p.wet) retur
 function harvest(i, quiet) {
   const p = SAVE.plots[i]; if (!p || p.s !== 3) return false; const n = CROPS[p.c].y;
   SAVE.inv[p.c] = (SAVE.inv[p.c] || 0) + n; SAVE.plots[i] = null; renderPlot(i); pop(); const [x, y] = PLOT_XY(i); fx(x + 50, y + 20, `+${n} ${CROPS[p.c].e}`);
-  if (!quiet) { if (!SAVE.tipSell) { SAVE.tipSell = 1; say(`${cap(NUMW[n])} ${nm(p.c, n)} in your basket! Sell food at the Market.`); } else speak(`${cap(NUMW[n])} ${nm(p.c, n)}!`); }
+  if (!quiet) { if (!SAVE.tipSell) { SAVE.tipSell = 1; say(`${cap(NUMW[n])} ${nm(p.c, n)} in your basket! Go down the road to the market to sell it.`); } else speak(`${cap(NUMW[n])} ${nm(p.c, n)}!`); }
   renderTop(); store(); return true;
 }
 const cap = s => s[0].toUpperCase() + s.slice(1);
@@ -943,7 +1000,7 @@ let visitor = null, visitT = SAVE.new ? 25 : 12;
 function startVisitor() {
   const c = CREW.mix(CAST, [['I can water the garden!', 'water'], ['I love picking vegetables!', 'harvest'], ['Snack time for the animals!', 'feed'], ['I will plant carrots for you!', 'plant'], ['I brought you a present!', 'gift'], ['I found some seeds for you!', 'seeds'], ['I found some coins on the path!', 'coins']]), el = document.createElement('div'); el.className = 'visitor walk';
   el.innerHTML = `<img src="${c[1]}" alt="">`; layer.appendChild(el);
-  visitor = { c, el, x: -80, y: 660, state: 'in', stopX: rnd(300, 470), t: 0 }; speak(c[0] + ' is coming to visit!');
+  visitor = { c, el, x: VL - 80, y: 660, state: 'in', stopX: rnd(300, 470), t: 0 }; speak(c[0] + ' is coming to visit!');
 }
 function visitorTap() {
   const v = visitor; if (v.state !== 'wait') return; v.state = 'help'; v.el.querySelector('.need') && v.el.querySelector('.need').remove();
@@ -967,7 +1024,7 @@ function tickVisitor(dt) {
   const v = visitor;
   if (v.state === 'in') { v.x += 130 * dt; if (v.x >= v.stopX) { v.state = 'wait'; v.t = 0; v.el.classList.remove('walk'); const n = document.createElement('span'); n.className = 'need'; n.textContent = '👋 Tap me!'; v.el.appendChild(n); } }
   else if (v.state === 'wait') { v.t += dt; if (v.t > 25) { v.state = 'out'; v.el.classList.add('walk'); } }
-  else if (v.state === 'out') { v.x += 150 * dt; if (v.x > 1080) { v.el.remove(); visitor = null; visitT = rnd(35, 60); return; } }
+  else if (v.state === 'out') { v.x += 150 * dt; if (v.x > VR + 80) { v.el.remove(); visitor = null; visitT = rnd(35, 60); return; } }
   v.el.style.transform = `translate(${v.x - 55}px,${v.y - 110}px)`; v.el.style.zIndex = 700;
 }
 
@@ -992,7 +1049,7 @@ $('helpBtn').onclick = () => {
   else if (ripe) say('Some food is ready! Tap it to pick it.');
   else if (needy) say(`${needy.a.name} ${NEEDS[needy.a.need]}. Tap ${needy.a.name}!`);
   else if (dry) say('Some plants are thirsty. Tap the water drops!');
-  else if (food && SAVE.sold < 3) say('Your basket has food! Tap Market to sell it.');
+  else if (food && SAVE.sold < 3) say('Your basket has food! Go down the road to the market to sell it.');
   else if (empty) say('Tap the brown dirt to plant a seed. Slide your finger to plant a whole row!');
   else if (food) say('Go to the Market! Sell food, then buy animals and decorations.');
   else say('Your plants are growing. Pet the animals while you wait!');
@@ -1002,7 +1059,13 @@ $('helpBtn').onclick = () => {
 const market = $('market');
 let order = null, onCounter = {}, cust = null, answer = 0, tries = 0;
 function openMarket(tab) { planned = false; market.style.display = 'flex'; market.classList.add('open'); showTab(tab || 'sell'); renderTop(); }
-$('marketBtn').onclick = () => openMarket('sell');
+let going = false;
+$('marketBtn').onclick = () => {   // walk up the road first, then the market opens
+  if (going || decoMode) return; going = true; plop();
+  const r = field.getBoundingClientRect(), z = SC * 1.7, my = MY - $('marketBtn').offsetHeight / 2;
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { world.classList.add('go'); world.style.transform = `translate(${r.width / 2 - MX * z}px,${r.height / 2 - my * z}px) scale(${z})`; }
+  setTimeout(() => { going = false; world.classList.remove('go'); resize(); openMarket('sell'); }, 480);
+};
 $('mClose').onclick = () => { endAsk(); market.style.display = 'none'; market.classList.remove('open'); last = performance.now(); renderTop(); renderSeeds(); store(); };
 function showTab(t) {
   endAsk();
