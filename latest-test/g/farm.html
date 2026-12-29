@@ -556,6 +556,8 @@ button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparen
 .tab{border:0;border-radius:18px;height:52px;padding:0 16px;font-size:20px;font-weight:bold;background:rgba(255,255,255,.6)}
 .tab.on{background:#fff;box-shadow:0 4px 0 rgba(0,0,0,.15)}
 #mCoins{font-size:22px;background:#ffe27a}
+#mClose{background:#3f8527;color:#fff;box-shadow:0 4px 0 #2c611a;flex:none}
+@media (max-width:480px){#mTop{gap:6px}#mTop .tab{padding-left:8px;padding-right:8px;font-size:17px}#mTop #mClose{font-size:15px;line-height:1.05;width:80px;min-height:46px;padding:4px 6px;white-space:normal}}
 #sell,#shop{flex:1;display:flex;flex-direction:column;min-height:0;padding:4px 10px max(8px,env(safe-area-inset-bottom))}
 #cust{display:flex;align-items:flex-end;justify-content:center;gap:10px;min-height:0}
 #custPic{width:clamp(80px,20vmin,150px);height:clamp(80px,20vmin,150px);image-rendering:pixelated}
@@ -641,7 +643,7 @@ button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparen
     <button class="tab" id="tShop">🛒 Shop</button>
     <div class="chip" id="mCoins">🪙 0</div>
     <div style="flex:1"></div>
-    <button class="round" id="mClose">✖️</button>
+    <button class="tab" id="mClose">Return to farm</button>
   </div>
   <div id="sell">
     <div id="cust"><img id="custPic" alt=""><div id="bubble"></div></div>
