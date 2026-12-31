@@ -2417,21 +2417,64 @@ drawSoundIcon();
 // ---------- input ----------
 const keys = { left: 0, right: 0, jump: 0, fire: 0, aim: 0 };
 let jumpPressed = 0;
+const activeCodes = new Set();
 const KEYMAP = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'jump', KeyW: 'jump', KeyZ: 'jump',
   Space: 'fire', KeyJ: 'fire', KeyX: 'fire', ArrowDown: 'aim', KeyS: 'aim', ShiftLeft: 'aim', ShiftRight: 'aim' };
-function press(k, on) { if (k === 'jump' && on && !keys.jump) jumpPressed = 0.13; keys[k] = on ? 1 : 0; }
+
+function press(k, on) { if (k === 'jump' && on && !keys.jump) jumpPressed = 0.13; keys[k] = on ? 1 : 0; }   // for window.__game at the end of this file: without it the script stops there
+function updateKeys() {
+  const wasJumping = keys.jump;
+  for (const k in keys) keys[k] = 0;
+  for (const code of activeCodes) {
+    const action = KEYMAP[code];
+    if (action) keys[action] = 1;
+  }
+  if (wasJumping === 0 && keys.jump === 1) {
+    jumpPressed = 0.13;
+  }
+}
+
 addEventListener('keydown', e => {
-  if (e.code === 'KeyP' || e.code === 'Escape') { if (state === 'play') pause(); else if (state === 'pause') resume(); return; }
+  if (e.repeat) { if (state === 'play' && KEYMAP[e.code]) e.preventDefault(); return; }
+  if (e.code === 'KeyP' || e.code === 'Escape') {
+    if (state === 'play') pause();
+    else if (state === 'pause') resume();
+    return;
+  }
   if ((e.code === 'Space' || e.code === 'Enter') && state !== 'play') {
     if (document.activeElement && document.activeElement.tagName === 'BUTTON') return;
-    if (state === 'title') { if (DEMO) demoStart(1); else start(hereLevel()); } else if (state === 'win') { if (nextOf(LV) != null) start(nextOf(LV)); else restart(); } else if (state === 'pause') resume();
+    if (state === 'title') { if (DEMO) demoStart(1); else start(hereLevel()); }
+    else if (state === 'win') { if (nextOf(LV) != null) start(nextOf(LV)); else restart(); }
+    else if (state === 'pause') resume();
     e.preventDefault(); return;
   }
-  const k = KEYMAP[e.code]; if (k) { press(k, true); e.preventDefault(); }
+  if (state === 'play') {
+    const action = KEYMAP[e.code];
+    if (action) {
+      if (!activeCodes.has(e.code)) {
+        activeCodes.add(e.code);
+        updateKeys();
+      }
+      e.preventDefault();
+    }
+  }
 });
-addEventListener('keyup', e => { const k = KEYMAP[e.code]; if (k) press(k, false); });
+
+addEventListener('keyup', e => {
+  if (state === 'pause') return;
+  if (activeCodes.has(e.code)) {
+    activeCodes.delete(e.code);
+    updateKeys();
+  }
+});
+
 document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') pause(); });
-addEventListener('blur', () => { for (const k in keys) keys[k] = 0; stickJump = false; btnJump = false; aimTouch = null; });
+addEventListener('blur', () => {
+  activeCodes.clear();
+  for (const k in keys) keys[k] = 0;
+  jumpPressed = 0;
+  stickJump = false; btnJump = false; aimTouch = null;
+});
 const touchEl = document.getElementById('touch');
 function showTouch() { if (!usingTouch || !touchEl.classList.contains('on')) { touchEl.classList.add('on'); usingTouch = true; resize(); } }
 let usingTouch = matchMedia('(pointer:coarse)').matches; resize(); if (usingTouch) showTouch();
@@ -3230,7 +3273,14 @@ function show(id, on) { $(id).classList.toggle('on', on); }
 function start(lv) { if (lv === 'bonus') { inBonus = true; inEndless = false; LEVEL = BONUS; } else if (lv === 'endless') { inEndless = true; inBonus = false; LEVEL = ENDLESS; }
   else if (typeof lv === 'number') { inBonus = false; inEndless = false; LV = lv; LEVEL = LEVELS[lv]; }
   show('bonusScr', false); show('garageScr', false); show('runScr', false); reset(); $('gearP').hidden = true; if (LEVEL.endless) startEndless(); state = 'play'; bossBar(null); show('titleScr', false); show('mapScr', false); show('winScr', false); show('pauseScr', false); beep(1, 0.01, 'sine', null, 0.0001); }
-function pause() { state = 'pause'; show('pauseScr', true); $('resumeBtn').focus(); }
+function pause() {
+  state = 'pause';
+  show('pauseScr', true);
+  $('resumeBtn').focus();
+  activeCodes.clear();
+  for (const k in keys) keys[k] = 0;
+  jumpPressed = 0;
+}
 function resume() { state = 'play'; show('pauseScr', false); }
 function restart() { start(inBonus ? 'bonus' : inEndless ? 'endless' : LV); }
 function toTitle() { state = 'title'; bossBar(null); tipHTML(''); show('pauseScr', false); show('winScr', false); show('bonusScr', false); show('garageScr', false); show('runScr', false); show('mapScr', false); levelButtons(); show('titleScr', true); }

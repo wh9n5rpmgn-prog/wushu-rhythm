@@ -409,28 +409,32 @@ button:focus-visible{outline:4px solid var(--sky);outline-offset:3px}
 #score{background:#fff;border:4px solid var(--ink);border-radius:12px;padding:6px 10px;width:160px;font-size:16px;font-weight:600;display:grid;gap:5px}#score div{display:flex;justify-content:space-between;align-items:center}#score b{font-family:Bangers,Impact,sans-serif;font-weight:400;letter-spacing:.02em;font-size:23px;line-height:1}#safe,#mulR{display:block!important;height:13px;border:3px solid var(--ink);border-radius:5px;background:#e8e3ee;overflow:hidden}#mulB{display:block;height:100%;background:var(--sun);transform-origin:0 0}.run #weR #weN{font-size:31px}#score #weC{color:var(--red)}.run #score #weC{font-size:27px}#hud.run .trip,#hud:not(.run) .runo,.run #lim{display:none!important}#safeB{display:block;height:100%;background:#1fb573;transform-origin:0 0}#safe.low #safeB{background:var(--red)}
 .dots{display:flex;gap:4px}.dots i{width:15px;height:15px;border-radius:50%;border:3px solid var(--ink);background:#fff}.dots i.on{background:var(--red)}
 #radar{position:absolute;left:var(--l);top:calc(var(--t) + 84px);width:79px;height:134px;background:#6d6a86;border:4px solid var(--ink);border-radius:12px}
-#dash{position:absolute;left:50%;bottom:var(--b);transform:translateX(-50%);display:flex;align-items:center;gap:14px}#spd{display:flex;align-items:baseline;gap:6px;font-size:clamp(46px,8vmin,76px);line-height:.9;color:#fff;-webkit-text-stroke:.16em var(--ink);paint-order:stroke fill}#spd small{font-size:.4em}#spN{min-width:1.15em;text-align:right}#spd.warm{color:var(--sun)}#spd.fast{color:#ff5a4a}
+/* five key hints on the right: they wrap before they reach the speed */
+@media (min-width:901px){#ctl .kg.b{max-width:calc(50% - 200px)}}
+/* the boost meter, under the speed, as in Boosted */
+#bst{position:absolute;left:0;right:0;bottom:0;height:32px;box-sizing:border-box;border:4px solid var(--ink);background:#fff;border-radius:8px;overflow:hidden}#bst em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:600 16px/1 Fredoka,sans-serif;color:var(--ink);white-space:nowrap}#bst i{display:block;height:100%;width:100%;transform-origin:0 0;background:#6cc4ff}#bst.full i{background:var(--sun)}
+#dash{padding-bottom:40px;position:absolute;left:50%;bottom:var(--b);transform:translateX(-50%);display:flex;align-items:center;gap:14px}#spd{display:flex;align-items:baseline;gap:6px;font-size:clamp(46px,8vmin,76px);line-height:.9;color:#fff;-webkit-text-stroke:.16em var(--ink);paint-order:stroke fill}#spd small{font-size:.4em}#spN{min-width:1.15em;text-align:right}#spd.warm{color:var(--sun)}#spd.fast{color:#ff5a4a}
 #lim{background:#fff;border-radius:10px;border:4px solid var(--ink);padding:5px 8px 3px;text-align:center;font-weight:600;font-size:12px;line-height:1.05}#limN{display:block;font-size:32px;font-weight:700;line-height:1}
 .din{visibility:hidden}.din svg{display:block;width:34px;height:34px}
 #mir{position:absolute;left:50%;top:var(--t);transform:translateX(-50%);width:clamp(150px,30vw,380px);height:clamp(44px,9.5vmin,96px);border:4px solid var(--ink);border-radius:12px}
 #flash{position:fixed;inset:0;background:var(--ink);opacity:0;pointer-events:none}
 /* the buttons and key hints that the three racing games share (controls.js). Each game sets --l --r --t --b, the safe edges */
-.rc{--ph:clamp(78px,13.5vmin,118px);--pw:clamp(150px,30vmin,270px);--mb:clamp(84px,15vmin,132px);--sb:clamp(62px,11vmin,96px);position:absolute;inset:0;pointer-events:none}
+.rc{--ph:clamp(78px,13.5vmin,118px);--pw:clamp(150px,30vmin,270px);--mb:clamp(84px,15vmin,132px);--sb:clamp(62px,11vmin,96px);--hb:clamp(48px,8.2vmin,74px);position:absolute;inset:0;pointer-events:none}
 .rc b{pointer-events:auto;touch-action:none;display:flex;align-items:center;justify-content:center;border:4px solid #1b1626;background:rgba(255,255,255,.88);color:#1b1626;font:400 clamp(17px,2.9vmin,25px)/1 Bangers,Impact,sans-serif;letter-spacing:.02em;border-radius:50%;-webkit-tap-highlight-color:transparent}
 .rc b.dn{background:#ffcf1f;color:#1b1626}
 .rcL{position:absolute;left:var(--l);bottom:var(--b);display:flex;flex-direction:column;gap:10px;width:var(--pw)}.rcU{display:flex;gap:10px}.rcU b{flex:1;height:clamp(48px,7.6vmin,66px);border-radius:14px}
 .rc #rcS{position:relative;height:var(--ph);border-radius:calc(var(--ph) / 2);justify-content:space-between;padding:0 4.5%}#rcS svg{width:24%;height:42%}.rc #rcS.dn{background:rgba(255,255,255,.95)}
 #rcS i{position:absolute;left:35%;top:50%;width:30%;height:0}#rcS i:before{content:"";position:absolute;left:50%;top:0;width:calc(var(--ph) - 30px);height:calc(var(--ph) - 30px);transform:translate(-50%,-50%);border-radius:50%;background:#ffcf1f;border:4px solid #1b1626;box-sizing:border-box}
 .rcR{position:absolute;right:var(--r);bottom:var(--b);display:grid;grid-template-columns:auto auto;gap:10px 12px;align-items:end;justify-items:center}
-.rcR .up{grid-column:2;width:var(--sb);height:var(--sb);background:rgba(47,143,255,.92);color:#fff}.rcR .br{grid-column:1;grid-row:2;width:var(--sb);height:var(--sb)}.rcR .mn{grid-column:2;grid-row:2;width:var(--mb);height:var(--mb);font-size:clamp(24px,4.3vmin,38px);background:rgba(232,48,46,.94);color:#fff}
+.rcR .up{grid-column:2;width:var(--sb);height:var(--sb);background:rgba(47,143,255,.92);color:#fff}.rcR .br{grid-column:1;grid-row:2;width:var(--sb);height:var(--sb)}.rcR .hn{grid-column:1;grid-row:1;justify-self:end;width:var(--hb);height:var(--hb);font-size:clamp(15px,2.4vmin,21px)}.rcR .mn{grid-column:2;grid-row:2;width:var(--mb);height:var(--mb);font-size:clamp(24px,4.3vmin,38px);background:rgba(232,48,46,.94);color:#fff}
 .kb .rcL,.kb .rcR,body:not(.kb) .kg{display:none}
 .kg{display:flex;flex-wrap:wrap;gap:8px 16px;font-weight:600;font-size:17px}.kg em{font-style:normal}.kg span{display:flex;align-items:center;gap:6px;white-space:nowrap}
 .kg kbd{font:600 16px/1 Fredoka,sans-serif;min-width:36px;height:36px;padding:0 9px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;background:#fff;color:#1b1626;border:3px solid #1b1626;border-bottom-width:6px;border-radius:8px}.kg kbd svg{width:16px;height:16px}.kg kbd.dn{background:#ffcf1f;border-bottom-width:3px;transform:translateY(3px);height:33px}
 .rc .kg{position:absolute;bottom:var(--b);color:#fff}.rc .kg em{-webkit-text-stroke:5px #1b1626;paint-order:stroke fill}.rc .kg.a{left:var(--l)}.rc .kg.b{right:var(--r);justify-content:flex-end}
 @media (min-width:1200px) and (min-height:700px){.rc .kg{font-size:21px}.rc .kg kbd{font-size:20px;height:44px;min-width:44px}.rc .kg kbd.dn{height:41px}.rc .kg svg{width:20px;height:20px}}
 @media (max-width:900px){.rc .kg{flex-direction:column;gap:5px}.rc .kg.b{align-items:flex-end}}
-/* a phone held upright: brake above the main button */
-@media (max-width:520px){.rc{--pw:min(42vw,170px);--mb:min(25vw,100px);--sb:min(18vw,72px)}.rcR{grid-template-columns:auto;gap:9px}.rcR .up,.rcR .br,.rcR .mn{grid-column:1;grid-row:auto}}
+/* a phone held upright: the same places, closer together */
+@media (max-width:520px){.rc{--pw:min(42vw,170px);--mb:min(25vw,100px);--sb:min(18vw,72px)}.rcR{gap:9px}}
 /* the name of the view, for a moment, at the top out of the road's way */
 .rcV{position:absolute;top:calc(var(--t) + 58px);right:var(--r);background:#fff;color:#1b1626;border:4px solid #1b1626;border-radius:12px;padding:6px 12px;font-weight:600;font-size:17px;visibility:hidden}.rcV.on{visibility:visible}
 /* the key hints leave the road free after the first seconds of a run */
@@ -441,6 +445,24 @@ button:focus-visible{outline:4px solid var(--sky);outline-offset:3px}
 .rcW i{flex:none;position:relative;width:46px;height:26px;border:3px solid #1b1626;border-radius:15px;background:#cfc9da;box-sizing:content-box}.rcW i:after{content:"";position:absolute;left:2px;top:2px;width:22px;height:22px;border-radius:50%;background:#fff;border:0;box-shadow:0 0 0 2px #1b1626}.rcW [aria-checked=true] i{background:#ffcf1f}.rcW [aria-checked=true] i:after{transform:translateX(20px)}
 @media (max-height:520px){.rcW{grid-template-columns:repeat(4,1fr);gap:6px}.rcW button{min-height:44px;padding:0 8px;font-size:16px;border-width:3px}.rcW i{width:36px;height:20px}.rcW i:after{width:16px;height:16px}.rcW [aria-checked=true] i:after{transform:translateX(16px)}.rcW button:last-child:nth-child(odd){grid-column:1/-1}}
 @media (min-width:1000px) and (min-height:900px){.rcW button{min-height:62px;font-size:22px}.rcW em{font-size:18px}}
+
+/* Shared racer loading art. Honest indeterminate status, not a simulated percent. */
+.garage-load__card{width:min(100%,350px);box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 16px 16px;background:#fff7df;border:4px solid var(--ink,#1b1626);border-radius:20px;box-shadow:5px 6px 0 var(--ink,#1b1626);color:var(--ink,#1b1626);text-align:center}
+.garage-load__art{width:min(100%,260px);height:auto;display:block;flex:none;overflow:visible}
+.garage-load__title{font:400 clamp(26px,5.5vmin,42px)/1 Bangers,Impact,sans-serif;letter-spacing:.02em}
+.garage-load__note{font:600 16px/1.25 Fredoka,"Trebuchet MS",sans-serif}
+.garage-load__wrench{transform-origin:166px 77px;animation:garage-tighten 2s ease-in-out infinite}
+.garage-load__spark{transform-origin:140px 70px;animation:garage-spark 2s ease-in-out infinite}
+@keyframes garage-tighten{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(8deg)}}
+@keyframes garage-spark{0%,100%{opacity:.75}50%{opacity:1}}
+.garage-load--inline .garage-load__card{width:100%;max-width:none;padding:0;gap:5px;border:0;border-radius:0;box-shadow:none;background:transparent}
+.garage-load--inline .garage-load__art{width:min(100%,148px)}
+.garage-load--inline .garage-load__title{font-size:clamp(22px,4.5vmin,30px)}
+.garage-load--inline .garage-load__note{font-size:14px}
+.garage-load--failed .garage-load__art,.garage-load--failed .garage-load__note{display:none}
+.garage-load--failed .garage-load__title{font:600 18px/1.4 Fredoka,"Trebuchet MS",sans-serif}
+@media (max-height:440px){.garage-load:not(.garage-load--inline) .garage-load__art{width:min(100%,190px)}.garage-load:not(.garage-load--inline) .garage-load__card{gap:5px;padding:8px 12px}}
+@media (prefers-reduced-motion:reduce){.garage-load__wrench,.garage-load__spark{animation:none!important}}
 
 /* what to pick up and how far along you are, inside the green sign; the map */
 #nav{padding-bottom:17px!important;background-repeat:no-repeat}#navP{display:block;color:var(--sun);font-size:.94em}#navP:empty{display:none}#prog{position:absolute;left:12px;right:12px;bottom:6px;height:5px;border-radius:3px;background:rgba(255,255,255,.4)}#nav.say #prog{visibility:hidden}#nav.say{padding-bottom:6px!important}
@@ -466,7 +488,7 @@ button:focus-visible{outline:4px solid var(--sky);outline-offset:3px}
 @media (max-height:620px) and (max-width:560px){#pause .card,#end .card,#tick .card{padding:10px 14px;gap:7px;font-size:15.5px}#tick .card{border-top-width:14px}#pause h2,#end h2,#tick h2{font-size:32px}#end .res b{font-size:32px}#end .res>div{padding:5px 10px;font-size:15px}#pause button:not(.go),#end button:not(.go){min-height:44px;font-size:15px;padding:3px 6px}#pause .go,#end .go,#tick .go{min-height:50px;font-size:27px}#tQ{font-size:18px}#tA{gap:7px}#tA button{min-height:48px;font-size:16.5px}}
 @media (max-height:620px) and (max-width:560px){#menu.op #hTxt,#menu.op #nmS{display:none}#menu.op .seg button{min-height:33px}}@media (max-height:620px) and (max-width:560px){#bayD.r+p #bayT{display:none}}@media (max-width:380px){#bayD.r button{padding:4px 1px;font-size:14px}#bay h1{font-size:36px}#menu h1{font-size:42px}}
 @media (max-width:640px){#map .mB{flex-direction:column}#map .mH{flex-direction:column;align-items:stretch;gap:8px}#mapC{flex:1 1 0;width:100%;height:0;min-height:170px}#mapL{width:100%;flex-direction:row;flex-wrap:wrap;gap:6px 10px;overflow:visible}#mapL li{width:calc(50% - 5px);font-size:16px}#mapL canvas{width:34px;height:34px}#map h2{font-size:32px}}
-@media (max-width:560px){#pick{gap:7px}.opt{gap:3px 6px;grid-template-columns:56px 1fr;font-size:15px;padding:4px 5px 4px 9px}.seg button{min-height:36px;font-size:15px;padding:0 3px}.seg{gap:1px}#hTxt{font-size:14px}.go{min-height:56px;font-size:32px}#who button{width:54px;height:54px}#paint{gap:5px}#paint button{height:36px;min-height:36px}#tiers{gap:3px}#tiers button{font-size:12.5px;padding:0;letter-spacing:-.02em}#menu h1{font-size:50px}#mSt{font-size:15px;padding:3px 10px}#nav{max-width:calc(100% - 192px);padding-left:9px;padding-right:7px}#nav div{font-size:14px}#nav svg{display:none}#nav #msg{font-size:16px;padding:0}#dash{left:auto;right:var(--r);top:calc(var(--t) + 186px);bottom:auto;transform:none;gap:8px}#spd{font-size:42px}#lim{padding:4px 6px 2px;font-size:10px}#limN{font-size:25px}.din svg{width:24px;height:24px}.din{margin:0 -4px}#mir{top:calc(var(--t) + 246px)}}
+@media (max-width:560px){#pick{gap:7px}.opt{gap:3px 6px;grid-template-columns:56px 1fr;font-size:15px;padding:4px 5px 4px 9px}.seg button{min-height:36px;font-size:15px;padding:0 3px}.seg{gap:1px}#hTxt{font-size:14px}.go{min-height:56px;font-size:32px}#who button{width:54px;height:54px}#paint{gap:5px}#paint button{height:36px;min-height:36px}#tiers{gap:3px}#tiers button{font-size:12.5px;padding:0;letter-spacing:-.02em}#menu h1{font-size:50px}#mSt{font-size:15px;padding:3px 10px}#nav{max-width:calc(100% - 192px);padding-left:9px;padding-right:7px}#nav div{font-size:14px}#nav svg{display:none}#nav #msg{font-size:16px;padding:0}#dash{left:auto;right:var(--r);top:calc(var(--t) + 186px);bottom:auto;transform:none;gap:8px}#spd{font-size:42px}#lim{padding:4px 6px 2px;font-size:10px}#limN{font-size:25px}.din svg{width:24px;height:24px}.din{margin:0 -4px}#mir{top:calc(var(--t) + 286px)}}
 @media (max-width:420px){#tiers .medal{width:6px;height:6px;margin-right:3px}}@media (max-width:350px){#eC b{font-size:18px;letter-spacing:0}#cup small{font-size:12px}}
 /* a big iPad or a big window: everything a size up, as in the other two racers */
 @media (min-width:1000px) and (min-height:900px){#pick{width:min(740px,100%);gap:12px}#who button{width:74px;height:74px}#who svg{width:38px;height:38px}#nm{min-height:74px}#nm b{font-size:36px}#nm>span{font-size:20px}#tiers{gap:7px}#tiers button{min-height:50px;font-size:20px}#tabs button{min-height:60px}#tabs b{font-size:21px}#tabs small{font-size:17px}#paint button{height:56px}.opt{grid-template-columns:96px 1fr;font-size:20px;padding:10px 10px 10px 16px}.seg button{min-height:48px;font-size:20px}#hTxt{font-size:18px}#pick .go{min-height:86px;font-size:48px}#cup b{font-size:34px}#cup small{font-size:17px}#mSt,#bayS{font-size:22px;padding:8px 16px}#toMap{top:calc(var(--t) + 66px);min-height:60px;font-size:22px;padding:0 18px}#toMap svg{width:32px;height:32px}
@@ -496,7 +518,7 @@ button:focus-visible{outline:4px solid var(--sky);outline-offset:3px}
 <div id="hud" class="scr hide"><div id="mir" class="hide"></div><div id="nav"><svg id="navA" viewBox="0 0 24 24"><path d="M12 2 4 11h5v11h6V11h5z" fill="#fff"/></svg><div id="navB"><span id="navD"></span><span id="navT"></span><span id="navP"></span></div><div id="msg" role="status"></div><div id="ask"><span id="aQ"></span><b id="aL"></b><b id="aR"></b></div><div id="jk" role="img"><span id="jkQ"></span><b id="jkA"></b></div><div id="prog"></div></div><div class="sg hide" id="sg0"><b></b></div><div class="sg hide" id="sg1"><b></b></div><canvas id="radar" width="150" height="260" aria-label="Cars around you"></canvas><button id="fsd" class="hide" aria-label="FSD, the car drives itself">FSD</button><div id="heat"></div>
 <div id="side"><div class="row"><button id="pz" aria-label="Pause"></button></div>
 <div id="score"><div class="trip"><span>Safe</span><b id="safeN"></b></div><div id="safe" class="trip"><span id="safeB"></span></div><div id="weR"><b id="weN"></b><b id="weC"></b></div><div id="mulR"><span id="mulB"></span></div><div class="runo"><span id="beL">Best</span><b id="beN"></b></div><div class="trip"><span>License</span><span class="dots" id="lic"><i></i><i></i><i></i><i></i></span></div></div></div>
-<div id="dash"><div id="lim">SPEED<br>LIMIT<span id="limN"></span></div><span class="din" id="dL"><svg viewBox="0 0 24 24"><path d="M15 3v5h7v8h-7v5L2 12z" fill="#ffb02e" stroke="#1b1626" stroke-width="2.4"/></svg></span><div id="spd" class="bang"><span id="spN">0</span><small id="mph">mph</small></div><span class="din" id="dR"><svg viewBox="0 0 24 24"><path d="M9 3v5H2v8h7v5l13-9z" fill="#ffb02e" stroke="#1b1626" stroke-width="2.4"/></svg></span></div>
+<div id="dash"><div id="lim">SPEED<br>LIMIT<span id="limN"></span></div><span class="din" id="dL"><svg viewBox="0 0 24 24"><path d="M15 3v5h7v8h-7v5L2 12z" fill="#ffb02e" stroke="#1b1626" stroke-width="2.4"/></svg></span><div id="spd" class="bang"><span id="spN">0</span><small id="mph">mph</small></div><span class="din" id="dR"><svg viewBox="0 0 24 24"><path d="M9 3v5H2v8h7v5l13-9z" fill="#ffb02e" stroke="#1b1626" stroke-width="2.4"/></svg></span><div id="bst"><i></i><em>Boost</em></div></div>
 <div id="ctl"></div></div>
 <div id="flash"></div>
 <div id="pause" class="scr mid hide"><div class="card scroll"><h2>Paused</h2><button class="go" id="pGo">Keep driving</button><div id="pSw" role="group" aria-label="Settings"></div><div class="two"><button id="pRe">Start over</button><button id="pOut">Change car</button></div><div class="two"><button id="pDm">Map</button><button id="pMap">New route</button></div><div class="kg"></div><p>Tap a blinker before you change lanes. With assist on, the car then changes lanes for you.</p><p class="cr">Map data: Overture Maps Foundation, © OpenStreetMap contributors, Terrain Tiles. Physics: Jolt.</p></div></div>
@@ -505,7 +527,34 @@ button:focus-visible{outline:4px solid var(--sky);outline-offset:3px}
 <div id="end" class="scr mid hide"><div class="card scroll"><h2 id="eH"></h2><div class="res"><div><span id="eK1"></span><b id="eG"></b><span id="eS"></span></div><div><span id="eK2"></span><b id="eW"></b><span id="eP"></span></div></div><p id="eStar"><b id="eN"></b><span id="eU"></span></p><p id="eC" class="hide"><b></b><span></span></p><p id="eL"></p><ul id="eR"></ul><div class="two"><button class="go" id="eGo">Drive again</button><button id="eOut">Change car</button></div><div class="two"><button id="eMap">Back to the map</button><button id="eQ">Map quiz</button></div><p id="eB"></p></div></div>
 <div id="book" class="scr mid hide"><div class="card scroll"><h2>Landmark book</h2><p id="bkS"></p><ul id="bkL"></ul><button class="go" id="bkGo">Back to the map</button></div></div>
 <div id="mq" class="scr mid hide"><div class="card"><h2 id="mqT"></h2><p id="mqS" role="status"></p><canvas id="mqC" role="img" aria-label="Map of the Bay Area without names, with four numbered dots. Tap one or press 1 to 4"></canvas><button class="go" id="mqGo">Skip</button></div></div>
-<div id="ld">Mixing the ink...</div>
+<div id="ld" class="garage-load" role="status" aria-live="polite"><div class="garage-load__card">
+  <svg class="garage-load__art" viewBox="0 0 280 156" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <g stroke="#1b1626" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+      <path fill="#ffcf1f" d="M20 139h240v10H20z"/>
+      <path fill="#fff7df" d="M38 92h204v46H38z"/>
+      <path fill="#2a2354" d="M51 125h178v13H51z"/>
+      <path fill="#e8302e" d="M70 60h121l12 62H65z"/>
+      <path fill="#b42129" d="M76 104h116v18H70z"/>
+      <path fill="#fff" d="M89 48h83v22H89z"/>
+      <path fill="#2f8fff" d="M101 27h34v20h-34zM143 31h18v17h-18z"/>
+      <path fill="#f5f2fa" d="M61 77h15v31H61zM194 79h16v29h-16z"/>
+      <path fill="#ffcf1f" d="M94 84h17v17H94zm27 0h17v17h-17zm27 0h17v17h-17z"/>
+      <circle cx="183" cy="91" r="14" fill="#fff"/>
+      <path fill="none" d="M183 83v8l6 3"/>
+      <g class="garage-load__wrench">
+        <path fill="#d6dce7" d="M218 11c-14 1-23 12-20 24l-39 36 12 13 40-36c12 3 24-6 24-19l-13 10-10-10z"/>
+        <path fill="#ffcf1f" d="M153 72l9-8 17 17-9 8z"/>
+      </g>
+      <g class="garage-load__spark" stroke="#1b1626" stroke-width="3">
+        <path fill="#ffcf1f" d="M238 50l5-10 5 10 10 5-10 5-5 10-5-10-10-5z"/>
+        <path fill="#fff" d="M42 49l4-8 4 8 8 4-8 4-4 8-4-8-8-4z"/>
+      </g>
+    </g>
+  </svg>
+  <div class="garage-load__title">Tuning up the engine…</div>
+  <div class="garage-load__note">Getting ready to play</div>
+</div>
+</div>
 <script>// SPDX-FileCopyrightText: 2022-2024 Jorrit Rouwe
 // SPDX-License-Identifier: MIT
 // This is Web Assembly version of Jolt Physics, see: JoltPhysics.js by jrouwe
@@ -3135,16 +3184,16 @@ const RCICON = {
   sound: on => RCSVG(`<path d="M3 9h4l6-5v16l-6-5H3z" fill="${RCINK}"/>` + (on ? `<path d="M16 8q3 4 0 8M19 5q6 7 0 14" stroke="${RCINK}" stroke-width="2.6" fill="none"/>` : `<path d="M16 9l6 6m0-6l-6 6" stroke="${RCINK}" stroke-width="3"/>`))
 };
 /* o.host: an empty element that covers the screen while driving.
-   o.main, o.brake, o.up: the buttons bottom right (corner, beside it, above it). o.left: buttons above the steering pad. Each is { k, id, text, label }, where k is the letter in RACEKEYS and `once` a function for a tap instead of holding.
+   o.main, o.brake, o.up, o.horn: the buttons bottom right (corner, left of it, above it, the small one between those two). o.left: buttons above the steering pad. Each is { k, id, text, label }, where k is the letter in RACEKEYS and `once` a function for a tap instead of holding.
    o.space: the letter for the space bar when it isn't 'd'. o.live(): true while the player drives. o.pause(): P or Esc. o.view(): C. o.assist: { on(): is help on, set(v) } for the Assist switch and T.
    o.keys: what the hints say, [[letters, words], ...] for the left and the right side. */
 function raceControls(o) {
-  const IN = { st: 0, l: 0, r: 0 }, KEYS = {}, fingers = new Map(), list = [...(o.left || []), o.up, o.brake, o.main].filter(Boolean), map = { ...RACEKEYS, Space: o.space || 'd' }, once = { c: o.view, t: () => o.assist && flipAssist() };
+  const IN = { st: 0, l: 0, r: 0 }, KEYS = {}, fingers = new Map(), list = [...(o.left || []), o.up, o.horn, o.brake, o.main].filter(Boolean), map = { ...RACEKEYS, Space: o.space || 'd' }, once = { c: o.view, t: () => o.assist && flipAssist() };
   for (const b of list) { IN[b.k] = 0; if (b.once) once[b.k] = b.once; }
   const cap = { l: ['←', 'Left arrow', RCICON.l], r: ['→', 'Right arrow', RCICON.r], g: ['↑', 'Up arrow', RCICON.g], b: ['↓', 'Down arrow', RCICON.b], d: ['Space'], n: ['Shift'], h: ['H'], c: ['C'], t: ['T'], q: ['Q'], e: ['E'], p: ['P'] }; if (o.space) cap[o.space] = ['Space'];
   const but = (b, cls) => b ? `<b id="${b.id}" class="${cls}" role="button" aria-label="${b.label || b.text}">${b.text}</b>` : '', hint = rows => rows.map(([ks, t]) => `<span>${[...ks].map(k => `<kbd data-k="${k}"${cap[k][1] ? ` aria-label="${cap[k][1]}"` : ''}>${cap[k][2] || cap[k][0]}</kbd>`).join('')}<em>${t}</em></span>`).join('');
   o.host.classList.add('rc');
-  o.host.innerHTML = `<div class="rcL">${o.left ? `<div class="rcU">${o.left.map(b => but(b, 'sm')).join('')}</div>` : ''}<b id="rcS" role="slider" aria-label="Steer" aria-valuemin="-1" aria-valuemax="1" aria-valuenow="0">${RCICON.l}<i></i>${RCICON.r}</b></div><div class="rcR">${but(o.up, 'up')}${but(o.brake, 'br')}${but(o.main, 'mn')}</div><div class="kg a">${hint(o.keys[0])}</div><div class="kg b">${hint(o.keys[1])}</div>`;
+  o.host.innerHTML = `<div class="rcL">${o.left ? `<div class="rcU">${o.left.map(b => but(b, 'sm')).join('')}</div>` : ''}<b id="rcS" role="slider" aria-label="Steer" aria-valuemin="-1" aria-valuemax="1" aria-valuenow="0">${RCICON.l}<i></i>${RCICON.r}</b></div><div class="rcR">${but(o.up, 'up')}${but(o.horn, 'hn')}${but(o.brake, 'br')}${but(o.main, 'mn')}</div><div class="kg a">${hint(o.keys[0])}</div><div class="kg b">${hint(o.keys[1])}</div>`;
   const pad = o.host.querySelector('#rcS'), knob = pad.querySelector('i'), el = {}; for (const b of list) el[b.id] = o.host.querySelector('#' + b.id);
   // a thumb on the pad steers until it lifts, wherever it goes; a thumb on the right may slide from one button to the next
   const read = () => {
@@ -3185,6 +3234,38 @@ function raceControls(o) {
   // the next camera view of `n` views, saved for all three games; its name shows for a moment
   const nextView = n => { GARAGE.view = (GARAGE.view < n ? GARAGE.view + 1 : 1) % n; chipSay(VIEWS[GARAGE.view]); return GARAGE.view; };
   return { IN, KEYS, el, clear, nextView, flipAssist, switches, paintSwitches, fresh, hint, on: k => !!(IN[k] || KEYS[k]), steer: () => clamp(IN.st + (IN.r || KEYS.r ? 1 : 0) - (IN.l || KEYS.l ? 1 : 0), -1, 1) };
+}
+
+// The markup is embedded by the three racer builders. Never invent progress
+// or delay a ready game. A failure message hides the decorative motion.
+function garageLoadMessage(el, message, failed = false) {
+  const title = el.querySelector('.garage-load__title');
+  el.classList.toggle('garage-load--failed', failed);
+  if (title) title.textContent = message;
+  else el.textContent = message;
+}
+
+// ===== horns: every car has its own. n = notes that sound together, each [start, how long, Hz, Hz at the end]; w = wave, c = how bright, v = how loud, vib = wobble in Hz =====
+const both = (t, d, ...f) => f.map(q => [t, d, q]), beeps = (T, d, ...f) => T.flatMap(t => both(t, d, ...f));
+const HORN = {
+  optima: { n: both(0, .5, 415, 523) }, suv: { n: both(0, .6, 349, 440), c: 2000 }, truck: { n: both(0, .8, 220, 294, 349), c: 1900, v: 1.15 }, odyssey: { n: both(0, .45, 440, 523, 659), c: 2400, v: 1.05 }, transit: { n: beeps([0, .24], .17, 370, 466) },
+  coop: { n: beeps([0, .2], .13, 622), w: 'square', c: 2600 }, zip: { n: beeps([0, .16, .32], .1, 784, 988), w: 'square' }, boulder: { n: both(0, .9, 156, 196, 233), c: 1500, v: 1.2 }, ae86: { n: beeps([0, .22], .16, 494, 587), c: 3200 },
+  bug: { n: [[0, .13, 392, 370], [.19, .3, 392, 370]], w: 'square', c: 1500 }, jeep: { n: both(0, .55, 294, 392), w: 'square', c: 1700 }, tesla: { n: both(0, .55, 523, 659, 784), w: 'triangle', c: 4000, v: 1.5 }, esc: { n: both(0, .85, 311, 392, 466), c: 2600 },
+  stang: { n: both(0, .65, 330, 415), c: 3400, v: 1.1 }, sprinkle: { n: [[0, .14, 523], [.15, .14, 659], [.3, .14, 784], [.45, .32, 1047]], w: 'square', c: 3000 }, rx7: { n: beeps([0, .15], .11, 554, 698), c: 4200 }, s15: { n: both(0, .4, 466, 554), c: 3800 },
+  supra: { n: [...both(0, .16, 440, 554), ...both(.21, .42, 440, 554)], c: 3600 }, camper: { n: [[0, .18, 330, 311], [.25, .18, 330, 311], [.5, .34, 330, 294]], w: 'square', c: 1300 }, rod: { n: [[0, .28, 220, 520], [.28, .55, 520, 175]], c: 1700, v: 1.3 }, m3: { n: both(0, .5, 392, 494, 587), c: 3000 },
+  dmc: { n: [[0, .5, 330, 660], [.12, .5, 415, 831]], c: 2400 }, sbus: { n: [...both(0, .28, 185, 233), ...both(.36, .75, 185, 233)], c: 1400, v: 1.2 }, comet: { n: [[0, .1, 880], [.1, .1, 1175], [.2, .1, 880], [.3, .1, 1175], [.4, .24, 1397]], w: 'square', c: 4200 }, puppy: { n: [[0, .13, 380, 190], [.24, .13, 420, 200], [.48, .17, 460, 180]], c: 1500, v: 1.5, vib: 34 },
+  brick: { n: [[0, .16, 260, 390], [.17, .26, 390, 230]], w: 'square', c: 1100, v: 1.3 }, rig: { n: both(0, 1.3, 117, 147, 175, 233), c: 1500, v: 1.35 }, sundae: { n: [[0, .2, 1047], [.18, .2, 1319], [.36, .2, 1568], [.54, .2, 1319], [.72, .45, 2093]], w: 'triangle', c: 6000, v: 1.6 }, jingle: { n: [0, .12, .24, .42, .54, .66].flatMap(t => both(t, .16, 2093, 2637, 3136)), w: 'triangle', c: 9000, v: 1.5, vib: 18 },
+  ev9: { n: [...both(0, .5, 349, 523), [.12, .5, 698]], w: 'triangle', c: 3600, v: 1.5 }, cx50: { n: beeps([0, .24], .18, 392, 494), c: 2900 }, 
+  cable: { n: [0, .16, .32, .56, .72].flatMap(t => both(t, .13, 1568, 2349)), w: 'triangle', c: 7000, v: 1.3 }, // a cable car's bell
+  gt86: { n: [...both(0, .14, 523, 622), ...both(.18, .3, 466, 554)], c: 3400 },
+  f40: { n: [[0, .15, 587], [0, .15, 740], [.16, .15, 740], [.16, .15, 880], [.32, .4, 587], [.32, .4, 880]], c: 4200 }
+};
+let honkTo = 0; // the music steps back until then
+// k = how loud (1 = your own), bend = a little higher or lower, so two cars of a kind differ. A = the audio context, out = where to
+function playHorn(id, k = 1, bend = 1, A = AC, out = null) {
+  if (!A || A === AC && muted()) return; const H = HORN[id] || HORN.optima, t0 = A.currentTime + .005, lp = A.createBiquadFilter(), g = A.createGain(), many = Math.max(...H.n.map(q => H.n.filter(p => p[0] < q[0] + q[1] && q[0] < p[0] + p[1]).length)); lp.type = 'lowpass'; lp.frequency.value = H.c || 2800; lp.Q.value = .8; g.gain.value = .34 * (H.v || 1) * k / Math.sqrt(many); lp.connect(g); g.connect(out || outNode());
+  let end = 0; for (const [t, d, f, f2] of H.n) { const o = A.createOscillator(), e = A.createGain(), a = t0 + t; o.type = H.w || 'sawtooth'; o.frequency.setValueAtTime(f * bend, a); if (f2) o.frequency.exponentialRampToValueAtTime(f2 * bend, a + d); e.gain.setValueAtTime(0, a); e.gain.linearRampToValueAtTime(1, a + .012); e.gain.setValueAtTime(H.w === 'triangle' ? .7 : 1, a + d * .75); e.gain.linearRampToValueAtTime(0, a + d); if (H.vib) { const l = A.createOscillator(), q = A.createGain(); l.frequency.value = H.vib; q.gain.value = f * .05; l.connect(q); q.connect(o.frequency); l.start(a); l.stop(a + d); } o.connect(e); e.connect(lp); o.start(a); o.stop(a + d + .02); end = Math.max(end, t + d); }
+  if (A === AC && k > .4) honkTo = Math.max(honkTo, performance.now() + end * 1000 + 120); return end;
 }
 
 // ===== music of the three racing games: "Midnight Donuts", one tune, played a little differently by each game (TWISTS) and fuller while a run goes well (heat) =====
@@ -3564,8 +3645,9 @@ function readCar(c) {
 }
 // what the driver's wishes do to the car, once each step. IN.steer -1..1 (+ = right), or IN.yaw = the turning speed wanted (steering help)
 function driveCar(c) {
-  const h = STEP_H, I = c.IN, d = c.d, v = c.fast, kmax = Math.min(1.15, 8.2 * d.grip / Math.max(v, 1)); let gas = v > d.top ? 0 : I.gas, br = I.brake; if (I.rev) { if (c.spd > 1.5) { br = 1; gas = 0; } else { br = 0; gas = c.spd > -5 ? -.7 : 0; } }
+  const h = STEP_H, I = c.IN, d = c.d, v = c.fast, kmax = Math.min(1.15, 8.2 * d.grip / Math.max(v, 1)); let gas = v > d.top * (I.boost ? 1.15 : 1) ? 0 : I.gas, br = I.brake; if (I.rev) { if (c.spd > 1.5) { br = 1; gas = 0; } else { br = 0; gas = c.spd > -5 ? -.7 : 0; } }
   const aim = I.yaw != null ? clamp(-I.yaw / (kmax * clamp(v / 5, .35, 1)), -1, 1) : I.steer; c.st += clamp(aim - c.st, -h * 5.5, h * 5.5);
+  if (I.boost && c.on > 1 && v < d.top * 1.15) { PH.v.Set(c.f[0] * 7 * h, 0, c.f[2] * 7 * h); PH.bi.AddLinearVelocity(c.id, PH.v); }
   const lock = 1 / (1 + v * v / 260); c.ctl.SetDriverInput(gas, clamp(c.st * lock * 1.15, -1, 1), br, 0);
   if (c.on > 1) { const f = clamp(v / 5, 0, 1), want = -c.st * kmax * f * (c.spd < 0 ? -1 : 1); PH.v.Set(c.w[0], c.w[1] + (want - c.w[1]) * .17 * c.on / 4, c.w[2]); PH.bi.SetAngularVelocity(c.id, PH.v); }
   else { const k = 20 * h; PH.v.Set(c.w[0] * .96 - c.u[2] * k, c.w[1] * .97, c.w[2] * .96 + c.u[0] * k); PH.bi.SetAngularVelocity(c.id, PH.v); } // in the air: ease the car level
@@ -4670,7 +4752,7 @@ const FASTP = 45, PASS = [['', .1, 50], ['Close! ', .25, 100], ['So close! ', .5
 const topRun = () => Math.max(G.weave, G.pt), dropRun = () => { G.weave = topRun(); if (!G.run) G.pt = 0; G.mul = 1; G.mulT = 0; };
 function raise(n) { G.mul = Math.min(50, G.mul + n); G.mulT = 7; G.mulMax = Math.max(G.mulMax, G.mul); }
 function passed(c, side, rel) { // side: metres of air between the two cars
-  if (side < .7) honkAt(c); const k = side < .5 ? 3 : side < .95 ? 2 : side < 1.5 ? 1 : 0, d = c.o < P1.o ? -1 : 1, two = G.lastP && G.lastP[1] !== d && G.t - G.lastP[0] < .8; G.lastP = [G.t, d]; G.passes++; if (k > 1) G.close++; let [t, n, p] = PASS[k]; if (two) { n += .5; t = 'Between two! '; } raise(n); p = Math.round(p * G.mul); G.pt += p; if (k || two) toast(t + '+' + p.toLocaleString('en-US'), 'weave'); whoosh(d, k ? 1 : .5); if (k > 1) shake = Math.max(shake, .1); }
+  if (side < .7) honkAt(c); const k = side < .5 ? 3 : side < .95 ? 2 : side < 1.5 ? 1 : 0, d = c.o < P1.o ? -1 : 1, two = G.lastP && G.lastP[1] !== d && G.t - G.lastP[0] < .8; G.lastP = [G.t, d]; G.passes++; if (k > 1) G.close++; let [t, n, p] = PASS[k]; if (two) { n += .5; t = 'Between two! '; } raise(n); if (k) fillBoost(k * .07, 'Close pass +'); p = Math.round(p * G.mul); G.pt += p; if (k || two) toast(t + '+' + p.toLocaleString('en-US'), 'weave'); whoosh(d, k ? 1 : .5); if (k > 1) shake = Math.max(shake, .1); }
 function flow(h, v) { if (v > FASTP) { G.pt += (v - 35) * h * G.mul * .6; G.slowT = 0; } else if ((G.slowT += h) > 5 && G.mul > 1) { G.mul = 1; toast('Too slow. Multiplier lost', 'bad'); } if (G.mul > 1 && (G.mulT -= h) <= 0) { G.mul = Math.max(1, G.mul - .5); G.mulT = 1; } }
 function broke(k) { // a rule was broken
   if (G.run) return; // a run has no license, and its police only chase for speed
@@ -4827,30 +4909,9 @@ if (window.speechSynthesis) { pickVoice(); try { speechSynthesis.addEventListene
 // cb.start and cb.end(true when it was said to the end) tell when the voice starts and stops. Returns false when nothing will be said
 let speech = null; function say(t, dad, cb) { if (muted() || !window.speechSynthesis) return false; try { speechSynthesis.cancel(); const u = speech = new SpeechSynthesisUtterance(t); /* kept, or Chrome forgets it and never says that it ended */ if (voice) { u.voice = voice; u.lang = voice.lang; } u.rate = 1; if (dad) { const v = DAD || voice; if (v) { u.voice = v; u.lang = v.lang; } u.rate = .95; u.pitch = DAD ? .92 : .6; } talkTo = performance.now() + 1500 + t.length * 90; if (cb) u.onstart = cb.start; u.onend = u.onerror = e => { if (speech === u) talkTo = 0; if (cb) cb.end(e.type === 'end'); }; speechSynthesis.speak(u); return true; } catch (e) { return false; } }
 
-// ===== horns: every car has its own. n = notes that sound together, each [start, how long, Hz, Hz at the end]; w = wave, c = how bright, v = how loud, vib = wobble in Hz =====
-const both = (t, d, ...f) => f.map(q => [t, d, q]), beeps = (T, d, ...f) => T.flatMap(t => both(t, d, ...f));
-const HORN = {
-  optima: { n: both(0, .5, 415, 523) }, suv: { n: both(0, .6, 349, 440), c: 2000 }, truck: { n: both(0, .8, 220, 294, 349), c: 1900, v: 1.15 }, odyssey: { n: both(0, .45, 440, 523, 659), c: 2400, v: 1.05 }, transit: { n: beeps([0, .24], .17, 370, 466) },
-  coop: { n: beeps([0, .2], .13, 622), w: 'square', c: 2600 }, zip: { n: beeps([0, .16, .32], .1, 784, 988), w: 'square' }, boulder: { n: both(0, .9, 156, 196, 233), c: 1500, v: 1.2 }, ae86: { n: beeps([0, .22], .16, 494, 587), c: 3200 },
-  bug: { n: [[0, .13, 392, 370], [.19, .3, 392, 370]], w: 'square', c: 1500 }, jeep: { n: both(0, .55, 294, 392), w: 'square', c: 1700 }, tesla: { n: both(0, .55, 523, 659, 784), w: 'triangle', c: 4000, v: 1.5 }, esc: { n: both(0, .85, 311, 392, 466), c: 2600 },
-  stang: { n: both(0, .65, 330, 415), c: 3400, v: 1.1 }, sprinkle: { n: [[0, .14, 523], [.15, .14, 659], [.3, .14, 784], [.45, .32, 1047]], w: 'square', c: 3000 }, rx7: { n: beeps([0, .15], .11, 554, 698), c: 4200 }, s15: { n: both(0, .4, 466, 554), c: 3800 },
-  supra: { n: [...both(0, .16, 440, 554), ...both(.21, .42, 440, 554)], c: 3600 }, camper: { n: [[0, .18, 330, 311], [.25, .18, 330, 311], [.5, .34, 330, 294]], w: 'square', c: 1300 }, rod: { n: [[0, .28, 220, 520], [.28, .55, 520, 175]], c: 1700, v: 1.3 }, m3: { n: both(0, .5, 392, 494, 587), c: 3000 },
-  dmc: { n: [[0, .5, 330, 660], [.12, .5, 415, 831]], c: 2400 }, sbus: { n: [...both(0, .28, 185, 233), ...both(.36, .75, 185, 233)], c: 1400, v: 1.2 }, comet: { n: [[0, .1, 880], [.1, .1, 1175], [.2, .1, 880], [.3, .1, 1175], [.4, .24, 1397]], w: 'square', c: 4200 }, puppy: { n: [[0, .13, 380, 190], [.24, .13, 420, 200], [.48, .17, 460, 180]], c: 1500, v: 1.5, vib: 34 },
-  brick: { n: [[0, .16, 260, 390], [.17, .26, 390, 230]], w: 'square', c: 1100, v: 1.3 }, rig: { n: both(0, 1.3, 117, 147, 175, 233), c: 1500, v: 1.35 }, sundae: { n: [[0, .2, 1047], [.18, .2, 1319], [.36, .2, 1568], [.54, .2, 1319], [.72, .45, 2093]], w: 'triangle', c: 6000, v: 1.6 }, jingle: { n: [0, .12, .24, .42, .54, .66].flatMap(t => both(t, .16, 2093, 2637, 3136)), w: 'triangle', c: 9000, v: 1.5, vib: 18 },
-  ev9: { n: [...both(0, .5, 349, 523), [.12, .5, 698]], w: 'triangle', c: 3600, v: 1.5 }, cx50: { n: beeps([0, .24], .18, 392, 494), c: 2900 }, 
-  cable: { n: [0, .16, .32, .56, .72].flatMap(t => both(t, .13, 1568, 2349)), w: 'triangle', c: 7000, v: 1.3 }, // a cable car's bell
-  gt86: { n: [...both(0, .14, 523, 622), ...both(.18, .3, 466, 554)], c: 3400 },
-  f40: { n: [[0, .15, 587], [0, .15, 740], [.16, .15, 740], [.16, .15, 880], [.32, .4, 587], [.32, .4, 880]], c: 4200 }
-};
+// ===== what horns do on the road. The sounds are in ../../garage/horns.js =====
 // the other cars on the road, by kind
 const TRHORN = { optima: 'optima', suv: 'suv', van: 'transit', truck: 'truck', hatch: 'ae86', box: 'boulder', bus: 'sbus', semi: 'rig', cable: 'cable' };
-let honkTo = 0; // the music steps back until then
-// k = how loud (1 = your own), bend = a little higher or lower, so two cars of a kind differ. A = the audio context, out = where to
-function playHorn(id, k = 1, bend = 1, A = AC, out = null) {
-  if (!A || A === AC && muted()) return; const H = HORN[id] || HORN.optima, t0 = A.currentTime + .005, lp = A.createBiquadFilter(), g = A.createGain(), many = Math.max(...H.n.map(q => H.n.filter(p => p[0] < q[0] + q[1] && q[0] < p[0] + p[1]).length)); lp.type = 'lowpass'; lp.frequency.value = H.c || 2800; lp.Q.value = .8; g.gain.value = .34 * (H.v || 1) * k / Math.sqrt(many); lp.connect(g); g.connect(out || outNode());
-  let end = 0; for (const [t, d, f, f2] of H.n) { const o = A.createOscillator(), e = A.createGain(), a = t0 + t; o.type = H.w || 'sawtooth'; o.frequency.setValueAtTime(f * bend, a); if (f2) o.frequency.exponentialRampToValueAtTime(f2 * bend, a + d); e.gain.setValueAtTime(0, a); e.gain.linearRampToValueAtTime(1, a + .012); e.gain.setValueAtTime(H.w === 'triangle' ? .7 : 1, a + d * .75); e.gain.linearRampToValueAtTime(0, a + d); if (H.vib) { const l = A.createOscillator(), q = A.createGain(); l.frequency.value = H.vib; q.gain.value = f * .05; l.connect(q); q.connect(o.frequency); l.start(a); l.stop(a + d); } o.connect(e); e.connect(lp); o.start(a); o.stop(a + d + .02); end = Math.max(end, t + d); }
-  if (A === AC && k > .4) honkTo = Math.max(honkTo, performance.now() + end * 1000 + 120); return end;
-}
 // your horn: cars close ahead in your lane move over for it
 let hornT = 0; function horn() { if (gClock - hornT < .18 && gClock >= hornT) return; hornT = gClock; playHorn(me.d.id); G.horn = (G.horn || 0) + 1; for (const c of TR) if (c.st === 'drive' && c.path === P1.path && c.dir > 0 && !c.chase && !c.east && c.s > P1.s && c.s - P1.s < 48 && Math.abs(c.o - P1.o) < 1.9) { c.yield = 3; c.wait = 0; } }
 // theirs: they honk back when you squeeze past
@@ -4899,7 +4960,7 @@ const inLane = q => { const n = shape(q.s).n; return n === 1 ? 'straight ahead' 
 const nextItem = () => me.path === R ? IT.find(q => !q.got && !q.lost && q.s > me.s - (q.stop ? 50 : 2)) : null;
 function stepItems(was) {
   if (me.path !== R) return; for (const q of IT) { if (q.got || q.lost) continue; if (q.stop) { stepStop(q, STEP_H); continue; }
-    if (me.s + me.L > q.s && was - me.L < q.s && Math.abs(me.s - was) < 20 && Math.abs(me.o2 - q.o) < me.X + 1.15) { q.got = 1; const n = IT.filter(q => q.got).length; SFX.donut(); G.items = (G.items || 0) + 1; if (G.run) { const p = Math.round(500 * G.mul); G.pt += p; raise(.5); toast(GOODS[q.i][0] + '! +' + p.toLocaleString('en-US'), 'weave'); } else toast(`${GOODS[q.i][0]}! ${n} of ${IT.length}`, 'good'); continue; }
+    if (me.s + me.L > q.s && was - me.L < q.s && Math.abs(me.s - was) < 20 && Math.abs(me.o2 - q.o) < me.X + 1.15) { q.got = 1; const n = IT.filter(q => q.got).length; SFX.donut(); fillBoost(.25, 'Pick-up +'); G.items = (G.items || 0) + 1; if (G.run) { const p = Math.round(500 * G.mul); G.pt += p; raise(.5); toast(GOODS[q.i][0] + '! +' + p.toLocaleString('en-US'), 'weave'); } else toast(`${GOODS[q.i][0]}! ${n} of ${IT.length}`, 'good'); continue; }
     if (me.s - me.L > q.s + 6) { if (G.run) { q.lost = 1; continue; } // missed: another one waits further on, twice
       const to = q.s + 420; if (q.tries++ < 2 && to < FIN - 160 && !IT.some(p => p !== q && !p.got && Math.abs(p.s - to) < 120)) { placeItem(q, to); toast('Missed the ' + GOODS[q.i][0].toLowerCase() + '. More ahead', 'info'); } else { q.lost = 1; toast('Missed the ' + GOODS[q.i][0].toLowerCase(), 'bad'); } }
     else if (!q.told && q.s - me.s < 420 && q.s > me.s) { q.told = 1; if (!G.run) say(GOODS[q.i][0] + ' ahead, ' + inLane(q) + '.'); } }
@@ -5241,7 +5302,7 @@ const world = () => RD.fw ? fwStream(R.at(RD.home)) : (buildWorld(), roadBodies(
 function fwHome(s) { fwBegin(); setTrip(); setSights(); for (const c of TR) { park(c); c.path = R; } fwStream(R.at(s)); }
 // another drive: put the old world away and build the new one
 async function setDrive(id, rt) {
-  if (rt) { SAVE.rt = rt; keep(); } if (id === ID) return; $('ld').textContent = 'Building the road...'; show('ld', true); await new Promise(r => requestAnimationFrame(() => setTimeout(r, 30)));
+  if (rt) { SAVE.rt = rt; keep(); } if (id === ID) return; garageLoadMessage($('ld'), 'Building the road…'); show('ld', true); await new Promise(r => requestAnimationFrame(() => setTimeout(r, 30)));
   for (const c of TR) park(c); if (RD.fw) fwClearAll(); for (const c of CH) { gl.deleteVertexArray(c.m.v); gl.deleteBuffer(c.m.b); } CH.length = POLES.length = NECK.length = 0; ROADB.splice(0).forEach(b => { PH.bi.RemoveBody(b); PH.bi.DestroyBody(b); });
   setRoad(id); SAVE.drive = id; keep(); setTrip(); setSights(); world(); PH.sys.OptimizeBroadPhase(); for (const c of TR) c.path = R; P1 = { touch() {} }; skN = 0; show('ld', false);
 }
@@ -5276,7 +5337,7 @@ function menu() { tab = ''; bank(); syncUI(); cup = null; GARAGE.load(); mode = 
 function start() {
   bank(); if (!owned(me.d)) return;
   ac(true); closeBay(); for (const s of ['menu', 'end', 'pause', 'tick']) show(s, false); show('hud', true); skN = 0; PF.length = 0; G = newTrip(); if (RD.fw) fwHome(START.run); TM = TIMES[SAVE.time]; const s = G.run ? START.run : START[fromNow()] || START.all, q = shape(s); setCar(me, s, laneO(q, Math.min(1, q.n - 1)), G.run ? 27 : fromNow() === 'all' ? 0 : 18); syncP1(); P1.touch = bumped; resetTraffic(busy()); if (G.run) clearAhead(); G.s0 = s; resetItems(); resetSights(); resetAsks(); resetJokes(); if (!G.run) { if (MIS && !MIS.route) { toast(MIS.name + (IT.length ? `: ${IT.length} things to pick up` : ''), 'info'); say(MIS.say); } else { toast(`Pick up ${IT.length} things for the party`, 'info'); say(`Drive to ${TP.goal}, and pick up ${IT.length} things for the party on the way.`); } } $('hud').classList.toggle('run', G.run);
-  mode = 'drive'; paused = false; mapOn = false; show('map', false); last = 0; IND.on = 0; CAM.set = 0; fpsN = fpsT = missT = 0; NAVI = -1; LIGHTS.forEach(l => l.seen = l.go = null); toastQ.length = 0; MSG = null; flashT = 0; RC.clear(); RC.fresh(); rotSay = {};
+  mode = 'drive'; boost = .4; dry = false; bstT = 0; paused = false; mapOn = false; show('map', false); last = 0; IND.on = 0; CAM.set = 0; fpsN = fpsT = missT = 0; NAVI = -1; LIGHTS.forEach(l => l.seen = l.go = null); toastQ.length = 0; MSG = null; flashT = 0; RC.clear(); RC.fresh(); rotSay = {};
 }
 // room to get going: nobody right in front
 function clearAhead() { for (const c of TR) if (c.st !== 'off' && !c.east && c.s > me.s - 12 && c.s < me.s + 75) park(c); }
@@ -5314,8 +5375,12 @@ const farT = m => { const f = m * 3.281; return f < 950 ? Math.max(0, Math.round
 
 // ----- one step of the world -----
 let back = 0, stopN = 0, brNew = false, brWas = false;
+// Boost: the meter fills while you drive within the speed limit, in a weaving run while you are fast, and by close passes and picked-up things (fillBoost). A full meter lasts 2.4 s, as in Boosted
+let boost = .4, dry = false, bstT = 0, bstSay = '';
+function fillBoost(n, say) { boost = Math.min(1, boost + n); bstSay = say; bstT = .9; }
+function boostNow(h, no) { const up = RC.on('n') && !no, on = up && boost > 0 && !(dry = up && (boost <= 0 || dry && boost < .2)), v = me.fast * MPH; bstT -= h; if (on) { if (!me.IN.boost) { hiss(0, .5, 1800, .18); tone(180, 0, .45, 'sawtooth', .06, 640); } boost = Math.max(0, boost - h / 2.4); dry = boost <= 0; } else if (mode === 'drive' && me.spd > 0 && (G.run ? v > FASTP : v > 8 && v < shape(me.s, me.path).lim + 5)) boost = Math.min(1, boost + h / 18); return on; }
 function drive(c, h) {
-  const q = shape(c.s, c.path), I = c.IN, v = Math.max(c.spd, 0), s = RC.steer(), gas = RC.on('g'), br = RC.on('b'), end = mode === 'end', P = c.path; I.rev = 0; if (s || gas || br) PILOT.hand = gClock + 2.5; const au = autoOn(), help = helpOn() || au; PILOT.stop = 0; if (au) pilot(c, q, h);
+  const q = shape(c.s, c.path), I = c.IN, v = Math.max(c.spd, 0), s = RC.steer(), br = RC.on('b'), end = mode === 'end', bo = boostNow(h, br || end), gas = RC.on('g') || bo, P = c.path; I.rev = 0; if (s || gas || br) PILOT.hand = gClock + 2.5; const au = autoOn(), help = helpOn() || au; PILOT.stop = 0; if (au) pilot(c, q, h);
   if (c.spd < -.25) c.rv = gClock; gasT = gas ? gasT + h : 0; const kv = P.get(P.k, clamp(c.s + v * .12, 0, P.len));
   if (help || end) {
     // steering help: the car follows the road. Hold an arrow to slide across, let go to settle in the nearest lane
@@ -5334,7 +5399,7 @@ function drive(c, h) {
   const hold = G.chase || P === R && LIGHTS.some(l => l.a > c.s && l.a - c.s < 45 && lightAt(l, tClock) > 0) || !!stopQ && stopQ.s - c.s > -6 && stopQ.s - c.s < 30 || G.gap < 12 && G.ahead && G.ahead.st === 'drive';
   if (!br || end || c.spd > 1.5) { back = 0; } else if (!back) { if (c.spd < .5) { stopN += h; if (brNew && !G.chase || stopN > .35 && !hold) back = 1; } } if (!br || c.spd > 1) stopN = 0; if (br !== brWas) { brNew = br && c.spd < .5; brWas = br; }
   if (back) { I.rev = 1; g = b = 0; I.yaw = null; I.steer = s || (helpOn() ? clamp(angd(P.hd(c.s), c.h) * 2.2, -.8, .8) : 0); tlane = null; IND.go = IND.want = null; }
-  I.gas = g; I.brake = b; c.braking = b > .05;
+  I.gas = g; I.brake = b; I.boost = bo && g === 1 && !back; c.braking = b > .05;
   // blinkers switch themselves off after the lane change
   if (IND.want != null) { if (IND.want >= q.n || s) IND.want = null; else if (IND.t > .7 && roomIn(IND.want)) { IND.go = IND.want; IND.want = null; IND.t = Math.min(IND.t, 4); } }
   if (IND.on) { IND.t += h; const bl = Math.floor(IND.t * 2.8) % 2; if (bl !== IND.lit) { IND.lit = bl; tone(bl ? 1000 : 780, 0, .025, 'square', .035); } if (IND.go != null && tlane === IND.go && Math.abs(c.o2 - laneO(q, tlane)) < .35) { IND.on = 0; IND.go = null; } else if (IND.t > 12 && !(IND.want = null) && !/city|street/.test(q.kind || '')) IND.on = 0; if (IND.lane0 == null) IND.lane0 = laneOf(q, c.o2); else if (laneOf(q, c.o2) !== IND.lane0 && !s && IND.go == null) { IND.idle += h; if (IND.idle > .5) IND.on = 0; } } else IND.lane0 = null;
@@ -5383,7 +5448,7 @@ function frame(a, dt) {
   // where the camera is
   if (mode === 'home') { orbit += dt * .1; // the car stands in the part of the screen that the title and the menu leave free
     const W = cv.clientWidth, H = cv.clientHeight, m = $('pick').getBoundingClientRect(), q = document.querySelector('#menu h1').getBoundingClientRect(), side = m.right < W * .72, x0 = side ? m.right : 0, y0 = Math.max(q.right > x0 + 20 ? q.bottom : 0, $('toMap').getBoundingClientRect().bottom, side ? 0 : $('mSt').getBoundingClientRect().bottom), yE = side ? $('mSt').getBoundingClientRect().top || H : m.top, asp = W / H; LINES = 0; CAM.fov = side ? .82 : .95; const y1 = yE < y0 + 40 ? H : yE, fh = Math.max(.1, (y1 - y0) / H), ty = Math.tan(CAM.fov / 2), tx = ty * asp, fw = Math.max(.2, (W - x0) / W), tall = Math.max(0, me.m.H - 1.5), d = clamp(Math.max((5.4 + (.45 + Math.max(0, me.m.L - 2.95)) * (side ? 3.4 : 2)) * (side ? 1.25 : 1) / (2 * tx * fw), (2.3 + Math.max(.5, tall) * 1.25) / (2 * ty * fh)), 6, 30), nx = (x0 + W) / W - 1, ny = 1 - (y0 + y1) / H, an = me.h + 2.62 + Math.sin(orbit) * .22; CAM.e = [cp[0] + Math.sin(an) * d, cp[1] + 1.15 + Math.max(0, me.m.H - 1.6) * .4, cp[2] + Math.cos(an) * d]; CAM.t = [cp[0] + Math.cos(an) * nx * tx * d * -1, cp[1] + .1 + tall * .35 - ny * ty * d, cp[2] + Math.sin(an) * nx * tx * d]; CAM.up = null; }
-  else { const vh = me.fast > 4 && me.spd > 0 ? Math.atan2(me.v[0], me.v[2]) : me.h, k = 1 - Math.exp(-dt * 6.5), sh = shake * .12, rd = () => (Math.random() - .5) * sh; if (!CAM.set) { CAM.h = me.h; CAM.gy = cp[1]; CAM.d = cv.height > cv.width ? 7.8 : 6; CAM.fov = 1.02; } const aim = me.h + angd(vh, me.h) * .5; CAM.h += angd(aim, CAM.h) * k; CAM.gy += (cp[1] - CAM.gy) * (1 - Math.exp(-dt * 12)); CAM.set = 1; const pt = cv.height > cv.width, z = clamp(me.fast / 42, 0, 1.2); LINES += ((view ? 0 : clamp((me.fast - 38) / 14, 0, .8)) - LINES) * k;
+  else { const vh = me.fast > 4 && me.spd > 0 ? Math.atan2(me.v[0], me.v[2]) : me.h, k = 1 - Math.exp(-dt * 6.5), sh = shake * .12, rd = () => (Math.random() - .5) * sh; if (!CAM.set) { CAM.h = me.h; CAM.gy = cp[1]; CAM.d = cv.height > cv.width ? 7.8 : 6; CAM.fov = 1.02; } const aim = me.h + angd(vh, me.h) * .5; CAM.h += angd(aim, CAM.h) * k; CAM.gy += (cp[1] - CAM.gy) * (1 - Math.exp(-dt * 12)); CAM.set = 1; const pt = cv.height > cv.width, z = clamp(me.fast / 42, 0, 1.2); LINES += ((view ? 0 : Math.min(.9, clamp((me.fast - 38) / 14, 0, .8) + (me.IN.boost ? .45 : 0))) - LINES) * k;
     if (seat || hood) { const f = [B[8], B[9], B[10]], u = [B[4], B[5], B[6]], off = seat ? [.36, 1.2 + (me.m.H - 1.45) * .8, -.02] : [0, Math.max(1.08, me.m.H * .8), .75], M = fromQ(p, off[0], off[1] - c.lift, off[2]); CAM.e = [M[12] + rd(), M[13] + rd(), M[14] + rd()]; const g = CAM.h, dy = f[1]; CAM.t = [CAM.e[0] + lerp(f[0], Math.sin(g), .4) * 10, CAM.e[1] + dy * 10 - (seat ? .5 : .7), CAM.e[2] + lerp(f[2], Math.cos(g), .4) * 10]; CAM.up = [u[0] * .5, 1, u[2] * .5]; CAM.fov = (pt ? 1.25 : .98) + z * .08; }
     else { const spin = mode === 'end' ? (endT += dt) * .22 + .4 : 0, big = Math.max(0, me.m.H - 1.45), p1 = pt ? 1.25 : 1, want = (5.6 + z * 1.1 + Math.max(0, me.m.L - 2.3) * 1.2 + big * 1.1) * p1; CAM.d += (want - CAM.d) * k * .6; const s = Math.sin(CAM.h + spin), q = Math.cos(CAM.h + spin), gr = me.path.grade(me.s); CAM.e = [cp[0] - s * CAM.d + rd(), CAM.gy + (1.72 + big * .8) * p1 - gr * CAM.d + rd(), cp[2] - q * CAM.d]; CAM.t = spin ? [cp[0], cp[1] + .5, cp[2]] : [cp[0] + s * 6, CAM.gy + .3 + gr * 6, cp[2] + q * 6]; CAM.up = null; CAM.fov += (1.02 + z * .2 - CAM.fov) * k;
       if (view === 1) { const H = 15 + z * 3 + Math.max(0, me.m.L - 2.3); CAM.e = [cp[0] - s * H * .62, CAM.gy + H * p1, cp[2] - q * H * .62]; CAM.t = [cp[0] + s * 3, CAM.gy, cp[2] + q * 3]; } if (inT || dark > .1 || view === 1 && me.path === R) CAM.e[1] = Math.min(CAM.e[1], me.path.get(me.path.y, me.s) + (view === 1 ? 7 + .9 * Math.max(0, tunFar(me.s)) : 6)); /* under the tunnel roof */ }
@@ -5409,6 +5474,7 @@ function hud(dt) {
   RC.el.bB.classList.toggle('need', !!(G.chase && !G.run || red || sq && inRight() && st.s - me.s < 24) && me.fast > .5);
   for (const [id, d] of [['dL', -1], ['dR', 1]]) set($(id), 'visibility', IND.on === d && IND.lit ? 'visible' : 'hidden'); RC.el.bBl.classList.toggle('lit', IND.on < 0 && !!IND.lit); RC.el.bBr.classList.toggle('lit', IND.on > 0 && !!IND.lit);
   const canBack = me.spd < .5 && !G.chase; set(RC.el.bB, 't', canBack ? 'Reverse' : 'Brake'); set($('mph'), 't', me.spd < -.4 ? 'mph back' : 'mph');
+  { const b = $('bst'), on = me.IN.boost; set(b.firstChild, 'transform', 'scaleX(' + boost.toFixed(2) + ')'); b.classList.toggle('full', boost > .97); set(b.lastChild, 't', on ? 'Boosting!' : bstT > 0 ? bstSay : boost > .97 ? 'Full!' : 'Boost'); }
   flashT = Math.max(0, flashT - dt * 1.6); set($('flash'), 'opacity', flashT.toFixed(2));
   sightSteps(dt);
   // seen from above: who is around you. Only when it is switched on in the pause window, or the police are after you
@@ -5428,8 +5494,8 @@ function ui() {
   seg('sFrom', 'from', [['run', 'Weave'], ['all', 'Full trip'], ['bridge', 'Bridge'], ['city', 'City']], () => sync()); seg('sTime', 'time', [['day', 'Day'], ['sunset', 'Sunset'], ['night', 'Night']], () => { TM = TIMES[SAVE.time]; }); seg('sTraf', 'traffic', [['light', 'Light'], ['normal', 'Normal'], ['heavy', 'Heavy']], () => resetTraffic(busy())); seg('sHelp', 'help', [[1, 'On'], [0, 'Off']], () => setHelp(SAVE.help));
   const sync = syncUI = () => { if (me) fsdMenu(); if (RC) RC.paintSwitches(); [...$('sFrom').children].forEach((b, i) => { b.textContent = TP.from[i]; }); $('sFrom').classList.toggle('hide', !!MIS); $('sFrom').previousElementSibling.classList.toggle('hide', !!MIS); $('hTxt').textContent = MIS ? MIS.say : SAVE.from === 'run' ? 'Pass close to raise your multiplier. A crash or the police end the run.' : 'Pick up things for the party on the way to ' + TP.goal + '.' + (helpOn() ? '' : ' You do the gas and brake.'); document.querySelectorAll('#sHelp button').forEach((b, i) => { const on = helpOn() === (i === 0); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); }; const flip = k => { SAVE[k] = SAVE[k] ? 0 : 1; keep(); sync(); loudOn(); }, view = () => { RC.nextView(4); SFX.click(); }; $('pz').innerHTML = RCICON.pause;
   tap('prev', () => { pickCar(SAVE.car - 1); SFX.click(); }); tap('next', () => { pickCar(SAVE.car + 1); SFX.click(); }); tap('go', () => { cup = null; launch(); }); tap('cup', () => { if (!CUPS.open(SAVE, me.d.cls)) return; cup = me.d.cls; start(); }); tap('eGo', again); tap('eOut', menu); tap('eMap', () => { SFX.click(); openBay(); }); tap('pMap', () => { SFX.click(); openBay(); }); tripUI(tap);  tap('pGo', () => pause(false)); tap('pRe', start); tap('pOut', menu); tap('pz', () => pause(true));  tap('tGo', closeStop); for (const j of [0, 1, 2]) tap('ta' + j, () => answerStop(j)); addEventListener('keydown', e => { if (STOP && !STOP.done && !e.repeat && /^[1-3]$/.test(e.key)) answerStop(+e.key - 1); }); for (const [id, k] of [['tbO', 'o'], ['tbC', 'c']]) tap(id, () => { tab = tab === k ? '' : k; SFX.click(); paintTabs(); }); tap('pDm', () => { pause(false); openMap(true); });  tap('mapGo', () => openMap(false)); for (const [id, n, y] of [['mapA', false, false], ['mapB', true, false], ['mapW', false, true]]) tap(id, () => { mapNear = n; mapBay = y; fillMap(); SFX.click(); }); addEventListener('resize', () => { if (mapOn) drawMap(); }); bayUI(tap); sync();
-  const KA = [['lr', 'Steer'], ['qe', 'Blinkers']], KB = [['g', 'Gas'], ['b', 'Brake, reverse'], ['h', 'Horn']];
-  RC = raceControls({ host: $('ctl'), main: { k: 'g', id: 'bG', text: 'Gas' }, brake: { k: 'b', id: 'bB', text: 'Brake' }, up: { k: 'h', id: 'bH', text: 'Horn', once: () => horn() }, left: [{ k: 'q', id: 'bBl', text: '◂ Blink', label: 'Left blinker', once: () => blink(-1) }, { k: 'e', id: 'bBr', text: 'Blink ▸', label: 'Right blinker', once: () => blink(1) }], space: 'h', live: () => mode === 'drive' && !paused, pause: () => { if (mode === 'drive') pause(!paused); }, view, assist: { on: helpOn, set: setHelp }, keys: [KA, KB] });
+  const KA = [['lr', 'Steer'], ['qe', 'Blinkers']], KB = [['g', 'Gas'], ['n', 'Boost'], ['b', 'Brake, reverse'], ['h', 'Horn']];
+  RC = raceControls({ host: $('ctl'), main: { k: 'g', id: 'bG', text: 'Gas' }, brake: { k: 'b', id: 'bB', text: 'Brake' }, up: { k: 'n', id: 'bN', text: 'Boost' }, horn: { k: 'h', id: 'bH', text: 'Horn', once: () => horn() }, left: [{ k: 'q', id: 'bBl', text: '◂ Blink', label: 'Left blinker', once: () => blink(-1) }, { k: 'e', id: 'bBr', text: 'Blink ▸', label: 'Right blinker', once: () => blink(1) }], space: 'h', live: () => mode === 'drive' && !paused, pause: () => { if (mode === 'drive') pause(!paused); }, view, assist: { on: helpOn, set: setHelp }, keys: [KA, KB] });
   const sw = (name, k) => ({ name, on: () => !!SAVE[k], flip: () => flip(k) }); RC.switches($('pSw'), { sound: { on: () => !SAVE.mute, flip: () => flip('mute') }, more: [sw('Radio', 'radio'), sw('Dad jokes', 'jokes'), { ...sw('Map quiz', 'quiz'), flip: () => { flip('quiz'); if (!SAVE.quiz) ASKS = []; } }, sw('Stop line', 'line'), sw('Lane map', 'lanes')], view });
   document.querySelector('#pause .kg').innerHTML = RC.hint([...KA, ...KB, ['t', 'Assist'], ['c', 'View'], ['p', 'Pause']]) + '<span><kbd>M</kbd><em>Map</em></span>';
   addEventListener('keydown', e => { if (e.code === 'KeyM' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && mode === 'drive') openMap(!mapOn); if (mode === 'home' && !bayOn && !e.repeat && (e.code === 'ArrowLeft' || e.code === 'ArrowRight')) pickCar(SAVE.car + (e.code === 'ArrowLeft' ? -1 : 1)); }); document.addEventListener('touchmove', e => { if (!e.target.closest('.scroll')) e.preventDefault(); }, { passive: false }); addEventListener('contextmenu', e => e.preventDefault()); document.addEventListener('dblclick', e => e.preventDefault());

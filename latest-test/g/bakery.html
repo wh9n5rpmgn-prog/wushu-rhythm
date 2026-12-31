@@ -578,8 +578,8 @@ function startOven() {
 }
 document.getElementById('takeOut').onclick = () => { if (phase === 'oven') takeOut(); };
 function takeOut() {
-  cancelAnimationFrame(raf);
   if (needle < 60) { beep(250, .15); say('Still gooey! Let it bake a little more.'); return; }
+  cancelAnimationFrame(raf);
   const burnt = needle > 110; food.className = base + (burnt ? ' burnt' : ''); show('serve');
   ding(); serve(burnt);
 }

@@ -677,7 +677,7 @@ img.av{object-fit:cover!important;object-position:0 50%;aspect-ratio:1;image-ren
   </div>
 </div>
 
-<script src="gift.js?v=d84c7460c8"></script>
+<script src="gift.js?v=a167f769eb"></script>
 <script>
 // A function, not a bare { } block: Safari 16 and older can't see a block's own const/let from its functions.
 (() => {
@@ -1109,11 +1109,12 @@ const AVPAT = {}, avPat = (x, kind, dark) => {
 };
 const AVHEART = 'M0 4C-8-2-4-8 0-4C4-8 8-2 0 4Z', AVSTAR = 'M0-11L3.200-3.600L11-3.400L4.800 1.400L7 9.200L0 4.700L-7 9.200L-4.800 1.400L-11-3.400L-3.200-3.600Z';
 // Draws one avatar in a 440 wide space, feet near y 395. p: { wave, up, dy, sq, tilt, blink, laugh, sway }. head: shoulders and up, for small round pictures.
+// p.look: -1 or 1 = the face is turned to that side. p.back: seen from behind
 function avDraw(x, a0, p, head) {
   if (p && p.cos === 'robot') return avBot(x, p, head);
   p = p || {}; const p0 = p, a = avClean(a0), fx = head || !(p.fx > 0) || a.power === 'none' ? 0 : p.fx, pw = fx ? a.power : ''; if (fx) p = avPowered(p, pw, fx); const skin = avCol(a, 'skin'), hair = avCol(a, 'hairColor'), streak = a.hairColor === 'streaks' ? '#8a5a3c' : null;
   const baby = a.size === 'baby' && !head, teen = a.size === 'teen' && !head, z = head ? 1 : { toddler: 0.86, baby: 0.92 }[a.size] || 1;
-  const dy = p.dy || 0, sq = p.sq || 1, tilt = p.tilt || 0, sway = p.sway || 0, up = p.up || 0, X = 220, step = p.step || 0, cos = p.cos || '';
+  const dy = p.dy || 0, sq = p.sq || 1, tilt = p.tilt || 0, sway = p.sway || 0, up = p.up || 0, X = 220, step = p.step || 0, cos = p.cos || '', look = p.look || 0, back = !!p.back;
   const fill = (d, f, w = 5, ink = AVINK) => { const q = typeof d === 'string' ? new Path2D(d) : d; if (f) { x.fillStyle = f; x.fill(q); } if (w) { x.lineWidth = w; x.strokeStyle = ink; x.stroke(q); } };
   const lin = (d, c, w) => fill(d, null, w, c), el = (cx, cy, rx, ry, f, w, ink) => { const q = new Path2D(); q.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); fill(q, f, w, ink); };
   const limb = (A, B, H, c, w, pt) => { const d = `M${A}Q${B} ${H}`; lin(d, AVINK, w + 9); lin(d, c, w); if (pt) lin(d, pt, w - 1); };
@@ -1133,15 +1134,18 @@ function avDraw(x, a0, p, head) {
   if (pw === 'sparkle') ['#e8504a', '#f6a821', '#f9dc4a', '#53b86a', '#4d93e0', '#8a63c4'].forEach((c, i) => { const q = 158 - i * 13; lin(`M${X - q} 330A${q} ${q * 1.25} 0 0 1 ${X + q} 330`, c, 13.5); });
   if (pw === 'hop') [0, 1, 2].forEach(i => { x.globalAlpha = 0.8 - i * 0.2; el(X, ground - 4 - i * 13, 52 + i * 15, 9, null, 5, '#f8a9c4'); }), x.globalAlpha = 1;
   x.save();
-  if (teen) x.translate(0, -22); x.translate(X, low); x.scale(z * (2 - sq), z * sq); x.translate(-X, -low + dy);
+  if (teen) x.translate(0, -22); x.translate(X, low); x.scale(z * (2 - sq) * (back ? -1 : 1), z * sq); x.translate(-X, -low + dy);
   const inHead = f => { x.save(); x.translate(sway + X, hy + 66); x.rotate(tilt * Math.PI / 180); x.scale(hs, hs); x.translate(0, -66); f(); x.restore(); }; // head centre is 0, 0
   const L = { bob: 58, mid: 78, wavy: 100, bangs: 118, long: 118, verylong: 156 }[a.hair], W = { bob: 86, mid: 84, wavy: 90 }[a.hair] || 81, sw = sway * 0.7;
   const tail = s => { // one bunch of hair hanging from the side
     fill(`M${s * 60}-34Q${s * 118}-50 ${s * 116} 20Q${s * 114} 66 ${s * 92} 78Q${s * 88} 40 ${s * 74} 16Z`, hair); el(s * 68, -22, 8, 11, '#f2b822', 4); };
   const braid = s => { for (let i = 0; i < 5; i++) el(s * (78 + (i > 2 ? 0 : 2)), 40 + i * 19, 13 - i, 12, hair, 4); el(s * 78, 128, 7, 6, '#ef6f9f', 4); };
   const puff = (cx, cy, r) => { const q = new Path2D(); for (let i = 0; i < 10; i++) { const t = i / 10 * Math.PI * 2, ex = cx + Math.cos(t) * r * 0.78, ey = cy + Math.sin(t) * r * 0.78; q.moveTo(ex + r * 0.34, ey); q.arc(ex, ey, r * 0.34, 0, 7); } fill(q, AVINK, 9); q.moveTo(cx + r * 0.8, cy); q.arc(cx, cy, r * 0.8, 0, 7); fill(q, hair, 0); };
-  if (a.top === 'cape' && !baby) fill(`M${X - 30} ${by - 2}Q${X - 90 - up * 14} ${by + 70} ${X - 74 - up * 20} ${hipY + 44}Q${X} ${hipY + 62} ${X + 74 + up * 20} ${hipY + 44}Q${X + 90 + up * 14} ${by + 70} ${X + 30} ${by - 2}Z`, topC === '#d8403a' ? '#f2b822' : '#d8403a');
-  if (cos === 'fairy' && !head) { const f = 7 * Math.sin((p.flap || 0) * Math.PI * 2); [-1, 1].forEach(s => { fill(`M${X + s * 16} 250Q${X + s * 70} ${150 - f} ${X + s * 148} ${166 - f}Q${X + s * 172} ${214 - f} ${X + s * 120} 250Q${X + s * 60} 276 ${X + s * 16} 262Z`, '#c9f3e6'); fill(`M${X + s * 16} 262Q${X + s * 76} 262 ${X + s * 122} ${288 - f * 0.5}Q${X + s * 122} ${330 - f * 0.5} ${X + s * 78} 330Q${X + s * 34} 312 ${X + s * 16} 278Z`, '#ffd6ec'); lin(`M${X + s * 40} 246Q${X + s * 80} ${200 - f} ${X + s * 126} ${192 - f}`, 'rgba(255,255,255,.9)', 5); }); }
+  const onBack = () => {
+    if (a.top === 'cape' && !baby) fill(`M${X - 30} ${by - 2}Q${X - 90 - up * 14} ${by + 70} ${X - 74 - up * 20} ${hipY + 44}Q${X} ${hipY + 62} ${X + 74 + up * 20} ${hipY + 44}Q${X + 90 + up * 14} ${by + 70} ${X + 30} ${by - 2}Z`, topC === '#d8403a' ? '#f2b822' : '#d8403a');
+    if (cos === 'fairy' && !head) { const f = 7 * Math.sin((p.flap || 0) * Math.PI * 2); [-1, 1].forEach(s => { fill(`M${X + s * 16} 250Q${X + s * 70} ${150 - f} ${X + s * 148} ${166 - f}Q${X + s * 172} ${214 - f} ${X + s * 120} 250Q${X + s * 60} 276 ${X + s * 16} 262Z`, '#c9f3e6'); fill(`M${X + s * 16} 262Q${X + s * 76} 262 ${X + s * 122} ${288 - f * 0.5}Q${X + s * 122} ${330 - f * 0.5} ${X + s * 78} 330Q${X + s * 34} 312 ${X + s * 16} 278Z`, '#ffd6ec'); lin(`M${X + s * 40} 246Q${X + s * 80} ${200 - f} ${X + s * 126} ${192 - f}`, 'rgba(255,255,255,.9)', 5); }); }
+  };
+  if (!back) onBack();
   // hair behind
   inHead(() => {
     if (cos === 'ninja') { [0, 1].forEach(i => { const w = 6 * Math.sin((p.flap || 0) * Math.PI * 2 + i * 1.5); fill(`M58-24Q92 ${-44 + i * 16 + w} ${118 - i * 10} ${-26 + i * 24 + w}L${112 - i * 12} ${-6 + i * 24 + w}Q88 ${-22 + i * 18 + w} 58-8Z`, '#d8403a', 4); }); }
@@ -1209,7 +1213,7 @@ function avDraw(x, a0, p, head) {
     if (jk && a.jacket === 'fluffy') el(m(l, 0), m(l, 1), 17, 13, '#fffaf0', 4);
     if (s < 0) held(H[0], H[1]);
   };
-  const front = up > 0 && !baby; const lefty = !head && a.hold !== 'none'; if (!front) { if (!lefty) arm(-1); arm(1); }
+  const front = up > 0 && !baby; const lefty = !head && a.hold !== 'none'; if (!front) { if (!lefty || back) arm(-1); arm(1); }
   // body
   x.save(); x.translate(sway * 0.5, 0);
   fill(`M${X - 12} ${hy + 50}h24V${by + 10}h-24Z`, avDark(skin, 0.9));
@@ -1224,18 +1228,20 @@ function avDraw(x, a0, p, head) {
     if (over) { fill(`M${X - 27} ${by + 32}H${X + 27}V${by + 62}Q${X + bw + 2} ${by + 66} ${X + bw} ${hipY + 4}Q${X} ${hipY + 14} ${X - bw} ${hipY + 4}Q${X - bw - 2} ${by + 66} ${X - 27} ${by + 62}Z`, legC); [-1, 1].forEach(s => { lin(`M${X + s * 22} ${by + 34}L${X + s * 28} ${by}`, AVINK, 14); lin(`M${X + s * 22} ${by + 34}L${X + s * 28} ${by}`, legC, 6); el(X + s * 21, by + 38, 4, 4, '#f2b822', 2); }); fill(`M${X - 13} ${by + 46}h26v16q-13 8-26 0Z`, avDark(legC, 1.12), 3); }
   }
   // things on the shirt
-  const cy = baby ? 300 : by + 46, at = (px, py, s, d, f, w = 4) => { x.save(); x.translate(px, py); x.scale(s, s); fill(d, f, w / s); x.restore(); };
-  if (a.top === 'star') at(X, cy, 2, AVSTAR, topC === '#f6cb45' ? '#fff' : '#ffd84d');
-  if (a.top === 'heart') at(X, cy + 4, 3.4, AVHEART, topC === '#d8403a' || topC === '#eda3cf' ? '#fff' : '#ee4f7c');
-  if (a.top === 'cape') { at(X, cy + 2, 2, AVSTAR, '#ffd84d'); }
-  if (a.top === 'rocket') { at(X, cy, 1, 'M-14 12L-7 0V12ZM14 12L7 0V12Z', '#ee5a4f', 3); at(X, cy, 1, 'M0-26Q14-10 9 14H-9Q-14-10 0-26Z', '#fff', 3.5); el(X, cy - 5, 4.5, 4.5, '#5bb6d8', 3); at(X, cy, 1, 'M-6 17Q0 34 6 17Z', '#f6a821', 2.5); }
-  if (a.top === 'rainbow') ['#e8504a', '#f6a821', '#f9dc4a', '#53b86a', '#4d93e0'].forEach((c, i) => { const r = 27 - i * 5; lin(`M${X - r} ${cy + 10}A${r} ${r} 0 0 1 ${X + r} ${cy + 10}`, c, 5.4); });
-  if (a.top === 'pj') { [-1, 1].forEach(s => fill(`M${X} ${by + 12}L${X + s * 22} ${by - 5}L${X + s * 30} ${by + 15}Z`, avDark(topC, 1.12), 4)); lin(`M${X} ${by + 14}V${baby ? 356 : hipY + 6}`, avDark(topC, 0.7), 3); [30, 50, 70].forEach(q => el(X + 5, by + q, 3.2, 3.2, '#fff', 1.5)); }
-  if (a.top === 'hoodie') { fill(`M${X - 34} ${by - 4}Q${X} ${by + 32} ${X + 34} ${by - 4}Q${X + 20} ${by + 10} ${X} ${by + 11}Q${X - 20} ${by + 10} ${X - 34} ${by - 4}Z`, avDark(topC, 0.86), 4); [-8, 8].forEach(q => lin(`M${X + q} ${by + 14}v22`, '#fff', 3.5)); fill(`M${X - 22} ${cy + 14}H${X + 22}L${X + 29} ${cy + 34}H${X - 29}Z`, avDark(topC, 0.9), 4); }
-  if (a.top === 'sweater') { let d = `M${X - 42} ${cy - 12}`; for (let i = 0; i < 6; i++) d += `l7-8l7 8`; lin(d, '#fff', 4); at(X, cy + 8, 1, 'M0-14L15 12H5V19H-5V12H-15Z', '#3f9a56', 3); el(X, cy - 8, 3.5, 3.5, '#ffd84d', 0); }
+  const shirt = back ? '' : a.top, cy = baby ? 300 : by + 46, at = (px, py, s, d, f, w = 4) => { x.save(); x.translate(px, py); x.scale(s, s); fill(d, f, w / s); x.restore(); };
+  if (shirt === 'star') at(X, cy, 2, AVSTAR, topC === '#f6cb45' ? '#fff' : '#ffd84d');
+  if (shirt === 'heart') at(X, cy + 4, 3.4, AVHEART, topC === '#d8403a' || topC === '#eda3cf' ? '#fff' : '#ee4f7c');
+  if (shirt === 'cape') { at(X, cy + 2, 2, AVSTAR, '#ffd84d'); }
+  if (shirt === 'rocket') { at(X, cy, 1, 'M-14 12L-7 0V12ZM14 12L7 0V12Z', '#ee5a4f', 3); at(X, cy, 1, 'M0-26Q14-10 9 14H-9Q-14-10 0-26Z', '#fff', 3.5); el(X, cy - 5, 4.5, 4.5, '#5bb6d8', 3); at(X, cy, 1, 'M-6 17Q0 34 6 17Z', '#f6a821', 2.5); }
+  if (shirt === 'rainbow') ['#e8504a', '#f6a821', '#f9dc4a', '#53b86a', '#4d93e0'].forEach((c, i) => { const r = 27 - i * 5; lin(`M${X - r} ${cy + 10}A${r} ${r} 0 0 1 ${X + r} ${cy + 10}`, c, 5.4); });
+  if (shirt === 'pj') { [-1, 1].forEach(s => fill(`M${X} ${by + 12}L${X + s * 22} ${by - 5}L${X + s * 30} ${by + 15}Z`, avDark(topC, 1.12), 4)); lin(`M${X} ${by + 14}V${baby ? 356 : hipY + 6}`, avDark(topC, 0.7), 3); [30, 50, 70].forEach(q => el(X + 5, by + q, 3.2, 3.2, '#fff', 1.5)); }
+  if (shirt === 'hoodie') { fill(`M${X - 34} ${by - 4}Q${X} ${by + 32} ${X + 34} ${by - 4}Q${X + 20} ${by + 10} ${X} ${by + 11}Q${X - 20} ${by + 10} ${X - 34} ${by - 4}Z`, avDark(topC, 0.86), 4); [-8, 8].forEach(q => lin(`M${X + q} ${by + 14}v22`, '#fff', 3.5)); fill(`M${X - 22} ${cy + 14}H${X + 22}L${X + 29} ${cy + 34}H${X - 29}Z`, avDark(topC, 0.9), 4); }
+  if (shirt === 'sweater') { let d = `M${X - 42} ${cy - 12}`; for (let i = 0; i < 6; i++) d += `l7-8l7 8`; lin(d, '#fff', 4); at(X, cy + 8, 1, 'M0-14L15 12H5V19H-5V12H-15Z', '#3f9a56', 3); el(X, cy - 8, 3.5, 3.5, '#ffd84d', 0); }
+  if (back && a.top === 'hoodie') fill(`M${X - 32} ${by - 6}Q${X - 36} ${by + 34} ${X} ${by + 38}Q${X + 36} ${by + 34} ${X + 32} ${by - 6}Z`, avDark(topC, 0.86), 4);
   if (jk) {
     const y1 = baby ? 344 : hipY + (a.jacket === 'leather' || a.jacket === 'denim' ? 0 : 14), b = baby ? 58 : bw + 5, top = baby ? 240 : by - 2, puffy = a.jacket === 'fluffy' || a.jacket === 'puffer', edge = avDark(jkC, a.jacket === 'leather' ? 1.9 : 0.72);
-    [-1, 1].forEach(s => {
+    if (back) { const w = b + (puffy ? 9 : 3); fill(`M${X - 40} ${top + 4}Q${X} ${top - 14} ${X + 40} ${top + 4}Q${X + w} ${(top + y1) / 2} ${X + b} ${y1}Q${X} ${y1 + 12} ${X - b} ${y1}Q${X - w} ${(top + y1) / 2} ${X - 40} ${top + 4}Z`, jkC); if (a.jacket === 'puffer') [26, 48, 70].forEach(q => lin(`M${X - b + 1} ${top + q}Q${X} ${top + q + 9} ${X + b - 1} ${top + q}`, edge, 3.5)); if (a.jacket === 'fluffy') el(X, top + 2, 36, 12, '#fffaf0', 4.5); }
+    else [-1, 1].forEach(s => {
       fill(`M${X + s * 15} ${top - 5}Q${X + s * 34} ${top - 6} ${X + s * (baby ? 42 : 40)} ${top + 4}Q${X + s * (b + (puffy ? 9 : 3))} ${(top + y1) / 2} ${X + s * b} ${y1}Q${X + s * 34} ${y1 + 7} ${X + s * 13} ${y1 + 6}Q${X + s * 24} ${top + 40} ${X + s * 15} ${top - 5}Z`, jkC);
       if (a.jacket === 'leather' || a.jacket === 'denim') fill(`M${X + s * 15} ${top - 5}L${X + s * 36} ${top - 2}L${X + s * 37} ${top + 24}L${X + s * 20} ${top + 34}Z`, avDark(jkC, a.jacket === 'leather' ? 1.35 : 1.18), 4);
       if (a.jacket === 'leather') lin(`M${X + s * 28} ${y1 - 22}l${s * 12}-8`, '#cfd3da', 3.5);
@@ -1245,18 +1251,31 @@ function avDraw(x, a0, p, head) {
       if (a.jacket === 'rain') { [30, 52].forEach(q => el(X + s * 26, top + q, 3.4, 3.4, '#fff', 2.5)); lin(`M${X + s * 28} ${y1 - 20}h${s * 15}`, edge, 4); }
     });
   }
-  if (cos === 'baker') { fill(`M${X - 26} ${by + 14}Q${X} ${by + 24} ${X + 26} ${by + 14}L${X + 30} ${by + 44}Q${X + 40} ${hipY} ${X + 40} ${hipY + 26}Q${X} ${hipY + 40} ${X - 40} ${hipY + 26}Q${X - 40} ${hipY} ${X - 30} ${by + 44}Z`, '#fff'); fill(`M${X - 17} ${by + 52}h34v16q-17 12-34 0Z`, '#f3e4c8', 3.5); }
-  if (cos === 'ninja') { lin(`M${X - 26} ${by - 2}L${X + 6} ${by + 40}M${X + 26} ${by - 2}L${X - 10} ${by + 46}`, '#55576a', 5); lin(`M${X - bw} ${hipY - 18}Q${X} ${hipY - 6} ${X + bw} ${hipY - 18}`, AVINK, 21); lin(`M${X - bw + 1} ${hipY - 18}Q${X} ${hipY - 6} ${X + bw - 1} ${hipY - 18}`, '#d8403a', 12); }
+  if (cos === 'baker' && !back) { fill(`M${X - 26} ${by + 14}Q${X} ${by + 24} ${X + 26} ${by + 14}L${X + 30} ${by + 44}Q${X + 40} ${hipY} ${X + 40} ${hipY + 26}Q${X} ${hipY + 40} ${X - 40} ${hipY + 26}Q${X - 40} ${hipY} ${X - 30} ${by + 44}Z`, '#fff'); fill(`M${X - 17} ${by + 52}h34v16q-17 12-34 0Z`, '#f3e4c8', 3.5); }
+  if (cos === 'ninja') { if (!back) lin(`M${X - 26} ${by - 2}L${X + 6} ${by + 40}M${X + 26} ${by - 2}L${X - 10} ${by + 46}`, '#55576a', 5); lin(`M${X - bw} ${hipY - 18}Q${X} ${hipY - 6} ${X + bw} ${hipY - 18}`, AVINK, 21); lin(`M${X - bw + 1} ${hipY - 18}Q${X} ${hipY - 6} ${X + bw - 1} ${hipY - 18}`, '#d8403a', 12); }
   if (cos === 'fire') [by + 30, by + 62].forEach(q => { lin(`M${X - bw - 1} ${q}Q${X} ${q + 8} ${X + bw + 1} ${q}`, '#f08a34', 11); lin(`M${X - bw - 1} ${q}Q${X} ${q + 8} ${X + bw + 1} ${q}`, '#f4f6f8', 5); });
   if (cos === 'elf') { let d = `M${X - 38} ${by + 2}`; for (let i = 0; i < 4; i++) d += 'l9.500 20l9.500-20'; fill(d + 'Z', '#d8322f', 4); lin(`M${X - bw} ${hipY - 20}Q${X} ${hipY - 8} ${X + bw} ${hipY - 20}`, AVINK, 13); fill(`M${X - 9} ${hipY - 23}h18v16h-18Z`, '#ffd84d', 4); }
-  if (a.jewel === 'necklace' || a.jewel === 'both') { lin(`M${X - 22} ${by - 4}Q${X} ${by + 28} ${X + 22} ${by - 4}`, '#c99a3a', 3); el(X, by + 14, 4.6, 4.6, '#fff', 2.4, '#c99a3a'); }
+  if (!back && (a.jewel === 'necklace' || a.jewel === 'both')) { lin(`M${X - 22} ${by - 4}Q${X} ${by + 28} ${X + 22} ${by - 4}`, '#c99a3a', 3); el(X, by + 14, 4.6, 4.6, '#fff', 2.4, '#c99a3a'); }
+  if (back) onBack();
   x.restore();
   // head
   inHead(() => {
     const scarf = a.hat === 'scarf', bare = scarf || L === undefined;
-    if (bare && !scarf && a.hair !== 'afro') [-1, 1].forEach(s => { el(s * 69, 14, 12, 15, skin, 5); });
+    if (bare && !scarf && a.hair !== 'afro') [-1, 1].forEach(s => { if (s !== look) el(s * 69 + look * 3, 14, 12, 15, skin, 5); });
     fill('M-68-4Q-70 66 0 72Q70 66 68-4Q62-72 0-72Q-62-72-68-4Z', skin);
     const ey = 14, shut = p.blink || a.eyes === 'happy' || p.laugh === 2, ec = avCol(a, 'eyeColor'), brow = a.hair === 'none' ? avDark(skin, 0.6) : hair;
+    const turned = f => { x.save(); x.translate(look * 15, 0); f(); x.restore(); }; // the face looks where the player walks
+    if (back && scarf) fill('M-80 34Q-96-88 0-92Q96-88 80 34Q74 78 0 94Q-74 78-80 34Z', '#f2a3c6');
+    else if (back && a.hair !== 'none') {
+      if (a.hair === 'afro') puff(0, -26, 108); if (a.hair === 'curly') puff(0, -30, 84);
+      const low = L ? Math.min(L, 128) : 0, d = L ? `M-73 6Q-86-80 0-85Q86-80 73 6Q${W + 4} 40 ${W - 6 + sw} ${low}Q0 ${low + 14} ${-W + 6 + sw} ${low}Q${-W - 4} 40-73 6Z` : 'M-73 10Q-86-80 0-85Q86-80 73 10Q68 54 40 60Q0 68-40 60Q-68 54-73 10Z';
+      if (a.hair === 'buzz') { x.globalAlpha = 0.82; fill(d, hair, 0); x.globalAlpha = 1; lin('M-70 0Q-78-74 0-78Q78-74 70 0', AVINK, 5); } else fill(d, hair, a.hair === 'afro' || a.hair === 'curly' ? 0 : 5);
+      if (['puffs', 'braids', 'buns', 'pigtails'].includes(a.hair)) lin('M0-80V60', avDark(hair, a.hairColor === 'black' ? 2.4 : 1.4), 3);
+      if (a.hair === 'spiky') fill('M-78-40L-92-58L-66-66L-66-92L-38-82L-22-106L0-86L22-106L38-82L66-92L66-66L92-58L78-40Q0-20-78-40Z', hair, 5), fill('M-72-46Q0-90 72-46L70 0H-70Z', hair, 0);
+      if (a.hair === 'locs') for (let i = 0; i < 7; i++) { const q = -60 + i * 20; lin(`M${q * 0.8}-30Q${q} 30 ${q + sw} ${82 - Math.abs(i - 3) * 3}`, AVINK, 19); lin(`M${q * 0.8}-30Q${q} 30 ${q + sw} ${82 - Math.abs(i - 3) * 3}`, hair, 12); }
+      if (streak && L > 70) [-50, -18, 20, 52].forEach(q => lin(`M${q}-20Q${q + 3} ${low - 40} ${q + sw} ${low - 8}`, streak, 4));
+    }
+    if (!back) turned(() => {
     [-1, 1].forEach(s => {
       const cx = s * 27, big = a.eyes === 'sparkle' ? 1.25 : 1;
       if (shut) lin(`M${cx - 9} ${ey + 2}q9-9 18 0`, AVINK, 5);
@@ -1274,9 +1293,10 @@ function avDraw(x, a0, p, head) {
     if (a.face === 'sticker') { x.save(); x.translate(0, 25); [['#f6cb45', -13], ['#e8504a', 13], ['#4d93e0', 0]].forEach(([c, q]) => at(q, 0, 0.78, AVSTAR, c, 2)); x.restore(); }
     if (a.face === 'starcheek') at(46, 34, 0.95, AVSTAR, '#ffd84d', 3);
     if (a.face === 'bandage') { x.save(); x.translate(45, 36); x.rotate(-0.4); fill('M-13-5h26q5 5 0 10h-26q-5-5 0-10Z', '#f6c98f', 3); el(0, 0, 3, 3, '#e8a45c', 0); x.restore(); }
+    });
     // hair in front
     const cap = 'M-73 14Q-86-80 0-85Q86-80 73 14';
-    if (!scarf) {
+    if (back) ; else if (!scarf) {
       if (a.hair === 'short') fill(`${cap}Q66-8 58-26L42-20L30-34L12-21L-4-35L-22-21L-38-34L-56-22Q-66-8-73 14Z`, hair);
       else if (a.hair === 'spiky') fill('M-73 14Q-84-16-78-40L-92-58L-66-66L-66-92L-38-82L-22-106L0-86L22-106L38-82L66-92L66-66L92-58L78-40Q84-16 73 14Q66-8 58-26L42-16L28-34L10-18L-6-34L-24-18L-40-34L-56-22Q-66-8-73 14Z', hair);
       else if (a.hair === 'buzz') { x.globalAlpha = 0.82; fill('M-70 0Q-78-74 0-78Q78-74 70 0Q62-34 40-42Q0-52-40-42Q-62-34-70 0Z', hair, 0); x.globalAlpha = 1; lin('M-70 0Q-78-74 0-78Q78-74 70 0', AVINK, 5); }
@@ -1288,7 +1308,7 @@ function avDraw(x, a0, p, head) {
       if (L) { const e = Math.min(L - 14, 112); [-1, 1].forEach(s => { fill(`M${s * 72}-8Q${s * 58} 30 ${s * 60 + sw * 0.5} ${e}Q${s * 74 + sw * 0.5} ${e + 12} ${s * (W - 2) + sw * 0.6} ${e - 6}Q${s * (W + 4)} 30 ${s * 72}-8Z`, hair); if (streak) lin(`M${s * 67} 30Q${s * 66} ${e / 2 + 14} ${s * 69} ${e - 10}`, streak, 4); }); }
     } else { fill('M-80 34Q-96-88 0-92Q96-88 80 34Q74 74 0 92Q-74 74-80 34ZM-61 4Q-64 58 0 65Q64 58 61 4Q52-52 0-52Q-52-52-61 4Z', null, 0); const q = new Path2D('M-80 34Q-96-88 0-92Q96-88 80 34Q74 78 0 94Q-74 78-80 34ZM-61 4Q-64 60 0 67Q64 60 61 4Q52-52 0-52Q-52-52-61 4Z'); x.fillStyle = '#f2a3c6'; x.fill(q, 'evenodd'); x.lineWidth = 5; x.strokeStyle = AVINK; x.stroke(q); }
     if ((a.jewel === 'earrings' || a.jewel === 'both') && !scarf) [-1, 1].forEach(s => { el(s * 66, 44, 6.5, 6.5, null, 7, AVINK); el(s * 66, 44, 6.5, 6.5, null, 3.6, '#f0b93a'); });
-    if (a.glasses !== 'none') {
+    if (a.glasses !== 'none' && !back) turned(() => {
       const c = avCol(a, 'glasses'), g = a.glasses;
       [-1, 1].forEach(s => {
         const cx = s * 28; if (g === 'star') { at(cx, ey + 2, 2.35, AVSTAR, 'rgba(255,255,255,.22)', 11); at(cx, ey + 2, 2.35, AVSTAR, null, 6.5); x.save(); x.translate(cx, ey + 2); x.scale(2.35, 2.35); fill(AVSTAR, null, 2.6, c); x.restore(); return; }
@@ -1296,18 +1316,18 @@ function avDraw(x, a0, p, head) {
         if (g === 'clear') { fill(q, 'rgba(255,255,255,.3)', 8, '#8896a1'); fill(q, null, 5, '#eaf2f7'); } else fill(q, g === 'sun' ? 'rgba(30,24,44,.88)' : 'rgba(255,255,255,.22)', 6, c);
         if (g === 'sun') lin(`M${cx - 10} ${ey - 3}l8-8`, 'rgba(255,255,255,.7)', 4);
       });
-      lin(`M-7 ${ey - 2}h14M-49 ${ey - 5}l-17-4M49 ${ey - 5}l17-4`, g === 'clear' ? '#8896a1' : c, g === 'round' ? 4 : 6);
-    }
+      lin(`M-7 ${ey - 2}h14${look < 0 ? '' : `M-49 ${ey - 5}l${-17 - look * 12}-4`}${look > 0 ? '' : `M49 ${ey - 5}l${17 - look * 12}-4`}`, g === 'clear' ? '#8896a1' : c, g === 'round' ? 4 : 6);
+    });
     // hats
-    if (cos === 'super') { fill('M-66 2Q-34-16 0 2Q34-16 66 2Q70 22 50 34Q24 38 0 22Q-24 38-50 34Q-70 22-66 2Z', '#d8403a', 4.5); [-1, 1].forEach(s => { el(s * 28, 14, 14, 13, '#fff', 3.5); if (shut) lin(`M${s * 28 - 8} 16q8-8 16 0`, AVINK, 4.5); else { el(s * 28 + 1, 15, 7, 8.5, AVINK, 0); el(s * 28 + 4, 11, 2.7, 2.7, '#fff', 0); } }); }
-    if (cos === 'ninja') { const q = new Path2D('M-73 0Q-76 70 0 77Q76 70 73 0Q68-80 0-80Q-68-80-73 0ZM-50-2Q0-12 50-2Q60 12 50 26Q0 36-50 26Q-60 12-50-2Z'); x.fillStyle = '#33343f'; x.fill(q, 'evenodd'); x.lineWidth = 5; x.strokeStyle = AVINK; x.stroke(q); fill('M-73-30Q0-50 73-30L74-10Q0-30-74-10Z', '#d8403a', 4.5); }
+    if (cos === 'super' && !back) turned(() => { fill('M-66 2Q-34-16 0 2Q34-16 66 2Q70 22 50 34Q24 38 0 22Q-24 38-50 34Q-70 22-66 2Z', '#d8403a', 4.5); [-1, 1].forEach(s => { el(s * 28, 14, 14, 13, '#fff', 3.5); if (shut) lin(`M${s * 28 - 8} 16q8-8 16 0`, AVINK, 4.5); else { el(s * 28 + 1, 15, 7, 8.5, AVINK, 0); el(s * 28 + 4, 11, 2.7, 2.7, '#fff', 0); } }); });
+    if (cos === 'ninja') { const q = new Path2D('M-73 0Q-76 70 0 77Q76 70 73 0Q68-80 0-80Q-68-80-73 0Z' + (back ? '' : look > 0 ? 'M-34-2Q16-12 60-2Q68 12 60 26Q16 36-34 26Q-44 12-34-2Z' : look ? 'M-60-2Q-16-12 34-2Q44 12 34 26Q-16 36-60 26Q-68 12-60-2Z' : 'M-50-2Q0-12 50-2Q60 12 50 26Q0 36-50 26Q-60 12-50-2Z')); x.fillStyle = '#33343f'; x.fill(q, 'evenodd'); x.lineWidth = 5; x.strokeStyle = AVINK; x.stroke(q); fill('M-73-30Q0-50 73-30L74-10Q0-30-74-10Z', '#d8403a', 4.5); }
     if (cos === 'baker') { fill('M-54-52Q-96-70-78-100Q-64-124-38-114Q-26-136 0-136Q26-136 38-114Q64-124 78-100Q96-70 54-52Z', '#fff'); lin('M-24-104L-20-76M24-104L20-76', '#d9d3c7', 4); fill('M-58-62Q0-84 58-62V-36Q0-58-58-36Z', '#fff'); }
-    if (cos === 'fire') { fill('M-74-34Q-74-116 0-118Q74-116 74-34Q0-62-74-34Z', '#d8322f'); fill('M-10-118Q0-126 10-118L8-58Q0-60-8-58Z', '#b32523', 4); fill('M-92-26Q-60-58 0-60Q60-58 92-26Q90-14 78-18Q0-48-78-18Q-90-14-92-26Z', '#e8433f'); fill('M-18-88Q0-98 18-88Q18-64 0-56Q-18-64-18-88Z', '#f6cb45', 4); }
+    if (cos === 'fire') { fill('M-74-34Q-74-116 0-118Q74-116 74-34Q0-62-74-34Z', '#d8322f'); fill('M-10-118Q0-126 10-118L8-58Q0-60-8-58Z', '#b32523', 4); fill('M-92-26Q-60-58 0-60Q60-58 92-26Q90-14 78-18Q0-48-78-18Q-90-14-92-26Z', '#e8433f'); if (!back) fill('M-18-88Q0-98 18-88Q18-64 0-56Q-18-64-18-88Z', '#f6cb45', 4); }
     if (cos === 'elf') { [-1, 1].forEach(s => fill(`M${s * 64} 4Q${s * 92}-16 ${s * 110}-14Q${s * 98} 22 ${s * 66} 28Z`, skin, 4.5)); fill('M-74-32Q-60-96 6-124Q48-138 78-104Q60-106 58-88Q74-60 74-32Q0-62-74-32Z', '#3f9a56'); fill('M-78-44Q0-74 78-44Q84-22 74-20Q0-48-74-20Q-84-22-78-44Z', '#d8322f'); el(82, -100, 10, 10, '#ffd84d', 4.5); }
     const h = a.hat;
     if (h === 'santa') { fill('M-74-34Q-66-112 8-116Q70-112 98-54Q74-74 62-34Z', '#d8322f'); fill('M-78-46Q0-74 78-46Q86-24 74-22Q0-48-74-22Q-86-24-78-46Z', '#fff'); el(98, -48, 15, 15, '#fff', 5); }
     if (h === 'beanie') { fill('M-76-30Q-74-108 0-110Q74-108 76-30Z', '#3f86d8'); lin('M-34-100Q-46-70-44-50M34-100Q46-70 44-50M0-106V-56', 'rgba(255,255,255,.4)', 4); fill('M-80-46Q0-68 80-46V-20Q0-44-80-20Z', '#f6cb45'); el(0, -114, 14, 13, '#fff', 5); }
-    if (h === 'cap') { fill('M-76-30Q-78-104 0-106Q78-104 76-30Q0-56-76-30Z', '#46a45c'); fill('M-56-42Q0-66 56-42Q72-12 60-10Q0-34-60-10Q-72-12-56-42Z', '#2f7f45'); el(0, -106, 6, 5, '#2f7f45', 4); at(0, -72, 1.3, AVSTAR, '#ffd84d', 3); }
+    if (h === 'cap') { fill('M-76-30Q-78-104 0-106Q78-104 76-30Q0-56-76-30Z', '#46a45c'); if (!back) fill('M-56-42Q0-66 56-42Q72-12 60-10Q0-34-60-10Q-72-12-56-42Z', '#2f7f45'); el(0, -106, 6, 5, '#2f7f45', 4); if (!back) at(0, -72, 1.3, AVSTAR, '#ffd84d', 3); }
     if (h === 'bow') { x.save(); x.translate(38, -76); x.rotate(0.3); fill('M0 0Q-34-30-36-4Q-34 24 0 0Q34 24 36-4Q34-30 0 0Z', '#ee4f8c'); el(0, -1, 8, 8, '#f98bb6', 4); x.restore(); }
     if (h === 'flower') { x.save(); x.translate(46, -62); for (let i = 0; i < 5; i++) { x.rotate(Math.PI * 0.4); el(0, -13, 9, 10, '#fff', 4); } el(0, 0, 8, 8, '#f6cb45', 4); x.restore(); }
     if (h === 'crown') { fill('M-52-60L-60-106L-30-86L0-116L30-86L60-106L52-60Q0-78-52-60Z', '#f6c93f'); [-28, 0, 28].forEach((q, i) => el(q, -78 + Math.abs(q) / 7, 5, 5, ['#e8504a', '#4d93e0', '#53b86a'][i], 3)); }
@@ -1316,17 +1336,17 @@ function avDraw(x, a0, p, head) {
     const band = c => { lin('M-70-40Q0-108 70-40', AVINK, 13); lin('M-70-40Q0-108 70-40', c, 6); }, dome = c => fill('M-77-24Q-80-106 0-108Q80-106 77-24Q0-58-77-24Z', c);
     if (h === 'bunny') { [-1, 1].forEach(s => { fill(`M${s * 14}-72Q${s * 6}-128 ${s * 32}-130Q${s * 56}-126 ${s * 46}-62Z`, '#fff'); fill(`M${s * 24}-78Q${s * 20}-116 ${s * 33}-118Q${s * 44}-114 ${s * 38}-74Z`, '#f8a9c4', 0); }); band('#f8a9c4'); }
     if (h === 'cat' || h === 'fox') { const c = h === 'cat' ? '#3a3440' : '#ee8435', c2 = h === 'cat' ? '#f8a9c4' : '#fff'; [-1, 1].forEach(s => { fill(`M${s * 66}-48L${s * 62}-114Q${s * 34}-104 ${s * 18}-78Z`, c); fill(`M${s * 57}-60L${s * 55}-97Q${s * 40}-90 ${s * 32}-76Z`, c2, 0); }); band(c); }
-    if (h === 'penguin') { dome('#2f3440'); fill('M-52-42Q-58-84-26-86Q-8-86 0-70Q8-86 26-86Q58-84 52-42Q0-62-52-42Z', '#fff', 0); [-1, 1].forEach(s => el(s * 22, -68, 4.5, 5.5, AVINK, 0)); fill('M-11-60Q0-68 11-60L0-46Z', '#f6a821', 4); }
-    if (h === 'stingray') { fill('M0-122Q34-118 66-88Q100-66 104-44Q52-44 0-52Q-52-44-104-44Q-100-66-66-88Q-34-118 0-122Z', '#6f9fd8'); [-1, 1].forEach(s => { el(s * 20, -90, 5, 6, AVINK, 0); el(s * 21, -92, 1.8, 1.8, '#fff', 0); el(s * 58, -66, 5, 4, '#a9c9ee', 0); }); lin('M-10-74Q0-66 10-74', AVINK, 4); lin('M60-54Q86-40 92-10', AVINK, 11); lin('M60-54Q86-40 92-10', '#6f9fd8', 5); }
-    if (h === 'frog') { dome('#6cc24a'); [-1, 1].forEach(s => { el(s * 34, -102, 18, 18, '#6cc24a', 5); el(s * 34, -102, 10, 10, '#fff', 3); el(s * 34, -101, 5, 5, AVINK, 0); }); lin('M-30-68Q0-54 30-68', AVINK, 4); }
-    if (h === 'dino') { fill('M-60-84L-52-112L-30-98L-18-126L4-106L22-126L32-98L54-110L60-84Z', '#f6cb45'); dome('#4fb07a'); [-1, 1].forEach(s => { el(s * 30, -74, 5, 6, AVINK, 0); el(s * 31, -76, 1.8, 1.8, '#fff', 0); el(s * 9, -60, 2, 2, AVINK, 0); }); }
+    if (h === 'penguin') { dome('#2f3440'); if (!back) { fill('M-52-42Q-58-84-26-86Q-8-86 0-70Q8-86 26-86Q58-84 52-42Q0-62-52-42Z', '#fff', 0); [-1, 1].forEach(s => el(s * 22, -68, 4.5, 5.5, AVINK, 0)); fill('M-11-60Q0-68 11-60L0-46Z', '#f6a821', 4); } }
+    if (h === 'stingray') { fill('M0-122Q34-118 66-88Q100-66 104-44Q52-44 0-52Q-52-44-104-44Q-100-66-66-88Q-34-118 0-122Z', '#6f9fd8'); if (!back) [-1, 1].forEach(s => { el(s * 20, -90, 5, 6, AVINK, 0); el(s * 21, -92, 1.8, 1.8, '#fff', 0); el(s * 58, -66, 5, 4, '#a9c9ee', 0); }); if (!back) lin('M-10-74Q0-66 10-74', AVINK, 4); lin('M60-54Q86-40 92-10', AVINK, 11); lin('M60-54Q86-40 92-10', '#6f9fd8', 5); }
+    if (h === 'frog') { dome('#6cc24a'); [-1, 1].forEach(s => { el(s * 34, -102, 18, 18, '#6cc24a', 5); if (back) return; el(s * 34, -102, 10, 10, '#fff', 3); el(s * 34, -101, 5, 5, AVINK, 0); }); if (!back) lin('M-30-68Q0-54 30-68', AVINK, 4); }
+    if (h === 'dino') { fill('M-60-84L-52-112L-30-98L-18-126L4-106L22-126L32-98L54-110L60-84Z', '#f6cb45'); dome('#4fb07a'); if (!back) [-1, 1].forEach(s => { el(s * 30, -74, 5, 6, AVINK, 0); el(s * 31, -76, 1.8, 1.8, '#fff', 0); el(s * 9, -60, 2, 2, AVINK, 0); }); }
     if (h === 'headphones') { lin('M-76 6Q-84-98 0-100Q84-98 76 6', AVINK, 17); lin('M-76 6Q-84-98 0-100Q84-98 76 6', '#8a63c4', 9); [-1, 1].forEach(s => el(s * 77, 14, 15, 22, '#f6cb45', 5)); }
   });
   if (pw === 'robot') {
     const cy2 = baby ? 300 : by + 44, w = baby ? 44 : bw - 4;
     fill(`M${X - w} ${cy2 - 34}Q${X} ${cy2 - 44} ${X + w} ${cy2 - 34}L${X + w - 3} ${cy2 + 34}Q${X} ${cy2 + 44} ${X - w + 3} ${cy2 + 34}Z`, '#b9c4d0'); fill(`M${X - 26} ${cy2 - 22}h52v26h-52Z`, '#27405e', 4); lin(`M${X - 20} ${cy2 - 9}h9l5-9l8 17l5-8h11`, '#6ff0c8', 3.5); ['#e8504a', '#f6cb45', '#53b86a'].forEach((c, i) => el(X - 16 + i * 16, cy2 + 19, 5.5, 5.5, c, 3));
   }
-  if (front || lefty) arm(-1); if (front) arm(1);
+  if (front || lefty && !back) arm(-1); if (front) arm(1);
   if (pw === 'robot') { [-1, 1].forEach(s => { el(X + s * (bw + 1), by + 12, 19, 17, '#93a2b3', 5); el(X + s * (bw + 1), by + 12, 5, 5, '#f6cb45', 0); });
     inHead(() => { fill('M-80 6Q-94-92 0-96Q94-92 80 6L64 4Q60-40 0-42Q-60-40-64 4Z', '#b9c4d0'); lin('M0-94V-108', AVINK, 9); el(0, -112, 9, 9, Math.sin(T * 3) > 0 ? '#ff6b5e' : '#ffd84d', 5); [-1, 1].forEach(s => { el(s * 80, 12, 13, 20, '#93a2b3', 5); }); lin('M-40-66Q0-78 40-66', '#e9eff5', 5); }); }
   x.restore();
@@ -1387,10 +1407,10 @@ function avBot(x, p, head) {
   x.save(); x.lineJoin = x.lineCap = 'round'; x.translate(X, 394); x.scale(2 - sq, sq); x.translate(-X, -394 + (p.dy || 0));
   [-1, 1].forEach(s => { const l = Math.max(0, s * step), fy = 384 - l * 26, k = X + s * (24 + l * 6); tube(`M${X + s * 23} 318L${k} ${(322 + fy) / 2}L${X + s * 24} ${fy - 8}`); el(k, (322 + fy) / 2, 9, 9, '#f6cb45', 4); fill(`M${X + s * 24 - 25} ${fy + 10}Q${X + s * 24 - 25} ${fy - 14} ${X + s * 24} ${fy - 14}Q${X + s * 24 + 25} ${fy - 14} ${X + s * 24 + 25} ${fy + 10}Z`, A); });
   [-1, 1].forEach(s => { const w = p.wave && s > 0, q = Math.max(0, -s * step), H = w ? [104 + (p.wave > 1 ? 12 : -10), 188] : [68 + 38 * up - q * 10, 312 - 122 * up - q * 28], E = w ? [94, 264] : [78 + 12 * up, 276 - 26 * up]; tube(`M${X + s * 48} 252L${X + s * E[0]} ${E[1]}L${X + s * H[0]} ${H[1]}`); el(X + s * E[0], E[1], 8, 8, '#f6cb45', 4); el(X + s * H[0], H[1], 15, 15, A, 5); lin(`M${X + s * H[0] - 5} ${H[1]}h10`, AVINK, 3.5); });
-  fill(`M${X - 13} 208h26v28h-26Z`, '#93a2b3'); fill(`M${X - 46} 236Q${X} 226 ${X + 46} 236Q${X + 58} 278 ${X + 48} 322Q${X} 334 ${X - 48} 322Q${X - 58} 278 ${X - 46} 236Z`, M); fill(`M${X - 27} 252h54v28h-54Z`, '#27405e', 4); lin(`M${X - 20} 267h9l5-9l8 17l5-8h11`, '#6ff0c8', 3.5); ['#e8504a', '#f6cb45', '#53b86a'].forEach((c, i) => el(X - 18 + i * 18, 300, 6, 6, c, 3)); [-1, 1].forEach(s => el(X + s * 48, 250, 15, 14, '#93a2b3', 5));
+  fill(`M${X - 13} 208h26v28h-26Z`, '#93a2b3'); fill(`M${X - 46} 236Q${X} 226 ${X + 46} 236Q${X + 58} 278 ${X + 48} 322Q${X} 334 ${X - 48} 322Q${X - 58} 278 ${X - 46} 236Z`, M); const look = p.look || 0; if (!p.back) { fill(`M${X - 27} 252h54v28h-54Z`, '#27405e', 4); lin(`M${X - 20} 267h9l5-9l8 17l5-8h11`, '#6ff0c8', 3.5); ['#e8504a', '#f6cb45', '#53b86a'].forEach((c, i) => el(X - 18 + i * 18, 300, 6, 6, c, 3)); } [-1, 1].forEach(s => el(X + s * 48, 250, 15, 14, '#93a2b3', 5));
   x.translate(X, 216); x.rotate((p.tilt || 0) * Math.PI / 180); x.translate(0, -66);
   lin('M0-70V-90', AVINK, 9); el(0, -96, 11, 11, p.blink ? '#ffd84d' : '#ff6b5e', 5); [-1, 1].forEach(s => el(s * 80, 4, 13, 21, A, 5));
-  fill('M-76-40Q-76-72-44-72H44Q76-72 76-40V38Q76 68 44 68H-44Q-76 68-76 38Z', M); lin('M-50-56Q0-64 50-56', '#eef4f9', 6); fill('M-58-26Q-58-42-42-42H42Q58-42 58-26V18Q58 34 42 34H-42Q-58 34-58 18Z', '#27405e');
+  fill('M-76-40Q-76-72-44-72H44Q76-72 76-40V38Q76 68 44 68H-44Q-76 68-76 38Z', M); lin('M-50-56Q0-64 50-56', '#eef4f9', 6); if (p.back) { x.restore(); return; } x.translate(look * 11, 0); fill('M-58-26Q-58-42-42-42H42Q58-42 58-26V18Q58 34 42 34H-42Q-58 34-58 18Z', '#27405e');
   [-1, 1].forEach(s => { if (p.blink || p.laugh === 2) lin(`M${s * 28 - 11} -2q11-12 22 0`, '#8ff2ff', 6); else { el(s * 28, -7, 12, 14, '#8ff2ff', 0); el(s * 28 + 4, -12, 4, 4, '#fff', 0); } }); lin(p.laugh ? 'M-16 14Q0 32 16 14Z' : 'M-14 17Q0 27 14 17', '#8ff2ff', 5); [-1, 1].forEach(s => el(s * 52, 50, 4, 4, '#93a2b3', 3));
   x.restore();
 }
@@ -1406,27 +1426,29 @@ const CAST = {
 };
 // one walking cycle in eight steps, seen from the front
 const avStep = k => { const t = (k % 8) / 8 * Math.PI * 2; return { step: Math.sin(t), dy: -Math.abs(Math.sin(t)) * 6, tilt: Math.sin(t) * 2.5, sway: Math.sin(t) * 3, flap: (k % 8) / 8 }; };
-const avWalk = (a, k) => avMemo(`w${k % 8}${avKey(a)}`, () => { const c = avCanvas(300, 300), x = c.getContext('2d'); x.scale(0.75, 0.75); x.translate(-20, -4); avDraw(x, a, avStep(k)); return c; });
+// face: which way the player goes. 'l' and 'r' turn the face, 'u' is seen from behind, anything else looks at us
+const avTurn = f => f === 'l' ? { look: -1 } : f === 'r' ? { look: 1 } : f === 'u' ? { back: 1 } : {}, avSide = f => 'lru'.includes(f || '-') ? f : '';
+const avWalk = (a, k, face) => avMemo(`w${k % 8}${avSide(face)}${avKey(a)}`, () => { const c = avCanvas(300, 300), x = c.getContext('2d'); x.scale(0.75, 0.75); x.translate(-20, -4); avDraw(x, a, Object.assign(avStep(k), avTurn(face))); return c; });
 const CASTC = new Map();
 // k: 0 to 7 = walking, 's' = standing, 'b' = blinking, 'w0' to 'w7' = standing while wings and ribbons move, 'f' = only the face in a circle, for small pictures
-function castPic(id, k) { // 'p0' to 'p7' = the avatar poses in AVPOSE
-  const key = id + k; let c = CASTC.get(key); if (c) return c; const q = CAST[id], n = +String(k).slice(-1); c = avCanvas(k === 'f' ? 200 : 300, k === 'f' ? 200 : 300); const x = c.getContext('2d');
+function castPic(id, k, face) { // 'p0' to 'p7' = the avatar poses in AVPOSE
+  const key = id + k + avSide(face); let c = CASTC.get(key); if (c) return c; const q = CAST[id], n = +String(k).slice(-1); c = avCanvas(k === 'f' ? 200 : 300, k === 'f' ? 200 : 300); const x = c.getContext('2d');
   if (k === 'f') { x.scale(200 / 260, 200 / 260); x.beginPath(); x.arc(130, 130, 128, 0, 7); x.fillStyle = '#ffe3ad'; x.fill(); x.clip(); x.save(); x.translate(130, 142); x.scale(0.88, 0.88); x.translate(-220, -148); avDraw(x, q.a, { cos: q.cos }, true); x.restore(); x.lineWidth = 9; x.strokeStyle = '#fff'; x.beginPath(); x.arc(130, 130, 124, 0, 7); x.stroke(); }
-  else { x.scale(0.75, 0.75); x.translate(-20, -4); avDraw(x, q.a, Object.assign(typeof k === 'number' ? avStep(k) : k === 'b' ? { blink: 1 } : k === 's' ? {} : k[0] === 'p' ? AVPOSE[n] || {} : { flap: n / 8 }, { cos: q.cos })); }
+  else { x.scale(0.75, 0.75); x.translate(-20, -4); avDraw(x, q.a, Object.assign({}, typeof k === 'number' ? avStep(k) : k === 'b' ? { blink: 1 } : k === 's' ? {} : k[0] === 'p' ? AVPOSE[n] || {} : { flap: n / 8 }, avTurn(face), { cos: q.cos })); }
   CASTC.set(key, c); return c;
 }
 // whoever this player plays as: kind 'frame' (k = a pose) or 'walk' (k = a step). null = no character and no avatar
-function mePic(kind, k) {
+function mePic(kind, k, face) {
   const h = heroOf(F), walk = kind === 'walk'; k = ((k | 0) % 8 + 8) % 8;
-  if (isCast(h)) return castPic(h.id, walk ? k : 'p' + k);
+  if (isCast(h)) return castPic(h.id, walk ? k : 'p' + k, face);
   if (h) { const s = sprite(h), w = s.naturalWidth || s.width, q = s.naturalHeight || s.height; if (!w || s.complete === false) return null; return avMemo(`m${walk ? 'w' : ''}${k}${h.id}${(h.pic || '').length}`, () => { const c = avCanvas(300, 300), x = c.getContext('2d'), z = Math.min(270 / w, 270 / q), t = walk ? Math.sin(k / 8 * Math.PI * 2) : 0; x.translate(150, 292 - Math.abs(t) * 7); x.rotate(t * 0.08); x.drawImage(s, -w * z / 2, -q * z, w * z, q * z); return c; }); }
-  const a = avOf(F); return a ? (walk ? avWalk : avFrame)(a, k) : null;
+  const a = avOf(F); return a ? (walk ? avWalk : avFrame)(a, k, face) : null;
 }
 const isCast = a => !!(a && !a.pic && CAST[a.id]);
 const AVHEADP = [{}, { blink: 1 }, { tilt: 5, laugh: 2 }], AVC = new Map();
 function avMemo(k, make) { let v = AVC.get(k); if (v) { AVC.delete(k); AVC.set(k, v); return v; } v = make(); AVC.set(k, v); if (AVC.size > 90) AVC.delete(AVC.keys().next().value); return v; }
 const avCanvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
-function avFull(x, a, i, s) { x.save(); x.scale(s / 400, s / 400); x.translate(-20, -4); avDraw(x, a, AVPOSE[i] || {}); x.restore(); }
+function avFull(x, a, i, s, face) { x.save(); x.scale(s / 400, s / 400); x.translate(-20, -4); avDraw(x, a, Object.assign({}, AVPOSE[i], avTurn(face))); x.restore(); }
 function avFace(x, a, i, s, bare) {
   const bg = { blue: '#ffe3ad', navy: '#ffe3ad' }[avOpt(a, 'topColor')[0]] || '#bfe3f7'; x.save(); x.scale(s / 260, s / 260);
   if (!bare) { x.beginPath(); x.arc(130, 130, 128, 0, 7); x.fillStyle = bg; x.fill(); x.clip(); }
@@ -1436,7 +1458,7 @@ function avFace(x, a, i, s, bare) {
 }
 const avStrip = (a, face, s) => avMemo(`${face ? 'f' : 'b'}${s}${avKey(a)}`, () => { const n = (face ? AVHEADP : AVPOSE).length, c = avCanvas(s * n, s), x = c.getContext('2d'); for (let i = 0; i < n; i++) { x.save(); x.beginPath(); x.rect(i * s, 0, s, s); x.clip(); x.translate(i * s, 0); (face ? avFace : avFull)(x, a, i, s); x.restore(); } return c.toDataURL('image/png'); });
 const avStill = (a, bare) => avMemo((bare ? 'h' : 's') + avKey(a), () => { const c = avCanvas(160, 160); avFace(c.getContext('2d'), a, 0, 160, bare); return c.toDataURL('image/png'); });
-const avFrame = (a, i) => avMemo(`c${i}${avKey(a)}`, () => { const c = avCanvas(300, 300); avFull(c.getContext('2d'), a, i, 300); return c; });
+const avFrame = (a, i, face) => avMemo(`c${i}${avSide(face)}${avKey(a)}`, () => { const c = avCanvas(300, 300); avFull(c.getContext('2d'), a, i, 300, face); return c; });
 // The child made the avatar, so it wins over an added photo unless they pick the photo under Play as.
 const avOf = f => f && f.avatar && typeof f.avatar === 'object' && !(f.usePic && f.pic) ? f.avatar : null;
 const faceOf = f => { const a = avOf(f); return a ? avStill(a) : f.pic || standIn(f); };
@@ -5169,10 +5191,10 @@ const boot = d => { useR(d && d.R ? d.R : load()); try { SEEN = localStorage.get
 if (HOT && HOT.ready) HOT.ready(boot); else boot((HOT && HOT.data) || {});
 })();
 </script>
-<script src="games.js?v=d84c7460c8" defer></script>
+<script src="games.js?v=a167f769eb" defer></script>
 <script>
 (function () { // a newer version is out: load it, but never in the middle of a game
-  var V = 'd84c7460c8', busy = false;
+  var V = 'a167f769eb', busy = false;
   function calm() { var s = document.querySelector('.screen.on'), k = document.getElementById('task'); return (!s || s.id === 'home' || s.id === 'who') && !(k && k.classList.contains('on')); }
   function house() { var f = document.querySelector('iframe'), k = document.getElementById('task'); return !!f && !(k && k.classList.contains('on')) && /\/place(\.html)?(\?|$)/.test(f.src); } // the house saves with every tap, so coming back to it is a safe moment too
   function look(e) {
