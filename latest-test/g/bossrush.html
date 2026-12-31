@@ -1692,9 +1692,8 @@ function startFight() {
   P = PL[0]; crates = []; crateNext = 10;
   haz = []; shots = []; parts = []; pops = []; pickups = []; TL = []; T = 0; shake = 0; if (run) run.joinMsg = null;
   aliya = { x: -60, state: 'away', t: 0, next: 12 };
-  const maxHp = Math.round(def.hp * (SAVE.two ? 1.4 : 1)), keepHp = run.keepHp != null ? run.keepHp : maxHp;
-  run.keepHp = null;
-  B = { def, kind: def.id, hp: keepHp, max: maxHp, x: def.id === 'speedy' ? 860 : 760, y: ['bolt', 'fox'].includes(def.id) ? 230 : GY, tx: 700, ty: 230,
+  const maxHp = Math.round(def.hp * (SAVE.two ? 1.4 : 1));
+  B = { def, kind: def.id, hp: maxHp, max: maxHp, x: def.id === 'speedy' ? 860 : 760, y: ['bolt', 'fox'].includes(def.id) ? 230 : GY, tx: 700, ty: 230,
         flash: 0, anim: 0, pose: 'idle', next: 1.6, dead: 0, vx: 0, face: -1, hop: 0, swoop: null };
   if (run.hits[run.i] == null) run.hits[run.i] = 0;
   buddy = buddyMon ? new MonsterKit.Buddy(buddyMon, { scale: 1.5, x: P.x - 90, y: GY, every: 2.4,
@@ -2429,7 +2428,7 @@ function act(id) {
     else if (id === 'monster') { scene = 'picker'; MonsterKit.openPicker(m => { buddyMon = m; scene = 'title'; }, { help: 'Pick a buddy to fight next to the tank. It uses its power on the boss! Bosses you beat join your team.' }); }
   } else if (scene === 'intro') { if (id === 'tap' || id === 'go') { try { speechSynthesis.cancel(); } catch (e) {} beginFight(); } }
   else if (scene === 'fight') { if (id === 'pause') paused = !paused; else if (paused && id === 'resume') paused = false; else if (paused && id === 'again') { paused = false; startFight(); } else if (paused && id === 'menu') { paused = false; scene = 'title'; } }
-  else if (scene === 'oops') { if (id === 'retry') { run.keepHp = B.hp; beginFight(); } else if (id === 'menu') scene = 'title'; }
+  else if (scene === 'oops') { if (id === 'retry') beginFight(); else if (id === 'menu') scene = 'title'; }
   else if (scene === 'done') { if (id === 'menu') scene = 'title'; else if (id === 'again') { run = { order: run.order, i: 0, time: 0, hits: [], practice: run.practice }; toIntro(); } }
 }
 function beginFight() {
@@ -2591,7 +2590,7 @@ function hurt(pl) {
   for (let i = 0; i < 10; i++) spark(pl.x, pl.y - 50, '#ff5b5b', 220);
   if (pl.hearts <= 0) {
     if (live().some(q => q !== pl)) { pl.hearts = 0; pl.down = 8; pop(pl.x, GY - 140, 'Resting... back soon!', '#ffd6f0'); }
-    else { scene = 'oops'; sceneT = 0; say('So close! Try again. The boss is still hurt!'); }
+    else { scene = 'oops'; sceneT = 0; say('So close! Try again. The boss gets full health back!'); }
   }
 }
 function bossBeaten() {
@@ -2728,7 +2727,7 @@ function drawOops() {
   drawFight(); BTNS = []; cx.fillStyle = 'rgba(10,5,20,0.65)'; cx.fillRect(0, 0, W, H);
   CREW.some(2, run.order[0]).forEach((c, i) => CREW.draw(cx, c, i ? 830 : 130, 440, 128, { wave: 1 }));
   outlined('So close!', W / 2, 170, 64, '#ffcf3f');
-  outlined(`${B.def.name} is still hurt. You keep the damage!`, W / 2, 220, 24, '#fff');
+  outlined(`${B.def.name} had this much left. Next try starts at full health!`, W / 2, 220, 24, '#fff');
   cx.fillStyle = '#1a0f2a'; rr(W / 2 - 184, 240, 368, 24, 8); cx.fill(); cx.fillStyle = '#ffcf3f'; rr(W / 2 - 180, 244, 360 * B.hp / B.max, 16, 6); cx.fill();
   drawTank(W / 2 - (SAVE.two ? 60 : 0), 380, 1, 2); if (SAVE.two) drawIcy(W / 2 + 60, 380, -1, 2);
   button('retry', W / 2 - 150, 410, 300, 68, 'Try again!', '#b8f0b0', 30); button('menu', W / 2 - 80, 486, 160, 44, 'Menu', '#e8e0ff', 20);
