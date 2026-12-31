@@ -1523,32 +1523,31 @@ let said = 0;
 function approach(o) { if (near && near.id === o.id && !trip) return o.do(); const p = beside(S, o); walk(p[0], p[1], o.do); }
 let lastFrame = 0;
 function meArt(t) {
+  const face = moving ? dir : 'd';
   const u = t - hop, jump = u >= 0 && u < .7; let i = 0; const w = t % 7;
   if (air > t) i = 6; else if (jump) i = 6; else if (t % 3.4 < .13) i = 1; else if (w > 4.6 && w < 6.2) i = Math.sin(t * 11) > 0 ? 3 : 4; else if (w > 2 && w < 2.6) i = 2;
   try { if (!TEST) {
     // me(): whoever the child plays as, a chosen character or their own avatar (null until its picture is there)
-    const A = FG.avatar, step8 = moving && !jump && air <= t, k = (t * 11 | 0) % 8, up = jump ? Math.sin(u / .7 * Math.PI) * 46 : 0, hero = A.me && A.me(step8 ? 'walk' : 'frame', step8 ? k : i); if (hero) return [hero, up, step8];
-    const a = A.of() || A.clean(F().avatar || {}); return step8 && A.walk ? [A.walk(a, k), 0, 1] : [A.frame(a, i), up];
+    const A = FG.avatar, step8 = moving && !jump && air <= t, k = (t * 11 | 0) % 8, up = jump ? Math.sin(u / .7 * Math.PI) * 46 : 0, hero = A.me && A.me(step8 ? 'walk' : 'frame', step8 ? k : i, face); if (hero) return [hero, up, step8];
+    const a = A.of() || A.clean(F().avatar || {}); return step8 && A.walk ? [A.walk(a, k, face), 0, 1] : [A.frame(a, i, face), up];
   } } catch (e) {}
   return [null, 0];
 }
-// which way the player looks: d down, u up, l and r. From behind, the back of the head covers the face.
+// which way the player looks: d down, u up, l and r. The avatar code in index.html draws each one; nothing here squeezes or paints over the picture.
 let dir = 'd';
-function headDot(im) { if (im.__hair) return im.__hair; let c = '#3a2620'; try { const p = im.getContext('2d').getImageData(0, 0, im.width, im.height).data, w = im.width; for (let y = 0, n = 0; y < im.height && !n; y++) { let a = -1, b = -1; for (let x = 0; x < w; x++) if (p[(y * w + x) * 4 + 3] > 200) { if (a < 0) a = x; b = x; } if (b - a > w * .16) { const yy = Math.min(im.height - 1, y + (im.height * .05 | 0)), i = (yy * w + (a + b >> 1)) * 4; c = `rgb(${p[i]},${p[i + 1]},${p[i + 2]})`; n = 1; } } } catch (e) {} im.__hair = c; return c; }
-const people = new WeakMap(); // each picture of a person, made small once for every way they can face
-function person(im, x, y, s, face, own) {
-  let m = people.get(im); if (!m) people.set(im, m = {}); const n = Math.round(s / ART), key = n + face + (own ? 1 : 0); let pc = m[key];
+const people = new WeakMap(); // each picture of a person, made small once
+function person(im, x, y, s) {
+  let m = people.get(im); if (!m) people.set(im, m = {}); const n = Math.round(s / ART); let pc = m[n];
   if (!pc) {
-    pc = m[key] = document.createElement('canvas'); pc.width = pc.height = n; const c = pc.getContext('2d'); c.imageSmoothingQuality = 'high';
-    if (face === 'l' || face === 'r') { c.translate(n / 2, 0); c.scale(face === 'l' ? -.84 : .84, 1); c.translate(-n / 2, 0); } c.drawImage(im, 0, 0, n, n);
-    if (own && face !== 'd') { c.globalCompositeOperation = 'source-atop'; c.fillStyle = headDot(im); c.beginPath(); if (face === 'u') c.ellipse(n * .5, n * .33, n * .2, n * .17, 0, 0, TAU); else c.ellipse(n * .3, n * .3, n * .13, n * .2, 0, 0, TAU); c.fill(); }
+    pc = m[n] = document.createElement('canvas'); pc.width = pc.height = n; const c = pc.getContext('2d'); c.imageSmoothingQuality = 'high';
+    c.drawImage(im, 0, 0, n, n);
   }
   showArt(pc, x - s / 2, y - s * .985);
 }
 const meAt = () => { if (thru) { const u = Math.min(1, (now() - thru.t) / thru.d); return [thru.a[0] + (thru.b[0] - thru.a[0]) * u, thru.a[1] + (thru.b[1] - thru.a[1]) * u]; } const m = me[S] || [WW(S) / 2, 750]; return [OX(S) + m[0], OY(S) + YL(S, m[1])]; };
 function drawMe(t) {
-  const [x, y] = meAt(), [im, up, legs] = meArt(t), go1 = moving && !legs, hopy = go1 ? Math.abs(Math.sin(t * 11)) * 11 : 0, fly = air > t ? 70 + 80 * Math.abs(Math.sin((air - t) * 4)) : 0, own = !TEST && FG.avatar.of();
-  E(x, y, 44, 13, 'rgba(30,20,40,.25)', 0); if (im) person(im, x, y - up - hopy - fly, 262, moving ? dir : 'd', own); else { g.save(); g.translate(x, y - up - fly); B(-26, -96, 52, 92, 20, '#4d93e0'); C(0, -124, 36, '#f0c39b'); eyes(0, -124, 12, 4, bl(t)); g.restore(); }
+  const [x, y] = meAt(), [im, up, legs] = meArt(t), go1 = moving && !legs, hopy = go1 ? Math.abs(Math.sin(t * 11)) * 11 : 0, fly = air > t ? 70 + 80 * Math.abs(Math.sin((air - t) * 4)) : 0;
+  E(x, y, 44, 13, 'rgba(30,20,40,.25)', 0); if (im) person(im, x, y - up - hopy - fly, 262); else { g.save(); g.translate(x, y - up - fly); B(-26, -96, 52, 92, 20, '#4d93e0'); C(0, -124, 36, '#f0c39b'); eyes(0, -124, 12, 4, bl(t)); g.restore(); }
 }
 // ----- kids who came to play: a few in the loft, and one somewhere else in the house (only in the friends' pack: window.CREW, from friend-gift/more/crew.js) -----
 const KIDS = []; try { if (window.CREW && CREW.list && CREW.list.length) { const l = CREW.list.slice(0, 5); l.forEach((c, i) => KIDS.push({ c, s: i < 4 ? 'attic' : ['living', 'kitchen', 'studio'][Math.random() * 3 | 0], x: 0, y: 0, tx: 0, ty: 0, t: 0, hop: -9, go: false, ph: i * 1.7 })); } } catch (e) {}
@@ -1558,12 +1557,12 @@ function kidStep(q, t, dt) {
   if (!q.go) { if (t > q.t) { q.go = true; q.tx = Math.max(140, Math.min(WW(q.s) - 140, q.x + (Math.random() - .5) * 800)); q.ty = 640 + Math.random() * 200; } else if (q.s === 'attic' && Math.random() < .006) q.hop = t; return; }
   const a = q.tx - q.x, b = (q.ty - q.y) * DY(q.s), d = Math.hypot(a, b), s = 210 * dt; if (d <= s) { q.go = false; q.t = t + 2 + Math.random() * 5; } else { q.x += a / d * s; q.y += b / d * s / DY(q.s); }
 }
-function drawKid(q, t) { const x = OX(q.s) + q.x, y = OY(q.s) + YL(q.s, q.y), j = q.hop > t - .8; E(x, y, 38, 11, 'rgba(30,20,40,.25)', 0); try { const k = j ? 6 : q.go ? 0 : (t * 2 + q.ph | 0) % 9 === 0 ? 3 : 0, im = FG.avatar && (q.go && FG.avatar.walk ? FG.avatar.walk(q.c.a, (t * 9 | 0) % 8) : FG.avatar.frame(q.c.a, k)); if (im) person(im, x, y - (j ? Math.sin((t - q.hop) / .8 * Math.PI) * 44 : 0), 232, 'd', 0); } catch (e) {} }
+function drawKid(q, t) { const x = OX(q.s) + q.x, y = OY(q.s) + YL(q.s, q.y), j = q.hop > t - .8; E(x, y, 38, 11, 'rgba(30,20,40,.25)', 0); try { const k = j ? 6 : q.go ? 0 : (t * 2 + q.ph | 0) % 9 === 0 ? 3 : 0, im = FG.avatar && (q.go && FG.avatar.walk ? FG.avatar.walk(q.c.a, (t * 9 | 0) % 8) : FG.avatar.frame(q.c.a, k)); if (im) person(im, x, y - (j ? Math.sin((t - q.hop) / .8 * Math.PI) * 44 : 0), 232); } catch (e) {} }
 function hiKid(q) { q.hop = now(); play('hop'); burst(q.x, YL(q.s, q.y) - 190, 'heart', 4); const l = q.s === 'attic' ? ["Hi{you}! It's {n}. Welcome to the loft!", 'No grown-ups up here!', 'Do you want to play a game?', 'This is our secret place!'] : ["Hi{you}! It's {n}. Thanks for having me over!", 'I like your place!', 'Can we play a game?', 'Your house is so cozy!']; let m = l[1]; try { m = CREW.hi(q.c, l); } catch (e) {} msg(m, 3200); say(m); }
 const hostAt = () => V.at[S] || (V.at[S] = [S === 'yard' ? YARDX + 330 : X(S === 'bath' ? 460 : 620), S === 'yard' ? 720 : 760]);
 function drawHost(t) {
   const h = hostAt(), x = OX(S) + h[0], y = OY(S) + YL(S, h[1]), u = t - V.hop, jump = u >= 0 && u < .7, up = jump ? Math.sin(u / .7 * Math.PI) * 46 : 0, w = (t + 3) % 6, i = jump ? 6 : t % 3.9 < .13 ? 1 : t - V.t < 4 || w < 1.2 ? (Math.sin(t * 11) > 0 ? 3 : 4) : 0;
-  E(x, y, 44, 13, 'rgba(30,20,40,.25)', 0); if (!V.a) { g.save(); g.translate(x, y - up); g.scale(1.1, 1.1); ITEM.g_bear.d(t); g.restore(); return; } try { person(FG.avatar.frame(V.a, i), x, y - up, 262, 'd', 0); } catch (e) {}
+  E(x, y, 44, 13, 'rgba(30,20,40,.25)', 0); if (!V.a) { g.save(); g.translate(x, y - up); g.scale(1.1, 1.1); ITEM.g_bear.d(t); g.restore(); return; } try { person(FG.avatar.frame(V.a, i), x, y - up, 262); } catch (e) {}
 }
 // ----- walking: inside a room, and through the doorways -----
 let moving = false, thru = null, plan = []; // thru: on the way through a doorway. plan: what is left of a walk to another room
@@ -1785,7 +1784,7 @@ const dest = k => { try { return !TEST && P0.FGmini.destOf ? P0.FGmini.destOf(k)
 // A destination with several games shows them, so choosing one is the answer. It asks once per game until the page is opened again: the second time the child knows.
 const asked = () => (FG && FG.house ? FG.house.asked = FG.house.asked || {} : {});
 // One piece of furniture for several games of the same kind: it always asks which one.
-const CARGAMES = [['m:sim', 'Road Trip Sim'], ['m:drift', 'Donut Drift'], ['m:ink', 'Ink Racers']], carGames = () => CARGAMES.filter(q => opens(q[0])), partsOf = l => l.filter(q => opens(q[0])).map(([k, t]) => ({ k, t }));
+const CARGAMES = [['m:sim', 'Road Trip Sim'], ['m:drift', 'Donut Drift'], ['m:ink', 'Boosted']], carGames = () => CARGAMES.filter(q => opens(q[0])), partsOf = l => l.filter(q => opens(q[0])).map(([k, t]) => ({ k, t }));
 const HUBS = { car: { t: 'Car games', ask: 'Which car game?', parts: () => partsOf(CARGAMES) }, brick: { t: 'Brick workbench', ask: 'What do you want to build?', parts: () => partsOf([['m:brickracer', 'A brick car'], ['m:drawtrack', 'A race track']]) },
   g_mix: { t: 'Baking table', ask: 'What do you want to bake?', parts: () => partsOf([['m:cookies', 'Cookies'], ['m:ginger', 'Candy house']]) }, g_tree: { t: 'Christmas tree', ask: 'What do you want to do?', parts: () => partsOf([['m:tree', 'Trim the tree'], ['m:ornaments', 'Make ornaments']]) } };
 function launch(k, sure, hub) {
