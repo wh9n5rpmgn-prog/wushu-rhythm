@@ -4909,7 +4909,49 @@ function music(on) {
 }
 let voice = null; const pickVoice = () => { try { const l = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)); voice = l.find(v => /premium|enhanced|natural/i.test(v.name)) || l.find(v => /samantha|google us|aria|jenny/i.test(v.name)) || l.find(v => /US/.test(v.lang)) || l[0] || null; } catch (e) {} };
 if (window.speechSynthesis) { pickVoice(); try { speechSynthesis.addEventListener('voiceschanged', pickVoice); } catch (e) {} }
-function say(t) { if (muted() || !window.speechSynthesis) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); if (voice) { u.voice = voice; u.lang = voice.lang; } u.rate = 1; talkTo = performance.now() + 1500 + t.length * 90; u.onend = u.onerror = () => { talkTo = 0; }; speechSynthesis.speak(u); } catch (e) {} }
+let currentSpeech = null, raceTipSpeech = null;
+function say(t) {
+  if (muted() || !window.speechSynthesis) return null;
+  let u = null;
+  try {
+    speechSynthesis.cancel(); currentSpeech = null; talkTo = 0;
+    u = new SpeechSynthesisUtterance(t); currentSpeech = u;
+    if (voice) { u.voice = voice; u.lang = voice.lang; } u.rate = 1;
+    talkTo = performance.now() + 1500 + t.length * 90;
+    u.onend = u.onerror = () => { if (currentSpeech === u) { currentSpeech = null; talkTo = 0; } };
+    speechSynthesis.speak(u); return u;
+  } catch (e) { if (currentSpeech === u) { currentSpeech = null; talkTo = 0; } return null; }
+}
+function sayRaceTip(t, key) {
+  if (key && SAVE.seen[key]) return;
+  const u = say(t); if (!u) return; // muted, unavailable, or rejected: allow guidance later
+  raceTipSpeech = u;
+  if (key) {
+    const ownerSave = SAVE, seen = SAVE.seen;
+    const profile = typeof PG === 'undefined' || !PG ? null : PG.F;
+    let started = false;
+    const cleanup = u.onerror;
+    u.onstart = () => { started = true; };
+    u.onerror = e => {
+      // Only a real failure before playback, on this still-current race/profile, permits a future attempt.
+      const retry = e && ['audio-busy', 'audio-hardware', 'network', 'synthesis-unavailable', 'synthesis-failed', 'language-unavailable', 'voice-unavailable', 'not-allowed', 'invalid-argument', 'text-too-long'].includes(e.error);
+      if (retry && !started && currentSpeech === u && raceTipSpeech === u &&
+          page === 'race' && !document.hidden && SAVE === ownerSave && SAVE.seen === seen &&
+          (typeof PG === 'undefined' || !PG ? null : PG.F) === profile &&
+          (typeof GARAGE === 'undefined' || !GARAGE.quiet) && seen[key] === 1) {
+        delete seen[key]; save(); // never retry automatically; wait for a later eligible race
+      }
+      cleanup();
+    };
+    seen[key] = 1; // fixed coaching keys, persisted with the existing race save
+  }
+}
+function stopRaceTip() {
+  const u = raceTipSpeech; raceTipSpeech = null;
+  if (!u || currentSpeech !== u) return; // don't cancel a deliberate School or other message
+  currentSpeech = null; talkTo = 0;
+  try { speechSynthesis.cancel(); } catch (e) {}
+}
 
 // ===== the game: saves, screens, controls, the loop =====
 let PG = null; try { PG = parent !== window && parent.FG || null; } catch (e) {}
@@ -4967,7 +5009,7 @@ function settleEngineWait(ready) {
   cancelEngineWait();
   if (f) { if (ready) f(); else requestEngineStart(f); } // terminal error only for a still-valid request
 }
-function show(id) { if (id !== page) cancelEngineWait(); page = id; paintMute(); for (const s of ['home', 'sound', 'cars', 'trk', 'lab', 'setup', 'les', 'race', 'pause', 'end']) $(s).classList.toggle('hide', s !== id && !(s === 'race' && (id === 'pause'))); $('mute').classList.toggle('hide', id === 'race' || id === 'pause' || id === 'end' || id === 'les' || id === 'setup' || id === 'cars' || id === 'lab'); if (id !== 'les') { LS = null; $('pop').style.left = $('pop').style.top = ''; } }
+function show(id) { if (id !== page) { cancelEngineWait(); if (page === 'race') stopRaceTip(); } page = id; paintMute(); for (const s of ['home', 'sound', 'cars', 'trk', 'lab', 'setup', 'les', 'race', 'pause', 'end']) $(s).classList.toggle('hide', s !== id && !(s === 'race' && (id === 'pause'))); $('mute').classList.toggle('hide', id === 'race' || id === 'pause' || id === 'end' || id === 'les' || id === 'setup' || id === 'cars' || id === 'lab'); if (id !== 'les') { LS = null; $('pop').style.left = $('pop').style.top = ''; } }
 function focusOn(id) { const e = $(id); if (e && document.body.classList.contains('kb')) try { e.focus({ preventScroll: true }); } catch (_) {} else if (document.activeElement) document.activeElement.blur(); }
 
 GARAGE.own = { key: KEY, save: () => SAVE, busy: () => mode === 'race' || mode === 'les' };
@@ -5044,10 +5086,22 @@ $('tBack').onclick = () => { SFX.click(); home(); };
 // Jolt takes a moment to unpack. Whatever the player picked starts by itself as soon as it is ready
 let waiting = null; function waitFor(f) { waiting = f; $('tLoad').classList.remove('hide'); garageLoadMessage($('tLoad'), PH.bad ? 'This game needs a newer browser. The first Donut Drift still works here.' : 'Tuning up the engine…', PH.bad); }
 const TIPS = ['Hold Drift when the road bends', 'Hold Drift in the bends. Start the next slide soon to grow your chain', 'Chain your slides. Swing side to side and brush the donut posts'];
+// Automatic race coaching is spoken once per tip, per player's existing save.
+// The on-screen tip is always present; deliberate School and cup narration remain.
+function raceTipKey(t) {
+  const i = TIPS.indexOf(t);
+  if (i >= 0) return 'raceTipMode' + i;
+  if (t === 'Ice! Slow down early') return 'raceTipIce';
+  if (t === 'Snow is slippery. Slow down before bends') return 'raceTipSnow';
+  if (t === 'Hold Drift and steer to spin donuts. Ease off before you spin out') return 'raceTipDonuts';
+  if (t === 'Slide around the containers, left and right') return 'raceTipContainers';
+  return null;
+}
 function start(i) {
+  stopRaceTip();
   if (!PH.ready) { requestEngineStart(() => start(i)); return; }
-  if (cup == null) { SAVE.track = i; save(); } tkI = i; T = trackOf(i); const cond = cup == null ? condOf(T.D) : cupCond(T.D, cupRoad(cup)[1]); W = worldOf(i, cond); clearSkids(); FX.length = 0; S = makeSim(T, SAVE.mode, CARS.find(c => c.id === SAVE.car), cond, SAVE.setup, carMesh().W); SKILL.start(S.car); selfWas = false; SCOOPS.length = 0; skyY = 0; RC.fresh(); mode = 'race'; paused = false; count = 3.4; endT = 0; shake = 0; seenDrift = 0; shown = 0; hs = 1; wheelT = 0; RC.clear(); resetRaceGestures(); readIn(); cyaw = S.ph; CAM.lh = CAM.ld = null; cd = 0; flash = 0;
-  show('race'); if (document.activeElement) document.activeElement.blur(); $('ctl').className = 'rc m' + SAVE.mode; $('meter').className = ''; $('cD').classList.remove('pulse'); paintBoost(); $('pop').classList.remove('go'); const slick = S.C.wx === 'ice' ? 'Ice! Slow down early' : S.C.wx === 'snow' ? 'Snow is slippery. Slow down before bends' : ''; $('tip').textContent = SAVE.mode === 2 && slick ? slick : T.open && SAVE.mode ? T.D.id === 'lot' ? 'Hold Drift and steer to spin donuts. Ease off before you spin out' : 'Slide around the containers, left and right' : TIPS[SAVE.mode]; if (cup != null) $('tip').textContent = `Cup ${CLASSES[cup]}, run ${CUPS.runNo(SAVE, cup)} of ${CUPS.runs}: ${T.D.name}, ${condName(S.C).toLowerCase()}. ${goals()[1].toLocaleString('en-US')} points make 3 stars`; $('tip').className = SAVE.phys || SAVE.calc ? 'lo' : ''; hud(true); $('sci').className = SAVE.mode ? '' : 'ez'; sciDraw(true); calDraw(true); say($('tip').textContent);
+  if (cup == null) SAVE.track = i; tkI = i; T = trackOf(i); const cond = cup == null ? condOf(T.D) : cupCond(T.D, cupRoad(cup)[1]); W = worldOf(i, cond); clearSkids(); FX.length = 0; S = makeSim(T, SAVE.mode, CARS.find(c => c.id === SAVE.car), cond, SAVE.setup, carMesh().W); SKILL.start(S.car); selfWas = false; SCOOPS.length = 0; skyY = 0; RC.fresh(); mode = 'race'; paused = false; count = 3.4; endT = 0; shake = 0; seenDrift = 0; shown = 0; hs = 1; wheelT = 0; RC.clear(); resetRaceGestures(); readIn(); cyaw = S.ph; CAM.lh = CAM.ld = null; cd = 0; flash = 0;
+  show('race'); if (document.activeElement) document.activeElement.blur(); $('ctl').className = 'rc m' + SAVE.mode; $('meter').className = ''; $('cD').classList.remove('pulse'); paintBoost(); $('pop').classList.remove('go'); const slick = S.C.wx === 'ice' ? 'Ice! Slow down early' : S.C.wx === 'snow' ? 'Snow is slippery. Slow down before bends' : ''; $('tip').textContent = SAVE.mode === 2 && slick ? slick : T.open && SAVE.mode ? T.D.id === 'lot' ? 'Hold Drift and steer to spin donuts. Ease off before you spin out' : 'Slide around the containers, left and right' : TIPS[SAVE.mode]; if (cup != null) $('tip').textContent = `Cup ${CLASSES[cup]}, run ${CUPS.runNo(SAVE, cup)} of ${CUPS.runs}: ${T.D.name}, ${condName(S.C).toLowerCase()}. ${goals()[1].toLocaleString('en-US')} points make 3 stars`; $('tip').className = SAVE.phys || SAVE.calc ? 'lo' : ''; hud(true); $('sci').className = SAVE.mode ? '' : 'ez'; sciDraw(true); calDraw(true); const tip = $('tip').textContent; sayRaceTip(tip, cup == null ? raceTipKey(tip) : null); if (cup == null) save();
 }
 function hud(all) { const v = Math.round(S.score / 10) * 10; if (all || v !== shown) { shown = v; $('score').textContent = v.toLocaleString('en-US'); } const l = T.open ? Math.max(0, Math.ceil(T.D.secs - S.t)) + ' s' : S.laps > 1 ? `Lap ${Math.min(S.lap + 1, S.laps)} of ${S.laps}` : `${Math.min(100, Math.floor(S.prog / T.len * 100))}%`; if (l !== hud.l || all) { hud.l = l; $('lap').textContent = l; } }
 function pop(t, c = '#fff', sm) { const p = $('pop'); p.classList.toggle('sm', !!sm); p.textContent = t; p.style.color = c; p.classList.remove('go'); void p.offsetWidth; p.classList.add('go'); }
@@ -5107,6 +5161,7 @@ addEventListener('keydown', e => {
   const a = cur.getBoundingClientRect(), cx = a.left + a.width / 2, cy = a.top + a.height / 2; let best = null, bd = 1e9; for (const b of all) { if (b === cur) continue; const r = b.getBoundingClientRect(), dx = r.left + r.width / 2 - cx, dy = r.top + r.height / 2 - cy, m = { l: -dx, r: dx, u: -dy, d: dy }[k], o = k === 'l' || k === 'r' ? Math.abs(dy) : Math.abs(dx); if (m < 8 || (k === 'l' || k === 'r') && Math.abs(dy) > (r.height + a.height) / 2) continue; const d = m + o * (k === 'l' || k === 'r' ? 7 : 1.5); if (d < bd) { bd = d; best = b; } } if (!best) best = all[all.indexOf(cur) + (k === 'r' || k === 'd' ? 1 : -1)]; if (best) { best.focus(); best.scrollIntoView({ block: 'nearest' }); }
 });
 addEventListener('keyup', e => { const k = KM[e.code]; if (k === 'p' && LS && $('leH')) { e.preventDefault(); lesHold(false); } });
+addEventListener('pagehide', stopRaceTip);
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (mode === 'race' && !paused && !S.over) pause(true); if (LS) lesHold(false); engineSet(false); if (AC && AC.suspend) AC.suspend().catch(() => {}); if (IOS) old = true; loudOn(); } else if (AC) ac(); });
 let page = 'home';
 const paintMute = () => { const off = muted(), n = $('noS'); n.classList.toggle('hide', !(page === 'home' && (IOS || off))); n.classList.toggle('off', off); n.textContent = off ? 'Sound is off. Turn it on' : 'No sound?'; $('mute').innerHTML = RCICON.sound(!muted()); $('mute').setAttribute('aria-label', muted() ? 'Turn sound on' : 'Turn sound off'); };
