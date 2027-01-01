@@ -79,17 +79,20 @@
   const has = k => k[0] === 'n' ? OWN.some(o => o.id === k.slice(2)) : GAMES.some(g => g.id === k.slice(2));
   DESTS.forEach(d => { d.parts = d.parts.filter(p => has(p.k)); });
   const partAge = k => { const g = k[0] === 'n' ? OWN.find(o => o.id === k.slice(2)) : GAMES.find(g => g.id === k.slice(2)); return (g && g.age || '3 to 12').split(' to ').map(Number); };
+  const catalog = () => OWN.map(g=>({k:'n:'+g.id,t:g.t,age:g.age})).concat(GAMES.filter(g=>g.id!=='place').map(g=>({k:'m:'+g.id,t:g.t,age:g.age})));
+  const allowed = k => typeof k==='string' && has(k) && (!FG.parentAllows || FG.parentAllows(k,partAge(k)));
+  const allowedParts = d => d.parts.filter(p=>allowed(p.k));
   // Quick start: a destination opens on the part this player used last, or the first one made for their age.
-  const partFor = d => { const was = FG.F && FG.F.dest && FG.F.dest[d.id], y = [4, 6, 9][level()]; return (d.parts.find(p => p.k === was) || d.parts.find(p => { const [a, b] = partAge(p.k); return y >= a && y <= b; }) || d.parts[0]).k; };
+  const partFor = d => { const was = FG.F && FG.F.dest && FG.F.dest[d.id], y = [4, 6, 9][level()]; return (allowedParts(d).find(p => p.k === was) || allowedParts(d).find(p => { const [a, b] = partAge(p.k); return y >= a && y <= b; }) || allowedParts(d)[0])?.k; };
   // The house draws every game's own picture (FG.art, once all are ready); until then the cards show emoji.
   const pic = (d, k) => { const u = FG.artReady && FG.art && (FG.art[k] || FG.art[d.parts[0].k]); return u ? `<img alt="" src="${u}">` : d.e; };
-  const card = d => `<button class="g" data-d="${d.id}" style="background:${d.bg}"><span class="ic">${pic(d, d.parts[0].k)}</span>${d.t}<em class="age">Ages ${d.age}</em><small>${d.d}</small></button>`;
+  const card = d => `<button class="g" data-d="${d.id}" style="background:${d.bg}"><span class="ic">${pic(d, partFor(d))}</span>${d.t}<em class="age">Ages ${d.age}</em><small>${d.d}</small></button>`;
   const quick = k => { const d = destOf(k), p = d.parts.find(p => p.k === k), many = d.parts.length > 1; return `<button class="g" data-k="${k}" style="background:${d.bg}"><span class="ic">${pic(d, k)}</span>${many ? p.t : d.t}</button>`; };
-  const uniq = l => l.filter((k, i) => destOf(k) && l.findIndex(q => destOf(q) === destOf(k)) === i);
-  const recent = () => uniq((FG.F && Array.isArray(FG.F.recent) ? FG.F.recent : []).filter(k => typeof k === 'string')).slice(0, 3), best = () => BEST[level()].filter(k => destOf(k));
+  const uniq = l => l.filter((k, i) => destOf(k) && allowed(k) && l.findIndex(q => allowed(q) && destOf(q) === destOf(k)) === i);
+  const recent = () => uniq((FG.F && Array.isArray(FG.F.recent) ? FG.F.recent : []).filter(k => typeof k === 'string')).slice(0, 3), best = () => BEST[level()].filter(k => destOf(k) && allowed(k));
   let band = 'all', who = null;
   const BANDS = [['all', 'All ages'], ['2-4', '2 to 4'], ['5-7', '5 to 7'], ['8-12', '8 to 12']];
-  const fits = d => { if (band === 'all') return true; const [a, b] = band.split('-').map(Number); return d.parts.some(p => { const [x, y] = partAge(p.k); return Math.min(b, y) - Math.max(a, x) >= 1; }); };
+  const fits = d => { if (!allowedParts(d).length) return false; if (band === 'all') return true; const [a, b] = band.split('-').map(Number); return allowedParts(d).some(p => { const [x, y] = partAge(p.k); return Math.min(b, y) - Math.max(a, x) >= 1; }); };
   function draw() {
     const rec = recent();
     box.innerHTML = (rec.length ? '<h3>↩️ Play again</h3><div class="mrow quick">' + rec.map(quick).join('') + '</div>' : '') + '<h3>⭐ Picked for you</h3><div class="mrow quick q4">' + best().map(quick).join('') + '</div><div id="mgAge" aria-label="Pick an age">' + BANDS.map(b => `<button class="${b[0] === band ? 'sel' : ''}" aria-pressed="${b[0] === band}" data-b="${b[0]}">${b[1]}</button>`).join('') + '</div>' +
@@ -101,7 +104,7 @@
   draw();
   new MutationObserver(fresh).observe(homeEl, { attributes: true, attributeFilter: ['class'] });
   // opens a part by its key, wherever it lives
-  function go(k) { if (k[0] === 'n') { const o = OWN.find(o => o.id === k.slice(2)); if (o) o.el.click(); } else open(k.slice(2)); }
+  function go(k) { if (!allowed(k)) return; if (k[0] === 'n') { const o = OWN.find(o => o.id === k.slice(2)); if (o) o.el.click(); } else open(k.slice(2)); }
   box.addEventListener('click', e => {
     const a = e.target.closest('[data-b]'); if (a) { band = a.dataset.b; FG.beep(600); draw(); const s = box.querySelector(`[data-b="${band}"]`); if (s) s.focus({ preventScroll: true }); return; }
     const q = e.target.closest('[data-k]'); if (q) { FG.beep(660); go(q.dataset.k); return; }
@@ -115,14 +118,14 @@
   const risky = () => !!here && touched && !SAFE.includes(here) && Date.now() - since > 8000;
   function playing(k) {
     if (FG.stats) { if (k) FG.stats.begin(k); else FG.stats.end(); }   // how long each game is played (index.html, play stats)
-    here = k; since = Date.now(); touched = false; const d = k && destOf(k); app.classList.toggle('playing', !!d); app.classList.toggle('many', !!d && d.parts.length > 1);
-    modes.innerHTML = d && d.parts.length > 1 ? d.parts.map(p => `<button type="button" data-p="${p.k}" class="${p.k === k ? 'sel' : ''}" aria-pressed="${p.k === k}"><i aria-hidden="true">${p.e}</i><span>${p.t}</span></button>`).join('') : '';
+    here = k; since = Date.now(); touched = false; const d = k && destOf(k); app.classList.toggle('playing', !!d); app.classList.toggle('many', !!d && allowedParts(d).length > 1);
+    modes.innerHTML = d && allowedParts(d).length > 1 ? allowedParts(d).map(p => `<button type="button" data-p="${p.k}" class="${p.k === k ? 'sel' : ''}" aria-pressed="${p.k === k}"><i aria-hidden="true">${p.e}</i><span>${p.t}</span></button>`).join('') : '';
     if (modes.innerHTML) { modes.setAttribute('aria-label', d.t); title.textContent = ''; }
     if (d && FG.F) { FG.F.dest = Object.assign({}, FG.F.dest, { [d.id]: k }); FG.save(); }
   }
   let askT = 0; const calmModes = () => { clearTimeout(askT); modes.querySelectorAll('.sure').forEach(b => { b.classList.remove('sure'); b.querySelector('span').textContent = destOf(b.dataset.p).parts.find(p => p.k === b.dataset.p).t; }); };
   modes.addEventListener('click', e => {
-    const b = e.target.closest('[data-p]'); if (!b || b.dataset.p === here) return; FG.beep(600);
+    const b = e.target.closest('[data-p]'); if (!b || b.dataset.p === here || !allowed(b.dataset.p)) return; FG.beep(600);
     if (risky() && !b.classList.contains('sure')) { calmModes(); b.classList.add('sure'); b.querySelector('span').textContent = 'Tap again'; askT = setTimeout(calmModes, 2500); return; }
     const h = FG.house, was = h && { back: h.back, room: h.room, me: h.me }; swap = true; if (h) h.back = false; FG.goHome(); if (h && was) Object.assign(h, was); go(b.dataset.p);
   });
@@ -139,12 +142,13 @@
   const starKey = () => 'friendGames.p.' + (String(FG.nm() || '').trim().toLowerCase() || 'friend') + '.playroomStars';
   const stars = () => { try { return JSON.parse(localStorage.getItem(starKey())) || {}; } catch (e) { return {}; } };
   function open(id) {
+    if (!allowed('m:'+id)) return;
     if (id !== 'place' && !GAMES.some(x => x.id === id)) return;
     const g = GAMES.find(x => x.id === id); if (!g) return; if (id !== 'place' && FG.played) FG.played('m:' + id);
     const home = document.getElementById('home'); scroll = home.scrollTop;
     FG.stopAll(); cur = g; const told = id === 'place' && toast.style.display === 'block'; if (!told) toast.style.display = 'none'; toast.style.top = told ? '130px' : ''; toast.style.pointerEvents = 'none'; // back in the house: keep saying what was earned
     const s = stars(); s.jar = s.jar || {}; s.now = ['me']; stars0 = s.jar.me || 0; bells0 = FG.bells | 0; opened = Date.now(); try { localStorage.setItem(starKey(), JSON.stringify(s)); } catch (e) {}
-    app.classList.remove('dollhouse', 'visiting', 'cardup'); frame = document.createElement('iframe'); frame.title = g.t; frame.allow = 'autoplay; fullscreen'; frame.src = 'g/' + id + '.html?v=91033e977c';
+    app.classList.remove('dollhouse', 'visiting', 'cardup'); frame = document.createElement('iframe'); frame.title = g.t; frame.allow = 'autoplay; fullscreen'; frame.src = 'g/' + id + '.html?v=19120898c9';
     frame.onload = () => { try { const w = frame.contentWindow; w.focus(); ['pointerdown', 'keydown'].forEach(n => w.addEventListener(n, () => { touched = true; }, true)); if (FG.stats) ['pointerdown', 'pointermove', 'keydown'].forEach(n => w.addEventListener(n, FG.stats.poke, true)); } catch (e) {} };
     scr.replaceChildren(frame); app.classList.add('mini'); app.classList.toggle('myhouse', id === 'place'); app.classList.toggle('side', !!g.side); FG.show('mini', g.t); label = back.textContent; playing(id === 'place' ? null : 'm:' + id); if (id === 'place' && FG.stats) FG.stats.begin('m:place'); if (id !== 'place') { const d = destOf('m:' + id); FG.say(d && d.parts.length > 1 ? d.parts.find(p => p.k === 'm:' + id).t : g.t); }
     if (matchMedia('(hover:hover) and (pointer:fine)').matches) { const k = document.createElement('span'); k.className = 'mgKeys'; k.textContent = '⌨️ ' + g.keys; document.getElementById('title').append(k); }
@@ -173,5 +177,5 @@
     if (got.length && !(quiet && !n)) { const txt = got.map(g => g[1]).join(' and '); toast.textContent = `${got.map(g => g[0]).join('')} ${FG.nm()} got ${txt}!`; toast.style.display = 'block'; setTimeout(() => { toast.style.display = 'none'; }, 3000); }
   }).observe(scr, { attributes: true, attributeFilter: ['class'] });
   document.getElementById('spk').addEventListener('click', () => { try { frame.contentWindow.__fgSound(); if (!FG.sound) frame.contentWindow.speechSynthesis.cancel(); } catch (e) {} });
-  window.FGmini = { open, leave, best, go, games: GAMES, dests: DESTS, destOf, partFor, recent, get here() { return here; } };
+  window.FGmini = { allowed, catalog, open, leave, best, go, games: GAMES, dests: DESTS, destOf, partFor, recent, get here() { return here; } };
 })();

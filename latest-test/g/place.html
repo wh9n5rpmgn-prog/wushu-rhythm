@@ -1889,7 +1889,7 @@ $('list').onclick = e => {
 const NATIVE = { seek: ['Hide and seek', '2 to 6'], catch: ['Catch!', '3 to 8'], quiz: ['Friend quiz', '4 to 8'], story: ['Animal Rescue', '4 to 9'] };
 // [name, ages] of a game, or nothing when this copy doesn't have it
 function info(k) { const id = k.slice(2); if (TEST) return NATIVE[id] || [id, '']; if (k[0] === 'n') return P0.document.querySelector(`[data-g=${id}]`) ? NATIVE[id] : null; const m = P0.FGmini && P0.FGmini.games.find(q => q.id === id); return m ? [m.t, m.age] : null; }
-const known = {}; const opens = k => k in known ? known[k] : known[k] = !!info(k);
+const known = {}; const opens = k => (k in known ? known[k] : known[k] = !!info(k)) && (TEST || !P0.FGmini || !P0.FGmini.allowed || P0.FGmini.allowed(k));
 let going = false;
 // The game's destination (FGmini.dests): a card in the list and one toy on the map, with one to three games in it
 const dest = k => { try { return !TEST && P0.FGmini.destOf ? P0.FGmini.destOf(k) : null; } catch (e) { return null; } };
@@ -1901,8 +1901,8 @@ const CARGAMES = [['m:sim', 'Road Trip Sim'], ['m:drift', 'Donut Drift'], ['m:in
 const HUBS = { car: { t: 'Car games', ask: 'Which car game?', parts: () => partsOf(CARGAMES) }, brick: { t: 'Brick workbench', ask: 'What do you want to build?', parts: () => partsOf([['m:brickracer', 'A brick car'], ['m:drawtrack', 'A race track']]) },
   g_mix: { t: 'Baking table', ask: 'What do you want to bake?', parts: () => partsOf([['m:cookies', 'Cookies'], ['m:ginger', 'Candy house']]) }, g_tree: { t: 'Christmas tree', ask: 'What do you want to do?', parts: () => partsOf([['m:tree', 'Trim the tree'], ['m:ornaments', 'Make ornaments']]) } };
 function launch(k, sure, hub) {
-  const H = hub && HUBS[hub] && HUBS[hub].parts().length > 1 ? HUBS[hub] : null; const n = info(k) || (H && [H.t, '']); if (going || shut || !n || V) return; if (sure || !H && asked()[k]) return start(k); if (H && !opens(k)) k = H.parts()[0].k;
-  const d = H || dest(k), many = d && (H ? H.parts() : d.parts).length > 1, parts = many && (H ? H.parts() : d.parts), nm = (H ? H.ask : many ? d.t : n[0]).replace(/!$/, ''); play('mail'); say(H ? `${H.ask} ${parts.map(p => p.t).join(', or ')}.` : many ? `${nm}. What do you want to play?` : `Do you want to play ${nm}?`); const back = doll && document.activeElement;
+  const hubParts = hub && HUBS[hub] ? HUBS[hub].parts() : []; const H = hubParts.length > 1 ? HUBS[hub] : null; if (!opens(k) && hubParts.length) k=hubParts[0].k; const n = info(k); if (going || shut || !n || V || !opens(k)) return; if (sure || !H && asked()[k]) return start(k); if (H && !opens(k)) k = H.parts()[0].k;
+  const d = H || dest(k), many = d && (H ? H.parts() : d.parts.filter(p=>opens(p.k))).length > 1, parts = many && (H ? H.parts() : d.parts.filter(p=>opens(p.k))), nm = (H ? H.ask : many ? d.t : n[0]).replace(/!$/, ''); play('mail'); say(H ? `${H.ask} ${parts.map(p => p.t).join(', or ')}.` : many ? `${nm}. What do you want to play?` : `Do you want to play ${nm}?`); const back = doll && document.activeElement;
   const btn = many ? `<div class="parts">${parts.map(p => `<button data-part="${p.k}"${p.k === k ? ' class="yes" id="cyes"' : ''}><canvas></canvas>${esc(p.t)}</button>`).join('')}</div><div class="row"><button id="cno">Not now</button></div>` : `<div class="row ask"><button id="cno"><i>✋</i>Not now</button><button class="yes" id="cyes"><i>▶</i>Yes, play!</button></div>`;
   card(`${many ? '' : '<canvas class="gpic"></canvas>'}<h2>${many ? esc(nm) : `Do you want to play ${esc(nm)}?`}</h2>${!many && n[1] ? `<p>Ages ${n[1]}</p>` : ''}${btn}`, c => { if (c.classList.contains('gpic')) paintOn(c, 220, 170, () => thing(k, 110, 162, 158)); else if (hub === 'car') paintOn(c, 96, 84, () => carScene(c.parentNode.dataset.part)); else paintOn(c, 96, 84, () => thing(c.parentNode.dataset.part, 48, 80, 78)); });
   const yes = k => { if (!shut) return; asked()[k] = 1; shut(); start(k); };
@@ -1917,9 +1917,9 @@ function carScene(k) {
   if (k === 'm:ink') { fr(0, 0, 96, 84, '#ffd23f'); for (let y = 0; y < 5; y++) for (let x = 0; x < 9; x++) C(x * 12 + y % 2 * 6, y * 9 + 4, 2.6 - y * .4, '#ff8a2e', 0); [[0, 18, 16], [15, 30, 13], [27, 22, 15], [60, 34, 14], [73, 20, 12], [84, 28, 14]].forEach(([x, h, w]) => fr(x, 56 - h, w, h, '#2b2440')); fr(0, 55, 96, 30, '#4b4270'); for (let i = 0; i < 6; i++) P([0, 58 + i * 4, 30 + i * 9 % 25, 59 + i * 4, 0, 60 + i * 4], '#fff', 0); put(54, 78, 60); }
   g.restore();
 }
-function start(k) { if (going) return; const n = info(k); if (!n) return; going = true; play('win'); msg(n[0] + '!'); say(n[0]); setTimeout(() => { going = false; if (!V) leaveTo(k); }, 420); }
+function start(k) { if (going || !opens(k)) return; const n = info(k); if (!n) return; going = true; play('win'); msg(n[0] + '!'); say(n[0]); setTimeout(() => { going = false; if (!V) leaveTo(k); }, 420); }
 // goes straight to a game, all in one step: timers started here die with this frame. The page brings the player back to this room afterwards.
-function leaveTo(k) { if (TEST) return; save(); const p = P0, fg = FG, s = doll ? '' : S, id = k.replace(/^[nm]:/, ''); fg.goHome(); if (fg.house) { fg.house.back = true; fg.house.room = s; fg.house.me = s ? me[s].slice() : null; fg.house.hush = !s; } if (k[0] === 'n' && k[1] === ':') p.document.querySelector(`[data-g=${id}]`).click(); else p.FGmini.open(id); }
+function leaveTo(k) { if (TEST || !opens(k)) return; save(); const p = P0, fg = FG, s = doll ? '' : S, id = k.replace(/^[nm]:/, ''); fg.goHome(); if (fg.house) { fg.house.back = true; fg.house.room = s; fg.house.me = s ? me[s].slice() : null; fg.house.hush = !s; } if (k[0] === 'n' && k[1] === ':') p.document.querySelector(`[data-g=${id}]`).click(); else p.FGmini.open(id); }
 // ===== whose house? =====
 // the friends the players made come first (FG.friends), then everyone else on the list; a name shows once
 const pals = () => TEST ? [] : (FG.friends || []).concat(FG.R.list).filter((f, i, l) => l.findIndex(q => (q.name || '').trim().toLowerCase() === (f.name || '').trim().toLowerCase()) === i && (f.name || '').trim().toLowerCase() !== (F().name || '').trim().toLowerCase()).filter(f => f !== F() && (f.name || '').trim() && !(FG.isSample && FG.isSample(f)));

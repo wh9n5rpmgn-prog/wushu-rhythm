@@ -528,7 +528,7 @@ img.av{object-fit:cover!important;object-position:0 50%;aspect-ratio:1;image-ren
     </section>
 
     <section class="screen" id="who">
-      <div class="wrap"><div id="wgift"><span aria-hidden="true">🎁</span><h2>Christmas games</h2><p>A gift from Aliya, Isaiah and Audrey</p></div><div id="wgrid"></div><div class="wrow"><button type="button" id="wfr" class="gearb" hidden>👫 My friends</button><button type="button" id="waway" class="gearb" hidden>📦 Files put away</button><button type="button" id="wstats" class="gearb" hidden>📊 Parent view</button><button type="button" id="wswap" class="gearb" hidden>🔁 Make room</button></div><p id="wnote"><b>Grown-ups:</b> save files stay in this browser on this device. In another browser, or on another device, the game starts with its own empty files. The games work best in Safari or Google Chrome. <span id="wlast"></span><span id="wcount" hidden>The game counts how long each game is played, on this device only. See it under Parent view.</span> <button type="button" id="wmore">More about save files</button> <button type="button" id="wbk">Back up or restore</button></p></div>
+      <div class="wrap"><div id="wgift"><span aria-hidden="true">🎁</span><h2>Christmas games</h2><p>A gift from Aliya, Isaiah and Audrey</p></div><div id="wgrid"></div><div class="wrow"><button type="button" id="wnews" class="gearb">📰 What’s new</button><span id="wversion" role="status" style="font-size:14px;opacity:.85;align-self:center">Build preview</span></div><div class="wrow"><button type="button" id="wfr" class="gearb" hidden>👫 My friends</button><button type="button" id="waway" class="gearb" hidden>📦 Files put away</button><button type="button" id="wstats" class="gearb" hidden>📊 Parent view</button><button type="button" id="wswap" class="gearb" hidden>🔁 Make room</button></div><p id="wnote"><b>Grown-ups:</b> save files stay in this browser on this device. In another browser, or on another device, the game starts with its own empty files. The games work best in Safari or Google Chrome. <span id="wlast"></span><span id="wcount" hidden>The game counts how long each game is played, on this device only. See it under Parent view.</span> <button type="button" id="wmore">More about save files</button> <button type="button" id="wbk">Back up or restore</button></p></div>
     </section>
 
     <section class="screen" id="lib">
@@ -677,7 +677,7 @@ img.av{object-fit:cover!important;object-position:0 50%;aspect-ratio:1;image-ren
   </div>
 </div>
 
-<script src="gift.js?v=91033e977c"></script>
+<script src="gift.js?v=19120898c9"></script>
 <script>
 // A function, not a bare { } block: Safari 16 and older can't see a block's own const/let from its functions.
 (() => {
@@ -1630,7 +1630,7 @@ $('bfb').onclick = () => { beep(560); openNotes(); };
 // what this player played last, newest first: 'n:' a game on this page, 'm:' one of the mini games
 const played = k => { F.recent = [k].concat((Array.isArray(F.recent) ? F.recent : []).filter(q => q !== k)).slice(0, 3); save(); };
 $('home').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b) return; beep(660); start(b.dataset.g); });
-function start(g) { if (g === 'catch' && F.likes.length < 3) { askLikes(() => start(g)); return; } played('n:' + g); stopAll(); $('end').classList.remove('on'); current = g; GAMES[g](); }
+function start(g) { if (window.FGmini && !FGmini.allowed('n:' + g)) return; if (g === 'catch' && F.likes.length < 3) { askLikes(() => start(g)); return; } played('n:' + g); stopAll(); $('end').classList.remove('on'); current = g; GAMES[g](); }
 
 
 // what the end of a drive says about cars: the new ones, or how far the next one is
@@ -4404,18 +4404,12 @@ const ADMINV = 1;
 const adminLock = () => LIB.admin && LIB.admin.v === ADMINV ? LIB.admin : null;
 function askAdmin() {}
 
-function grownUp(then) {
-  const a = 12 + Math.floor(Math.random() * 7), b = 6 + Math.floor(Math.random() * 4);
-  openPanel('Ask a grown-up'); say('Ask a grown-up to help.');
-  $('tbody').innerHTML = `<div class="pwbox"><p>Grown-ups, what is ${a} × ${b}? This takes the password off. Stars and cars stay.</p><input type="text" inputmode="numeric" id="gsum" autocomplete="off" aria-label="Answer"><p id="pwnote" role="alert"></p><button type="button" class="big" id="gok">Done</button></div>`;
-  const go = () => { if (+$('gsum').value === a * b) { beep(880); closePanel(); then(); } else { $('gsum').value = ''; $('pwnote').textContent = "That's not it. Try again."; beep(220); } };
-  $('gok').onclick = go; $('tbody').onkeydown = e => { if (e.key === 'Enter' && e.target.id === 'gsum') { e.preventDefault(); go(); } }; $('gsum').focus();
-}
+function grownUp(then) { askParent(then); }
 
 /* ---------- who's playing ---------- */
 const isSample = f => (f.name || '') === 'Sam' && !f.pic && !f.avatar && !f.played && JSON.stringify(f.likes) === JSON.stringify(DEF.likes);
-// How many can play on one device. The friends' copy (window.GIFT) has 2. A device that already has more keeps everyone.
-const MAXP = window.GIFT ? 2 : 3;
+// Three active save files per device; existing extra files are retained.
+const MAXP = 3;
 // names with progress in a mini game: older saves can lack every other sign that someone played
 const saveKeys = () => Object.keys(localStorage).filter(k => k.startsWith('latest-test.')).map(k => k.slice(12)); // the only place that lists them: public-test/own-saves.py rewrites it
 const HADP = (() => { try { return saveKeys().filter(k => k.startsWith('friendGames.p.')).map(k => k.slice(14)); } catch (e) { return []; } })();
@@ -4433,6 +4427,21 @@ function files() {
   return by;
 }
 const away = () => R.list.filter(f => f.gone && !isSample(f) && (f.name || '').trim());
+// Neutral owner-curated release notes are embedded by the builder, not supplied by a child, network or private account.
+$('wnews').onclick=()=>{
+  const info=window.FG_RELEASE;
+  openPanel('What’s new');
+  const body=$('tbody'), wrap=document.createElement('div');wrap.className='saveq';body.appendChild(wrap);
+  const add=(tag,txt)=>{const el=document.createElement(tag);el.textContent=txt;wrap.appendChild(el);return el;};
+  if(!info){add('p','Release notes are not available in this development copy.');return;}
+  add('h3',info.revision+' · '+info.build);
+  add('p','In this build');
+  const current=document.createElement('ul');wrap.appendChild(current);info.current.forEach(t=>{const li=document.createElement('li');li.textContent=t;current.appendChild(li);});
+  add('h3','Recent updates');
+  for(const group of info.recent){add('h4',group.revision);const l=document.createElement('ul');wrap.appendChild(l);group.items.forEach(t=>{const li=document.createElement('li');li.textContent=t;l.appendChild(li);});}
+  if(info.planned.length){add('h3','Coming soon — planned, not released');const l=document.createElement('ul');wrap.appendChild(l);info.planned.forEach(t=>{const li=document.createElement('li');li.textContent=t;l.appendChild(li);});}
+  const done=add('button','Done');done.className='big';done.type='button';done.onclick=closePanel;done.focus();
+};
 function openWho() {
   HOUSE.back = false;
   const by = files(), has = Object.keys(by).length > 0, full = room() <= 0;
@@ -4602,17 +4611,13 @@ function awayFiles() {
 }
 // Every file is full: a grown-up puts one away to make room. Nothing is deleted.
 function swapPlayers() {
-  const a = 12 + Math.floor(Math.random() * 7), b = 6 + Math.floor(Math.random() * 4);
-  openPanel('Ask a grown-up'); say('Ask a grown-up to help.');
-  $('tbody').innerHTML = `<div class="pwbox"><p>All the files are full. To make room, a grown-up can put one away. Everything in it is kept.</p><p>Grown-ups, what is ${a} × ${b}?</p><input type="text" inputmode="numeric" id="psum" autocomplete="off" aria-label="Answer"><p id="pwnote" role="alert"></p><button type="button" class="big" id="pgo">Next</button></div>`;
   const pickOne = () => {
     openPanel('Which file do we put away?');
     $('tbody').innerHTML = `<div class="pwbox"><p>Everything in it is kept. To bring it back later, tap Files put away.</p><div class="fgrid" id="pout">${R.list.map((f, i) => isPlayer(f) ? `<button type="button" class="acard" data-i="${i}"><img class="me" alt=""><b>${esc(f.name.trim())}</b></button>` : '').join('')}</div></div>`;
     $('pout').querySelectorAll('[data-i]').forEach(q => setFace(q.querySelector('img'), R.list[+q.dataset.i]));
     $('pout').onclick = e => { const q = e.target.closest('[data-i]'); if (!q) return; const f = R.list[+q.dataset.i]; f.gone = 1; delete f.slot; save(); beep(660); closePanel(); openWho(); };
   };
-  const go = () => { if (+$('psum').value === a * b) { beep(880); pickOne(); } else { $('psum').value = ''; $('pwnote').textContent = "That's not it. Try again."; beep(220); } };
-  $('pgo').onclick = go; $('tbody').onkeydown = e => { if (e.key === 'Enter' && e.target.id === 'psum') { e.preventDefault(); go(); } }; $('psum').focus();
+  askParent(pickOne);
 }
 /* ---------- my friends ---------- */
 // Made-up kids: invented names and looks, none of them a real friend. The mini games read them from FG.made.
@@ -4932,15 +4937,90 @@ function drawStats(note) {
 }
 $('stats').addEventListener('click', e => { const f = e.target.closest('[data-f]'), o = e.target.closest('[data-o]'); if (!f && !o) return; beep(600); if (f) stFile = f.dataset.f === 'all' ? 'all' : +f.dataset.f; else stSort = o.dataset.o; drawStats(); const q = $('stbody').querySelector(f ? `[data-f="${stFile}"]` : `[data-o="${stSort}"]`); if (q) q.focus({ preventScroll: true }); });
 $('gostats').onclick = () => { beep(560); openStats(); };
-// the families' copy has no admin password: there a grown-up answers a sum, as for its other grown-up steps
+// Device-local parental controls. This is supervision, not account authentication.
+// Separate storage avoids the public pack's intentionally read-only picture/admin library.
+const PARENT_KEY = 'friendGames.parentControls.v1';
+const PARENT_BANDS = [['all','All ages'],['2-4','2 to 4'],['5-7','5 to 7'],['8-12','8 to 12']];
+const parentDefault = () => ({ band:'all', off:[] });
+const cleanParentRule = x => x && PARENT_BANDS.some(b => b[0] === x.band) && Array.isArray(x.off) && x.off.every(k => typeof k === 'string' && /^[mn]:[a-z0-9]+$/.test(k)) ? { band:x.band, off:[...new Set(x.off)] } : null;
+const parentHex = a => Array.from(a, v => v.toString(16).padStart(2,'0')).join('');
+const parentRandom = () => parentHex(crypto.getRandomValues(new Uint8Array(16)));
+function parentRead() {
+  try {
+    const raw = localStorage.getItem(PARENT_KEY);
+    if (raw === null) return { raw, data:null };
+    const d = JSON.parse(raw);
+    if (!d || d.v!==1 || !/^[a-f0-9]{32}$/.test(d.salt) || !/^[a-f0-9]{64}$/.test(d.hash) || !cleanParentRule(d.defaults) || !d.profiles || Array.isArray(d.profiles) || typeof d.profiles !== 'object' || Object.entries(d.profiles).some(([k,v]) => !/^[a-f0-9]{32}$/.test(k) || !cleanParentRule(v))) return {raw,data:false};
+    return {raw,data:d};
+  } catch (_) { return {raw:null,data:false}; }
+}
+function parentRule(f) {
+  const d = parentRead().data;
+  if (d === false) return false;
+  if (!d) return parentDefault();
+  return cleanParentRule(f && Object.prototype.hasOwnProperty.call(d.profiles,f.parentPolicyId) ? d.profiles[f.parentPolicyId] : d.defaults);
+}
+function parentAllows(k, ages, f=F) {
+  if (k==='m:place') return true; // the house is navigation, not a game restriction
+  const rule=parentRule(f); if (!rule || rule.off.includes(k)) return false;
+  if (rule.band==='all') return true;
+  const [a,b]=rule.band.split('-').map(Number), [x,y]=ages;
+  return Number.isFinite(x) && Number.isFinite(y) && Math.max(a,x)<=Math.min(b,y);
+}
+async function parentHash(pw,salt) {
+  const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);
+  return parentHex(new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',iterations:150000,salt:Uint8Array.from(salt.match(/../g),v=>parseInt(v,16))},key,256)));
+}
+function parentWrite(expected,d) {
+  try { if (localStorage.getItem(PARENT_KEY)!==expected) return false; const value=JSON.stringify(d); localStorage.setItem(PARENT_KEY,value); return localStorage.getItem(PARENT_KEY)===value; } catch (_) { return false; }
+}
+let parentFailures=0,parentWait=0;
+function askParent(then) {
+  const old=parentRead(), make=old.data===null;
+  openPanel(make?'Set parent password':'Parent password');
+  if (old.data===false || !window.crypto || !crypto.subtle) { $('tbody').textContent='Parent settings cannot be verified in this browser. Use a supported browser; no settings were changed.'; return; }
+  $('tbody').innerHTML=`<div class="pwbox"><p>${make?'Set a password only grown-ups know (at least 8 characters). These controls stay in this browser; keep the password safe.':'Enter the parent password.'}</p><input type="password" id="parpw" autocomplete="${make?'new-password':'current-password'}" aria-label="Parent password">${make?'<input type="password" id="parpw2" autocomplete="new-password" aria-label="Confirm parent password">':''}<p id="parnote" role="alert"></p><button type="button" class="big" id="pargo">${make?'Save password':'Unlock'}</button></div>`;
+  const btn=$('pargo'),note=$('parnote'),input=$('parpw');
+  const go=async()=>{
+    if(btn.disabled)return; if(Date.now()<parentWait){note.textContent='Too many attempts. Wait 30 seconds.';return;}
+    const pw=input.value;
+    if(make && (pw.length<8 || pw!==$('parpw2').value)){note.textContent='Use at least 8 characters and enter the same password twice.';return;}
+    btn.disabled=true;
+    try {
+      const salt=make?parentRandom():old.data.salt,hash=await parentHash(pw,salt);
+      if(!btn.isConnected || !$('task').classList.contains('on'))return;
+      if(!make && hash!==old.data.hash){if(++parentFailures>=5){parentFailures=0;parentWait=Date.now()+30000;}input.value='';note.textContent='Incorrect parent password.';return;}
+      if(make && !parentWrite(old.raw,{v:1,salt,hash,defaults:parentDefault(),profiles:{}})){note.textContent='Could not save parent settings. Nothing was changed.';return;}
+      if(!make && parentRead().raw!==old.raw){note.textContent='Settings changed in another tab. Close and try again.';return;}
+      parentFailures=0;closePanel();then();
+    }catch(_){note.textContent='Could not verify or save password.';}finally{btn.disabled=false;}
+  };
+  btn.onclick=go;input.focus();
+  $('tbody').onkeydown=e=>{if(e.key==='Enter' && e.target.matches('#parpw,#parpw2')){e.preventDefault(); if(make&&e.target===input)$('parpw2').focus();else go();}};
+}
+function parentPanel() {
+  const snapshot=parentRead(); if(!snapshot.data)return;
+  const list=R.list.filter(f=>isPlayer(f)), options=[['default','Default for new or unconfigured files'],...list.map((f,i)=>[String(i),'File '+(f.slot||'')+' — '+f.name.trim()])];
+  const catalog=window.FGmini?FGmini.catalog():[];
+  openPanel('Parent controls');
+  const body=$('tbody');
+  body.innerHTML=`<div class="saveq"><p>Choose which games can be played on this device. Age ranges are recommendations, not formal ratings. Turning off a game keeps all progress.</p><label>Player <select id="parprofile">${options.map(([k,t])=>`<option value="${k}">${esc(t)}</option>`).join('')}</select></label><label>Allowed age band <select id="parage">${PARENT_BANDS.map(([k,t])=>`<option value="${k}">${t}</option>`).join('')}</select></label><div id="pargames"></div><div class="row"><button class="big" id="parsave">Save controls</button><button class="btn lt" id="parstats">Play stats</button></div><p id="parstatus" role="status"></p><p>Browser-local only. Controls do not protect direct game links, deleted site data or other devices.</p></div>`;
+  const who=()=> $('parprofile').value==='default'?null:list[+$('parprofile').value];
+  const render=()=>{const f=who(),rule=f?parentRule(f):snapshot.data.defaults;$('parage').value=rule.band;$('pargames').innerHTML=catalog.map(g=>`<label class="ck"><input type="checkbox" data-parent-game="${g.k}" ${rule.off.includes(g.k)?'':'checked'}>${esc(g.t)} <small>(${esc(g.age)})</small></label>`).join('');};
+  $('parprofile').onchange=render;render();
+  $('parstats').onclick=()=>{closePanel();openStats();};
+  $('parsave').onclick=()=>{
+    const f=who(),rule={band:$('parage').value,off:[...body.querySelectorAll('[data-parent-game]:not(:checked)')].map(e=>e.dataset.parentGame)};
+    if(!cleanParentRule(rule))return;
+    const d=JSON.parse(JSON.stringify(snapshot.data));
+    if(f){ if(!R.list.includes(f)){$('parstatus').textContent='Profile changed. Close and reopen.';return;} if(!f.parentPolicyId){const id=parentRandom();f.parentPolicyId=id;if(!save()){delete f.parentPolicyId;$('parstatus').textContent='Could not save the profile. No controls changed.';return;}} if(!/^[a-f0-9]{32}$/.test(f.parentPolicyId))return;d.profiles[f.parentPolicyId]=rule; }else d.defaults=rule;
+    if(!parentWrite(snapshot.raw,d)){$('parstatus').textContent='Could not save, or another tab changed the settings. Close and reopen.';return;}
+    closePanel();openWho();openPanel('Controls saved');$('tbody').innerHTML='<div class="pwbox"><p>Controls saved. The parent panel is locked again.</p><button id="parclose" class="big">Done</button></div>';$('parclose').onclick=closePanel;
+  };
+}
 $('wstats').hidden = $('wcount').hidden = !window.GIFT;
-$('wstats').onclick = () => {
-  const a = 12 + Math.floor(Math.random() * 7), b = 6 + Math.floor(Math.random() * 4);
-  beep(560); openPanel('Parent view'); say('Ask a grown-up to help.');
-  $('tbody').innerHTML = `<div class="pwbox"><p>Grown-ups, what is ${a} × ${b}? This shows how long each game has been played on this device.</p><input type="text" inputmode="numeric" id="vsum" autocomplete="off" aria-label="Answer"><p id="pwnote" role="alert"></p><button type="button" class="big" id="vgo">Open</button></div>`;
-  const go = () => { if (+$('vsum').value === a * b) { beep(880); openStats(); } else { $('vsum').value = ''; $('pwnote').textContent = "That's not it. Try again."; beep(220); } };
-  $('vgo').onclick = go; $('tbody').onkeydown = e => { if (e.key === 'Enter' && e.target.id === 'vsum') { e.preventDefault(); go(); } }; $('vsum').focus();
-};
+$('wstats').textContent='🔒 Parent controls';
+$('wstats').onclick = () => askParent(parentPanel);
 
 function toysUI() {
   $('toys').innerHTML = TOYS.map(t => `<div class="toy"><img alt=""><input type="text" id="tn_${t.id}" data-t="${t.id}" autocomplete="off" aria-label="Name" placeholder="${t.n}"><label class="btn lt" for="tp_${t.id}">📷 ${toySaved(t).pic ? 'Change photo' : 'Add photo'}</label><input type="file" id="tp_${t.id}" data-t="${t.id}" accept="image/*">${toySaved(t).pic ? `<button type="button" class="btn lt" data-rt="${t.id}">Use drawing</button>` : ''}</div>`).join('');
@@ -5181,7 +5261,7 @@ window.makeCheer = function (o) {
 };
 /* end of cheer.js */
 window.FT = makeCheer({ game: 'road', extra: ['🚗', '⭐', '🎈', '🌈'], level: () => tier(), likes: () => F.likes, quiet: () => !sound, earn: n => earn(n), load: () => F.ft, save: b => { F.ft = b; save(); } });
-window.FG = { house: HOUSE, stats: PLAYLOG, played, visit: visitFriend, label, isSample, made: MADE, save, earn, spend, settle, get bells() { return purse(); }, openAvatar, cars: { list: allCars, preview: previewCar, kodiak: kodiakArt, get locked() { return !(LIB.unlocks && LIB.unlocks.semi); } }, avatar: { of: f => heroOf(f || F) ? null : avOf(f || F), options: AVO, poses: AVPOSE, draw: avDraw, face: avFace, full: avFull, frame: avFrame, walk: avWalk, me: mePic, still: avStill, clean: avClean }, get F() { return F; }, get R() { return R; }, get friends() { return PALS; }, openFriends, grab, drawA, asCanvas, get sound() { return sound; }, nm, say, beep, show, goHome, stopAll, spoken, voice: () => VOICE || pickVoice() };
+window.FG = { parentAllows, house: HOUSE, stats: PLAYLOG, played, visit: visitFriend, label, isSample, made: MADE, save, earn, spend, settle, get bells() { return purse(); }, openAvatar, cars: { list: allCars, preview: previewCar, kodiak: kodiakArt, get locked() { return !(LIB.unlocks && LIB.unlocks.semi); } }, avatar: { of: f => heroOf(f || F) ? null : avOf(f || F), options: AVO, poses: AVPOSE, draw: avDraw, face: avFace, full: avFull, frame: avFrame, walk: avWalk, me: mePic, still: avStill, clean: avClean }, get F() { return F; }, get R() { return R; }, get friends() { return PALS; }, openFriends, grab, drawA, asCanvas, get sound() { return sound; }, nm, say, beep, show, goHome, stopAll, spoken, voice: () => VOICE || pickVoice() };
 window.bestVoice = window.FG.voice;
 
 /* ---------- boot ---------- */
@@ -5191,10 +5271,15 @@ const boot = d => { useR(d && d.R ? d.R : load()); try { SEEN = localStorage.get
 if (HOT && HOT.ready) HOT.ready(boot); else boot((HOT && HOT.data) || {});
 })();
 </script>
-<script src="games.js?v=91033e977c" defer></script>
+<script src="games.js?v=19120898c9" defer></script>
 <script>
 (function () { // a newer version is out: load it, but never in the middle of a game
-  var V = '91033e977c', busy = false;
+  var V = '19120898c9', busy = false;
+  var release = {"revision":"0.11.0 Beta","current":["A release version is shown on the opening screen.","Open What's New to see game updates and announcements.","Parents can set a password, choose age ranges and turn games off without deleting progress.","Three save files are available on each device.","Road Trip has a smaller, translucent speed and boost display that leaves more road visible on phones."],"recent":[{"revision":"0.10.1 Beta","items":["The 2007 Cadillac CTS-V is now Rare, with its updated description in all three racers."]},{"revision":"0.10.0 Beta","items":["Expanded racer car catalog and classes.","New racer special abilities and improved controls."]}],"planned":["More Gearyard robot customization and arenas."]};
+  release.build = V;
+  window.FG_RELEASE = Object.freeze(release);
+  var label = document.getElementById('wversion');
+  if (label) label.textContent = release.revision + ' · ' + V;
   function calm() { var s = document.querySelector('.screen.on'), k = document.getElementById('task'); return (!s || s.id === 'home' || s.id === 'who') && !(k && k.classList.contains('on')); }
   function house() { var f = document.querySelector('iframe'), k = document.getElementById('task'); return !!f && !(k && k.classList.contains('on')) && /\/place(\.html)?(\?|$)/.test(f.src); } // the house saves with every tap, so coming back to it is a safe moment too
   function look(e) {
